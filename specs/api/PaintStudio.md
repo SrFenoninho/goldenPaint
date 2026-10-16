@@ -19,7 +19,7 @@ Os nomes dos tipos externos aqui citados foram obtidos resolvendo os operandos c
 Cada tipo leva uma marca:
 
 - `UI`: é uma página, um diálogo ou um elemento de apresentação, ou o contrato que o gerador de apresentação produz para esse elemento.
-- `nucleo`: contém comportamento que o motor ou os formatos precisam. Neste ficheiro não há nenhum.
+- `núcleo`: contém comportamento que o motor ou os formatos precisam. Neste ficheiro não há nenhum.
 - `fora de âmbito`: é artefacto do compilador ou pertence a funcionalidades fora do âmbito do projeto.
 
 Nomes de tipo e de membro WinRT aparecem aqui como referência de interface, conforme `docs/clean-room.md` permite. Não se copia código nem se descreve fluxo decompilado.
@@ -52,7 +52,7 @@ Seis das sete classes com implementação repetem o mesmo grupo de quatro membro
 
 `InitializeComponent` não recebe nada e não devolve nada. `Connect` recebe um identificador de ligação e um alvo, e `GetBindingConnector` recebe os mesmos dois valores e devolve um conector de componentes. As classes também implementam as interfaces de conector de componentes do XAML, com as duas versões que o framework define (EV-0073, EV-0074). `OBSERVADO`.
 
-Isto é a superfície que o gerador de apresentação produz para uma página: o código que instancia a árvore visual, o código que liga os eventos declarados no markup a código gerado e o código que permite ao markup resolver ligações de dados. `INFERIDO`, a partir de EV-0073 e EV-0074 e do facto de as duas interfaces de conector de componentes aparecerem como implementações das próprias páginas.
+Isto é a superfície que o gerador de apresentação produz para uma página: o código que instância a árvore visual, o código que liga os eventos declarados no markup a código gerado e o código que permite ao markup resolver ligações de dados. `INFERIDO`, a partir de EV-0073 e EV-0074 e do facto de as duas interfaces de conector de componentes aparecerem como implementações das próprias páginas.
 
 Para a porta Linux isto significa uma coisa só: existe uma página e existe código de apresentação associado. A forma como esse código é gerado é um problema da ferramenta de apresentação escolhida, não uma especificação de domínio. `INFERIDO`, a partir de EV-0074.
 

@@ -3,3 +3,4 @@ work/
 analysis/
 tests/golden/
 build/
+tools/rea-env.local.sh

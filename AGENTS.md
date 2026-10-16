@@ -41,8 +41,10 @@ Por esta ordem, parando na primeira resposta que resolve o problema:
 
 ## Regras de evidência
 
+- Todo o comando bash que use o REA começa por `source tools/rea-env.sh`. A shell dos comandos não é interactiva e `~/.bashrc` aborta na guard `[[ $- != *i* ]] && return`, pelo que `source ~/.bashrc` não aplica as variáveis e não dá erro. Sem o `source` o REA fica sem `GHIDRA_INSTALL_DIR` e sem `JAVA_HOME`.
 - Toda a afirmação em `specs/` aponta para uma entrada `EV-nnnn` em `analysis/ledger.md` (modelo em `docs/evidence-template.md`).
 - Cada afirmação é marcada `OBSERVADO`, `INFERIDO` ou `DESCONHECIDO`. Nunca se preenche uma lacuna com palpite.
+- Uma EV citada sustenta a frase onde aparece. Se sustenta outra coisa, cita-se outra EV ou a afirmação muda.
 - Saída de decompilador é evidência, não código-fonte. Nomes como `FUN_xxxx` ou `local_xx` não entram em `specs/` nem em `src/`.
 - Nomes de ferramentas REA descobrem-se na lista de tools do MCP. Não se inventam.
 

@@ -34,10 +34,12 @@ O `opencode.json` desliga as tools `rea_*` por omissão e só o `p3d-analyst` as
 Uma spec só passa ao builder quando cumpre todos os pontos:
 
 1. Cada afirmação tem `EV-nnnn` e etiqueta `OBSERVADO`, `INFERIDO` ou `DESCONHECIDO`.
-2. O comando `grep -nE "FUN_|DAT_|local_|param_" specs/ficheiro.md` não devolve nada, e endereços de memória do binário não aparecem na spec (ficam no ledger).
-3. Os algoritmos estão em prosa e com casos de teste.
-4. Há critérios de aceitação.
-5. O que é `DESCONHECIDO` diz o que se tentou e o que falta.
+2. Cada EV citada sustenta a frase onde aparece. Abrir a entrada no ledger e confirmar o âmbito. Se a EV cobre outra coisa, citar outra ou mudar a frase. Uma EV que ainda não existe não conta.
+3. O comando `grep -nE "FUN_|DAT_|local_|param_" specs/ficheiro.md` não devolve nada, e endereços de memória do binário não aparecem na spec (ficam no ledger).
+4. O comando `python3 work/scripts/check_pt_accents.py .` devolve zero ocorrências sem acento. A lista de palavras está no próprio script, e `--fix` aplica as correções. O script ignora identificadores entre backticks, porque nomes de membros não se traduzem.
+5. Os algoritmos estão em prosa e com casos de teste.
+6. Há critérios de aceitação.
+7. O que é `DESCONHECIDO` diz o que se tentou e o que falta.
 
 ## Assets e serviços
 

@@ -12,7 +12,7 @@ A superfície é dominada por artefactos de projecção: 316 dos 502 tipos segue
 
 ## Limite da evidência
 
-O ficheiro não tem uma única instrução. Os 4820 métodos têm corpo ausente e RVA zero, e a heap de literais está vazia (OBSERVADO, EV-0056). Isto significa duas coisas. A primeira é que a forma observável dos tipos é completa e fiavel: nomes, bases, interfaces implementadas, assinaturas completas, propriedades, eventos e valores de enumeração estão todos no ficheiro. A segunda é que nenhuma regra de execução se lê aqui. Quando uma regra é precisa para o port e não sai da assinatura, é preciso ir buscar ao `PaintStudio.ViewElements.dll`, que não foi aberto nesta fase.
+O ficheiro não tem uma única instrução. Os 4820 métodos têm corpo ausente e RVA zero, e a heap de literais está vazia (OBSERVADO, EV-0056). Isto significa duas coisas. A primeira é que a forma observável dos tipos é completa e fiável: nomes, bases, interfaces implementadas, assinaturas completas, propriedades, eventos e valores de enumeração estão todos no ficheiro. A segunda é que nenhuma regra de execução se lê aqui. Quando uma regra é precisa para o port e não sai da assinatura, é preciso ir buscar ao `PaintStudio.ViewElements.dll`, que não foi aberto nesta fase.
 
 Os tipos das assinaturas chegam à ferramenta na forma de token codificado, e a sua resolução foi verificada: a descodificação independente de todas as 4820 assinaturas coincide com a da ferramenta, e as contagens das 19 tabelas de metadados batem entre as duas leituras (OBSERVADO, EV-0051 e EV-0054). Pode-se citar um tipo por nome com a certeza de que o nome é o certo.
 

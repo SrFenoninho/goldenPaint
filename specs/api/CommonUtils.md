@@ -12,7 +12,7 @@ A estrutura é repetitiva. Cada tipo com interface vem acompanhado de um ou dois
 
 ## Como ler as marcas
 
-- `nucleo`: serve o motor tridimensional, a entrada que o alimenta ou os formatos de ficheiro. A porta Linux precisa de uma coisa equivalente ou, nos casos de fachada, precisa de saber que pode substituí-la.
+- `núcleo`: serve o motor tridimensional, a entrada que o alimenta ou os formatos de ficheiro. A porta Linux precisa de uma coisa equivalente ou, nos casos de fachada, precisa de saber que pode substituí-la.
 - `UI`: serve a camada de apresentação.
 - `fora de âmbito`: é telemetria, modo de demonstração ou função de publicação, que `AGENTS.md` põe fora do projeto.
 
@@ -20,23 +20,23 @@ A estrutura é repetitiva. Cada tipo com interface vem acompanhado de um ou dois
 
 | Tipo | Marca | Motivo | Evidência |
 | --- | --- | --- | --- |
-| `ClipboardHelper` | `nucleo` | leitura da área de transferência, entra nos formatos | EV-0087 |
-| `ApplicationSettingsContainer` | `nucleo` | definições persistentes de que o motor precisa | EV-0087 |
-| `Crypto` | `nucleo` | soma de verificação de ficheiros | EV-0087 |
-| `InUseFilesList`, `InUseFile` | `nucleo` | controlo de ficheiros abertos | EV-0087 |
-| `Material`, `MaterialHelpers` | `nucleo` | material e cor do objeto tridimensional | EV-0085 |
-| `PointerData`, `PointerEventData`, `PointerDeviceInfo` | `nucleo` | dados de ponteiro que alimentam a cena | EV-0083 |
-| `PointerEventType`, `PointerButtonType`, `PointerTypeHelper`, `PointerButtonTypeConverter` | `nucleo` | classificação do tipo de ponteiro e de botão | EV-0083, EV-0082 |
-| `ManipulationEventData` | `nucleo` | deslocação e rotação da cena | EV-0084 |
-| `GestureEventData` | `nucleo` | escala, deslocamento e número de contactos | EV-0084 |
-| `MarqueeSelectionEventData` | `nucleo` | retângulo de seleção | EV-0084 |
-| `PointSelectionEventData` | `nucleo` | ponto selecionado | EV-0084 |
-| `Text3dGlyphStateCX`, `Text3dGlyphRunCX`, `Text3dGlyphStateCollectionCX`, `Text3dGlyphEdgeTypeCX` | `nucleo` | descrição do texto tridimensional | EV-0086, EV-0082 |
-| `RandomAccessSubStream` | `nucleo` | fluxo de leitura e escrita para os formatos | EV-0088 |
-| `TileHelper` | `nucleo` | miniaturas que a aplicação guarda | EV-0088 |
-| `SimpleEventHandler`, `SimpleEventHandlerBool` | `nucleo` | delegates simples de notificação | EV-0089 |
-| `Util` | `nucleo` | utilitários mistos, alguns de interface | EV-0088 |
-| `SelectionCapability`, `ObjectType`, `FlipType`, `FlipAxis`, `SmartSelectState`, `SelectionTool`, `SelectionType`, `OpenTriggerType`, `SaveTriggerType`, `ColorChangeTrigger`, `InputType` | `nucleo` | vocabulário de domínio | EV-0082 |
+| `ClipboardHelper` | `núcleo` | leitura da área de transferência, entra nos formatos | EV-0087 |
+| `ApplicationSettingsContainer` | `núcleo` | definições persistentes de que o motor precisa | EV-0087 |
+| `Crypto` | `núcleo` | soma de verificação de ficheiros | EV-0087 |
+| `InUseFilesList`, `InUseFile` | `núcleo` | controlo de ficheiros abertos | EV-0087 |
+| `Material`, `MaterialHelpers` | `núcleo` | material e cor do objeto tridimensional | EV-0085 |
+| `PointerData`, `PointerEventData`, `PointerDeviceInfo` | `núcleo` | dados de ponteiro que alimentam a cena | EV-0083 |
+| `PointerEventType`, `PointerButtonType`, `PointerTypeHelper`, `PointerButtonTypeConverter` | `núcleo` | classificação do tipo de ponteiro e de botão | EV-0083, EV-0082 |
+| `ManipulationEventData` | `núcleo` | deslocação e rotação da cena | EV-0084 |
+| `GestureEventData` | `núcleo` | escala, deslocamento e número de contactos | EV-0084 |
+| `MarqueeSelectionEventData` | `núcleo` | retângulo de seleção | EV-0084 |
+| `PointSelectionEventData` | `núcleo` | ponto selecionado | EV-0084 |
+| `Text3dGlyphStateCX`, `Text3dGlyphRunCX`, `Text3dGlyphStateCollectionCX`, `Text3dGlyphEdgeTypeCX` | `núcleo` | descrição do texto tridimensional | EV-0086, EV-0082 |
+| `RandomAccessSubStream` | `núcleo` | fluxo de leitura e escrita para os formatos | EV-0088 |
+| `TileHelper` | `núcleo` | miniaturas que a aplicação guarda | EV-0088 |
+| `SimpleEventHandler`, `SimpleEventHandlerBool` | `núcleo` | delegates simples de notificação | EV-0089 |
+| `Util` | `núcleo` | utilitários mistos, alguns de interface | EV-0088 |
+| `SelectionCapability`, `ObjectType`, `FlipType`, `FlipAxis`, `SmartSelectState`, `SelectionTool`, `SelectionType`, `OpenTriggerType`, `SaveTriggerType`, `ColorChangeTrigger`, `InputType` | `núcleo` | vocabulário de domínio | EV-0082 |
 | `StringFormatHelpers` | `UI` | formatação de tamanhos e datas para a interface | EV-0088 |
 | `AnchorType`, `CommandTriggerType`, `StartScreenChangeVisibilityReason`, `StartScreenVideoPlayReason`, `StartScreenVideoStopReason` | `UI` | posição de controlos e motivos de ecrã inicial | EV-0082 |
 | `IDialogHelper` | `UI` | diálogos | EV-0089 |
@@ -50,54 +50,54 @@ A estrutura é repetitiva. Cada tipo com interface vem acompanhado de um ou dois
 
 O módulo tem 44 interfaces internas com nome da forma `__I` seguido da classe e de `PublicNonVirtuals`, `ProtectedVirtuals`, `Statics` ou `Factory`. `OBSERVADO`. Todas são internas, seladas e sem base. Não contêm decisão de desenho: repetem, por ordem de declaração quase sempre igual à da classe, os membros que a classe expõe. A marca de cada uma é a marca da classe a que pertence. `INFERIDO`, a partir de EV-0081, EV-0083, EV-0084, EV-0085, EV-0086, EV-0087, EV-0088 e EV-0089.
 
-Duas interfaces são públicas e estão marcadas com o mesmo critério: `IApplicationSettingsContainer` pertence ao contentor de definições e é `nucleo` (EV-0087); `ITileHelper` pertence ao mosaico e é `nucleo` (EV-0088). `ILocalisationManager` e `IDialogHelper` são públicas mas são de interface (EV-0089).
+Duas interfaces são públicas e estão marcadas com o mesmo critério: `IApplicationSettingsContainer` pertence ao contentor de definições e é `núcleo` (EV-0087); `ITileHelper` pertence ao mosaico e é `núcleo` (EV-0088). `ILocalisationManager` e `IDialogHelper` são públicas mas são de interface (EV-0089).
 
 | Contrato gerado | Membros | Marca | Classe a que pertence |
 | --- | --- | --- | --- |
-| `__IApplicationSettingsContainerPublicNonVirtuals` | 12 | `nucleo` | ApplicationSettingsContainer |
-| `__IApplicationSettingsContainerStatics` | 1 | `nucleo` | ApplicationSettingsContainer (contrato de estáticos ou de fábrica) |
-| `__IClipboardHelperPublicNonVirtuals` | 0 | `nucleo` | ClipboardHelper |
-| `__IClipboardHelperStatics` | 1 | `nucleo` | ClipboardHelper (contrato de estáticos ou de fábrica) |
-| `__ICryptoPublicNonVirtuals` | 0 | `nucleo` | Crypto |
-| `__ICryptoStatics` | 2 | `nucleo` | Crypto (contrato de estáticos ou de fábrica) |
+| `__IApplicationSettingsContainerPublicNonVirtuals` | 12 | `núcleo` | ApplicationSettingsContainer |
+| `__IApplicationSettingsContainerStatics` | 1 | `núcleo` | ApplicationSettingsContainer (contrato de estáticos ou de fábrica) |
+| `__IClipboardHelperPublicNonVirtuals` | 0 | `núcleo` | ClipboardHelper |
+| `__IClipboardHelperStatics` | 1 | `núcleo` | ClipboardHelper (contrato de estáticos ou de fábrica) |
+| `__ICryptoPublicNonVirtuals` | 0 | `núcleo` | Crypto |
+| `__ICryptoStatics` | 2 | `núcleo` | Crypto (contrato de estáticos ou de fábrica) |
 | `__IDemoModeHelperPublicNonVirtuals` | 0 | `fora de âmbito` | DemoModeHelper |
 | `__IDemoModeHelperStatics` | 1 | `fora de âmbito` | DemoModeHelper (contrato de estáticos ou de fábrica) |
 | `__IDeviceLostHelperCXPublicNonVirtuals` | 0 | `UI` | DeviceLostHelperCX |
 | `__IDeviceLostHelperCXStatics` | 3 | `UI` | DeviceLostHelperCX (contrato de estáticos ou de fábrica) |
-| `__IGestureEventDataPublicNonVirtuals` | 10 | `nucleo` | GestureEventData |
-| `__IGestureEventDataFactory` | 2 | `nucleo` | GestureEventData (contrato de estáticos ou de fábrica) |
-| `__IInUseFilePublicNonVirtuals` | 3 | `nucleo` | InUseFile |
-| `__IInUseFilesListPublicNonVirtuals` | 1 | `nucleo` | InUseFilesList |
-| `__IInUseFilesListStatics` | 1 | `nucleo` | InUseFilesList (contrato de estáticos ou de fábrica) |
+| `__IGestureEventDataPublicNonVirtuals` | 10 | `núcleo` | GestureEventData |
+| `__IGestureEventDataFactory` | 2 | `núcleo` | GestureEventData (contrato de estáticos ou de fábrica) |
+| `__IInUseFilePublicNonVirtuals` | 3 | `núcleo` | InUseFile |
+| `__IInUseFilesListPublicNonVirtuals` | 1 | `núcleo` | InUseFilesList |
+| `__IInUseFilesListStatics` | 1 | `núcleo` | InUseFilesList (contrato de estáticos ou de fábrica) |
 | `__IManagerFactoryPublicNonVirtuals` | 0 | `UI` | ManagerFactory |
 | `__IManagerFactoryStatics` | 1 | `UI` | ManagerFactory (contrato de estáticos ou de fábrica) |
-| `__IManipulationEventDataPublicNonVirtuals` | 3 | `nucleo` | ManipulationEventData |
-| `__IManipulationEventDataFactory` | 2 | `nucleo` | ManipulationEventData (contrato de estáticos ou de fábrica) |
-| `__IMarqueeSelectionEventDataPublicNonVirtuals` | 1 | `nucleo` | MarqueeSelectionEventData |
-| `__IMarqueeSelectionEventDataFactory` | 1 | `nucleo` | MarqueeSelectionEventData (contrato de estáticos ou de fábrica) |
-| `__IMaterialHelpersPublicNonVirtuals` | 0 | `nucleo` | MaterialHelpers |
-| `__IMaterialHelpersStatics` | 4 | `nucleo` | MaterialHelpers (contrato de estáticos ou de fábrica) |
-| `__IPointerButtonTypeConverterPublicNonVirtuals` | 0 | `nucleo` | PointerButtonTypeConverter |
-| `__IPointerButtonTypeConverterStatics` | 1 | `nucleo` | PointerButtonTypeConverter (contrato de estáticos ou de fábrica) |
-| `__IPointerDataPublicNonVirtuals` | 22 | `nucleo` | PointerData |
-| `__IPointerDataFactory` | 1 | `nucleo` | PointerData (contrato de estáticos ou de fábrica) |
-| `__IPointerEventDataPublicNonVirtuals` | 29 | `nucleo` | PointerEventData |
-| `__IPointerEventDataFactory` | 2 | `nucleo` | PointerEventData (contrato de estáticos ou de fábrica) |
-| `__IPointerTypeHelperPublicNonVirtuals` | 0 | `nucleo` | PointerTypeHelper |
-| `__IPointerTypeHelperStatics` | 2 | `nucleo` | PointerTypeHelper (contrato de estáticos ou de fábrica) |
-| `__IUtilPublicNonVirtuals` | 0 | `nucleo` | Util |
-| `__IUtilStatics` | 15 | `nucleo` | Util (contrato de estáticos ou de fábrica) |
-| `__IPointSelectionEventDataPublicNonVirtuals` | 1 | `nucleo` | PointSelectionEventData |
-| `__IPointSelectionEventDataFactory` | 1 | `nucleo` | PointSelectionEventData (contrato de estáticos ou de fábrica) |
-| `__IRandomAccessSubStreamPublicNonVirtuals` | 0 | `nucleo` | RandomAccessSubStream |
+| `__IManipulationEventDataPublicNonVirtuals` | 3 | `núcleo` | ManipulationEventData |
+| `__IManipulationEventDataFactory` | 2 | `núcleo` | ManipulationEventData (contrato de estáticos ou de fábrica) |
+| `__IMarqueeSelectionEventDataPublicNonVirtuals` | 1 | `núcleo` | MarqueeSelectionEventData |
+| `__IMarqueeSelectionEventDataFactory` | 1 | `núcleo` | MarqueeSelectionEventData (contrato de estáticos ou de fábrica) |
+| `__IMaterialHelpersPublicNonVirtuals` | 0 | `núcleo` | MaterialHelpers |
+| `__IMaterialHelpersStatics` | 4 | `núcleo` | MaterialHelpers (contrato de estáticos ou de fábrica) |
+| `__IPointerButtonTypeConverterPublicNonVirtuals` | 0 | `núcleo` | PointerButtonTypeConverter |
+| `__IPointerButtonTypeConverterStatics` | 1 | `núcleo` | PointerButtonTypeConverter (contrato de estáticos ou de fábrica) |
+| `__IPointerDataPublicNonVirtuals` | 22 | `núcleo` | PointerData |
+| `__IPointerDataFactory` | 1 | `núcleo` | PointerData (contrato de estáticos ou de fábrica) |
+| `__IPointerEventDataPublicNonVirtuals` | 29 | `núcleo` | PointerEventData |
+| `__IPointerEventDataFactory` | 2 | `núcleo` | PointerEventData (contrato de estáticos ou de fábrica) |
+| `__IPointerTypeHelperPublicNonVirtuals` | 0 | `núcleo` | PointerTypeHelper |
+| `__IPointerTypeHelperStatics` | 2 | `núcleo` | PointerTypeHelper (contrato de estáticos ou de fábrica) |
+| `__IUtilPublicNonVirtuals` | 0 | `núcleo` | Util |
+| `__IUtilStatics` | 15 | `núcleo` | Util (contrato de estáticos ou de fábrica) |
+| `__IPointSelectionEventDataPublicNonVirtuals` | 1 | `núcleo` | PointSelectionEventData |
+| `__IPointSelectionEventDataFactory` | 1 | `núcleo` | PointSelectionEventData (contrato de estáticos ou de fábrica) |
+| `__IRandomAccessSubStreamPublicNonVirtuals` | 0 | `núcleo` | RandomAccessSubStream |
 | `__IStringFormatHelpersPublicNonVirtuals` | 0 | `UI` | StringFormatHelpers |
 | `__IStringFormatHelpersStatics` | 3 | `UI` | StringFormatHelpers (contrato de estáticos ou de fábrica) |
 | `__ITelemetryLoggingHelpersPublicNonVirtuals` | 0 | `fora de âmbito` | TelemetryLoggingHelpers |
 | `__ITelemetryLoggingHelpersStatics` | 3 | `fora de âmbito` | TelemetryLoggingHelpers (contrato de estáticos ou de fábrica) |
-| `__IText3dGlyphStateCXPublicNonVirtuals` | 25 | `nucleo` | Text3dGlyphStateCX |
-| `__IText3dGlyphRunCXPublicNonVirtuals` | 4 | `nucleo` | Text3dGlyphRunCX |
-| `__IText3dGlyphStateCollectionCXPublicNonVirtuals` | 6 | `nucleo` | Text3dGlyphStateCollectionCX |
-| `__ITileHelperPublicNonVirtuals` | 0 | `nucleo` | TileHelper |
+| `__IText3dGlyphStateCXPublicNonVirtuals` | 25 | `núcleo` | Text3dGlyphStateCX |
+| `__IText3dGlyphRunCXPublicNonVirtuals` | 4 | `núcleo` | Text3dGlyphRunCX |
+| `__IText3dGlyphStateCollectionCXPublicNonVirtuals` | 6 | `núcleo` | Text3dGlyphStateCollectionCX |
+| `__ITileHelperPublicNonVirtuals` | 0 | `núcleo` | TileHelper |
 
 Os contratos `Statics` e `Factory` não têm linha `InterfaceImpl` própria: as operações estáticas e de fábrica ficam acessíveis pelo próprio tipo da classe. `OBSERVADO`, pela ausência de implementação explícita. A porta Linux não precisa de reproduzir esta separação entre instância e estáticos: o que interessa é que exista um ponto único de acesso, como já existe em qualquer classe com métodos estáticos.
 

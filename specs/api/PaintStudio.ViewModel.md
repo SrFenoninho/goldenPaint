@@ -186,7 +186,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.AnimationOption` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.AnimationOption` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.AnimationOption`
 
@@ -196,7 +196,7 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`, `string`) | construtor |
 | 2 | `get_Title` | getter | get_Title() : `string` | acessor da propriedade `Title` |
 | 3 | `get_IconKey` | getter | get_IconKey() : `string` | acessor da propriedade `IconKey` |
 | 4 | `get_Tooltip` | getter | get_Tooltip() : `string` | acessor da propriedade `Tooltip` |
@@ -236,10 +236,10 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 19 | `get_PreviewProgramButtonText` | getter | get_PreviewProgramButtonText() : `string` | acessor da propriedade `PreviewProgramButtonText` |
 | 20 | `get_InvokePreviewProgramCommand` | getter | get_InvokePreviewProgramCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `InvokePreviewProgramCommand` |
 | 21 | `get_ApplicationTitle` | getter | get_ApplicationTitle() : `string` | acessor da propriedade `ApplicationTitle` |
-| 22 | `CheckCanAppQuitAsync` | metodo | CheckCanAppQuitAsync() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
-| 23 | `PostLaunchInitialization` | metodo | PostLaunchInitialization() | INFERIDO pelo nome: operação de poste |
-| 24 | `SetBootedToCanvas` | metodo | SetBootedToCanvas() | finalidade DESCONHECIDO |
-| 25 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 22 | `CheckCanAppQuitAsync` | método | CheckCanAppQuitAsync() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 23 | `PostLaunchInitialization` | método | PostLaunchInitialization() | INFERIDO pelo nome: operação de poste |
+| 24 | `SetBootedToCanvas` | método | SetBootedToCanvas() | finalidade DESCONHECIDO |
+| 25 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
 
 #### `PaintStudio.ViewModel.__IAppViewModelPublicNonVirtuals`
 
@@ -286,10 +286,10 @@ Implementa `PaintStudio.ViewModel.IAppViewModel`, `PaintStudio.ViewModel.__IAppV
 | 19 | `get_PreviewProgramButtonText` | getter | get_PreviewProgramButtonText() : `string` | acessor da propriedade `PreviewProgramButtonText` |
 | 20 | `get_InvokePreviewProgramCommand` | getter | get_InvokePreviewProgramCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `InvokePreviewProgramCommand` |
 | 21 | `get_ApplicationTitle` | getter | get_ApplicationTitle() : `string` | acessor da propriedade `ApplicationTitle` |
-| 22 | `CheckCanAppQuitAsync` | metodo | CheckCanAppQuitAsync() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
-| 23 | `PostLaunchInitialization` | metodo | PostLaunchInitialization() | INFERIDO pelo nome: operação de poste |
-| 24 | `SetBootedToCanvas` | metodo | SetBootedToCanvas() | finalidade DESCONHECIDO |
-| 25 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 22 | `CheckCanAppQuitAsync` | método | CheckCanAppQuitAsync() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 23 | `PostLaunchInitialization` | método | PostLaunchInitialization() | INFERIDO pelo nome: operação de poste |
+| 24 | `SetBootedToCanvas` | método | SetBootedToCanvas() | finalidade DESCONHECIDO |
+| 25 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
 | 26 | `get_ExpandButtonName` | getter | get_ExpandButtonName() : `string` | acessor da propriedade `ExpandButtonName` |
 
 ### Família `AspectRatioOption` (núcleo)
@@ -315,7 +315,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `r4`, `string`, `string`, `string`) : `PaintStudio.ViewModel.AspectRatioOption` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `r4`, `string`, `string`, `string`) : `PaintStudio.ViewModel.AspectRatioOption` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.AspectRatioOption`
 
@@ -325,7 +325,7 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `r4`, `string`, `string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `r4`, `string`, `string`, `string`) | construtor |
 | 2 | `get_Title` | getter | get_Title() : `string` | acessor da propriedade `Title` |
 | 3 | `get_IconKey` | getter | get_IconKey() : `string` | acessor da propriedade `IconKey` |
 | 4 | `get_TelemetryId` | getter | get_TelemetryId() : `string` | acessor da propriedade `TelemetryId` |
@@ -374,9 +374,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 2 | `remove_OnVisibleAreaChanged` | remover | remove_OnVisibleAreaChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnVisibleAreaChanged`; quem o dispara é DESCONHECIDO |
 | 3 | `add_IsInFixedViewModeChanged` | adder | add_IsInFixedViewModeChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `IsInFixedViewModeChanged`; quem o dispara é DESCONHECIDO |
 | 4 | `remove_IsInFixedViewModeChanged` | remover | remove_IsInFixedViewModeChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `IsInFixedViewModeChanged`; quem o dispara é DESCONHECIDO |
-| 5 | `ResetScrollBars` | metodo | ResetScrollBars() | INFERIDO pelo nome: operação de reposição |
-| 6 | `TriggerViewUpdate` | metodo | TriggerViewUpdate() | finalidade DESCONHECIDO |
-| 7 | `SwitchToFixedViewAsync` | metodo | SwitchToFixedViewAsync() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 5 | `ResetScrollBars` | método | ResetScrollBars() | INFERIDO pelo nome: operação de reposição |
+| 6 | `TriggerViewUpdate` | método | TriggerViewUpdate() | finalidade DESCONHECIDO |
+| 7 | `SwitchToFixedViewAsync` | método | SwitchToFixedViewAsync() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
 | 8 | `get_ModeToggleVisible` | getter | get_ModeToggleVisible() : `bool` | acessor da propriedade `ModeToggleVisible` |
 | 9 | `set_ModeToggleVisible` | setter | set_ModeToggleVisible(`bool`) | acessor da propriedade `ModeToggleVisible` |
 | 10 | `get_IsInFixedViewMode` | getter | get_IsInFixedViewMode() : `bool` | acessor da propriedade `IsInFixedViewMode` |
@@ -418,8 +418,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 46 | `get_InteractionMappingsVM` | getter | get_InteractionMappingsVM() : `PaintStudio.ViewModel.InteractionMappingsViewModel` | acessor da propriedade `InteractionMappingsVM` |
 | 47 | `get_HideScrollbars` | getter | get_HideScrollbars() : `bool` | acessor da propriedade `HideScrollbars` |
 | 48 | `get_IsOutputCentreActive` | getter | get_IsOutputCentreActive() : `bool` | acessor da propriedade `IsOutputCentreActive` |
-| 49 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
-| 50 | `AddOutputCentreMappings` | metodo | AddOutputCentreMappings(`Windows.Foundation.Collections.IObservableVector`1<class:340>`) | INFERIDO pelo nome: operação de adição |
+| 49 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 50 | `AddOutputCentreMappings` | método | AddOutputCentreMappings(`Windows.Foundation.Collections.IObservableVector`1<class:340>`) | INFERIDO pelo nome: operação de adição |
 
 #### `PaintStudio.ViewModel.__ICameraViewModelProtectedVirtuals`
 
@@ -447,7 +447,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICameraViewMod
 | 9 | `get_IsFixedViewPerspective` | getter | get_IsFixedViewPerspective() : `bool` | acessor da propriedade `IsFixedViewPerspective` |
 | 10 | `set_IsFixedViewPerspective` | setter | set_IsFixedViewPerspective(`bool`) | acessor da propriedade `IsFixedViewPerspective` |
 | 11 | `get_CanToggleViewMode` | getter | get_CanToggleViewMode() : `bool` | acessor da propriedade `CanToggleViewMode` |
-| 12 | `ResetScrollBars` | metodo | ResetScrollBars() | INFERIDO pelo nome: operação de reposição |
+| 12 | `ResetScrollBars` | método | ResetScrollBars() | INFERIDO pelo nome: operação de reposição |
 | 13 | `get_ZoomFocusPoint` | getter | get_ZoomFocusPoint() : `Windows.Foundation.Point` | acessor da propriedade `ZoomFocusPoint` |
 | 14 | `set_ZoomFocusPoint` | setter | set_ZoomFocusPoint(`Windows.Foundation.Point`) | acessor da propriedade `ZoomFocusPoint` |
 | 15 | `get_ZoomPercentage` | getter | get_ZoomPercentage() : `PaintStudio.ViewModel.BoundFloatBlock` | acessor da propriedade `ZoomPercentage` |
@@ -482,11 +482,11 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICameraViewMod
 | 44 | `get_InteractionMappingsVM` | getter | get_InteractionMappingsVM() : `PaintStudio.ViewModel.InteractionMappingsViewModel` | acessor da propriedade `InteractionMappingsVM` |
 | 45 | `get_IsOutputCentreActive` | getter | get_IsOutputCentreActive() : `bool` | acessor da propriedade `IsOutputCentreActive` |
 | 46 | `get_HideScrollbars` | getter | get_HideScrollbars() : `bool` | acessor da propriedade `HideScrollbars` |
-| 47 | `TriggerViewUpdate` | metodo | TriggerViewUpdate() | finalidade DESCONHECIDO |
-| 48 | `SwitchToFixedViewAsync` | metodo | SwitchToFixedViewAsync() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 49 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
-| 50 | `AddOutputCentreMappings` | metodo | AddOutputCentreMappings(`Windows.Foundation.Collections.IObservableVector`1<class:340>`) | INFERIDO pelo nome: operação de adição |
-| 51 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 47 | `TriggerViewUpdate` | método | TriggerViewUpdate() | finalidade DESCONHECIDO |
+| 48 | `SwitchToFixedViewAsync` | método | SwitchToFixedViewAsync() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 49 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 50 | `AddOutputCentreMappings` | método | AddOutputCentreMappings(`Windows.Foundation.Collections.IObservableVector`1<class:340>`) | INFERIDO pelo nome: operação de adição |
+| 51 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `CanvasOptionBlock` (núcleo)
 
@@ -499,8 +499,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `UpdateSize` | metodo | UpdateSize(`Windows.Foundation.Size`, `bool`) | INFERIDO pelo nome: operação de atualização |
-| 2 | `AppendUnits` | metodo | AppendUnits(`string`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
+| 1 | `UpdateSize` | método | UpdateSize(`Windows.Foundation.Size`, `bool`) | INFERIDO pelo nome: operação de atualização |
+| 2 | `AppendUnits` | método | AppendUnits(`string`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
 | 3 | `get_Width` | getter | get_Width() : `r4` | acessor da propriedade `Width` |
 | 4 | `set_Width` | setter | set_Width(`r4`) | acessor da propriedade `Width` |
 | 5 | `get_Height` | getter | get_Height() : `r4` | acessor da propriedade `Height` |
@@ -557,9 +557,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.CanvasOptionBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.CanvasOptionBlock` | finalidade DESCONHECIDO |
-| 3 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `bool`, `bool`, `string`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.CanvasOptionBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.CanvasOptionBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.CanvasOptionBlock` | finalidade DESCONHECIDO |
+| 3 | `CreateInstance` | método | CreateInstance(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `bool`, `bool`, `string`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.CanvasOptionBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.CanvasOptionBlock`
 
@@ -569,11 +569,11 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ICanvasOpt
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `bool`, `bool`, `string`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
-| 3 | `.ctor` | metodo | .ctor(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
-| 4 | `UpdateSize` | metodo | UpdateSize(`Windows.Foundation.Size`, `bool`) | INFERIDO pelo nome: operação de atualização |
-| 5 | `AppendUnits` | metodo | AppendUnits(`string`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `bool`, `bool`, `string`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 3 | `.ctor` | método | .ctor(`string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `r4`, `r4`, `PaintStudio.ViewModel.SizeMode`, `bool`, `bool`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 4 | `UpdateSize` | método | UpdateSize(`Windows.Foundation.Size`, `bool`) | INFERIDO pelo nome: operação de atualização |
+| 5 | `AppendUnits` | método | AppendUnits(`string`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
 | 6 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 7 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 8 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -639,7 +639,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.CanvasSizeModeViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.CanvasSizeModeViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.CanvasSizeModeViewModel`
 
@@ -649,8 +649,8 @@ Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.ICanvasSizeM
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
-| 2 | `ToString` | metodo | ToString() : `string` | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`string`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 2 | `ToString` | método | ToString() : `string` | finalidade DESCONHECIDO |
 | 3 | `get_SizeModeName` | getter | get_SizeModeName() : `string` | acessor da propriedade `SizeModeName` |
 
 ### Família `CanvasToolViewModel` (núcleo)
@@ -680,7 +680,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.IManipulationCanvasViewModel`, `PaintStudio.ViewModel.IDialMenuContextManager`) : `PaintStudio.ViewModel.CanvasToolViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.IManipulationCanvasViewModel`, `PaintStudio.ViewModel.IDialMenuContextManager`) : `PaintStudio.ViewModel.CanvasToolViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.CanvasToolViewModel`
 
@@ -690,16 +690,16 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICanvasToolVie
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.IManipulationCanvasViewModel`, `PaintStudio.ViewModel.IDialMenuContextManager`) | construtor |
-| 2 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 3 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 4 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 5 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 6 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.IManipulationCanvasViewModel`, `PaintStudio.ViewModel.IDialMenuContextManager`) | construtor |
+| 2 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 3 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 4 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 5 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 6 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
 | 7 | `get_OffersSelection` | getter | get_OffersSelection() : `bool` | acessor da propriedade `OffersSelection` |
 | 8 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
 | 9 | `get_ManipulationComponent` | getter | get_ManipulationComponent() : `PaintStudio.ViewModel.IManipulationViewModel` | acessor da propriedade `ManipulationComponent` |
-| 10 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 10 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `CanvasViewModel` (núcleo)
 
@@ -712,7 +712,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `SetToolsViewModel` | metodo | SetToolsViewModel(`PaintStudio.ViewModel.IToolsViewModel`) | finalidade DESCONHECIDO |
+| 1 | `SetToolsViewModel` | método | SetToolsViewModel(`PaintStudio.ViewModel.IToolsViewModel`) | finalidade DESCONHECIDO |
 | 2 | `get_IsCanvasVisible` | getter | get_IsCanvasVisible() : `bool` | acessor da propriedade `IsCanvasVisible` |
 | 3 | `set_IsCanvasVisible` | setter | set_IsCanvasVisible(`bool`) | acessor da propriedade `IsCanvasVisible` |
 | 4 | `get_IsRecording` | getter | get_IsRecording() : `bool` | acessor da propriedade `IsRecording` |
@@ -733,12 +733,12 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 19 | `get_Redo` | getter | get_Redo() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Redo` |
 | 20 | `get_RightClickRedo` | getter | get_RightClickRedo() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `RightClickRedo` |
 | 21 | `get_ViewOptionsRedo` | getter | get_ViewOptionsRedo() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ViewOptionsRedo` |
-| 22 | `OnHistorySizeChanged` | metodo | OnHistorySizeChanged() | finalidade DESCONHECIDO |
+| 22 | `OnHistorySizeChanged` | método | OnHistorySizeChanged() | finalidade DESCONHECIDO |
 | 23 | `get_HistoryOpen` | getter | get_HistoryOpen() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `HistoryOpen` |
 | 24 | `get_HistorySliderDragCompleted` | getter | get_HistorySliderDragCompleted() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `HistorySliderDragCompleted` |
 | 25 | `get_VideoExportEnabled` | getter | get_VideoExportEnabled() : `bool` | acessor da propriedade `VideoExportEnabled` |
-| 26 | `SetSwapChainPanel` | metodo | SetSwapChainPanel(`Windows.UI.Xaml.Controls.SwapChainPanel`) | finalidade DESCONHECIDO |
-| 27 | `ViewReady` | metodo | ViewReady() | finalidade DESCONHECIDO |
+| 26 | `SetSwapChainPanel` | método | SetSwapChainPanel(`Windows.UI.Xaml.Controls.SwapChainPanel`) | finalidade DESCONHECIDO |
+| 27 | `ViewReady` | método | ViewReady() | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__ICanvasViewModelPublicNonVirtuals`
 
@@ -756,7 +756,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.ICanvasService`, `CoreEngine.IUndoService`, `Configuration.IManager`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.ILoadingViewModel`, `CoreEngine.IEdpService`, `PaintStudio.ViewModel.IDialMenuContextManager`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `PaintStudio.ViewModel.VideoExportViewModel`) : `PaintStudio.ViewModel.CanvasViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.ICanvasService`, `CoreEngine.IUndoService`, `Configuration.IManager`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.ILoadingViewModel`, `CoreEngine.IEdpService`, `PaintStudio.ViewModel.IDialMenuContextManager`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `PaintStudio.ViewModel.VideoExportViewModel`) : `PaintStudio.ViewModel.CanvasViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.CanvasViewModel`
 
@@ -766,8 +766,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICanvasViewMod
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.ICanvasService`, `CoreEngine.IUndoService`, `Configuration.IManager`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.ILoadingViewModel`, `CoreEngine.IEdpService`, `PaintStudio.ViewModel.IDialMenuContextManager`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `PaintStudio.ViewModel.VideoExportViewModel`) | construtor |
-| 2 | `SetToolsViewModel` | metodo | SetToolsViewModel(`PaintStudio.ViewModel.IToolsViewModel`) | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.ICanvasService`, `CoreEngine.IUndoService`, `Configuration.IManager`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.ILoadingViewModel`, `CoreEngine.IEdpService`, `PaintStudio.ViewModel.IDialMenuContextManager`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `PaintStudio.ViewModel.VideoExportViewModel`) | construtor |
+| 2 | `SetToolsViewModel` | método | SetToolsViewModel(`PaintStudio.ViewModel.IToolsViewModel`) | finalidade DESCONHECIDO |
 | 3 | `get_IsCanvasVisible` | getter | get_IsCanvasVisible() : `bool` | acessor da propriedade `IsCanvasVisible` |
 | 4 | `set_IsCanvasVisible` | setter | set_IsCanvasVisible(`bool`) | acessor da propriedade `IsCanvasVisible` |
 | 5 | `get_IsRecording` | getter | get_IsRecording() : `bool` | acessor da propriedade `IsRecording` |
@@ -788,14 +788,14 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICanvasViewMod
 | 20 | `get_VideoExportEnabled` | getter | get_VideoExportEnabled() : `bool` | acessor da propriedade `VideoExportEnabled` |
 | 21 | `get_UndoHistorySliderMaximumValue` | getter | get_UndoHistorySliderMaximumValue() : `r4` | acessor da propriedade `UndoHistorySliderMaximumValue` |
 | 22 | `set_UndoHistorySliderMaximumValue` | setter | set_UndoHistorySliderMaximumValue(`r4`) | acessor da propriedade `UndoHistorySliderMaximumValue` |
-| 23 | `OnHistorySizeChanged` | metodo | OnHistorySizeChanged() | finalidade DESCONHECIDO |
+| 23 | `OnHistorySizeChanged` | método | OnHistorySizeChanged() | finalidade DESCONHECIDO |
 | 24 | `get_Redo` | getter | get_Redo() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Redo` |
 | 25 | `get_RightClickRedo` | getter | get_RightClickRedo() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `RightClickRedo` |
 | 26 | `get_ViewOptionsRedo` | getter | get_ViewOptionsRedo() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ViewOptionsRedo` |
 | 27 | `get_ExportToVideo` | getter | get_ExportToVideo() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ExportToVideo` |
-| 28 | `SetSwapChainPanel` | metodo | SetSwapChainPanel(`Windows.UI.Xaml.Controls.SwapChainPanel`) | finalidade DESCONHECIDO |
-| 29 | `ViewReady` | metodo | ViewReady() | finalidade DESCONHECIDO |
-| 30 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 28 | `SetSwapChainPanel` | método | SetSwapChainPanel(`Windows.UI.Xaml.Controls.SwapChainPanel`) | finalidade DESCONHECIDO |
+| 29 | `ViewReady` | método | ViewReady() | finalidade DESCONHECIDO |
+| 30 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `CastViewModel` (núcleo)
 
@@ -811,8 +811,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 1 | `get_ViewInWorld` | getter | get_ViewInWorld() : `PaintStudio.ViewModel.Commands.ButtonCommand` | acessor da propriedade `ViewInWorld` |
 | 2 | `get_IsViewInWorldAvailable` | getter | get_IsViewInWorldAvailable() : `bool` | acessor da propriedade `IsViewInWorldAvailable` |
 | 3 | `get_IsViewInWorldEnabled` | getter | get_IsViewInWorldEnabled() : `bool` | acessor da propriedade `IsViewInWorldEnabled` |
-| 4 | `PostLaunchInitialise` | metodo | PostLaunchInitialise() | INFERIDO pelo nome: operação de poste |
-| 5 | `UpdateViewInWorldAvailability` | metodo | UpdateViewInWorldAvailability() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 4 | `PostLaunchInitialise` | método | PostLaunchInitialise() | INFERIDO pelo nome: operação de poste |
+| 5 | `UpdateViewInWorldAvailability` | método | UpdateViewInWorldAvailability() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
 
 #### `PaintStudio.ViewModel.__ICastViewModelPublicNonVirtuals`
 
@@ -831,10 +831,10 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICastViewModel
 | --- | --- | --- | --- | --- |
 | 1 | `get_ViewInWorld` | getter | get_ViewInWorld() : `PaintStudio.ViewModel.Commands.ButtonCommand` | acessor da propriedade `ViewInWorld` |
 | 2 | `get_IsViewInWorldAvailable` | getter | get_IsViewInWorldAvailable() : `bool` | acessor da propriedade `IsViewInWorldAvailable` |
-| 3 | `PostLaunchInitialise` | metodo | PostLaunchInitialise() | INFERIDO pelo nome: operação de poste |
+| 3 | `PostLaunchInitialise` | método | PostLaunchInitialise() | INFERIDO pelo nome: operação de poste |
 | 4 | `get_IsViewInWorldEnabled` | getter | get_IsViewInWorldEnabled() : `bool` | acessor da propriedade `IsViewInWorldEnabled` |
-| 5 | `UpdateViewInWorldAvailability` | metodo | UpdateViewInWorldAvailability() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
-| 6 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 5 | `UpdateViewInWorldAvailability` | método | UpdateViewInWorldAvailability() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 6 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ClipboardViewModel` (núcleo)
 
@@ -863,14 +863,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 14 | `get_PasteViewOptions` | getter | get_PasteViewOptions() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PasteViewOptions` |
 | 15 | `get_Import` | getter | get_Import() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Import` |
 | 16 | `get_InAppContentNeedsExport` | getter | get_InAppContentNeedsExport() : `bool` | acessor da propriedade `InAppContentNeedsExport` |
-| 17 | `SetToolsVM` | metodo | SetToolsVM(`PaintStudio.ViewModel.IToolsViewModel`) | finalidade DESCONHECIDO |
-| 18 | `ReevaluateCommands` | metodo | ReevaluateCommands() | finalidade DESCONHECIDO |
-| 19 | `ReevaluatePasteCommands` | metodo | ReevaluatePasteCommands() | finalidade DESCONHECIDO |
-| 20 | `ReevaluateCopyCommands` | metodo | ReevaluateCopyCommands() | finalidade DESCONHECIDO |
-| 21 | `Flush` | metodo | Flush() | finalidade DESCONHECIDO |
-| 22 | `SetClipboardContentToStowedPackage` | metodo | SetClipboardContentToStowedPackage() | finalidade DESCONHECIDO |
-| 23 | `RecheckClipboardChangedStatus` | metodo | RecheckClipboardChangedStatus() | finalidade DESCONHECIDO |
-| 24 | `ShowLostClipboardOnExitPrompt` | metodo | ShowLostClipboardOnExitPrompt() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 17 | `SetToolsVM` | método | SetToolsVM(`PaintStudio.ViewModel.IToolsViewModel`) | finalidade DESCONHECIDO |
+| 18 | `ReevaluateCommands` | método | ReevaluateCommands() | finalidade DESCONHECIDO |
+| 19 | `ReevaluatePasteCommands` | método | ReevaluatePasteCommands() | finalidade DESCONHECIDO |
+| 20 | `ReevaluateCopyCommands` | método | ReevaluateCopyCommands() | finalidade DESCONHECIDO |
+| 21 | `Flush` | método | Flush() | finalidade DESCONHECIDO |
+| 22 | `SetClipboardContentToStowedPackage` | método | SetClipboardContentToStowedPackage() | finalidade DESCONHECIDO |
+| 23 | `RecheckClipboardChangedStatus` | método | RecheckClipboardChangedStatus() | finalidade DESCONHECIDO |
+| 24 | `ShowLostClipboardOnExitPrompt` | método | ShowLostClipboardOnExitPrompt() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
 
 #### `PaintStudio.ViewModel.__IClipboardViewModelProtectedVirtuals`
 
@@ -886,7 +886,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IClipboardService`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.FocusAlerter`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ILoadingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`) : `PaintStudio.ViewModel.ClipboardViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IClipboardService`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.FocusAlerter`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ILoadingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`) : `PaintStudio.ViewModel.ClipboardViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ClipboardViewModel`
 
@@ -896,7 +896,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IClipboardView
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IClipboardService`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.FocusAlerter`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ILoadingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IClipboardService`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.FocusAlerter`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ILoadingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`) | construtor |
 | 2 | `add_On3DClipboardContentExportStateChanged` | adder | add_On3DClipboardContentExportStateChanged(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `On3DClipboardContentExportStateChanged`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_On3DClipboardContentExportStateChanged` | remover | remove_On3DClipboardContentExportStateChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `On3DClipboardContentExportStateChanged`; quem o dispara é DESCONHECIDO |
 | 4 | `add_OnPasting` | adder | add_OnPasting(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnPasting`; quem o dispara é DESCONHECIDO |
@@ -913,15 +913,15 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IClipboardView
 | 15 | `get_PasteRightClick` | getter | get_PasteRightClick() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PasteRightClick` |
 | 16 | `get_Import` | getter | get_Import() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Import` |
 | 17 | `get_InAppContentNeedsExport` | getter | get_InAppContentNeedsExport() : `bool` | acessor da propriedade `InAppContentNeedsExport` |
-| 18 | `SetToolsVM` | metodo | SetToolsVM(`PaintStudio.ViewModel.IToolsViewModel`) | finalidade DESCONHECIDO |
-| 19 | `ReevaluateCommands` | metodo | ReevaluateCommands() | finalidade DESCONHECIDO |
-| 20 | `ReevaluatePasteCommands` | metodo | ReevaluatePasteCommands() | finalidade DESCONHECIDO |
-| 21 | `ReevaluateCopyCommands` | metodo | ReevaluateCopyCommands() | finalidade DESCONHECIDO |
-| 22 | `Flush` | metodo | Flush() | finalidade DESCONHECIDO |
-| 23 | `SetClipboardContentToStowedPackage` | metodo | SetClipboardContentToStowedPackage() | finalidade DESCONHECIDO |
-| 24 | `RecheckClipboardChangedStatus` | metodo | RecheckClipboardChangedStatus() | finalidade DESCONHECIDO |
-| 25 | `ShowLostClipboardOnExitPrompt` | metodo | ShowLostClipboardOnExitPrompt() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
-| 26 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 18 | `SetToolsVM` | método | SetToolsVM(`PaintStudio.ViewModel.IToolsViewModel`) | finalidade DESCONHECIDO |
+| 19 | `ReevaluateCommands` | método | ReevaluateCommands() | finalidade DESCONHECIDO |
+| 20 | `ReevaluatePasteCommands` | método | ReevaluatePasteCommands() | finalidade DESCONHECIDO |
+| 21 | `ReevaluateCopyCommands` | método | ReevaluateCopyCommands() | finalidade DESCONHECIDO |
+| 22 | `Flush` | método | Flush() | finalidade DESCONHECIDO |
+| 23 | `SetClipboardContentToStowedPackage` | método | SetClipboardContentToStowedPackage() | finalidade DESCONHECIDO |
+| 24 | `RecheckClipboardChangedStatus` | método | RecheckClipboardChangedStatus() | finalidade DESCONHECIDO |
+| 25 | `ShowLostClipboardOnExitPrompt` | método | ShowLostClipboardOnExitPrompt() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 26 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ColorPaletteViewModel` (núcleo)
 
@@ -937,11 +937,11 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 1 | `get_PermanentColors` | getter | get_PermanentColors() : `Windows.Foundation.Collections.IObservableVector`1<class:740>` | acessor da propriedade `PermanentColors` |
 | 2 | `get_CustomColors` | getter | get_CustomColors() : `Windows.Foundation.Collections.IObservableVector`1<class:740>` | acessor da propriedade `CustomColors` |
 | 3 | `get_AllColors` | getter | get_AllColors() : `Windows.Foundation.Collections.IObservableVector`1<class:740>` | acessor da propriedade `AllColors` |
-| 4 | `AddCustomColor` | metodo | AddCustomColor(`PaintStudio.ViewModel.ColorViewModel`) | INFERIDO pelo nome: operação de adição |
-| 5 | `RestoreSessionCustomColors` | metodo | RestoreSessionCustomColors() | finalidade DESCONHECIDO |
-| 6 | `UpdateCustomColorAtIndex` | metodo | UpdateCustomColorAtIndex(`u4`, `PaintStudio.ViewModel.ColorViewModel`) | INFERIDO pelo nome: operação de atualização |
-| 7 | `GetIndexOfColorInAllColorsList` | metodo | GetIndexOfColorInAllColorsList(`PaintStudio.ViewModel.ColorViewModel`) : `i4` | finalidade DESCONHECIDO |
-| 8 | `GetColorViewModelFromColor` | metodo | GetColorViewModelFromColor(`Windows.UI.Color`) : `PaintStudio.ViewModel.ColorViewModel` | finalidade DESCONHECIDO |
+| 4 | `AddCustomColor` | método | AddCustomColor(`PaintStudio.ViewModel.ColorViewModel`) | INFERIDO pelo nome: operação de adição |
+| 5 | `RestoreSessionCustomColors` | método | RestoreSessionCustomColors() | finalidade DESCONHECIDO |
+| 6 | `UpdateCustomColorAtIndex` | método | UpdateCustomColorAtIndex(`u4`, `PaintStudio.ViewModel.ColorViewModel`) | INFERIDO pelo nome: operação de atualização |
+| 7 | `GetIndexOfColorInAllColorsList` | método | GetIndexOfColorInAllColorsList(`PaintStudio.ViewModel.ColorViewModel`) : `i4` | finalidade DESCONHECIDO |
+| 8 | `GetColorViewModelFromColor` | método | GetColorViewModelFromColor(`Windows.UI.Color`) : `PaintStudio.ViewModel.ColorViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IColorPaletteViewModelPublicNonVirtuals`
 
@@ -958,16 +958,16 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IColorPaletteV
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor() | construtor |
+| 1 | `.ctor` | método | .ctor() | construtor |
 | 2 | `get_PermanentColors` | getter | get_PermanentColors() : `Windows.Foundation.Collections.IObservableVector`1<class:740>` | acessor da propriedade `PermanentColors` |
 | 3 | `get_CustomColors` | getter | get_CustomColors() : `Windows.Foundation.Collections.IObservableVector`1<class:740>` | acessor da propriedade `CustomColors` |
 | 4 | `get_AllColors` | getter | get_AllColors() : `Windows.Foundation.Collections.IObservableVector`1<class:740>` | acessor da propriedade `AllColors` |
-| 5 | `AddCustomColor` | metodo | AddCustomColor(`PaintStudio.ViewModel.ColorViewModel`) | INFERIDO pelo nome: operação de adição |
-| 6 | `RestoreSessionCustomColors` | metodo | RestoreSessionCustomColors() | finalidade DESCONHECIDO |
-| 7 | `UpdateCustomColorAtIndex` | metodo | UpdateCustomColorAtIndex(`u4`, `PaintStudio.ViewModel.ColorViewModel`) | INFERIDO pelo nome: operação de atualização |
-| 8 | `GetIndexOfColorInAllColorsList` | metodo | GetIndexOfColorInAllColorsList(`PaintStudio.ViewModel.ColorViewModel`) : `i4` | finalidade DESCONHECIDO |
-| 9 | `GetColorViewModelFromColor` | metodo | GetColorViewModelFromColor(`Windows.UI.Color`) : `PaintStudio.ViewModel.ColorViewModel` | finalidade DESCONHECIDO |
-| 10 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 5 | `AddCustomColor` | método | AddCustomColor(`PaintStudio.ViewModel.ColorViewModel`) | INFERIDO pelo nome: operação de adição |
+| 6 | `RestoreSessionCustomColors` | método | RestoreSessionCustomColors() | finalidade DESCONHECIDO |
+| 7 | `UpdateCustomColorAtIndex` | método | UpdateCustomColorAtIndex(`u4`, `PaintStudio.ViewModel.ColorViewModel`) | INFERIDO pelo nome: operação de atualização |
+| 8 | `GetIndexOfColorInAllColorsList` | método | GetIndexOfColorInAllColorsList(`PaintStudio.ViewModel.ColorViewModel`) : `i4` | finalidade DESCONHECIDO |
+| 9 | `GetColorViewModelFromColor` | método | GetColorViewModelFromColor(`Windows.UI.Color`) : `PaintStudio.ViewModel.ColorViewModel` | finalidade DESCONHECIDO |
+| 10 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ColorPipetteViewModel` (núcleo)
 
@@ -1005,7 +1005,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IColorPipetteTool`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.Camera.ICameraService`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.FocusAlerter`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.ColorPipetteViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IColorPipetteTool`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.Camera.ICameraService`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.FocusAlerter`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.ColorPipetteViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ColorPipetteViewModel`
 
@@ -1015,7 +1015,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IColorPipetteV
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IColorPipetteTool`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.Camera.ICameraService`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.FocusAlerter`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IColorPipetteTool`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.Camera.ICameraService`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.FocusAlerter`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `get_PipetteCenter` | getter | get_PipetteCenter() : `Windows.Foundation.Point` | acessor da propriedade `PipetteCenter` |
 | 3 | `set_PipetteCenter` | setter | set_PipetteCenter(`Windows.Foundation.Point`) | acessor da propriedade `PipetteCenter` |
 | 4 | `get_ColorSample` | getter | get_ColorSample() : `Windows.UI.Color` | acessor da propriedade `ColorSample` |
@@ -1024,11 +1024,11 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IColorPipetteV
 | 7 | `get_PickColorCommand` | getter | get_PickColorCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PickColorCommand` |
 | 8 | `get_TargetColorPalette` | getter | get_TargetColorPalette() : `PaintStudio.ViewModel.ISelectableColorPalette` | acessor da propriedade `TargetColorPalette` |
 | 9 | `set_TargetColorPalette` | setter | set_TargetColorPalette(`PaintStudio.ViewModel.ISelectableColorPalette`) | acessor da propriedade `TargetColorPalette` |
-| 10 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 11 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 10 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 11 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
 | 12 | `add_PipetteSampledColor` | adder | add_PipetteSampledColor(`Windows.Foundation.EventHandler`1<class:740>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `PipetteSampledColor`; quem o dispara é DESCONHECIDO |
 | 13 | `remove_PipetteSampledColor` | remover | remove_PipetteSampledColor(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `PipetteSampledColor`; quem o dispara é DESCONHECIDO |
-| 14 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 14 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ColorViewModel` (núcleo)
 
@@ -1045,15 +1045,15 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 2 | `set_Color` | setter | set_Color(`Windows.UI.Color`) | acessor da propriedade `Color` |
 | 3 | `get_Diffuse` | getter | get_Diffuse() : `Windows.UI.Color` | acessor da propriedade `Diffuse` |
 | 4 | `get_Specular` | getter | get_Specular() : `Windows.UI.Color` | acessor da propriedade `Specular` |
-| 5 | `SetDiffuseAndSpecular` | metodo | SetDiffuseAndSpecular(`Windows.UI.Color`, `Windows.UI.Color`) | finalidade DESCONHECIDO |
+| 5 | `SetDiffuseAndSpecular` | método | SetDiffuseAndSpecular(`Windows.UI.Color`, `Windows.UI.Color`) | finalidade DESCONHECIDO |
 | 6 | `get_Name` | getter | get_Name() : `string` | acessor da propriedade `Name` |
 | 7 | `set_Name` | setter | set_Name(`string`) | acessor da propriedade `Name` |
 | 8 | `get_HexCode` | getter | get_HexCode() : `string` | acessor da propriedade `HexCode` |
 | 9 | `get_IsSelected` | getter | get_IsSelected() : `bool` | acessor da propriedade `IsSelected` |
 | 10 | `set_IsSelected` | setter | set_IsSelected(`bool`) | acessor da propriedade `IsSelected` |
 | 11 | `get_Id` | getter | get_Id() : `i4` | acessor da propriedade `Id` |
-| 12 | `HasDiffuseSpecular` | metodo | HasDiffuseSpecular() : `bool` | finalidade DESCONHECIDO |
-| 13 | `ClearDiffuseSpecular` | metodo | ClearDiffuseSpecular() | INFERIDO pelo nome: operação de limpeza |
+| 12 | `HasDiffuseSpecular` | método | HasDiffuseSpecular() : `bool` | finalidade DESCONHECIDO |
+| 13 | `ClearDiffuseSpecular` | método | ClearDiffuseSpecular() | INFERIDO pelo nome: operação de limpeza |
 
 #### `PaintStudio.ViewModel.__IColorViewModelFactory`
 
@@ -1062,8 +1062,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`Windows.UI.Color`) : `PaintStudio.ViewModel.ColorViewModel` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.Helpers.HSVColor`) : `PaintStudio.ViewModel.ColorViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`Windows.UI.Color`) : `PaintStudio.ViewModel.ColorViewModel` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.Helpers.HSVColor`) : `PaintStudio.ViewModel.ColorViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IColorViewModelStatics`
 
@@ -1072,8 +1072,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateFromRGB` | metodo | CreateFromRGB(`u1`, `u1`, `u1`) : `PaintStudio.ViewModel.ColorViewModel` | INFERIDO pelo nome: operação de criação |
-| 2 | `CreateFromRGB` | metodo | CreateFromRGB(`string`, `CommonUtils.Localisation.ILocalisationManager`, `u1`, `u1`, `u1`) : `PaintStudio.ViewModel.ColorViewModel` | INFERIDO pelo nome: operação de criação |
+| 1 | `CreateFromRGB` | método | CreateFromRGB(`u1`, `u1`, `u1`) : `PaintStudio.ViewModel.ColorViewModel` | INFERIDO pelo nome: operação de criação |
+| 2 | `CreateFromRGB` | método | CreateFromRGB(`string`, `CommonUtils.Localisation.ILocalisationManager`, `u1`, `u1`, `u1`) : `PaintStudio.ViewModel.ColorViewModel` | INFERIDO pelo nome: operação de criação |
 
 #### `PaintStudio.ViewModel.ColorViewModel`
 
@@ -1083,24 +1083,24 @@ Implementa `PaintStudio.ViewModel.__IColorViewModelPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.Helpers.HSVColor`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`Windows.UI.Color`) | construtor |
-| 3 | `.ctor` | metodo | .ctor() | construtor |
-| 4 | `CreateFromRGB` | metodo | CreateFromRGB(`string`, `CommonUtils.Localisation.ILocalisationManager`, `u1`, `u1`, `u1`) : `PaintStudio.ViewModel.ColorViewModel` | método estático |
-| 5 | `CreateFromRGB` | metodo | CreateFromRGB(`u1`, `u1`, `u1`) : `PaintStudio.ViewModel.ColorViewModel` | método estático |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.Helpers.HSVColor`) | construtor |
+| 2 | `.ctor` | método | .ctor(`Windows.UI.Color`) | construtor |
+| 3 | `.ctor` | método | .ctor() | construtor |
+| 4 | `CreateFromRGB` | método | CreateFromRGB(`string`, `CommonUtils.Localisation.ILocalisationManager`, `u1`, `u1`, `u1`) : `PaintStudio.ViewModel.ColorViewModel` | método estático |
+| 5 | `CreateFromRGB` | método | CreateFromRGB(`u1`, `u1`, `u1`) : `PaintStudio.ViewModel.ColorViewModel` | método estático |
 | 6 | `get_Color` | getter | get_Color() : `Windows.UI.Color` | acessor da propriedade `Color` |
 | 7 | `set_Color` | setter | set_Color(`Windows.UI.Color`) | acessor da propriedade `Color` |
 | 8 | `get_Diffuse` | getter | get_Diffuse() : `Windows.UI.Color` | acessor da propriedade `Diffuse` |
 | 9 | `get_Specular` | getter | get_Specular() : `Windows.UI.Color` | acessor da propriedade `Specular` |
-| 10 | `SetDiffuseAndSpecular` | metodo | SetDiffuseAndSpecular(`Windows.UI.Color`, `Windows.UI.Color`) | finalidade DESCONHECIDO |
+| 10 | `SetDiffuseAndSpecular` | método | SetDiffuseAndSpecular(`Windows.UI.Color`, `Windows.UI.Color`) | finalidade DESCONHECIDO |
 | 11 | `get_Name` | getter | get_Name() : `string` | acessor da propriedade `Name` |
 | 12 | `set_Name` | setter | set_Name(`string`) | acessor da propriedade `Name` |
 | 13 | `get_HexCode` | getter | get_HexCode() : `string` | acessor da propriedade `HexCode` |
 | 14 | `get_IsSelected` | getter | get_IsSelected() : `bool` | acessor da propriedade `IsSelected` |
 | 15 | `set_IsSelected` | setter | set_IsSelected(`bool`) | acessor da propriedade `IsSelected` |
 | 16 | `get_Id` | getter | get_Id() : `i4` | acessor da propriedade `Id` |
-| 17 | `HasDiffuseSpecular` | metodo | HasDiffuseSpecular() : `bool` | finalidade DESCONHECIDO |
-| 18 | `ClearDiffuseSpecular` | metodo | ClearDiffuseSpecular() | INFERIDO pelo nome: operação de limpeza |
+| 17 | `HasDiffuseSpecular` | método | HasDiffuseSpecular() : `bool` | finalidade DESCONHECIDO |
+| 18 | `ClearDiffuseSpecular` | método | ClearDiffuseSpecular() | INFERIDO pelo nome: operação de limpeza |
 
 ### Família `CreateBoxSelectionTool` (núcleo)
 
@@ -1139,7 +1139,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `OnToolIsSelectedChanged` | metodo | OnToolIsSelectedChanged(`object`, `bool`) | finalidade DESCONHECIDO |
+| 1 | `OnToolIsSelectedChanged` | método | OnToolIsSelectedChanged(`object`, `bool`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__ICropInvokerViewModelProtectedVirtuals`
 
@@ -1155,7 +1155,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IManipulation2dTool`, `PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ICameraViewModel`, `CoreEngine.ISelectionService`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.IViewModelToolNavigator`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.CropInvokerViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IManipulation2dTool`, `PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ICameraViewModel`, `CoreEngine.ISelectionService`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.IViewModelToolNavigator`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.CropInvokerViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.CropInvokerViewModel`
 
@@ -1165,7 +1165,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IListItemAutom
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IManipulation2dTool`, `PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ICameraViewModel`, `CoreEngine.ISelectionService`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.IViewModelToolNavigator`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IManipulation2dTool`, `PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ICameraViewModel`, `CoreEngine.ISelectionService`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.IViewModelToolNavigator`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `get_Invoke` | getter | get_Invoke() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Invoke` |
 | 3 | `get_IsActive` | getter | get_IsActive() : `bool` | acessor da propriedade `IsActive` |
 | 4 | `get_Tooltip` | getter | get_Tooltip() : `string` | acessor da propriedade `Tooltip` |
@@ -1176,8 +1176,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IListItemAutom
 | 9 | `get_AutomationName` | getter | get_AutomationName() : `string` | acessor da propriedade `AutomationName` |
 | 10 | `get_AutomationId` | getter | get_AutomationId() : `string` | acessor da propriedade `AutomationId` |
 | 11 | `get_ListItemEnabled` | getter | get_ListItemEnabled() : `bool` | acessor da propriedade `ListItemEnabled` |
-| 12 | `OnToolIsSelectedChanged` | metodo | OnToolIsSelectedChanged(`object`, `bool`) | finalidade DESCONHECIDO |
-| 13 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 12 | `OnToolIsSelectedChanged` | método | OnToolIsSelectedChanged(`object`, `bool`) | finalidade DESCONHECIDO |
+| 13 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `CropToolViewModel` (núcleo)
 
@@ -1191,8 +1191,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
 | 1 | `get_ConfirmCropCommand` | getter | get_ConfirmCropCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ConfirmCropCommand` |
-| 2 | `CropSelection` | metodo | CropSelection() | INFERIDO pelo nome: operação de recorte |
-| 3 | `SelectCropTool` | metodo | SelectCropTool() | INFERIDO pelo nome: operação de seleção |
+| 2 | `CropSelection` | método | CropSelection() | INFERIDO pelo nome: operação de recorte |
+| 3 | `SelectCropTool` | método | SelectCropTool() | INFERIDO pelo nome: operação de seleção |
 | 4 | `get_IsManipulatingCropArea` | getter | get_IsManipulatingCropArea() : `bool` | acessor da propriedade `IsManipulatingCropArea` |
 | 5 | `set_IsManipulatingCropArea` | setter | set_IsManipulatingCropArea(`bool`) | acessor da propriedade `IsManipulatingCropArea` |
 | 6 | `get_MaintainAspectRatioByDefault` | getter | get_MaintainAspectRatioByDefault() : `bool` | acessor da propriedade `MaintainAspectRatioByDefault` |
@@ -1227,15 +1227,15 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUndoOverrider
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 2 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 3 | `PrepareRedo` | metodo | PrepareRedo() | finalidade DESCONHECIDO |
-| 4 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 5 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 6 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
+| 1 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 2 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 3 | `PrepareRedo` | método | PrepareRedo() | finalidade DESCONHECIDO |
+| 4 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 5 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 6 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
 | 7 | `get_ConfirmCropCommand` | getter | get_ConfirmCropCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ConfirmCropCommand` |
-| 8 | `CropSelection` | metodo | CropSelection() | INFERIDO pelo nome: operação de recorte |
-| 9 | `SelectCropTool` | metodo | SelectCropTool() | INFERIDO pelo nome: operação de seleção |
+| 8 | `CropSelection` | método | CropSelection() | INFERIDO pelo nome: operação de recorte |
+| 9 | `SelectCropTool` | método | SelectCropTool() | INFERIDO pelo nome: operação de seleção |
 | 10 | `get_IsManipulatingCropArea` | getter | get_IsManipulatingCropArea() : `bool` | acessor da propriedade `IsManipulatingCropArea` |
 | 11 | `set_IsManipulatingCropArea` | setter | set_IsManipulatingCropArea(`bool`) | acessor da propriedade `IsManipulatingCropArea` |
 | 12 | `get_MaintainAspectRatioByDefault` | getter | get_MaintainAspectRatioByDefault() : `bool` | acessor da propriedade `MaintainAspectRatioByDefault` |
@@ -1245,20 +1245,20 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUndoOverrider
 | 16 | `get_IsInCustomUndoRedoMode` | getter | get_IsInCustomUndoRedoMode() : `bool` | acessor da propriedade `IsInCustomUndoRedoMode` |
 | 17 | `add_HasCustomUndoChanged` | adder | add_HasCustomUndoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
 | 18 | `remove_HasCustomUndoChanged` | remover | remove_HasCustomUndoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
-| 19 | `CustomUndo` | metodo | CustomUndo() : `bool` | finalidade DESCONHECIDO |
+| 19 | `CustomUndo` | método | CustomUndo() : `bool` | finalidade DESCONHECIDO |
 | 20 | `get_HasCustomUndoStep` | getter | get_HasCustomUndoStep() : `bool` | acessor da propriedade `HasCustomUndoStep` |
 | 21 | `add_HasIsInCustomUndoRedoModeChanged` | adder | add_HasIsInCustomUndoRedoModeChanged(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasIsInCustomUndoRedoModeChanged`; quem o dispara é DESCONHECIDO |
 | 22 | `remove_HasIsInCustomUndoRedoModeChanged` | remover | remove_HasIsInCustomUndoRedoModeChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasIsInCustomUndoRedoModeChanged`; quem o dispara é DESCONHECIDO |
 | 23 | `add_HasCustomRedoChanged` | adder | add_HasCustomRedoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
 | 24 | `remove_HasCustomRedoChanged` | remover | remove_HasCustomRedoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
-| 25 | `CustomRedo` | metodo | CustomRedo() : `bool` | finalidade DESCONHECIDO |
+| 25 | `CustomRedo` | método | CustomRedo() : `bool` | finalidade DESCONHECIDO |
 | 26 | `get_HasCustomRedoStep` | getter | get_HasCustomRedoStep() : `bool` | acessor da propriedade `HasCustomRedoStep` |
 | 27 | `get_SelectedArea` | getter | get_SelectedArea() : `Windows.Foundation.Rect` | acessor da propriedade `SelectedArea` |
 | 28 | `set_SelectedArea` | setter | set_SelectedArea(`Windows.Foundation.Rect`) | acessor da propriedade `SelectedArea` |
 | 29 | `get_CanvasArea` | getter | get_CanvasArea() : `Windows.Foundation.Rect` | acessor da propriedade `CanvasArea` |
 | 30 | `get_WidthString` | getter | get_WidthString() : `string` | acessor da propriedade `WidthString` |
 | 31 | `get_HeightString` | getter | get_HeightString() : `string` | acessor da propriedade `HeightString` |
-| 32 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 32 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `CustomStickerToolViewModel` (núcleo)
 
@@ -1279,10 +1279,10 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__ICustomStick
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `Interact` | metodo | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
-| 2 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 3 | `SmartSelectCancelled` | metodo | SmartSelectCancelled(`CoreEngine.StickerFactoryOutput`) | finalidade DESCONHECIDO |
-| 4 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 1 | `Interact` | método | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
+| 2 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 3 | `SmartSelectCancelled` | método | SmartSelectCancelled(`CoreEngine.StickerFactoryOutput`) | finalidade DESCONHECIDO |
+| 4 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `DialMenuContextManager` (núcleo)
 
@@ -1307,13 +1307,13 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 10 | `get_Helper` | getter | get_Helper() : `PaintStudio.ViewModel.IDialMenuContextHelper` | acessor da propriedade `Helper` |
 | 11 | `get_ActiveItems` | getter | get_ActiveItems() : `Windows.Foundation.Collections.IObservableVector`1<class:1252>` | acessor da propriedade `ActiveItems` |
 | 12 | `set_ActiveItems` | setter | set_ActiveItems(`Windows.Foundation.Collections.IObservableVector`1<class:1252>`) | acessor da propriedade `ActiveItems` |
-| 13 | `AddContext` | metodo | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`, `CommonUtils.SimpleEventHandler`, `r8`) | INFERIDO pelo nome: operação de adição |
-| 14 | `AddContext` | metodo | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`, `r8`) | INFERIDO pelo nome: operação de adição |
-| 15 | `AddContext` | metodo | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`) | INFERIDO pelo nome: operação de adição |
-| 16 | `RemoveContext` | metodo | RemoveContext(`PaintStudio.ViewModel.DialMenuContextData`) | INFERIDO pelo nome: operação de remoção |
-| 17 | `UpdateContextType` | metodo | UpdateContextType(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialMenuContextData`) | INFERIDO pelo nome: operação de atualização |
-| 18 | `ClearContexts` | metodo | ClearContexts() | INFERIDO pelo nome: operação de limpeza |
-| 19 | `RefreshContexts` | metodo | RefreshContexts() | INFERIDO pelo nome: operação de atualização |
+| 13 | `AddContext` | método | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`, `CommonUtils.SimpleEventHandler`, `r8`) | INFERIDO pelo nome: operação de adição |
+| 14 | `AddContext` | método | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`, `r8`) | INFERIDO pelo nome: operação de adição |
+| 15 | `AddContext` | método | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`) | INFERIDO pelo nome: operação de adição |
+| 16 | `RemoveContext` | método | RemoveContext(`PaintStudio.ViewModel.DialMenuContextData`) | INFERIDO pelo nome: operação de remoção |
+| 17 | `UpdateContextType` | método | UpdateContextType(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialMenuContextData`) | INFERIDO pelo nome: operação de atualização |
+| 18 | `ClearContexts` | método | ClearContexts() | INFERIDO pelo nome: operação de limpeza |
+| 19 | `RefreshContexts` | método | RefreshContexts() | INFERIDO pelo nome: operação de atualização |
 | 20 | `get_DialInputEnabled` | getter | get_DialInputEnabled() : `bool` | acessor da propriedade `DialInputEnabled` |
 | 21 | `set_DialInputEnabled` | setter | set_DialInputEnabled(`bool`) | acessor da propriedade `DialInputEnabled` |
 
@@ -1333,7 +1333,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.DialMenuContextManager` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.DialMenuContextManager` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.DialMenuContextManager`
 
@@ -1343,7 +1343,7 @@ Implementa `PaintStudio.ViewModel.IDialMenuContextManager`, `PaintStudio.ViewMod
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
 | 2 | `get_Bounds` | getter | get_Bounds() : `Windows.Foundation.Rect` | acessor da propriedade `Bounds` |
 | 3 | `set_Bounds` | setter | set_Bounds(`Windows.Foundation.Rect`) | acessor da propriedade `Bounds` |
 | 4 | `get_RotationResolution` | getter | get_RotationResolution() : `r8` | acessor da propriedade `RotationResolution` |
@@ -1358,13 +1358,13 @@ Implementa `PaintStudio.ViewModel.IDialMenuContextManager`, `PaintStudio.ViewMod
 | 13 | `get_Helper` | getter | get_Helper() : `PaintStudio.ViewModel.IDialMenuContextHelper` | acessor da propriedade `Helper` |
 | 14 | `get_DialInputEnabled` | getter | get_DialInputEnabled() : `bool` | acessor da propriedade `DialInputEnabled` |
 | 15 | `set_DialInputEnabled` | setter | set_DialInputEnabled(`bool`) | acessor da propriedade `DialInputEnabled` |
-| 16 | `AddContext` | metodo | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`, `CommonUtils.SimpleEventHandler`, `r8`) | INFERIDO pelo nome: operação de adição |
-| 17 | `AddContext` | metodo | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`, `r8`) | INFERIDO pelo nome: operação de adição |
-| 18 | `AddContext` | metodo | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`) | INFERIDO pelo nome: operação de adição |
-| 19 | `RemoveContext` | metodo | RemoveContext(`PaintStudio.ViewModel.DialMenuContextData`) | INFERIDO pelo nome: operação de remoção |
-| 20 | `UpdateContextType` | metodo | UpdateContextType(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialMenuContextData`) | INFERIDO pelo nome: operação de atualização |
-| 21 | `ClearContexts` | metodo | ClearContexts() | INFERIDO pelo nome: operação de limpeza |
-| 22 | `RefreshContexts` | metodo | RefreshContexts() | INFERIDO pelo nome: operação de atualização |
+| 16 | `AddContext` | método | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`, `CommonUtils.SimpleEventHandler`, `r8`) | INFERIDO pelo nome: operação de adição |
+| 17 | `AddContext` | método | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`, `r8`) | INFERIDO pelo nome: operação de adição |
+| 18 | `AddContext` | método | AddContext(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialRotationChanged`, `CommonUtils.SimpleEventHandlerBool`) | INFERIDO pelo nome: operação de adição |
+| 19 | `RemoveContext` | método | RemoveContext(`PaintStudio.ViewModel.DialMenuContextData`) | INFERIDO pelo nome: operação de remoção |
+| 20 | `UpdateContextType` | método | UpdateContextType(`PaintStudio.ViewModel.DialMenuContextData`, `PaintStudio.ViewModel.DialMenuContextData`) | INFERIDO pelo nome: operação de atualização |
+| 21 | `ClearContexts` | método | ClearContexts() | INFERIDO pelo nome: operação de limpeza |
+| 22 | `RefreshContexts` | método | RefreshContexts() | INFERIDO pelo nome: operação de atualização |
 | 23 | `get_DialRotation` | getter | get_DialRotation() : `r8` | acessor da propriedade `DialRotation` |
 
 ### Família `DrawingTool` (núcleo)
@@ -1385,12 +1385,12 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 5 | `get_SupportsOpacity` | getter | get_SupportsOpacity() : `bool` | acessor da propriedade `SupportsOpacity` |
 | 6 | `get_Opacity` | getter | get_Opacity() : `i4` | acessor da propriedade `Opacity` |
 | 7 | `set_Opacity` | setter | set_Opacity(`i4`) | acessor da propriedade `Opacity` |
-| 8 | `StartStroke` | metodo | StartStroke(`CommonUtils.PointerData`) | INFERIDO pelo nome: operação de arranque |
-| 9 | `DrawStroke` | metodo | DrawStroke(`CommonUtils.PointerData`) | INFERIDO pelo nome: operação de desenho |
-| 10 | `EndStroke` | metodo | EndStroke(`CommonUtils.PointerData`) | finalidade DESCONHECIDO |
-| 11 | `CancelDraw` | metodo | CancelDraw() | INFERIDO pelo nome: operação de cancelamento |
-| 12 | `RefreshColor` | metodo | RefreshColor() | INFERIDO pelo nome: operação de atualização |
-| 13 | `GetCoreEngineToolType` | metodo | GetCoreEngineToolType() : `CoreEngine.ToolType` | finalidade DESCONHECIDO |
+| 8 | `StartStroke` | método | StartStroke(`CommonUtils.PointerData`) | INFERIDO pelo nome: operação de arranque |
+| 9 | `DrawStroke` | método | DrawStroke(`CommonUtils.PointerData`) | INFERIDO pelo nome: operação de desenho |
+| 10 | `EndStroke` | método | EndStroke(`CommonUtils.PointerData`) | finalidade DESCONHECIDO |
+| 11 | `CancelDraw` | método | CancelDraw() | INFERIDO pelo nome: operação de cancelamento |
+| 12 | `RefreshColor` | método | RefreshColor() | INFERIDO pelo nome: operação de atualização |
+| 13 | `GetCoreEngineToolType` | método | GetCoreEngineToolType() : `CoreEngine.ToolType` | finalidade DESCONHECIDO |
 | 14 | `add_SizeValueChanged` | adder | add_SizeValueChanged(`Windows.Foundation.EventHandler`1<class:744>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `SizeValueChanged`; quem o dispara é DESCONHECIDO |
 | 15 | `remove_SizeValueChanged` | remover | remove_SizeValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SizeValueChanged`; quem o dispara é DESCONHECIDO |
 | 16 | `add_OpacityValueChanged` | adder | add_OpacityValueChanged(`Windows.Foundation.EventHandler`1<class:744>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OpacityValueChanged`; quem o dispara é DESCONHECIDO |
@@ -1403,7 +1403,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `UpdateCursorType` | metodo | UpdateCursorType(`i4`) | INFERIDO pelo nome: operação de atualização |
+| 1 | `UpdateCursorType` | método | UpdateCursorType(`i4`) | INFERIDO pelo nome: operação de atualização |
 
 #### `PaintStudio.ViewModel.__IDrawingToolProtectedFactory`
 
@@ -1420,12 +1420,12 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IDrawingTool`,
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `StartStroke` | metodo | StartStroke(`CommonUtils.PointerData`) | INFERIDO pelo nome: operação de arranque |
-| 2 | `DrawStroke` | metodo | DrawStroke(`CommonUtils.PointerData`) | INFERIDO pelo nome: operação de desenho |
-| 3 | `EndStroke` | metodo | EndStroke(`CommonUtils.PointerData`) | finalidade DESCONHECIDO |
-| 4 | `CancelDraw` | metodo | CancelDraw() | INFERIDO pelo nome: operação de cancelamento |
-| 5 | `RefreshColor` | metodo | RefreshColor() | INFERIDO pelo nome: operação de atualização |
-| 6 | `GetCoreEngineToolType` | metodo | GetCoreEngineToolType() : `CoreEngine.ToolType` | finalidade DESCONHECIDO |
+| 1 | `StartStroke` | método | StartStroke(`CommonUtils.PointerData`) | INFERIDO pelo nome: operação de arranque |
+| 2 | `DrawStroke` | método | DrawStroke(`CommonUtils.PointerData`) | INFERIDO pelo nome: operação de desenho |
+| 3 | `EndStroke` | método | EndStroke(`CommonUtils.PointerData`) | finalidade DESCONHECIDO |
+| 4 | `CancelDraw` | método | CancelDraw() | INFERIDO pelo nome: operação de cancelamento |
+| 5 | `RefreshColor` | método | RefreshColor() | INFERIDO pelo nome: operação de atualização |
+| 6 | `GetCoreEngineToolType` | método | GetCoreEngineToolType() : `CoreEngine.ToolType` | finalidade DESCONHECIDO |
 | 7 | `get_Size` | getter | get_Size() : `i4` | acessor da propriedade `Size` |
 | 8 | `set_Size` | setter | set_Size(`i4`) | acessor da propriedade `Size` |
 | 9 | `get_MaxSize` | getter | get_MaxSize() : `i4` | acessor da propriedade `MaxSize` |
@@ -1437,12 +1437,12 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IDrawingTool`,
 | 15 | `remove_SizeValueChanged` | remover | remove_SizeValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SizeValueChanged`; quem o dispara é DESCONHECIDO |
 | 16 | `add_OpacityValueChanged` | adder | add_OpacityValueChanged(`Windows.Foundation.EventHandler`1<class:744>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OpacityValueChanged`; quem o dispara é DESCONHECIDO |
 | 17 | `remove_OpacityValueChanged` | remover | remove_OpacityValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OpacityValueChanged`; quem o dispara é DESCONHECIDO |
-| 18 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 19 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 20 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 18 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 19 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 20 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
 | 21 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
-| 22 | `UpdateCursorType` | metodo | UpdateCursorType(`i4`) | INFERIDO pelo nome: operação de atualização |
-| 23 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 22 | `UpdateCursorType` | método | UpdateCursorType(`i4`) | INFERIDO pelo nome: operação de atualização |
+| 23 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `FileOperationsHelper` (núcleo)
 
@@ -1466,24 +1466,24 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 9 | `remove_OnFileExportUnsuccessful` | remover | remove_OnFileExportUnsuccessful(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnFileExportUnsuccessful`; quem o dispara é DESCONHECIDO |
 | 10 | `add_ShowSaveAsPaneRequested` | adder | add_ShowSaveAsPaneRequested(`Windows.Foundation.EventHandler`1<bool>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `ShowSaveAsPaneRequested`; quem o dispara é DESCONHECIDO |
 | 11 | `remove_ShowSaveAsPaneRequested` | remover | remove_ShowSaveAsPaneRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ShowSaveAsPaneRequested`; quem o dispara é DESCONHECIDO |
-| 12 | `Open` | metodo | Open(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`, `bool`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 13 | `Open` | metodo | Open(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 14 | `Import` | metodo | Import() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 15 | `LoadSession` | metodo | LoadSession(`PaintStudio.ViewModel.IPaintSessionViewModel`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 16 | `New` | metodo | New() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 17 | `SaveAsSession` | metodo | SaveAsSession() | INFERIDO pelo nome: operação de gravação |
-| 18 | `SaveAs` | metodo | SaveAs() | INFERIDO pelo nome: operação de gravação |
-| 19 | `SaveAs` | metodo | SaveAs(`string`) | INFERIDO pelo nome: operação de gravação |
-| 20 | `Save` | metodo | Save() | INFERIDO pelo nome: operação de gravação |
-| 21 | `Export` | metodo | Export(`CoreEngine.FileType`) | INFERIDO pelo nome: operação de exportação |
-| 22 | `Share` | metodo | Share() | INFERIDO pelo nome: operação de partilha |
-| 23 | `Print` | metodo | Print() | INFERIDO pelo nome: operação de impressão |
-| 24 | `Print3D` | metodo | Print3D() | INFERIDO pelo nome: operação de impressão em 3D |
-| 25 | `StartOutputCentreExport2D` | metodo | StartOutputCentreExport2D() | INFERIDO pelo nome: operação de arranque |
-| 26 | `CancelOutputCentreExport2D` | metodo | CancelOutputCentreExport2D() | INFERIDO pelo nome: operação de cancelamento |
-| 27 | `CompleteOutputCentreExport2D` | metodo | CompleteOutputCentreExport2D(`Windows.UI.Xaml.Media.Imaging.WriteableBitmap`, `string`, `bool`) | INFERIDO pelo nome: operação de conclusão |
-| 28 | `CompleteOutputCentreExportVideo` | metodo | CompleteOutputCentreExportVideo(`string`, `PaintStudio.ViewModel.WriteFileCallback`) | INFERIDO pelo nome: operação de conclusão |
-| 29 | `ShowLostChangesOnExitPrompt` | metodo | ShowLostChangesOnExitPrompt() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 12 | `Open` | método | Open(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`, `bool`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 13 | `Open` | método | Open(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 14 | `Import` | método | Import() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 15 | `LoadSession` | método | LoadSession(`PaintStudio.ViewModel.IPaintSessionViewModel`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 16 | `New` | método | New() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 17 | `SaveAsSession` | método | SaveAsSession() | INFERIDO pelo nome: operação de gravação |
+| 18 | `SaveAs` | método | SaveAs() | INFERIDO pelo nome: operação de gravação |
+| 19 | `SaveAs` | método | SaveAs(`string`) | INFERIDO pelo nome: operação de gravação |
+| 20 | `Save` | método | Save() | INFERIDO pelo nome: operação de gravação |
+| 21 | `Export` | método | Export(`CoreEngine.FileType`) | INFERIDO pelo nome: operação de exportação |
+| 22 | `Share` | método | Share() | INFERIDO pelo nome: operação de partilha |
+| 23 | `Print` | método | Print() | INFERIDO pelo nome: operação de impressão |
+| 24 | `Print3D` | método | Print3D() | INFERIDO pelo nome: operação de impressão em 3D |
+| 25 | `StartOutputCentreExport2D` | método | StartOutputCentreExport2D() | INFERIDO pelo nome: operação de arranque |
+| 26 | `CancelOutputCentreExport2D` | método | CancelOutputCentreExport2D() | INFERIDO pelo nome: operação de cancelamento |
+| 27 | `CompleteOutputCentreExport2D` | método | CompleteOutputCentreExport2D(`Windows.UI.Xaml.Media.Imaging.WriteableBitmap`, `string`, `bool`) | INFERIDO pelo nome: operação de conclusão |
+| 28 | `CompleteOutputCentreExportVideo` | método | CompleteOutputCentreExportVideo(`string`, `PaintStudio.ViewModel.WriteFileCallback`) | INFERIDO pelo nome: operação de conclusão |
+| 29 | `ShowLostChangesOnExitPrompt` | método | ShowLostChangesOnExitPrompt() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
 
 #### `PaintStudio.ViewModel.__IFileOperationsHelperProtectedVirtuals`
 
@@ -1499,7 +1499,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IFileManager`, `CoreEngine.ISessionManager`, `CoreEngine.IClipboardService`, `CoreEngine.IAppStateTracker`, `CoreEngine.IExport3dObjectTool`, `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.ILoadingViewModel`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneInfoService`, `CoreEngine.IEdpService`, `Configuration.IManager`, `PaintStudio.ViewModel.INativePublishViewModel`, `Configuration.IManager`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.FileOperationsHelper` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IFileManager`, `CoreEngine.ISessionManager`, `CoreEngine.IClipboardService`, `CoreEngine.IAppStateTracker`, `CoreEngine.IExport3dObjectTool`, `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.ILoadingViewModel`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneInfoService`, `CoreEngine.IEdpService`, `Configuration.IManager`, `PaintStudio.ViewModel.INativePublishViewModel`, `Configuration.IManager`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.FileOperationsHelper` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.FileOperationsHelper`
 
@@ -1509,7 +1509,7 @@ Implementa `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IFileManager`, `CoreEngine.ISessionManager`, `CoreEngine.IClipboardService`, `CoreEngine.IAppStateTracker`, `CoreEngine.IExport3dObjectTool`, `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.ILoadingViewModel`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneInfoService`, `CoreEngine.IEdpService`, `Configuration.IManager`, `PaintStudio.ViewModel.INativePublishViewModel`, `Configuration.IManager`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IFileManager`, `CoreEngine.ISessionManager`, `CoreEngine.IClipboardService`, `CoreEngine.IAppStateTracker`, `CoreEngine.IExport3dObjectTool`, `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.ILoadingViewModel`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneInfoService`, `CoreEngine.IEdpService`, `Configuration.IManager`, `PaintStudio.ViewModel.INativePublishViewModel`, `Configuration.IManager`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `get_SceneContains3DContent` | getter | get_SceneContains3DContent() : `bool` | acessor da propriedade `SceneContains3DContent` |
 | 3 | `add_OnFileSaved` | adder | add_OnFileSaved(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnFileSaved`; quem o dispara é DESCONHECIDO |
 | 4 | `remove_OnFileSaved` | remover | remove_OnFileSaved(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnFileSaved`; quem o dispara é DESCONHECIDO |
@@ -1519,24 +1519,24 @@ Implementa `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel
 | 8 | `remove_OnFileShared` | remover | remove_OnFileShared(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnFileShared`; quem o dispara é DESCONHECIDO |
 | 9 | `add_OnFileExportUnsuccessful` | adder | add_OnFileExportUnsuccessful(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnFileExportUnsuccessful`; quem o dispara é DESCONHECIDO |
 | 10 | `remove_OnFileExportUnsuccessful` | remover | remove_OnFileExportUnsuccessful(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnFileExportUnsuccessful`; quem o dispara é DESCONHECIDO |
-| 11 | `Open` | metodo | Open(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`, `bool`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 12 | `Open` | metodo | Open(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 13 | `New` | metodo | New() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 14 | `SaveAsSession` | metodo | SaveAsSession() | INFERIDO pelo nome: operação de gravação |
-| 15 | `SaveAs` | metodo | SaveAs() | INFERIDO pelo nome: operação de gravação |
-| 16 | `SaveAs` | metodo | SaveAs(`string`) | INFERIDO pelo nome: operação de gravação |
-| 17 | `Save` | metodo | Save() | INFERIDO pelo nome: operação de gravação |
-| 18 | `Import` | metodo | Import() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 19 | `Export` | metodo | Export(`CoreEngine.FileType`) | INFERIDO pelo nome: operação de exportação |
-| 20 | `Share` | metodo | Share() | INFERIDO pelo nome: operação de partilha |
-| 21 | `Print` | metodo | Print() | INFERIDO pelo nome: operação de impressão |
-| 22 | `Print3D` | metodo | Print3D() | INFERIDO pelo nome: operação de impressão em 3D |
-| 23 | `LoadSession` | metodo | LoadSession(`PaintStudio.ViewModel.IPaintSessionViewModel`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 24 | `StartOutputCentreExport2D` | metodo | StartOutputCentreExport2D() | INFERIDO pelo nome: operação de arranque |
-| 25 | `CancelOutputCentreExport2D` | metodo | CancelOutputCentreExport2D() | INFERIDO pelo nome: operação de cancelamento |
-| 26 | `CompleteOutputCentreExport2D` | metodo | CompleteOutputCentreExport2D(`Windows.UI.Xaml.Media.Imaging.WriteableBitmap`, `string`, `bool`) | INFERIDO pelo nome: operação de conclusão |
-| 27 | `CompleteOutputCentreExportVideo` | metodo | CompleteOutputCentreExportVideo(`string`, `PaintStudio.ViewModel.WriteFileCallback`) | INFERIDO pelo nome: operação de conclusão |
-| 28 | `ShowLostChangesOnExitPrompt` | metodo | ShowLostChangesOnExitPrompt() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 11 | `Open` | método | Open(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`, `bool`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 12 | `Open` | método | Open(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 13 | `New` | método | New() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 14 | `SaveAsSession` | método | SaveAsSession() | INFERIDO pelo nome: operação de gravação |
+| 15 | `SaveAs` | método | SaveAs() | INFERIDO pelo nome: operação de gravação |
+| 16 | `SaveAs` | método | SaveAs(`string`) | INFERIDO pelo nome: operação de gravação |
+| 17 | `Save` | método | Save() | INFERIDO pelo nome: operação de gravação |
+| 18 | `Import` | método | Import() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 19 | `Export` | método | Export(`CoreEngine.FileType`) | INFERIDO pelo nome: operação de exportação |
+| 20 | `Share` | método | Share() | INFERIDO pelo nome: operação de partilha |
+| 21 | `Print` | método | Print() | INFERIDO pelo nome: operação de impressão |
+| 22 | `Print3D` | método | Print3D() | INFERIDO pelo nome: operação de impressão em 3D |
+| 23 | `LoadSession` | método | LoadSession(`PaintStudio.ViewModel.IPaintSessionViewModel`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 24 | `StartOutputCentreExport2D` | método | StartOutputCentreExport2D() | INFERIDO pelo nome: operação de arranque |
+| 25 | `CancelOutputCentreExport2D` | método | CancelOutputCentreExport2D() | INFERIDO pelo nome: operação de cancelamento |
+| 26 | `CompleteOutputCentreExport2D` | método | CompleteOutputCentreExport2D(`Windows.UI.Xaml.Media.Imaging.WriteableBitmap`, `string`, `bool`) | INFERIDO pelo nome: operação de conclusão |
+| 27 | `CompleteOutputCentreExportVideo` | método | CompleteOutputCentreExportVideo(`string`, `PaintStudio.ViewModel.WriteFileCallback`) | INFERIDO pelo nome: operação de conclusão |
+| 28 | `ShowLostChangesOnExitPrompt` | método | ShowLostChangesOnExitPrompt() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
 | 29 | `add_ShowSaveAsPaneRequested` | adder | add_ShowSaveAsPaneRequested(`Windows.Foundation.EventHandler`1<bool>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `ShowSaveAsPaneRequested`; quem o dispara é DESCONHECIDO |
 | 30 | `remove_ShowSaveAsPaneRequested` | remover | remove_ShowSaveAsPaneRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ShowSaveAsPaneRequested`; quem o dispara é DESCONHECIDO |
 
@@ -1577,7 +1577,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<string>`, `CoreEngine.IAppStateTracker`, `Windows.Storage.Pickers.PickerLocationId`, `string`, `bool`) : `PaintStudio.ViewModel.FilePickerBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<string>`, `CoreEngine.IAppStateTracker`, `Windows.Storage.Pickers.PickerLocationId`, `string`, `bool`) : `PaintStudio.ViewModel.FilePickerBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.FilePickerBlock`
 
@@ -1587,7 +1587,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<string>`, `CoreEngine.IAppStateTracker`, `Windows.Storage.Pickers.PickerLocationId`, `string`, `bool`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<string>`, `CoreEngine.IAppStateTracker`, `Windows.Storage.Pickers.PickerLocationId`, `string`, `bool`) | construtor |
 | 2 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 3 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 4 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
@@ -1602,7 +1602,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 | 13 | `remove_FilePicked` | remover | remove_FilePicked(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `FilePicked`; quem o dispara é DESCONHECIDO |
 | 14 | `add_FilePickCancelled` | adder | add_FilePickCancelled(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `FilePickCancelled`; quem o dispara é DESCONHECIDO |
 | 15 | `remove_FilePickCancelled` | remover | remove_FilePickCancelled(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `FilePickCancelled`; quem o dispara é DESCONHECIDO |
-| 16 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 16 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `FileWithThumbnail` (núcleo)
 
@@ -1655,7 +1655,7 @@ Implementa `PaintStudio.ViewModel.IPointClickTool`.
 | 6 | `set_AngleLimit` | setter | set_AngleLimit(`i4`) | acessor da propriedade `AngleLimit` |
 | 7 | `get_Opacity` | getter | get_Opacity() : `i4` | acessor da propriedade `Opacity` |
 | 8 | `set_Opacity` | setter | set_Opacity(`i4`) | acessor da propriedade `Opacity` |
-| 9 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 9 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
 
 #### `PaintStudio.ViewModel.__IFillClickToolPublicNonVirtuals`
 
@@ -1671,7 +1671,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IFillBucketTool`, `PaintStudio.ViewModel.IFreeRotateViewModel`, `PaintStudio.ViewModel.ISelectableColorPalette`, `Configuration.IManager`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CommonUtils.ApplicationSettingsContainer`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.IDialMenuContextManager`) : `PaintStudio.ViewModel.FillClickTool` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IFillBucketTool`, `PaintStudio.ViewModel.IFreeRotateViewModel`, `PaintStudio.ViewModel.ISelectableColorPalette`, `Configuration.IManager`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CommonUtils.ApplicationSettingsContainer`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.IDialMenuContextManager`) : `PaintStudio.ViewModel.FillClickTool` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.FillClickTool`
 
@@ -1681,9 +1681,9 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IFreeRotatable
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IFillBucketTool`, `PaintStudio.ViewModel.IFreeRotateViewModel`, `PaintStudio.ViewModel.ISelectableColorPalette`, `Configuration.IManager`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CommonUtils.ApplicationSettingsContainer`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.IDialMenuContextManager`) | construtor |
-| 2 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
-| 3 | `Interact` | metodo | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IFillBucketTool`, `PaintStudio.ViewModel.IFreeRotateViewModel`, `PaintStudio.ViewModel.ISelectableColorPalette`, `Configuration.IManager`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CommonUtils.ApplicationSettingsContainer`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.IDialMenuContextManager`) | construtor |
+| 2 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 3 | `Interact` | método | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
 | 4 | `get_Tolerance` | getter | get_Tolerance() : `i4` | acessor da propriedade `Tolerance` |
 | 5 | `set_Tolerance` | setter | set_Tolerance(`i4`) | acessor da propriedade `Tolerance` |
 | 6 | `get_EdgeTolerance` | getter | get_EdgeTolerance() : `i4` | acessor da propriedade `EdgeTolerance` |
@@ -1693,10 +1693,10 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IFreeRotatable
 | 10 | `get_Opacity` | getter | get_Opacity() : `i4` | acessor da propriedade `Opacity` |
 | 11 | `set_Opacity` | setter | set_Opacity(`i4`) | acessor da propriedade `Opacity` |
 | 12 | `get_FreeRotateComponent` | getter | get_FreeRotateComponent() : `PaintStudio.ViewModel.IFreeRotateViewModel` | acessor da propriedade `FreeRotateComponent` |
-| 13 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 14 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 13 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 14 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
 | 15 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
-| 16 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 16 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `FilterViewModel` (núcleo)
 
@@ -1741,7 +1741,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneEnvService`, `Configuration.IManager`, `Configuration.IManager`, `PaintStudio.ViewModel.ILightingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.FilterViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneEnvService`, `Configuration.IManager`, `Configuration.IManager`, `PaintStudio.ViewModel.ILightingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.FilterViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.FilterViewModel`
 
@@ -1751,7 +1751,7 @@ Implementa `PaintStudio.ViewModel.IFilterViewModel`, `PaintStudio.ViewModel.__IF
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneEnvService`, `Configuration.IManager`, `Configuration.IManager`, `PaintStudio.ViewModel.ILightingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneEnvService`, `Configuration.IManager`, `Configuration.IManager`, `PaintStudio.ViewModel.ILightingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `get_AllFilters` | getter | get_AllFilters() : `Windows.Foundation.Collections.IObservableVector`1<class:920>` | acessor da propriedade `AllFilters` |
 | 3 | `get_SelectedIndex` | getter | get_SelectedIndex() : `i4` | acessor da propriedade `SelectedIndex` |
 | 4 | `set_SelectedIndex` | setter | set_SelectedIndex(`i4`) | acessor da propriedade `SelectedIndex` |
@@ -1780,7 +1780,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IHelpService`) : `PaintStudio.ViewModel.FrameCameraTool` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IHelpService`) : `PaintStudio.ViewModel.FrameCameraTool` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.FrameCameraTool`
 
@@ -1790,10 +1790,10 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IFrameCamera
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IHelpService`) | construtor |
-| 2 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 3 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 4 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IHelpService`) | construtor |
+| 2 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 3 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 4 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `FreeHandShapeTool` (núcleo)
 
@@ -1816,8 +1816,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 8 | `get_PointerPressedCommand` | getter | get_PointerPressedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PointerPressedCommand` |
 | 9 | `get_PointerMovedCommand` | getter | get_PointerMovedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PointerMovedCommand` |
 | 10 | `get_PointerReleasedCommand` | getter | get_PointerReleasedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PointerReleasedCommand` |
-| 11 | `OnExtrusionStarted` | metodo | OnExtrusionStarted() | finalidade DESCONHECIDO |
-| 12 | `OnExtrusionCompleted` | metodo | OnExtrusionCompleted() | finalidade DESCONHECIDO |
+| 11 | `OnExtrusionStarted` | método | OnExtrusionStarted() | finalidade DESCONHECIDO |
+| 12 | `OnExtrusionCompleted` | método | OnExtrusionCompleted() | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.FreeHandShapeTool`
 
@@ -1833,19 +1833,19 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IFreeHandSha
 | 4 | `get_ClockFill` | getter | get_ClockFill() : `r4` | acessor da propriedade `ClockFill` |
 | 5 | `set_ClockFill` | setter | set_ClockFill(`r4`) | acessor da propriedade `ClockFill` |
 | 6 | `get_VisualScalar` | getter | get_VisualScalar() : `r8` | acessor da propriedade `VisualScalar` |
-| 7 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 8 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 9 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 10 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 7 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 8 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 9 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 10 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
 | 11 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
 | 12 | `get_Cancel` | getter | get_Cancel() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Cancel` |
 | 13 | `get_PointerPressedCommand` | getter | get_PointerPressedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PointerPressedCommand` |
 | 14 | `get_PointerMovedCommand` | getter | get_PointerMovedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PointerMovedCommand` |
 | 15 | `get_PointerReleasedCommand` | getter | get_PointerReleasedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PointerReleasedCommand` |
-| 16 | `OnExtrusionStarted` | metodo | OnExtrusionStarted() | finalidade DESCONHECIDO |
-| 17 | `OnExtrusionCompleted` | metodo | OnExtrusionCompleted() | finalidade DESCONHECIDO |
-| 18 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
-| 19 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 16 | `OnExtrusionStarted` | método | OnExtrusionStarted() | finalidade DESCONHECIDO |
+| 17 | `OnExtrusionCompleted` | método | OnExtrusionCompleted() | finalidade DESCONHECIDO |
+| 18 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
+| 19 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `FreeRotateViewModel` (núcleo)
 
@@ -1865,10 +1865,10 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 5 | `get_ResetRotationCommand` | getter | get_ResetRotationCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ResetRotationCommand` |
 | 6 | `get_IsRotating` | getter | get_IsRotating() : `bool` | acessor da propriedade `IsRotating` |
 | 7 | `get_IsFreeRotateEnabled` | getter | get_IsFreeRotateEnabled() : `bool` | acessor da propriedade `IsFreeRotateEnabled` |
-| 8 | `ResetRotation` | metodo | ResetRotation() | INFERIDO pelo nome: operação de reposição |
-| 9 | `ClearObjectRotationSnapshots` | metodo | ClearObjectRotationSnapshots() | INFERIDO pelo nome: operação de limpeza |
-| 10 | `CompleteFreeRotation` | metodo | CompleteFreeRotation() | INFERIDO pelo nome: operação de conclusão |
-| 11 | `CancelFreeRotation` | metodo | CancelFreeRotation() | INFERIDO pelo nome: operação de cancelamento |
+| 8 | `ResetRotation` | método | ResetRotation() | INFERIDO pelo nome: operação de reposição |
+| 9 | `ClearObjectRotationSnapshots` | método | ClearObjectRotationSnapshots() | INFERIDO pelo nome: operação de limpeza |
+| 10 | `CompleteFreeRotation` | método | CompleteFreeRotation() | INFERIDO pelo nome: operação de conclusão |
+| 11 | `CancelFreeRotation` | método | CancelFreeRotation() | INFERIDO pelo nome: operação de cancelamento |
 
 #### `PaintStudio.ViewModel.__IFreeRotateViewModelPublicNonVirtuals`
 
@@ -1892,11 +1892,11 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IFreeRotateVie
 | 5 | `get_ResetRotationCommand` | getter | get_ResetRotationCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ResetRotationCommand` |
 | 6 | `get_IsRotating` | getter | get_IsRotating() : `bool` | acessor da propriedade `IsRotating` |
 | 7 | `get_IsFreeRotateEnabled` | getter | get_IsFreeRotateEnabled() : `bool` | acessor da propriedade `IsFreeRotateEnabled` |
-| 8 | `ResetRotation` | metodo | ResetRotation() | INFERIDO pelo nome: operação de reposição |
-| 9 | `ClearObjectRotationSnapshots` | metodo | ClearObjectRotationSnapshots() | INFERIDO pelo nome: operação de limpeza |
-| 10 | `CompleteFreeRotation` | metodo | CompleteFreeRotation() | INFERIDO pelo nome: operação de conclusão |
-| 11 | `CancelFreeRotation` | metodo | CancelFreeRotation() | INFERIDO pelo nome: operação de cancelamento |
-| 12 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 8 | `ResetRotation` | método | ResetRotation() | INFERIDO pelo nome: operação de reposição |
+| 9 | `ClearObjectRotationSnapshots` | método | ClearObjectRotationSnapshots() | INFERIDO pelo nome: operação de limpeza |
+| 10 | `CompleteFreeRotation` | método | CompleteFreeRotation() | INFERIDO pelo nome: operação de conclusão |
+| 11 | `CancelFreeRotation` | método | CancelFreeRotation() | INFERIDO pelo nome: operação de cancelamento |
+| 12 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `FreehandPathViewModel` (núcleo)
 
@@ -1923,7 +1923,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IFreehandPathCreator`, `CoreEngine.IAppStateTracker`) : `PaintStudio.ViewModel.FreehandPathViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IFreehandPathCreator`, `CoreEngine.IAppStateTracker`) : `PaintStudio.ViewModel.FreehandPathViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.FreehandPathViewModel`
 
@@ -1933,14 +1933,14 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IFreehandPat
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IFreehandPathCreator`, `CoreEngine.IAppStateTracker`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IFreehandPathCreator`, `CoreEngine.IAppStateTracker`) | construtor |
 | 2 | `get_ProjectionMatrix` | getter | get_ProjectionMatrix() : `Windows.UI.Xaml.Media.Media3D.Matrix3D` | acessor da propriedade `ProjectionMatrix` |
 | 3 | `get_VisualScalar` | getter | get_VisualScalar() : `r4` | acessor da propriedade `VisualScalar` |
 | 4 | `get_PathStarted` | getter | get_PathStarted() : `bool` | acessor da propriedade `PathStarted` |
 | 5 | `get_PointerPressedCommand` | getter | get_PointerPressedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PointerPressedCommand` |
 | 6 | `get_PointerMovedCommand` | getter | get_PointerMovedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PointerMovedCommand` |
 | 7 | `get_PointerReleasedCommand` | getter | get_PointerReleasedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PointerReleasedCommand` |
-| 8 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 8 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `HelpAndFeedbackViewModel` (núcleo)
 
@@ -1969,7 +1969,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.IAppViewModel`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.HelpAndFeedbackViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.IAppViewModel`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.HelpAndFeedbackViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.HelpAndFeedbackViewModel`
 
@@ -1979,9 +1979,9 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IHelpAndFeedba
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.IAppViewModel`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.IAppViewModel`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
 | 2 | `get_HelpAndFeedbackItems` | getter | get_HelpAndFeedbackItems() : `Windows.Foundation.Collections.IVector`1<class:1544>` | acessor da propriedade `HelpAndFeedbackItems` |
-| 3 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 3 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `HelpViewModel` (núcleo)
 
@@ -2013,7 +2013,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IHelpService`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.HelpViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IHelpService`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.HelpViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.HelpViewModel`
 
@@ -2023,7 +2023,7 @@ Implementa `PaintStudio.ViewModel.IHelpViewModel`, `PaintStudio.ViewModel.__IHel
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IHelpService`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IHelpService`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `get_CurrentVideoUri` | getter | get_CurrentVideoUri() : `Windows.Foundation.Uri` | acessor da propriedade `CurrentVideoUri` |
 | 3 | `get_VideoStartedPlayingCommand` | getter | get_VideoStartedPlayingCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `VideoStartedPlayingCommand` |
 | 4 | `get_HasSeenBefore` | getter | get_HasSeenBefore() : `bool` | acessor da propriedade `HasSeenBefore` |
@@ -2040,9 +2040,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `ImportModel` | metodo | ImportModel(`Windows.Storage.StorageFile`, `bool`) : `Windows.Foundation.IAsyncActionWithProgress`1<i4>` | assíncrono, devolve `Windows.Foundation.IAsyncActionWithProgress`1<i4>` |
-| 2 | `Download3dObjectFromManifestUri` | metodo | Download3dObjectFromManifestUri(`Windows.Foundation.Uri`, `string`, `string`, `string`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 3 | `Download3dObjectFromCreationUri` | metodo | Download3dObjectFromCreationUri(`Windows.Foundation.Uri`, `string`, `string`, `string`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 1 | `ImportModel` | método | ImportModel(`Windows.Storage.StorageFile`, `bool`) : `Windows.Foundation.IAsyncActionWithProgress`1<i4>` | assíncrono, devolve `Windows.Foundation.IAsyncActionWithProgress`1<i4>` |
+| 2 | `Download3dObjectFromManifestUri` | método | Download3dObjectFromManifestUri(`Windows.Foundation.Uri`, `string`, `string`, `string`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 3 | `Download3dObjectFromCreationUri` | método | Download3dObjectFromCreationUri(`Windows.Foundation.Uri`, `string`, `string`, `string`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
 
 #### `PaintStudio.ViewModel.__IImport3dObjectViewModelPublicNonVirtuals`
 
@@ -2058,7 +2058,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IImport3dObjectTool`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `CoreEngine.IHelpService`) : `PaintStudio.ViewModel.Import3dObjectViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IImport3dObjectTool`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `CoreEngine.IHelpService`) : `PaintStudio.ViewModel.Import3dObjectViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Import3dObjectViewModel`
 
@@ -2068,13 +2068,13 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IImport3dObjec
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IImport3dObjectTool`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `CoreEngine.IHelpService`) | construtor |
-| 2 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 3 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 4 | `ImportModel` | metodo | ImportModel(`Windows.Storage.StorageFile`, `bool`) : `Windows.Foundation.IAsyncActionWithProgress`1<i4>` | assíncrono, devolve `Windows.Foundation.IAsyncActionWithProgress`1<i4>` |
-| 5 | `Download3dObjectFromManifestUri` | metodo | Download3dObjectFromManifestUri(`Windows.Foundation.Uri`, `string`, `string`, `string`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 6 | `Download3dObjectFromCreationUri` | metodo | Download3dObjectFromCreationUri(`Windows.Foundation.Uri`, `string`, `string`, `string`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 7 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.IImport3dObjectTool`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `CoreEngine.IHelpService`) | construtor |
+| 2 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 3 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 4 | `ImportModel` | método | ImportModel(`Windows.Storage.StorageFile`, `bool`) : `Windows.Foundation.IAsyncActionWithProgress`1<i4>` | assíncrono, devolve `Windows.Foundation.IAsyncActionWithProgress`1<i4>` |
+| 5 | `Download3dObjectFromManifestUri` | método | Download3dObjectFromManifestUri(`Windows.Foundation.Uri`, `string`, `string`, `string`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 6 | `Download3dObjectFromCreationUri` | método | Download3dObjectFromCreationUri(`Windows.Foundation.Uri`, `string`, `string`, `string`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 7 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `LightingViewModel` (núcleo)
 
@@ -2092,7 +2092,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`.
 | 2 | `set_CircleColor` | setter | set_CircleColor(`string`) | acessor da propriedade `CircleColor` |
 | 3 | `get_LightingRotation` | getter | get_LightingRotation() : `r8` | acessor da propriedade `LightingRotation` |
 | 4 | `set_LightingRotation` | setter | set_LightingRotation(`r8`) | acessor da propriedade `LightingRotation` |
-| 5 | `UpdateRotation` | metodo | UpdateRotation() | INFERIDO pelo nome: operação de atualização |
+| 5 | `UpdateRotation` | método | UpdateRotation() | INFERIDO pelo nome: operação de atualização |
 
 #### `PaintStudio.ViewModel.__ILightingViewModelPublicNonVirtuals`
 
@@ -2108,7 +2108,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.ISceneEnvService`) : `PaintStudio.ViewModel.LightingViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.ISceneEnvService`) : `PaintStudio.ViewModel.LightingViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.LightingViewModel`
 
@@ -2118,7 +2118,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.ILightingVie
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.ISceneEnvService`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.ISceneEnvService`) | construtor |
 | 2 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 3 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 4 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
@@ -2126,7 +2126,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.ILightingVie
 | 6 | `set_CircleColor` | setter | set_CircleColor(`string`) | acessor da propriedade `CircleColor` |
 | 7 | `get_LightingRotation` | getter | get_LightingRotation() : `r8` | acessor da propriedade `LightingRotation` |
 | 8 | `set_LightingRotation` | setter | set_LightingRotation(`r8`) | acessor da propriedade `LightingRotation` |
-| 9 | `UpdateRotation` | metodo | UpdateRotation() | INFERIDO pelo nome: operação de atualização |
+| 9 | `UpdateRotation` | método | UpdateRotation() | INFERIDO pelo nome: operação de atualização |
 
 ### Família `LineManipulateTool` (núcleo)
 
@@ -2150,7 +2150,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 9 | `set_LockTo45Degrees` | setter | set_LockTo45Degrees(`bool`) | acessor da propriedade `LockTo45Degrees` |
 | 10 | `get_MaxLinePoints` | getter | get_MaxLinePoints() : `i4` | acessor da propriedade `MaxLinePoints` |
 | 11 | `get_PointManipulatorTypeName` | getter | get_PointManipulatorTypeName() : `string` | acessor da propriedade `PointManipulatorTypeName` |
-| 12 | `GetPointManipulatorName` | metodo | GetPointManipulatorName(`i4`) : `string` | finalidade DESCONHECIDO |
+| 12 | `GetPointManipulatorName` | método | GetPointManipulatorName(`i4`) : `string` | finalidade DESCONHECIDO |
 
 ### Família `LineStickerToolViewModel` (núcleo)
 
@@ -2185,19 +2185,19 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ILineManipulat
 | 9 | `set_IsLineComplete` | setter | set_IsLineComplete(`bool`) | acessor da propriedade `IsLineComplete` |
 | 10 | `get_MaxLinePoints` | getter | get_MaxLinePoints() : `i4` | acessor da propriedade `MaxLinePoints` |
 | 11 | `get_PointManipulatorTypeName` | getter | get_PointManipulatorTypeName() : `string` | acessor da propriedade `PointManipulatorTypeName` |
-| 12 | `GetPointManipulatorName` | metodo | GetPointManipulatorName(`i4`) : `string` | finalidade DESCONHECIDO |
-| 13 | `Interact` | metodo | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
+| 12 | `GetPointManipulatorName` | método | GetPointManipulatorName(`i4`) : `string` | finalidade DESCONHECIDO |
+| 13 | `Interact` | método | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
 | 14 | `get_IsMaintainAspectRatioAllowed` | getter | get_IsMaintainAspectRatioAllowed() : `bool` | acessor da propriedade `IsMaintainAspectRatioAllowed` |
-| 15 | `CancelStickerPlacement` | metodo | CancelStickerPlacement() | INFERIDO pelo nome: operação de cancelamento |
-| 16 | `GetSelectedAreaImpl` | metodo | GetSelectedAreaImpl() : `Windows.Foundation.Rect` | finalidade DESCONHECIDO |
-| 17 | `SetSelectedAreaImpl` | metodo | SetSelectedAreaImpl(`Windows.Foundation.Rect`) | finalidade DESCONHECIDO |
-| 18 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 19 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 20 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 21 | `CustomUndo` | metodo | CustomUndo() : `bool` | finalidade DESCONHECIDO |
+| 15 | `CancelStickerPlacement` | método | CancelStickerPlacement() | INFERIDO pelo nome: operação de cancelamento |
+| 16 | `GetSelectedAreaImpl` | método | GetSelectedAreaImpl() : `Windows.Foundation.Rect` | finalidade DESCONHECIDO |
+| 17 | `SetSelectedAreaImpl` | método | SetSelectedAreaImpl(`Windows.Foundation.Rect`) | finalidade DESCONHECIDO |
+| 18 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 19 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 20 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 21 | `CustomUndo` | método | CustomUndo() : `bool` | finalidade DESCONHECIDO |
 | 22 | `get_SupportsSelectionFlipping` | getter | get_SupportsSelectionFlipping() : `bool` | acessor da propriedade `SupportsSelectionFlipping` |
 | 23 | `get_LineBoundsPadding` | getter | get_LineBoundsPadding() : `r4` | acessor da propriedade `LineBoundsPadding` |
-| 24 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 24 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `LoadingViewModel` (núcleo)
 
@@ -2210,15 +2210,15 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `RequestCancellation` | metodo | RequestCancellation(`u4`) | INFERIDO pelo nome: operação de pedido |
-| 2 | `ShowBusy` | metodo | ShowBusy(`CommonUtils.SimpleEventHandler`, `Windows.Foundation.Uri`, `string`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 3 | `ShowBusy` | metodo | ShowBusy(`CommonUtils.SimpleEventHandler`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 4 | `ShowUncancellableBusy` | metodo | ShowUncancellableBusy(`string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 5 | `ShowUncancellableBusyCustomTemplate` | metodo | ShowUncancellableBusyCustomTemplate(`string`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 6 | `ShowBusyProgress` | metodo | ShowBusyProgress(`CommonUtils.SimpleEventHandler`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 7 | `UpdateLoadingOverlayAsCancellable` | metodo | UpdateLoadingOverlayAsCancellable(`u4`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de atualização |
-| 8 | `UpdateProgress` | metodo | UpdateProgress(`u4`, `r8`) | INFERIDO pelo nome: operação de atualização |
-| 9 | `HideBusy` | metodo | HideBusy(`u4`) | INFERIDO pelo nome: operação de ocultação |
+| 1 | `RequestCancellation` | método | RequestCancellation(`u4`) | INFERIDO pelo nome: operação de pedido |
+| 2 | `ShowBusy` | método | ShowBusy(`CommonUtils.SimpleEventHandler`, `Windows.Foundation.Uri`, `string`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 3 | `ShowBusy` | método | ShowBusy(`CommonUtils.SimpleEventHandler`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 4 | `ShowUncancellableBusy` | método | ShowUncancellableBusy(`string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 5 | `ShowUncancellableBusyCustomTemplate` | método | ShowUncancellableBusyCustomTemplate(`string`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 6 | `ShowBusyProgress` | método | ShowBusyProgress(`CommonUtils.SimpleEventHandler`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 7 | `UpdateLoadingOverlayAsCancellable` | método | UpdateLoadingOverlayAsCancellable(`u4`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de atualização |
+| 8 | `UpdateProgress` | método | UpdateProgress(`u4`, `r8`) | INFERIDO pelo nome: operação de atualização |
+| 9 | `HideBusy` | método | HideBusy(`u4`) | INFERIDO pelo nome: operação de ocultação |
 | 10 | `get_IsLoadingOverlayOpen` | getter | get_IsLoadingOverlayOpen() : `bool` | acessor da propriedade `IsLoadingOverlayOpen` |
 | 11 | `get_LoadingOverlayCancelCommand` | getter | get_LoadingOverlayCancelCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `LoadingOverlayCancelCommand` |
 | 12 | `get_Image` | getter | get_Image() : `Windows.Foundation.Uri` | acessor da propriedade `Image` |
@@ -2244,7 +2244,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IAppStateTracker`) : `PaintStudio.ViewModel.LoadingViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IAppStateTracker`) : `PaintStudio.ViewModel.LoadingViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.LoadingViewModel`
 
@@ -2254,16 +2254,16 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ILoadingViewMo
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IAppStateTracker`) | construtor |
-| 2 | `ShowBusy` | metodo | ShowBusy(`CommonUtils.SimpleEventHandler`, `Windows.Foundation.Uri`, `string`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 3 | `ShowBusy` | metodo | ShowBusy(`CommonUtils.SimpleEventHandler`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 4 | `ShowUncancellableBusy` | metodo | ShowUncancellableBusy(`string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 5 | `ShowUncancellableBusyCustomTemplate` | metodo | ShowUncancellableBusyCustomTemplate(`string`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 6 | `ShowBusyProgress` | metodo | ShowBusyProgress(`CommonUtils.SimpleEventHandler`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
-| 7 | `RequestCancellation` | metodo | RequestCancellation(`u4`) | INFERIDO pelo nome: operação de pedido |
-| 8 | `UpdateLoadingOverlayAsCancellable` | metodo | UpdateLoadingOverlayAsCancellable(`u4`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de atualização |
-| 9 | `HideBusy` | metodo | HideBusy(`u4`) | INFERIDO pelo nome: operação de ocultação |
-| 10 | `UpdateProgress` | metodo | UpdateProgress(`u4`, `r8`) | INFERIDO pelo nome: operação de atualização |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IAppStateTracker`) | construtor |
+| 2 | `ShowBusy` | método | ShowBusy(`CommonUtils.SimpleEventHandler`, `Windows.Foundation.Uri`, `string`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 3 | `ShowBusy` | método | ShowBusy(`CommonUtils.SimpleEventHandler`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 4 | `ShowUncancellableBusy` | método | ShowUncancellableBusy(`string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 5 | `ShowUncancellableBusyCustomTemplate` | método | ShowUncancellableBusyCustomTemplate(`string`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 6 | `ShowBusyProgress` | método | ShowBusyProgress(`CommonUtils.SimpleEventHandler`, `string`, `bool`) : `u4` | INFERIDO pelo nome: operação de mostração |
+| 7 | `RequestCancellation` | método | RequestCancellation(`u4`) | INFERIDO pelo nome: operação de pedido |
+| 8 | `UpdateLoadingOverlayAsCancellable` | método | UpdateLoadingOverlayAsCancellable(`u4`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de atualização |
+| 9 | `HideBusy` | método | HideBusy(`u4`) | INFERIDO pelo nome: operação de ocultação |
+| 10 | `UpdateProgress` | método | UpdateProgress(`u4`, `r8`) | INFERIDO pelo nome: operação de atualização |
 | 11 | `get_IsLoadingOverlayOpen` | getter | get_IsLoadingOverlayOpen() : `bool` | acessor da propriedade `IsLoadingOverlayOpen` |
 | 12 | `get_LoadingOverlayCancelCommand` | getter | get_LoadingOverlayCancelCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `LoadingOverlayCancelCommand` |
 | 13 | `get_Image` | getter | get_Image() : `Windows.Foundation.Uri` | acessor da propriedade `Image` |
@@ -2273,7 +2273,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ILoadingViewMo
 | 17 | `get_ShouldShowProgress` | getter | get_ShouldShowProgress() : `bool` | acessor da propriedade `ShouldShowProgress` |
 | 18 | `get_CancelButtonVisible` | getter | get_CancelButtonVisible() : `bool` | acessor da propriedade `CancelButtonVisible` |
 | 19 | `get_CustomTemplate` | getter | get_CustomTemplate() : `string` | acessor da propriedade `CustomTemplate` |
-| 20 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 20 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `Manipulation2dViewModel` (núcleo)
 
@@ -2344,12 +2344,12 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IUnd
 | 9 | `set_Active` | setter | set_Active(`bool`) | acessor da propriedade `Active` |
 | 10 | `get_HideManipulator` | getter | get_HideManipulator() : `bool` | acessor da propriedade `HideManipulator` |
 | 11 | `get_MaintainAspectRatioByDefault` | getter | get_MaintainAspectRatioByDefault() : `bool` | acessor da propriedade `MaintainAspectRatioByDefault` |
-| 12 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 13 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 14 | `PrepareRedo` | metodo | PrepareRedo() | finalidade DESCONHECIDO |
-| 15 | `PrepareUndo` | metodo | PrepareUndo() | finalidade DESCONHECIDO |
-| 16 | `Reactivate` | metodo | Reactivate() | finalidade DESCONHECIDO |
-| 17 | `AboutToDeactivate` | metodo | AboutToDeactivate() | finalidade DESCONHECIDO |
+| 12 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 13 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 14 | `PrepareRedo` | método | PrepareRedo() | finalidade DESCONHECIDO |
+| 15 | `PrepareUndo` | método | PrepareUndo() | finalidade DESCONHECIDO |
+| 16 | `Reactivate` | método | Reactivate() | finalidade DESCONHECIDO |
+| 17 | `AboutToDeactivate` | método | AboutToDeactivate() | finalidade DESCONHECIDO |
 | 18 | `get_Delete` | getter | get_Delete() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Delete` |
 | 19 | `get_Cancel` | getter | get_Cancel() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Cancel` |
 | 20 | `get_MenuItems` | getter | get_MenuItems() : `object` | acessor da propriedade `MenuItems` |
@@ -2370,10 +2370,10 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IUnd
 | 35 | `set_VerticalFlipped` | setter | set_VerticalFlipped(`bool`) | acessor da propriedade `VerticalFlipped` |
 | 36 | `add_HasCustomUndoChanged` | adder | add_HasCustomUndoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
 | 37 | `remove_HasCustomUndoChanged` | remover | remove_HasCustomUndoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
-| 38 | `CustomUndo` | metodo | CustomUndo() : `bool` | finalidade DESCONHECIDO |
+| 38 | `CustomUndo` | método | CustomUndo() : `bool` | finalidade DESCONHECIDO |
 | 39 | `get_HasCustomUndoStep` | getter | get_HasCustomUndoStep() : `bool` | acessor da propriedade `HasCustomUndoStep` |
-| 40 | `IncreaseSize` | metodo | IncreaseSize() | finalidade DESCONHECIDO |
-| 41 | `DecreaseSize` | metodo | DecreaseSize() | finalidade DESCONHECIDO |
+| 40 | `IncreaseSize` | método | IncreaseSize() | finalidade DESCONHECIDO |
+| 41 | `DecreaseSize` | método | DecreaseSize() | finalidade DESCONHECIDO |
 | 42 | `get_Blocks` | getter | get_Blocks() : `Windows.Foundation.Collections.IObservableVector`1<class:72>` | acessor da propriedade `Blocks` |
 | 43 | `get_SelectedArea` | getter | get_SelectedArea() : `Windows.Foundation.Rect` | acessor da propriedade `SelectedArea` |
 | 44 | `set_SelectedArea` | setter | set_SelectedArea(`Windows.Foundation.Rect`) | acessor da propriedade `SelectedArea` |
@@ -2511,12 +2511,12 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.ISca
 | 52 | `get_Active` | getter | get_Active() : `bool` | acessor da propriedade `Active` |
 | 53 | `set_Active` | setter | set_Active(`bool`) | acessor da propriedade `Active` |
 | 54 | `get_MaintainAspectRatioByDefault` | getter | get_MaintainAspectRatioByDefault() : `bool` | acessor da propriedade `MaintainAspectRatioByDefault` |
-| 55 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 56 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 57 | `PrepareRedo` | metodo | PrepareRedo() | finalidade DESCONHECIDO |
-| 58 | `PrepareUndo` | metodo | PrepareUndo() | finalidade DESCONHECIDO |
-| 59 | `Reactivate` | metodo | Reactivate() | finalidade DESCONHECIDO |
-| 60 | `AboutToDeactivate` | metodo | AboutToDeactivate() | finalidade DESCONHECIDO |
+| 55 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 56 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 57 | `PrepareRedo` | método | PrepareRedo() | finalidade DESCONHECIDO |
+| 58 | `PrepareUndo` | método | PrepareUndo() | finalidade DESCONHECIDO |
+| 59 | `Reactivate` | método | Reactivate() | finalidade DESCONHECIDO |
+| 60 | `AboutToDeactivate` | método | AboutToDeactivate() | finalidade DESCONHECIDO |
 | 61 | `add_MarqueeSelectionEventRequested` | adder | add_MarqueeSelectionEventRequested(`PaintStudio.ViewModel.MarqueeSelectionEventRequestedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `MarqueeSelectionEventRequested`; quem o dispara é DESCONHECIDO |
 | 62 | `remove_MarqueeSelectionEventRequested` | remover | remove_MarqueeSelectionEventRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `MarqueeSelectionEventRequested`; quem o dispara é DESCONHECIDO |
 | 63 | `add_PointSelectionEventRequested` | adder | add_PointSelectionEventRequested(`PaintStudio.ViewModel.PointSelectionEventRequestedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `PointSelectionEventRequested`; quem o dispara é DESCONHECIDO |
@@ -2524,8 +2524,8 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.ISca
 | 65 | `add_InteractorChangeRequested` | adder | add_InteractorChangeRequested(`PaintStudio.ViewModel.InteractorChangeRequestedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `InteractorChangeRequested`; quem o dispara é DESCONHECIDO |
 | 66 | `remove_InteractorChangeRequested` | remover | remove_InteractorChangeRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `InteractorChangeRequested`; quem o dispara é DESCONHECIDO |
 | 67 | `get_Blocks` | getter | get_Blocks() : `Windows.Foundation.Collections.IObservableVector`1<class:72>` | acessor da propriedade `Blocks` |
-| 68 | `IncreaseSize` | metodo | IncreaseSize() | finalidade DESCONHECIDO |
-| 69 | `DecreaseSize` | metodo | DecreaseSize() | finalidade DESCONHECIDO |
+| 68 | `IncreaseSize` | método | IncreaseSize() | finalidade DESCONHECIDO |
+| 69 | `DecreaseSize` | método | DecreaseSize() | finalidade DESCONHECIDO |
 
 ### Família `ManipulationCanvasViewModel` (núcleo)
 
@@ -2583,14 +2583,14 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlockProvid
 | 17 | `get_ManipulationInteractors` | getter | get_ManipulationInteractors() : `Windows.Foundation.Collections.IVectorView`1<valuetype:420>` | acessor da propriedade `ManipulationInteractors` |
 | 18 | `get_Active` | getter | get_Active() : `bool` | acessor da propriedade `Active` |
 | 19 | `set_Active` | setter | set_Active(`bool`) | acessor da propriedade `Active` |
-| 20 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 21 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 22 | `PrepareRedo` | metodo | PrepareRedo() | finalidade DESCONHECIDO |
-| 23 | `PrepareUndo` | metodo | PrepareUndo() | finalidade DESCONHECIDO |
-| 24 | `Reactivate` | metodo | Reactivate() | finalidade DESCONHECIDO |
-| 25 | `AboutToDeactivate` | metodo | AboutToDeactivate() | finalidade DESCONHECIDO |
+| 20 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 21 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 22 | `PrepareRedo` | método | PrepareRedo() | finalidade DESCONHECIDO |
+| 23 | `PrepareUndo` | método | PrepareUndo() | finalidade DESCONHECIDO |
+| 24 | `Reactivate` | método | Reactivate() | finalidade DESCONHECIDO |
+| 25 | `AboutToDeactivate` | método | AboutToDeactivate() | finalidade DESCONHECIDO |
 | 26 | `get_Blocks` | getter | get_Blocks() : `Windows.Foundation.Collections.IObservableVector`1<class:72>` | acessor da propriedade `Blocks` |
-| 27 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 27 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ManipulationTool` (núcleo)
 
@@ -2604,7 +2604,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
 | 1 | `get_ManipulationComponent` | getter | get_ManipulationComponent() : `PaintStudio.ViewModel.IManipulationViewModel` | acessor da propriedade `ManipulationComponent` |
-| 2 | `RegisterManipulationAndContextHanlder` | metodo | RegisterManipulationAndContextHanlder(`CommonUtils.SelectionCapability`, `PaintStudio.ViewModel.IManipulationViewModel`, `string`) | INFERIDO pelo nome: operação de registo |
+| 2 | `RegisterManipulationAndContextHanlder` | método | RegisterManipulationAndContextHanlder(`CommonUtils.SelectionCapability`, `PaintStudio.ViewModel.IManipulationViewModel`, `string`) | INFERIDO pelo nome: operação de registo |
 
 #### `PaintStudio.ViewModel.__IManipulationToolPublicNonVirtuals`
 
@@ -2613,7 +2613,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `OnSelectionChanged` | metodo | OnSelectionChanged() | finalidade DESCONHECIDO |
+| 1 | `OnSelectionChanged` | método | OnSelectionChanged() | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IManipulationToolProtectedVirtuals`
 
@@ -2629,7 +2629,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `PaintStudio.ViewModel.FocusAlerter`, `CoreEngine.Camera.ICameraService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewModel.IClipboardViewModel`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.ContextViewModel`, `CoreEngine.ICanvasService`, `PaintStudio.ViewModel.ISelectionTool`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`) : `PaintStudio.ViewModel.ManipulationTool` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `PaintStudio.ViewModel.FocusAlerter`, `CoreEngine.Camera.ICameraService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewModel.IClipboardViewModel`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.ContextViewModel`, `CoreEngine.ICanvasService`, `PaintStudio.ViewModel.ISelectionTool`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`) : `PaintStudio.ViewModel.ManipulationTool` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ManipulationTool`
 
@@ -2639,33 +2639,33 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUndoOverrider
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `PaintStudio.ViewModel.FocusAlerter`, `CoreEngine.Camera.ICameraService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewModel.IClipboardViewModel`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.ContextViewModel`, `CoreEngine.ICanvasService`, `PaintStudio.ViewModel.ISelectionTool`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`) | construtor |
-| 2 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 3 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 4 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 5 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 6 | `PrepareRedo` | metodo | PrepareRedo() | finalidade DESCONHECIDO |
-| 7 | `PrepareUndo` | metodo | PrepareUndo() | finalidade DESCONHECIDO |
-| 8 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `PaintStudio.ViewModel.FocusAlerter`, `CoreEngine.Camera.ICameraService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewModel.IClipboardViewModel`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.ContextViewModel`, `CoreEngine.ICanvasService`, `PaintStudio.ViewModel.ISelectionTool`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`) | construtor |
+| 2 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 3 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 4 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 5 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 6 | `PrepareRedo` | método | PrepareRedo() | finalidade DESCONHECIDO |
+| 7 | `PrepareUndo` | método | PrepareUndo() | finalidade DESCONHECIDO |
+| 8 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
 | 9 | `get_PresentsContext` | getter | get_PresentsContext() : `bool` | acessor da propriedade `PresentsContext` |
 | 10 | `get_OffersSelection` | getter | get_OffersSelection() : `bool` | acessor da propriedade `OffersSelection` |
 | 11 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
 | 12 | `get_ColorPalette` | getter | get_ColorPalette() : `PaintStudio.ViewModel.ISelectableColorPalette` | acessor da propriedade `ColorPalette` |
-| 13 | `RegisterManipulationAndContextHanlder` | metodo | RegisterManipulationAndContextHanlder(`CommonUtils.SelectionCapability`, `PaintStudio.ViewModel.IManipulationViewModel`, `string`) | INFERIDO pelo nome: operação de registo |
+| 13 | `RegisterManipulationAndContextHanlder` | método | RegisterManipulationAndContextHanlder(`CommonUtils.SelectionCapability`, `PaintStudio.ViewModel.IManipulationViewModel`, `string`) | INFERIDO pelo nome: operação de registo |
 | 14 | `get_ManipulationComponent` | getter | get_ManipulationComponent() : `PaintStudio.ViewModel.IManipulationViewModel` | acessor da propriedade `ManipulationComponent` |
 | 15 | `add_HasCustomUndoChanged` | adder | add_HasCustomUndoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
 | 16 | `remove_HasCustomUndoChanged` | remover | remove_HasCustomUndoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
-| 17 | `CustomUndo` | metodo | CustomUndo() : `bool` | finalidade DESCONHECIDO |
+| 17 | `CustomUndo` | método | CustomUndo() : `bool` | finalidade DESCONHECIDO |
 | 18 | `get_HasCustomUndoStep` | getter | get_HasCustomUndoStep() : `bool` | acessor da propriedade `HasCustomUndoStep` |
 | 19 | `add_HasIsInCustomUndoRedoModeChanged` | adder | add_HasIsInCustomUndoRedoModeChanged(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasIsInCustomUndoRedoModeChanged`; quem o dispara é DESCONHECIDO |
 | 20 | `remove_HasIsInCustomUndoRedoModeChanged` | remover | remove_HasIsInCustomUndoRedoModeChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasIsInCustomUndoRedoModeChanged`; quem o dispara é DESCONHECIDO |
 | 21 | `get_IsInCustomUndoRedoMode` | getter | get_IsInCustomUndoRedoMode() : `bool` | acessor da propriedade `IsInCustomUndoRedoMode` |
 | 22 | `add_HasCustomRedoChanged` | adder | add_HasCustomRedoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
 | 23 | `remove_HasCustomRedoChanged` | remover | remove_HasCustomRedoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
-| 24 | `CustomRedo` | metodo | CustomRedo() : `bool` | finalidade DESCONHECIDO |
+| 24 | `CustomRedo` | método | CustomRedo() : `bool` | finalidade DESCONHECIDO |
 | 25 | `get_HasCustomRedoStep` | getter | get_HasCustomRedoStep() : `bool` | acessor da propriedade `HasCustomRedoStep` |
-| 26 | `OnSelectionChanged` | metodo | OnSelectionChanged() | finalidade DESCONHECIDO |
-| 27 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 26 | `OnSelectionChanged` | método | OnSelectionChanged() | finalidade DESCONHECIDO |
+| 27 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ManipulationViewModel` (núcleo)
 
@@ -2683,12 +2683,12 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`.
 | 2 | `get_Active` | getter | get_Active() : `bool` | acessor da propriedade `Active` |
 | 3 | `set_Active` | setter | set_Active(`bool`) | acessor da propriedade `Active` |
 | 4 | `get_MaintainAspectRatioByDefault` | getter | get_MaintainAspectRatioByDefault() : `bool` | acessor da propriedade `MaintainAspectRatioByDefault` |
-| 5 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 6 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 7 | `PrepareRedo` | metodo | PrepareRedo() | finalidade DESCONHECIDO |
-| 8 | `PrepareUndo` | metodo | PrepareUndo() | finalidade DESCONHECIDO |
-| 9 | `AboutToDeactivate` | metodo | AboutToDeactivate() | finalidade DESCONHECIDO |
-| 10 | `Reactivate` | metodo | Reactivate() | finalidade DESCONHECIDO |
+| 5 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 6 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 7 | `PrepareRedo` | método | PrepareRedo() | finalidade DESCONHECIDO |
+| 8 | `PrepareUndo` | método | PrepareUndo() | finalidade DESCONHECIDO |
+| 9 | `AboutToDeactivate` | método | AboutToDeactivate() | finalidade DESCONHECIDO |
+| 10 | `Reactivate` | método | Reactivate() | finalidade DESCONHECIDO |
 | 11 | `add_MarqueeSelectionEventRequested` | adder | add_MarqueeSelectionEventRequested(`PaintStudio.ViewModel.MarqueeSelectionEventRequestedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `MarqueeSelectionEventRequested`; quem o dispara é DESCONHECIDO |
 | 12 | `remove_MarqueeSelectionEventRequested` | remover | remove_MarqueeSelectionEventRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `MarqueeSelectionEventRequested`; quem o dispara é DESCONHECIDO |
 | 13 | `add_PointSelectionEventRequested` | adder | add_PointSelectionEventRequested(`PaintStudio.ViewModel.PointSelectionEventRequestedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `PointSelectionEventRequested`; quem o dispara é DESCONHECIDO |
@@ -2711,8 +2711,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 2 | `get_MaterialName` | getter | get_MaterialName() : `string` | acessor da propriedade `MaterialName` |
 | 3 | `get_Smoothness` | getter | get_Smoothness() : `r4` | acessor da propriedade `Smoothness` |
 | 4 | `get_Metallic` | getter | get_Metallic() : `r4` | acessor da propriedade `Metallic` |
-| 5 | `MaterialToDiffuse` | metodo | MaterialToDiffuse(`Windows.UI.Color`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
-| 6 | `MaterialToSpecular` | metodo | MaterialToSpecular(`Windows.UI.Color`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 5 | `MaterialToDiffuse` | método | MaterialToDiffuse(`Windows.UI.Color`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 6 | `MaterialToSpecular` | método | MaterialToSpecular(`Windows.UI.Color`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IMaterialViewModelPublicNonVirtuals`
 
@@ -2730,7 +2730,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`u4`, `string`, `r4`, `r4`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.MaterialViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`u4`, `string`, `r4`, `r4`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.MaterialViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IMaterialViewModelStatics`
 
@@ -2739,7 +2739,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateDefaultMaterials` | metodo | CreateDefaultMaterials(`CommonUtils.Localisation.ILocalisationManager`) : `Windows.Foundation.Collections.IVector`1<class:784>` | INFERIDO pelo nome: operação de criação |
+| 1 | `CreateDefaultMaterials` | método | CreateDefaultMaterials(`CommonUtils.Localisation.ILocalisationManager`) : `Windows.Foundation.Collections.IVector`1<class:784>` | INFERIDO pelo nome: operação de criação |
 
 #### `PaintStudio.ViewModel.MaterialViewModel`
 
@@ -2749,15 +2749,15 @@ Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.IMaterialVie
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateDefaultMaterials` | metodo | CreateDefaultMaterials(`CommonUtils.Localisation.ILocalisationManager`) : `Windows.Foundation.Collections.IVector`1<class:784>` | método estático |
-| 2 | `.ctor` | metodo | .ctor(`u4`, `string`, `r4`, `r4`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
-| 3 | `ToString` | metodo | ToString() : `string` | finalidade DESCONHECIDO |
+| 1 | `CreateDefaultMaterials` | método | CreateDefaultMaterials(`CommonUtils.Localisation.ILocalisationManager`) : `Windows.Foundation.Collections.IVector`1<class:784>` | método estático |
+| 2 | `.ctor` | método | .ctor(`u4`, `string`, `r4`, `r4`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 3 | `ToString` | método | ToString() : `string` | finalidade DESCONHECIDO |
 | 4 | `get_Id` | getter | get_Id() : `u4` | acessor da propriedade `Id` |
 | 5 | `get_MaterialName` | getter | get_MaterialName() : `string` | acessor da propriedade `MaterialName` |
 | 6 | `get_Smoothness` | getter | get_Smoothness() : `r4` | acessor da propriedade `Smoothness` |
 | 7 | `get_Metallic` | getter | get_Metallic() : `r4` | acessor da propriedade `Metallic` |
-| 8 | `MaterialToDiffuse` | metodo | MaterialToDiffuse(`Windows.UI.Color`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
-| 9 | `MaterialToSpecular` | metodo | MaterialToSpecular(`Windows.UI.Color`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 8 | `MaterialToDiffuse` | método | MaterialToDiffuse(`Windows.UI.Color`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 9 | `MaterialToSpecular` | método | MaterialToSpecular(`Windows.UI.Color`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
 | 10 | `get_Material` | getter | get_Material() : `CommonUtils.Material` | acessor da propriedade `Material` |
 
 ### Família `MemoryLimitChecker` (núcleo)
@@ -2771,7 +2771,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CheckMemoryAndAct` | metodo | CheckMemoryAndAct() | INFERIDO pelo nome: operação de verificação |
+| 1 | `CheckMemoryAndAct` | método | CheckMemoryAndAct() | INFERIDO pelo nome: operação de verificação |
 
 #### `PaintStudio.ViewModel.__IMemoryLimitCheckerFactory`
 
@@ -2780,7 +2780,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IMemoryReporterService`, `PaintStudio.ViewModel.INotificationManager`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.MemoryLimitChecker` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IMemoryReporterService`, `PaintStudio.ViewModel.INotificationManager`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.MemoryLimitChecker` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.MemoryLimitChecker`
 
@@ -2790,8 +2790,8 @@ Implementa `PaintStudio.ViewModel.__IMemoryLimitCheckerPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IMemoryReporterService`, `PaintStudio.ViewModel.INotificationManager`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
-| 2 | `CheckMemoryAndAct` | metodo | CheckMemoryAndAct() | INFERIDO pelo nome: operação de verificação |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IMemoryReporterService`, `PaintStudio.ViewModel.INotificationManager`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 2 | `CheckMemoryAndAct` | método | CheckMemoryAndAct() | INFERIDO pelo nome: operação de verificação |
 
 ### Família `OpenViewModel` (núcleo)
 
@@ -2804,7 +2804,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `RefreshSessionsIfChanged` | metodo | RefreshSessionsIfChanged() | INFERIDO pelo nome: operação de atualização |
+| 1 | `RefreshSessionsIfChanged` | método | RefreshSessionsIfChanged() | INFERIDO pelo nome: operação de atualização |
 | 2 | `add_OpenStarted` | adder | add_OpenStarted(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OpenStarted`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_OpenStarted` | remover | remove_OpenStarted(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OpenStarted`; quem o dispara é DESCONHECIDO |
 | 4 | `add_OpenComplete` | adder | add_OpenComplete(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OpenComplete`; quem o dispara é DESCONHECIDO |
@@ -2842,7 +2842,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IOpenViewModel
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `RefreshSessionsIfChanged` | metodo | RefreshSessionsIfChanged() | INFERIDO pelo nome: operação de atualização |
+| 1 | `RefreshSessionsIfChanged` | método | RefreshSessionsIfChanged() | INFERIDO pelo nome: operação de atualização |
 | 2 | `add_OpenStarted` | adder | add_OpenStarted(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OpenStarted`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_OpenStarted` | remover | remove_OpenStarted(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OpenStarted`; quem o dispara é DESCONHECIDO |
 | 4 | `add_OpenComplete` | adder | add_OpenComplete(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OpenComplete`; quem o dispara é DESCONHECIDO |
@@ -2864,7 +2864,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IOpenViewModel
 | 20 | `get_HasMoreThanOneUnsavedSession` | getter | get_HasMoreThanOneUnsavedSession() : `bool` | acessor da propriedade `HasMoreThanOneUnsavedSession` |
 | 21 | `get_SavedSessions` | getter | get_SavedSessions() : `Windows.Foundation.Collections.IVector`1<class:1516>` | acessor da propriedade `SavedSessions` |
 | 22 | `get_Import` | getter | get_Import() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Import` |
-| 23 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 23 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `OutputCentre3DViewModel` (núcleo)
 
@@ -2901,8 +2901,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 22 | `set_IsLoadingAnimationCompleted` | setter | set_IsLoadingAnimationCompleted(`bool`) | acessor da propriedade `IsLoadingAnimationCompleted` |
 | 23 | `get_ShouldShowViewControls` | getter | get_ShouldShowViewControls() : `bool` | acessor da propriedade `ShouldShowViewControls` |
 | 24 | `set_ShouldShowViewControls` | setter | set_ShouldShowViewControls(`bool`) | acessor da propriedade `ShouldShowViewControls` |
-| 25 | `OnNavigatedTo` | metodo | OnNavigatedTo(`object`) | finalidade DESCONHECIDO |
-| 26 | `OnNavigatedFrom` | metodo | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
+| 25 | `OnNavigatedTo` | método | OnNavigatedTo(`object`) | finalidade DESCONHECIDO |
+| 26 | `OnNavigatedFrom` | método | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IOutputCentre3DViewModelPublicNonVirtuals`
 
@@ -2943,8 +2943,8 @@ Implementa `PaintStudio.ViewModel.IOutputCentre3DViewModel`, `PaintStudio.ViewMo
 | 22 | `set_ShouldShowViewControls` | setter | set_ShouldShowViewControls(`bool`) | acessor da propriedade `ShouldShowViewControls` |
 | 23 | `get_ImageDimensionsText` | getter | get_ImageDimensionsText() : `string` | acessor da propriedade `ImageDimensionsText` |
 | 24 | `get_ImageDimensionsPrefix` | getter | get_ImageDimensionsPrefix() : `string` | acessor da propriedade `ImageDimensionsPrefix` |
-| 25 | `OnNavigatedTo` | metodo | OnNavigatedTo(`object`) | finalidade DESCONHECIDO |
-| 26 | `OnNavigatedFrom` | metodo | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
+| 25 | `OnNavigatedTo` | método | OnNavigatedTo(`object`) | finalidade DESCONHECIDO |
+| 26 | `OnNavigatedFrom` | método | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
 
 ### Família `OutputCentreFileViewModel` (núcleo)
 
@@ -2970,12 +2970,12 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 11 | `get_ImageSource` | getter | get_ImageSource() : `Windows.UI.Xaml.Media.ImageSource` | acessor da propriedade `ImageSource` |
 | 12 | `get_WidthLogical` | getter | get_WidthLogical() : `r4` | acessor da propriedade `WidthLogical` |
 | 13 | `get_HeightLogical` | getter | get_HeightLogical() : `r4` | acessor da propriedade `HeightLogical` |
-| 14 | `OnNavigatedTo` | metodo | OnNavigatedTo(`object`, `bool`, `bool`) | finalidade DESCONHECIDO |
-| 15 | `OnNavigatedFrom` | metodo | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
-| 16 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 17 | `SetFileExtension` | metodo | SetFileExtension(`string`) | finalidade DESCONHECIDO |
-| 18 | `Save` | metodo | Save() | INFERIDO pelo nome: operação de gravação |
-| 19 | `Cancel` | metodo | Cancel() | INFERIDO pelo nome: operação de cancelamento |
+| 14 | `OnNavigatedTo` | método | OnNavigatedTo(`object`, `bool`, `bool`) | finalidade DESCONHECIDO |
+| 15 | `OnNavigatedFrom` | método | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
+| 16 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 17 | `SetFileExtension` | método | SetFileExtension(`string`) | finalidade DESCONHECIDO |
+| 18 | `Save` | método | Save() | INFERIDO pelo nome: operação de gravação |
+| 19 | `Cancel` | método | Cancel() | INFERIDO pelo nome: operação de cancelamento |
 
 ### Família `OutputCentreImageViewModel` (núcleo)
 
@@ -2995,7 +2995,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.ICanvasService`, `CoreEngine.IFileManager`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.OutputCentreImageViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.ICanvasService`, `CoreEngine.IFileManager`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.OutputCentreImageViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.OutputCentreImageViewModel`
 
@@ -3005,7 +3005,7 @@ Implementa `PaintStudio.ViewModel.IOutputCentreFileViewModel`, `PaintStudio.View
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.ICanvasService`, `CoreEngine.IFileManager`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.ICanvasService`, `CoreEngine.IFileManager`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `add_ShowLoadingAnimation` | adder | add_ShowLoadingAnimation(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `ShowLoadingAnimation`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_ShowLoadingAnimation` | remover | remove_ShowLoadingAnimation(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ShowLoadingAnimation`; quem o dispara é DESCONHECIDO |
 | 4 | `add_HideLoadingAnimation` | adder | add_HideLoadingAnimation(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HideLoadingAnimation`; quem o dispara é DESCONHECIDO |
@@ -3019,12 +3019,12 @@ Implementa `PaintStudio.ViewModel.IOutputCentreFileViewModel`, `PaintStudio.View
 | 12 | `get_WidthLogical` | getter | get_WidthLogical() : `r4` | acessor da propriedade `WidthLogical` |
 | 13 | `get_HeightLogical` | getter | get_HeightLogical() : `r4` | acessor da propriedade `HeightLogical` |
 | 14 | `get_ShouldDisableSidebarOnLoading` | getter | get_ShouldDisableSidebarOnLoading() : `bool` | acessor da propriedade `ShouldDisableSidebarOnLoading` |
-| 15 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 16 | `SetFileExtension` | metodo | SetFileExtension(`string`) | finalidade DESCONHECIDO |
-| 17 | `OnNavigatedTo` | metodo | OnNavigatedTo(`object`, `bool`, `bool`) | finalidade DESCONHECIDO |
-| 18 | `OnNavigatedFrom` | metodo | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
-| 19 | `Save` | metodo | Save() | INFERIDO pelo nome: operação de gravação |
-| 20 | `Cancel` | metodo | Cancel() | INFERIDO pelo nome: operação de cancelamento |
+| 15 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 16 | `SetFileExtension` | método | SetFileExtension(`string`) | finalidade DESCONHECIDO |
+| 17 | `OnNavigatedTo` | método | OnNavigatedTo(`object`, `bool`, `bool`) | finalidade DESCONHECIDO |
+| 18 | `OnNavigatedFrom` | método | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
+| 19 | `Save` | método | Save() | INFERIDO pelo nome: operação de gravação |
+| 20 | `Cancel` | método | Cancel() | INFERIDO pelo nome: operação de cancelamento |
 
 ### Família `OutputCentrePreviewViewModel` (núcleo)
 
@@ -3055,8 +3055,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 16 | `set_IsLoadingAnimationCompleted` | setter | set_IsLoadingAnimationCompleted(`bool`) | acessor da propriedade `IsLoadingAnimationCompleted` |
 | 17 | `get_HasDoneFirstLoad` | getter | get_HasDoneFirstLoad() : `bool` | acessor da propriedade `HasDoneFirstLoad` |
 | 18 | `set_HasDoneFirstLoad` | setter | set_HasDoneFirstLoad(`bool`) | acessor da propriedade `HasDoneFirstLoad` |
-| 19 | `OnNavigatedTo` | metodo | OnNavigatedTo(`object`, `bool`) | finalidade DESCONHECIDO |
-| 20 | `OnNavigatedFrom` | metodo | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
+| 19 | `OnNavigatedTo` | método | OnNavigatedTo(`object`, `bool`) | finalidade DESCONHECIDO |
+| 20 | `OnNavigatedFrom` | método | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IOutputCentrePreviewViewModelProtectedNonVirtuals`
 
@@ -3098,8 +3098,8 @@ Implementa `PaintStudio.ViewModel.__IOutputCentrePreviewViewModelPublicNonVirtua
 | 16 | `set_IsLoadingAnimationCompleted` | setter | set_IsLoadingAnimationCompleted(`bool`) | acessor da propriedade `IsLoadingAnimationCompleted` |
 | 17 | `get_HasDoneFirstLoad` | getter | get_HasDoneFirstLoad() : `bool` | acessor da propriedade `HasDoneFirstLoad` |
 | 18 | `set_HasDoneFirstLoad` | setter | set_HasDoneFirstLoad(`bool`) | acessor da propriedade `HasDoneFirstLoad` |
-| 19 | `OnNavigatedTo` | metodo | OnNavigatedTo(`object`, `bool`) | finalidade DESCONHECIDO |
-| 20 | `OnNavigatedFrom` | metodo | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
+| 19 | `OnNavigatedTo` | método | OnNavigatedTo(`object`, `bool`) | finalidade DESCONHECIDO |
+| 20 | `OnNavigatedFrom` | método | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
 
 ### Família `OutputCentreVideoViewModel` (núcleo)
 
@@ -3119,7 +3119,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.ICanvasService`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CoreEngine.IFileManager`, `CoreEngine.Camera.ICameraService`, `CoreEngine.Quality.IQualitySettingsService`, `Configuration.IManager`, `CoreEngine.IEdpService`, `CoreEngine.IDocumentManager`, `CoreEngine.AnimationService`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.ILoadingViewModel`, `CommonUtils.ApplicationSettingsContainer`, `PaintStudio.ViewModel.VideoExportViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.OutputCentreVideoViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.ICanvasService`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CoreEngine.IFileManager`, `CoreEngine.Camera.ICameraService`, `CoreEngine.Quality.IQualitySettingsService`, `Configuration.IManager`, `CoreEngine.IEdpService`, `CoreEngine.IDocumentManager`, `CoreEngine.AnimationService`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.ILoadingViewModel`, `CommonUtils.ApplicationSettingsContainer`, `PaintStudio.ViewModel.VideoExportViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.OutputCentreVideoViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.OutputCentreVideoViewModel`
 
@@ -3129,7 +3129,7 @@ Implementa `PaintStudio.ViewModel.IOutputCentreFileViewModel`, `PaintStudio.View
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.ICanvasService`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CoreEngine.IFileManager`, `CoreEngine.Camera.ICameraService`, `CoreEngine.Quality.IQualitySettingsService`, `Configuration.IManager`, `CoreEngine.IEdpService`, `CoreEngine.IDocumentManager`, `CoreEngine.AnimationService`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.ILoadingViewModel`, `CommonUtils.ApplicationSettingsContainer`, `PaintStudio.ViewModel.VideoExportViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.ICanvasService`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CoreEngine.IFileManager`, `CoreEngine.Camera.ICameraService`, `CoreEngine.Quality.IQualitySettingsService`, `Configuration.IManager`, `CoreEngine.IEdpService`, `CoreEngine.IDocumentManager`, `CoreEngine.AnimationService`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.ILoadingViewModel`, `CommonUtils.ApplicationSettingsContainer`, `PaintStudio.ViewModel.VideoExportViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `add_ShowLoadingAnimation` | adder | add_ShowLoadingAnimation(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `ShowLoadingAnimation`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_ShowLoadingAnimation` | remover | remove_ShowLoadingAnimation(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ShowLoadingAnimation`; quem o dispara é DESCONHECIDO |
 | 4 | `add_HideLoadingAnimation` | adder | add_HideLoadingAnimation(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HideLoadingAnimation`; quem o dispara é DESCONHECIDO |
@@ -3143,12 +3143,12 @@ Implementa `PaintStudio.ViewModel.IOutputCentreFileViewModel`, `PaintStudio.View
 | 12 | `get_WidthLogical` | getter | get_WidthLogical() : `r4` | acessor da propriedade `WidthLogical` |
 | 13 | `get_HeightLogical` | getter | get_HeightLogical() : `r4` | acessor da propriedade `HeightLogical` |
 | 14 | `get_ShouldDisableSidebarOnLoading` | getter | get_ShouldDisableSidebarOnLoading() : `bool` | acessor da propriedade `ShouldDisableSidebarOnLoading` |
-| 15 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 16 | `SetFileExtension` | metodo | SetFileExtension(`string`) | finalidade DESCONHECIDO |
-| 17 | `OnNavigatedTo` | metodo | OnNavigatedTo(`object`, `bool`, `bool`) | finalidade DESCONHECIDO |
-| 18 | `OnNavigatedFrom` | metodo | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
-| 19 | `Save` | metodo | Save() | INFERIDO pelo nome: operação de gravação |
-| 20 | `Cancel` | metodo | Cancel() | INFERIDO pelo nome: operação de cancelamento |
+| 15 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 16 | `SetFileExtension` | método | SetFileExtension(`string`) | finalidade DESCONHECIDO |
+| 17 | `OnNavigatedTo` | método | OnNavigatedTo(`object`, `bool`, `bool`) | finalidade DESCONHECIDO |
+| 18 | `OnNavigatedFrom` | método | OnNavigatedFrom(`object`) | finalidade DESCONHECIDO |
+| 19 | `Save` | método | Save() | INFERIDO pelo nome: operação de gravação |
+| 20 | `Cancel` | método | Cancel() | INFERIDO pelo nome: operação de cancelamento |
 
 ### Família `PaintSessionViewModel` (núcleo)
 
@@ -3180,8 +3180,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 17 | `get_RightClickSaveSessionCommand` | getter | get_RightClickSaveSessionCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `RightClickSaveSessionCommand` |
 | 18 | `get_IsRecovered` | getter | get_IsRecovered() : `bool` | acessor da propriedade `IsRecovered` |
 | 19 | `set_IsRecovered` | setter | set_IsRecovered(`bool`) | acessor da propriedade `IsRecovered` |
-| 20 | `GetSession` | metodo | GetSession() : `CoreEngine.ISession` | finalidade DESCONHECIDO |
-| 21 | `OpenSession` | metodo | OpenSession(`CoreEngine.ISessionMutexReleaseToken`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 20 | `GetSession` | método | GetSession() : `CoreEngine.ISession` | finalidade DESCONHECIDO |
+| 21 | `OpenSession` | método | OpenSession(`CoreEngine.ISessionMutexReleaseToken`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
 
 #### `PaintStudio.ViewModel.__IPaintSessionViewModelProtectedVirtuals`
 
@@ -3217,9 +3217,9 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IPaintSessionV
 | 17 | `get_RightClickSaveSessionCommand` | getter | get_RightClickSaveSessionCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `RightClickSaveSessionCommand` |
 | 18 | `get_IsRecovered` | getter | get_IsRecovered() : `bool` | acessor da propriedade `IsRecovered` |
 | 19 | `set_IsRecovered` | setter | set_IsRecovered(`bool`) | acessor da propriedade `IsRecovered` |
-| 20 | `GetSession` | metodo | GetSession() : `CoreEngine.ISession` | finalidade DESCONHECIDO |
-| 21 | `OpenSession` | metodo | OpenSession(`CoreEngine.ISessionMutexReleaseToken`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 22 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 20 | `GetSession` | método | GetSession() : `CoreEngine.ISession` | finalidade DESCONHECIDO |
+| 21 | `OpenSession` | método | OpenSession(`CoreEngine.ISessionMutexReleaseToken`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 22 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `PathEditorViewModel` (núcleo)
 
@@ -3241,7 +3241,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IPathEditorWrapper`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.PathEditorViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IPathEditorWrapper`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.PathEditorViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.PathEditorViewModel`
 
@@ -3251,9 +3251,9 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IPathEditorV
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IPathEditorWrapper`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IPathEditorWrapper`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `get_PathPoints` | getter | get_PathPoints() : `Windows.Foundation.Collections.IObservableVector`1<object>` | acessor da propriedade `PathPoints` |
-| 3 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 3 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `PathPointViewModel` (núcleo)
 
@@ -3275,7 +3275,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 7 | `get_PathPointPressedCommand` | getter | get_PathPointPressedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PathPointPressedCommand` |
 | 8 | `get_PathPointMovedCommand` | getter | get_PathPointMovedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PathPointMovedCommand` |
 | 9 | `get_PathPointReleasedCommand` | getter | get_PathPointReleasedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PathPointReleasedCommand` |
-| 10 | `SetPointInvalid` | metodo | SetPointInvalid() | finalidade DESCONHECIDO |
+| 10 | `SetPointInvalid` | método | SetPointInvalid() | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IPathPointViewModelFactory`
 
@@ -3284,7 +3284,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`u4`, `CoreEngine.IPathEditorWrapper`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.PathPointViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`u4`, `CoreEngine.IPathEditorWrapper`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.PathPointViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.PathPointViewModel`
 
@@ -3294,7 +3294,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IPathPointVi
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`u4`, `CoreEngine.IPathEditorWrapper`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`u4`, `CoreEngine.IPathEditorWrapper`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `get_PointIndex` | getter | get_PointIndex() : `u4` | acessor da propriedade `PointIndex` |
 | 3 | `get_ProjectionMatrix` | getter | get_ProjectionMatrix() : `Windows.UI.Xaml.Media.Media3D.Matrix3D` | acessor da propriedade `ProjectionMatrix` |
 | 4 | `set_ProjectionMatrix` | setter | set_ProjectionMatrix(`Windows.UI.Xaml.Media.Media3D.Matrix3D`) | acessor da propriedade `ProjectionMatrix` |
@@ -3304,8 +3304,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IPathPointVi
 | 8 | `get_PathPointPressedCommand` | getter | get_PathPointPressedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PathPointPressedCommand` |
 | 9 | `get_PathPointMovedCommand` | getter | get_PathPointMovedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PathPointMovedCommand` |
 | 10 | `get_PathPointReleasedCommand` | getter | get_PathPointReleasedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `PathPointReleasedCommand` |
-| 11 | `SetPointInvalid` | metodo | SetPointInvalid() | finalidade DESCONHECIDO |
-| 12 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 11 | `SetPointInvalid` | método | SetPointInvalid() | finalidade DESCONHECIDO |
+| 12 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `PointClickTool` (núcleo)
 
@@ -3318,7 +3318,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `Interact` | metodo | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
+| 1 | `Interact` | método | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
 
 ### Família `PresetStickerToolViewModel` (núcleo)
 
@@ -3339,7 +3339,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IPresetStick
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 1 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `QualitySettingsViewModel` (núcleo)
 
@@ -3405,7 +3405,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:120>`) : `PaintStudio.ViewModel.SaveCategoryViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:120>`) : `PaintStudio.ViewModel.SaveCategoryViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.SaveCategoryViewModel`
 
@@ -3415,7 +3415,7 @@ Implementa `PaintStudio.ViewModel.__ISaveCategoryViewModelPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:120>`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:120>`) | construtor |
 | 2 | `get_Title` | getter | get_Title() : `string` | acessor da propriedade `Title` |
 | 3 | `get_Subtitle` | getter | get_Subtitle() : `string` | acessor da propriedade `Subtitle` |
 | 4 | `get_Buttons` | getter | get_Buttons() : `Windows.Foundation.Collections.IVector`1<class:120>` | acessor da propriedade `Buttons` |
@@ -3444,7 +3444,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `Windows.Foundation.Collections.IVector`1<string>`, `PaintStudio.ViewModel.OutputCentreContentType`, `bool`, `string`) : `PaintStudio.ViewModel.SaveChoice` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `Windows.Foundation.Collections.IVector`1<string>`, `PaintStudio.ViewModel.OutputCentreContentType`, `bool`, `string`) : `PaintStudio.ViewModel.SaveChoice` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.SaveChoice`
 
@@ -3454,7 +3454,7 @@ Implementa `PaintStudio.ViewModel.__ISaveChoicePublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `Windows.Foundation.Collections.IVector`1<string>`, `PaintStudio.ViewModel.OutputCentreContentType`, `bool`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `Windows.Foundation.Collections.IVector`1<string>`, `PaintStudio.ViewModel.OutputCentreContentType`, `bool`, `string`) | construtor |
 | 2 | `get_Name` | getter | get_Name() : `string` | acessor da propriedade `Name` |
 | 3 | `get_AutomationID` | getter | get_AutomationID() : `string` | acessor da propriedade `AutomationID` |
 | 4 | `get_IsLastItemInList` | getter | get_IsLastItemInList() : `bool` | acessor da propriedade `IsLastItemInList` |
@@ -3472,8 +3472,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `IncreaseSize` | metodo | IncreaseSize() | finalidade DESCONHECIDO |
-| 2 | `DecreaseSize` | metodo | DecreaseSize() | finalidade DESCONHECIDO |
+| 1 | `IncreaseSize` | método | IncreaseSize() | finalidade DESCONHECIDO |
+| 2 | `DecreaseSize` | método | DecreaseSize() | finalidade DESCONHECIDO |
 
 ### Família `SceneTool` (núcleo)
 
@@ -3493,7 +3493,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneEnvService`, `Configuration.IManager`, `PaintStudio.ViewModel.IFilterViewModel`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.ILightingViewModel`) : `PaintStudio.ViewModel.SceneTool` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneEnvService`, `Configuration.IManager`, `PaintStudio.ViewModel.IFilterViewModel`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.ILightingViewModel`) : `PaintStudio.ViewModel.SceneTool` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.SceneTool`
 
@@ -3503,12 +3503,12 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__ISceneToolPu
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneEnvService`, `Configuration.IManager`, `PaintStudio.ViewModel.IFilterViewModel`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.ILightingViewModel`) | construtor |
-| 2 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 3 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.ISceneEnvService`, `Configuration.IManager`, `PaintStudio.ViewModel.IFilterViewModel`, `CoreEngine.IHelpService`, `PaintStudio.ViewModel.ILightingViewModel`) | construtor |
+| 2 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 3 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
 | 4 | `get_OffersSelection` | getter | get_OffersSelection() : `bool` | acessor da propriedade `OffersSelection` |
 | 5 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
-| 6 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 6 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `SelectableColorPalette` (núcleo)
 
@@ -3543,9 +3543,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 20 | `get_AddCustomColorCommand` | getter | get_AddCustomColorCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `AddCustomColorCommand` |
 | 21 | `get_EditCustomColorCommand` | getter | get_EditCustomColorCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `EditCustomColorCommand` |
 | 22 | `get_EditSelectedColorCommand` | getter | get_EditSelectedColorCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `EditSelectedColorCommand` |
-| 23 | `GetConvertedDiffuse` | metodo | GetConvertedDiffuse() : `Windows.UI.Color` | finalidade DESCONHECIDO |
-| 24 | `GetConvertedSpecular` | metodo | GetConvertedSpecular() : `Windows.UI.Color` | finalidade DESCONHECIDO |
-| 25 | `SetColorAndMaterial` | metodo | SetColorAndMaterial(`PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IMaterialViewModel`) | finalidade DESCONHECIDO |
+| 23 | `GetConvertedDiffuse` | método | GetConvertedDiffuse() : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 24 | `GetConvertedSpecular` | método | GetConvertedSpecular() : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 25 | `SetColorAndMaterial` | método | SetColorAndMaterial(`PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IMaterialViewModel`) | finalidade DESCONHECIDO |
 | 26 | `add_SelectedColorChanged` | adder | add_SelectedColorChanged(`Windows.Foundation.EventHandler`1<class:740>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `SelectedColorChanged`; quem o dispara é DESCONHECIDO |
 | 27 | `remove_SelectedColorChanged` | remover | remove_SelectedColorChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SelectedColorChanged`; quem o dispara é DESCONHECIDO |
 
@@ -3563,8 +3563,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.IColorPaletteViewModel`, `PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.ApplicationSettingsContainer`, `bool`) : `PaintStudio.ViewModel.SelectableColorPalette` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.IColorPaletteViewModel`, `PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.ApplicationSettingsContainer`, `CoreEngine.IMaterialPreviewGenerator`, `Windows.Foundation.Collections.IVector`1<class:784>`, `bool`) : `PaintStudio.ViewModel.SelectableColorPalette` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.IColorPaletteViewModel`, `PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.ApplicationSettingsContainer`, `bool`) : `PaintStudio.ViewModel.SelectableColorPalette` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.IColorPaletteViewModel`, `PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.ApplicationSettingsContainer`, `CoreEngine.IMaterialPreviewGenerator`, `Windows.Foundation.Collections.IVector`1<class:784>`, `bool`) : `PaintStudio.ViewModel.SelectableColorPalette` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.SelectableColorPalette`
 
@@ -3574,8 +3574,8 @@ Implementa `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewMod
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.IColorPaletteViewModel`, `PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.ApplicationSettingsContainer`, `CoreEngine.IMaterialPreviewGenerator`, `Windows.Foundation.Collections.IVector`1<class:784>`, `bool`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.IColorPaletteViewModel`, `PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.ApplicationSettingsContainer`, `bool`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.IColorPaletteViewModel`, `PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.ApplicationSettingsContainer`, `CoreEngine.IMaterialPreviewGenerator`, `Windows.Foundation.Collections.IVector`1<class:784>`, `bool`) | construtor |
+| 2 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.IColorPaletteViewModel`, `PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `CoreEngine.IAppStateTracker`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.ApplicationSettingsContainer`, `bool`) | construtor |
 | 3 | `get_Palette` | getter | get_Palette() : `PaintStudio.ViewModel.IColorPaletteViewModel` | acessor da propriedade `Palette` |
 | 4 | `get_MaterialPreview` | getter | get_MaterialPreview() : `Windows.UI.Xaml.Media.Imaging.SurfaceImageSource` | acessor da propriedade `MaterialPreview` |
 | 5 | `set_MaterialPreview` | setter | set_MaterialPreview(`Windows.UI.Xaml.Media.Imaging.SurfaceImageSource`) | acessor da propriedade `MaterialPreview` |
@@ -3598,11 +3598,11 @@ Implementa `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewMod
 | 22 | `get_AddCustomColorCommand` | getter | get_AddCustomColorCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `AddCustomColorCommand` |
 | 23 | `get_EditCustomColorCommand` | getter | get_EditCustomColorCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `EditCustomColorCommand` |
 | 24 | `get_EditSelectedColorCommand` | getter | get_EditSelectedColorCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `EditSelectedColorCommand` |
-| 25 | `SetColorAndMaterial` | metodo | SetColorAndMaterial(`PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IMaterialViewModel`) | finalidade DESCONHECIDO |
+| 25 | `SetColorAndMaterial` | método | SetColorAndMaterial(`PaintStudio.ViewModel.ColorViewModel`, `PaintStudio.ViewModel.IMaterialViewModel`) | finalidade DESCONHECIDO |
 | 26 | `add_SelectedColorChanged` | adder | add_SelectedColorChanged(`Windows.Foundation.EventHandler`1<class:740>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `SelectedColorChanged`; quem o dispara é DESCONHECIDO |
 | 27 | `remove_SelectedColorChanged` | remover | remove_SelectedColorChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SelectedColorChanged`; quem o dispara é DESCONHECIDO |
-| 28 | `GetConvertedDiffuse` | metodo | GetConvertedDiffuse() : `Windows.UI.Color` | finalidade DESCONHECIDO |
-| 29 | `GetConvertedSpecular` | metodo | GetConvertedSpecular() : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 28 | `GetConvertedDiffuse` | método | GetConvertedDiffuse() : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 29 | `GetConvertedSpecular` | método | GetConvertedSpecular() : `Windows.UI.Color` | finalidade DESCONHECIDO |
 
 ### Família `SelectedActivityChangedHandler` (núcleo)
 
@@ -3615,8 +3615,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`CoreEngine.ActivityType`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`CoreEngine.ActivityType`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `SelectionTool` (núcleo)
 
@@ -3644,7 +3644,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 13 | `get_IsEditInFreeview` | getter | get_IsEditInFreeview() : `bool` | acessor da propriedade `IsEditInFreeview` |
 | 14 | `get_WidthString` | getter | get_WidthString() : `string` | acessor da propriedade `WidthString` |
 | 15 | `get_HeightString` | getter | get_HeightString() : `string` | acessor da propriedade `HeightString` |
-| 16 | `ResetSelection` | metodo | ResetSelection() | INFERIDO pelo nome: operação de reposição |
+| 16 | `ResetSelection` | método | ResetSelection() | INFERIDO pelo nome: operação de reposição |
 | 17 | `add_MultiselectModeChanged` | adder | add_MultiselectModeChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `MultiselectModeChanged`; quem o dispara é DESCONHECIDO |
 | 18 | `remove_MultiselectModeChanged` | remover | remove_MultiselectModeChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `MultiselectModeChanged`; quem o dispara é DESCONHECIDO |
 | 19 | `add_OnMarqueeSelectionFinished` | adder | add_OnMarqueeSelectionFinished(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnMarqueeSelectionFinished`; quem o dispara é DESCONHECIDO |
@@ -3666,7 +3666,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.ISelectionTool`, `CoreEngine.Camera.ICameraService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.SelectionTool` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.ISelectionTool`, `CoreEngine.Camera.ICameraService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.SelectionTool` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.SelectionTool`
 
@@ -3676,12 +3676,12 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ISelectionTool
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.ISelectionTool`, `CoreEngine.Camera.ICameraService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
-| 2 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 3 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 4 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 5 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 6 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.ToolType`, `string`, `string`, `string`, `string`, `PaintStudio.Cursors.CustomCursor`, `CoreEngine.ISelectionTool`, `CoreEngine.Camera.ICameraService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `CoreEngine.ISelectionService`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 2 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 3 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 4 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 5 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 6 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
 | 7 | `get_OffersSelection` | getter | get_OffersSelection() : `bool` | acessor da propriedade `OffersSelection` |
 | 8 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
 | 9 | `get_SelectPointCommand` | getter | get_SelectPointCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `SelectPointCommand` |
@@ -3699,14 +3699,14 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ISelectionTool
 | 21 | `get_CurrentlySelecting` | getter | get_CurrentlySelecting() : `bool` | acessor da propriedade `CurrentlySelecting` |
 | 22 | `set_CurrentlySelecting` | setter | set_CurrentlySelecting(`bool`) | acessor da propriedade `CurrentlySelecting` |
 | 23 | `get_IsEditInFreeview` | getter | get_IsEditInFreeview() : `bool` | acessor da propriedade `IsEditInFreeview` |
-| 24 | `ResetSelection` | metodo | ResetSelection() | INFERIDO pelo nome: operação de reposição |
+| 24 | `ResetSelection` | método | ResetSelection() | INFERIDO pelo nome: operação de reposição |
 | 25 | `add_MultiselectModeChanged` | adder | add_MultiselectModeChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `MultiselectModeChanged`; quem o dispara é DESCONHECIDO |
 | 26 | `remove_MultiselectModeChanged` | remover | remove_MultiselectModeChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `MultiselectModeChanged`; quem o dispara é DESCONHECIDO |
 | 27 | `add_OnMarqueeSelectionFinished` | adder | add_OnMarqueeSelectionFinished(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnMarqueeSelectionFinished`; quem o dispara é DESCONHECIDO |
 | 28 | `remove_OnMarqueeSelectionFinished` | remover | remove_OnMarqueeSelectionFinished(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnMarqueeSelectionFinished`; quem o dispara é DESCONHECIDO |
 | 29 | `add_OnSelectionActiveChanged` | adder | add_OnSelectionActiveChanged(`Windows.Foundation.EventHandler`1<bool>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnSelectionActiveChanged`; quem o dispara é DESCONHECIDO |
 | 30 | `remove_OnSelectionActiveChanged` | remover | remove_OnSelectionActiveChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnSelectionActiveChanged`; quem o dispara é DESCONHECIDO |
-| 31 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 31 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `SelectionToolInvokerViewModel` (núcleo)
 
@@ -3719,9 +3719,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `OnActivityUpdated` | metodo | OnActivityUpdated(`CoreEngine.ActivityType`) | finalidade DESCONHECIDO |
-| 2 | `OnSelectionChanged` | metodo | OnSelectionChanged() | finalidade DESCONHECIDO |
-| 3 | `OnCanvasVisibilityChanged` | metodo | OnCanvasVisibilityChanged(`bool`) | finalidade DESCONHECIDO |
+| 1 | `OnActivityUpdated` | método | OnActivityUpdated(`CoreEngine.ActivityType`) | finalidade DESCONHECIDO |
+| 2 | `OnSelectionChanged` | método | OnSelectionChanged() | finalidade DESCONHECIDO |
+| 3 | `OnCanvasVisibilityChanged` | método | OnCanvasVisibilityChanged(`bool`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__ISelectionToolInvokerViewModelProtectedVirtuals`
 
@@ -3748,9 +3748,9 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 | 8 | `get_AutomationName` | getter | get_AutomationName() : `string` | acessor da propriedade `AutomationName` |
 | 9 | `get_AutomationId` | getter | get_AutomationId() : `string` | acessor da propriedade `AutomationId` |
 | 10 | `get_ListItemEnabled` | getter | get_ListItemEnabled() : `bool` | acessor da propriedade `ListItemEnabled` |
-| 11 | `OnActivityUpdated` | metodo | OnActivityUpdated(`CoreEngine.ActivityType`) | finalidade DESCONHECIDO |
-| 12 | `OnSelectionChanged` | metodo | OnSelectionChanged() | finalidade DESCONHECIDO |
-| 13 | `OnCanvasVisibilityChanged` | metodo | OnCanvasVisibilityChanged(`bool`) | finalidade DESCONHECIDO |
+| 11 | `OnActivityUpdated` | método | OnActivityUpdated(`CoreEngine.ActivityType`) | finalidade DESCONHECIDO |
+| 12 | `OnSelectionChanged` | método | OnSelectionChanged() | finalidade DESCONHECIDO |
+| 13 | `OnCanvasVisibilityChanged` | método | OnCanvasVisibilityChanged(`bool`) | finalidade DESCONHECIDO |
 
 ### Família `Shape3dToolViewModel` (núcleo)
 
@@ -3763,7 +3763,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `DrawDefaultShapeAtOrigin` | metodo | DrawDefaultShapeAtOrigin() | INFERIDO pelo nome: operação de desenho |
+| 1 | `DrawDefaultShapeAtOrigin` | método | DrawDefaultShapeAtOrigin() | INFERIDO pelo nome: operação de desenho |
 | 2 | `get_ManipulationAreaAnchor` | getter | get_ManipulationAreaAnchor() : `object` | acessor da propriedade `ManipulationAreaAnchor` |
 | 3 | `set_ManipulationAreaAnchor` | setter | set_ManipulationAreaAnchor(`object`) | acessor da propriedade `ManipulationAreaAnchor` |
 
@@ -3775,9 +3775,9 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSele
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 2 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 3 | `DrawDefaultShapeAtOrigin` | metodo | DrawDefaultShapeAtOrigin() | INFERIDO pelo nome: operação de desenho |
+| 1 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 2 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 3 | `DrawDefaultShapeAtOrigin` | método | DrawDefaultShapeAtOrigin() | INFERIDO pelo nome: operação de desenho |
 | 4 | `get_SelectedArea` | getter | get_SelectedArea() : `Windows.Foundation.Rect` | acessor da propriedade `SelectedArea` |
 | 5 | `set_SelectedArea` | setter | set_SelectedArea(`Windows.Foundation.Rect`) | acessor da propriedade `SelectedArea` |
 | 6 | `get_HasInitialSelection` | getter | get_HasInitialSelection() : `bool` | acessor da propriedade `HasInitialSelection` |
@@ -3791,12 +3791,12 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSele
 | 14 | `set_WasTapped` | setter | set_WasTapped(`bool`) | acessor da propriedade `WasTapped` |
 | 15 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
 | 16 | `get_MaintainAspectRatioByDefault` | getter | get_MaintainAspectRatioByDefault() : `bool` | acessor da propriedade `MaintainAspectRatioByDefault` |
-| 17 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
+| 17 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
 | 18 | `get_ManipulationAreaAnchor` | getter | get_ManipulationAreaAnchor() : `object` | acessor da propriedade `ManipulationAreaAnchor` |
 | 19 | `set_ManipulationAreaAnchor` | setter | set_ManipulationAreaAnchor(`object`) | acessor da propriedade `ManipulationAreaAnchor` |
 | 20 | `get_PointerPosition` | getter | get_PointerPosition() : `Windows.Foundation.Point` | acessor da propriedade `PointerPosition` |
 | 21 | `set_PointerPosition` | setter | set_PointerPosition(`Windows.Foundation.Point`) | acessor da propriedade `PointerPosition` |
-| 22 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 22 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ShapeStickerToolGroup` (núcleo)
 
@@ -3810,7 +3810,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `AddAdditionalTool` | metodo | AddAdditionalTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de adição |
+| 1 | `AddAdditionalTool` | método | AddAdditionalTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de adição |
 
 #### `PaintStudio.ViewModel.ShapeStickerToolGroup`
 
@@ -3822,12 +3822,12 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IShapeSticke
 | --- | --- | --- | --- | --- |
 | 1 | `get_SelectedTool` | getter | get_SelectedTool() : `PaintStudio.ViewModel.ITool` | acessor da propriedade `SelectedTool` |
 | 2 | `set_SelectedTool` | setter | set_SelectedTool(`PaintStudio.ViewModel.ITool`) | acessor da propriedade `SelectedTool` |
-| 3 | `AddToolboxBlock` | metodo | AddToolboxBlock(`PaintStudio.ViewModel.IToolBoxBlock`) | INFERIDO pelo nome: operação de adição |
-| 4 | `UpdateSelectedTool` | metodo | UpdateSelectedTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de atualização |
-| 5 | `UpdateSelectedToolsBlocks` | metodo | UpdateSelectedToolsBlocks() | INFERIDO pelo nome: operação de atualização |
-| 6 | `ContainsTool` | metodo | ContainsTool(`PaintStudio.ViewModel.ITool`) : `bool` | finalidade DESCONHECIDO |
-| 7 | `AddAdditionalTool` | metodo | AddAdditionalTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de adição |
-| 8 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 3 | `AddToolboxBlock` | método | AddToolboxBlock(`PaintStudio.ViewModel.IToolBoxBlock`) | INFERIDO pelo nome: operação de adição |
+| 4 | `UpdateSelectedTool` | método | UpdateSelectedTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de atualização |
+| 5 | `UpdateSelectedToolsBlocks` | método | UpdateSelectedToolsBlocks() | INFERIDO pelo nome: operação de atualização |
+| 6 | `ContainsTool` | método | ContainsTool(`PaintStudio.ViewModel.ITool`) : `bool` | finalidade DESCONHECIDO |
+| 7 | `AddAdditionalTool` | método | AddAdditionalTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de adição |
+| 8 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ShapeStickerToolViewModel` (núcleo)
 
@@ -3848,8 +3848,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IShapeSticke
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 2 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 1 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 2 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `Simple3dBrushViewModel` (núcleo)
 
@@ -3877,12 +3877,12 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IFreeRotatable
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 2 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 3 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 4 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
+| 1 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 2 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 3 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 4 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
 | 5 | `get_FreeRotateComponent` | getter | get_FreeRotateComponent() : `PaintStudio.ViewModel.IFreeRotateViewModel` | acessor da propriedade `FreeRotateComponent` |
-| 6 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 6 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `SmartSelectInvokerViewModel` (núcleo)
 
@@ -3902,7 +3902,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.ISmartSelectInvoker`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ICameraViewModel`) : `PaintStudio.ViewModel.SmartSelectInvokerViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.ISmartSelectInvoker`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ICameraViewModel`) : `PaintStudio.ViewModel.SmartSelectInvokerViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.SmartSelectInvokerViewModel`
 
@@ -3912,7 +3912,7 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.ISmartSelectInvoker`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ICameraViewModel`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.ISmartSelectInvoker`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.ICameraViewModel`) | construtor |
 | 2 | `get_Invoke` | getter | get_Invoke() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Invoke` |
 | 3 | `get_IsActive` | getter | get_IsActive() : `bool` | acessor da propriedade `IsActive` |
 | 4 | `get_Tooltip` | getter | get_Tooltip() : `string` | acessor da propriedade `Tooltip` |
@@ -3957,8 +3957,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 2 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 1 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 2 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__ISmartSelectToolViewModelProtectedVirtuals`
 
@@ -3993,30 +3993,30 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IUnd
 | 16 | `set_ShouldShowSmartSelectOverlay` | setter | set_ShouldShowSmartSelectOverlay(`bool`) | acessor da propriedade `ShouldShowSmartSelectOverlay` |
 | 17 | `get_ShouldHideSmartSelectOverlay` | getter | get_ShouldHideSmartSelectOverlay() : `bool` | acessor da propriedade `ShouldHideSmartSelectOverlay` |
 | 18 | `set_ShouldHideSmartSelectOverlay` | setter | set_ShouldHideSmartSelectOverlay(`bool`) | acessor da propriedade `ShouldHideSmartSelectOverlay` |
-| 19 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 20 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 21 | `PrepareRedo` | metodo | PrepareRedo() | finalidade DESCONHECIDO |
-| 22 | `PrepareUndo` | metodo | PrepareUndo() | finalidade DESCONHECIDO |
-| 23 | `Reactivate` | metodo | Reactivate() | finalidade DESCONHECIDO |
+| 19 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 20 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 21 | `PrepareRedo` | método | PrepareRedo() | finalidade DESCONHECIDO |
+| 22 | `PrepareUndo` | método | PrepareUndo() | finalidade DESCONHECIDO |
+| 23 | `Reactivate` | método | Reactivate() | finalidade DESCONHECIDO |
 | 24 | `add_MarqueeSelectionEventRequested` | adder | add_MarqueeSelectionEventRequested(`PaintStudio.ViewModel.MarqueeSelectionEventRequestedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `MarqueeSelectionEventRequested`; quem o dispara é DESCONHECIDO |
 | 25 | `remove_MarqueeSelectionEventRequested` | remover | remove_MarqueeSelectionEventRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `MarqueeSelectionEventRequested`; quem o dispara é DESCONHECIDO |
 | 26 | `add_PointSelectionEventRequested` | adder | add_PointSelectionEventRequested(`PaintStudio.ViewModel.PointSelectionEventRequestedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `PointSelectionEventRequested`; quem o dispara é DESCONHECIDO |
 | 27 | `remove_PointSelectionEventRequested` | remover | remove_PointSelectionEventRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `PointSelectionEventRequested`; quem o dispara é DESCONHECIDO |
 | 28 | `add_InteractorChangeRequested` | adder | add_InteractorChangeRequested(`PaintStudio.ViewModel.InteractorChangeRequestedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `InteractorChangeRequested`; quem o dispara é DESCONHECIDO |
 | 29 | `remove_InteractorChangeRequested` | remover | remove_InteractorChangeRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `InteractorChangeRequested`; quem o dispara é DESCONHECIDO |
-| 30 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 31 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 32 | `AboutToDeactivate` | metodo | AboutToDeactivate() | finalidade DESCONHECIDO |
+| 30 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 31 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 32 | `AboutToDeactivate` | método | AboutToDeactivate() | finalidade DESCONHECIDO |
 | 33 | `get_IsInCustomUndoRedoMode` | getter | get_IsInCustomUndoRedoMode() : `bool` | acessor da propriedade `IsInCustomUndoRedoMode` |
 | 34 | `add_HasCustomUndoChanged` | adder | add_HasCustomUndoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
 | 35 | `remove_HasCustomUndoChanged` | remover | remove_HasCustomUndoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
-| 36 | `CustomUndo` | metodo | CustomUndo() : `bool` | finalidade DESCONHECIDO |
+| 36 | `CustomUndo` | método | CustomUndo() : `bool` | finalidade DESCONHECIDO |
 | 37 | `get_HasCustomUndoStep` | getter | get_HasCustomUndoStep() : `bool` | acessor da propriedade `HasCustomUndoStep` |
 | 38 | `add_HasIsInCustomUndoRedoModeChanged` | adder | add_HasIsInCustomUndoRedoModeChanged(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasIsInCustomUndoRedoModeChanged`; quem o dispara é DESCONHECIDO |
 | 39 | `remove_HasIsInCustomUndoRedoModeChanged` | remover | remove_HasIsInCustomUndoRedoModeChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasIsInCustomUndoRedoModeChanged`; quem o dispara é DESCONHECIDO |
 | 40 | `add_HasCustomRedoChanged` | adder | add_HasCustomRedoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
 | 41 | `remove_HasCustomRedoChanged` | remover | remove_HasCustomRedoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
-| 42 | `CustomRedo` | metodo | CustomRedo() : `bool` | finalidade DESCONHECIDO |
+| 42 | `CustomRedo` | método | CustomRedo() : `bool` | finalidade DESCONHECIDO |
 | 43 | `get_HasCustomRedoStep` | getter | get_HasCustomRedoStep() : `bool` | acessor da propriedade `HasCustomRedoStep` |
 
 ### Família `StartViewModel` (núcleo)
@@ -4059,12 +4059,12 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 27 | `get_ShouldShowOnlineContent` | getter | get_ShouldShowOnlineContent() : `bool` | acessor da propriedade `ShouldShowOnlineContent` |
 | 28 | `set_ShouldShowOnlineContent` | setter | set_ShouldShowOnlineContent(`bool`) | acessor da propriedade `ShouldShowOnlineContent` |
 | 29 | `get_Show` | getter | get_Show() : `bool` | acessor da propriedade `Show` |
-| 30 | `InitialiseStartScreenContent` | metodo | InitialiseStartScreenContent() | finalidade DESCONHECIDO |
-| 31 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
-| 32 | `LoadQuest` | metodo | LoadQuest(`CoreEngine.StartScreenData`) | INFERIDO pelo nome: operação de carregamento |
-| 33 | `LoadVideo` | metodo | LoadVideo(`CoreEngine.StartScreenData`) | INFERIDO pelo nome: operação de carregamento |
-| 34 | `LightDismissImpl` | metodo | LightDismissImpl(`CommonUtils.StartScreenChangeVisibilityReason`) | finalidade DESCONHECIDO |
-| 35 | `ShowStartScreen` | metodo | ShowStartScreen(`bool`, `CommonUtils.StartScreenChangeVisibilityReason`) | INFERIDO pelo nome: operação de mostração |
+| 30 | `InitialiseStartScreenContent` | método | InitialiseStartScreenContent() | finalidade DESCONHECIDO |
+| 31 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 32 | `LoadQuest` | método | LoadQuest(`CoreEngine.StartScreenData`) | INFERIDO pelo nome: operação de carregamento |
+| 33 | `LoadVideo` | método | LoadVideo(`CoreEngine.StartScreenData`) | INFERIDO pelo nome: operação de carregamento |
+| 34 | `LightDismissImpl` | método | LightDismissImpl(`CommonUtils.StartScreenChangeVisibilityReason`) | finalidade DESCONHECIDO |
+| 35 | `ShowStartScreen` | método | ShowStartScreen(`bool`, `CommonUtils.StartScreenChangeVisibilityReason`) | INFERIDO pelo nome: operação de mostração |
 
 #### `PaintStudio.ViewModel.__IStartViewModelPublicNonVirtuals`
 
@@ -4092,7 +4092,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`bool`, `CommonUtils.Localisation.ILocalisationManager`, `Configuration.IManager`, `Configuration.IManager`, `PaintStudio.ViewModel.IClipboardViewModel`, `CoreEngine.IFileManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.ICommunityDiscoverViewModel`, `PaintStudio.ViewModel.IDialMenuContextManager`, `PaintStudio.ViewModel.IFileMenuHelper`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`, `PaintStudio.ViewModel.PaintDeferral`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.StartViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`bool`, `CommonUtils.Localisation.ILocalisationManager`, `Configuration.IManager`, `Configuration.IManager`, `PaintStudio.ViewModel.IClipboardViewModel`, `CoreEngine.IFileManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.ICommunityDiscoverViewModel`, `PaintStudio.ViewModel.IDialMenuContextManager`, `PaintStudio.ViewModel.IFileMenuHelper`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`, `PaintStudio.ViewModel.PaintDeferral`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.StartViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.StartViewModel`
 
@@ -4102,7 +4102,7 @@ Implementa `PaintStudio.ViewModel.IStartViewModel`, `PaintStudio.ViewModel.__ISt
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`bool`, `CommonUtils.Localisation.ILocalisationManager`, `Configuration.IManager`, `Configuration.IManager`, `PaintStudio.ViewModel.IClipboardViewModel`, `CoreEngine.IFileManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.ICommunityDiscoverViewModel`, `PaintStudio.ViewModel.IDialMenuContextManager`, `PaintStudio.ViewModel.IFileMenuHelper`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`, `PaintStudio.ViewModel.PaintDeferral`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`bool`, `CommonUtils.Localisation.ILocalisationManager`, `Configuration.IManager`, `Configuration.IManager`, `PaintStudio.ViewModel.IClipboardViewModel`, `CoreEngine.IFileManager`, `CoreEngine.IAppStateTracker`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.ICommunityDiscoverViewModel`, `PaintStudio.ViewModel.IDialMenuContextManager`, `PaintStudio.ViewModel.IFileMenuHelper`, `Windows.Foundation.Collections.IObservableVector`1<class:340>`, `PaintStudio.ViewModel.PaintDeferral`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `add_StartScreenStateChanged` | adder | add_StartScreenStateChanged(`Windows.Foundation.EventHandler`1<valuetype:437>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `StartScreenStateChanged`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_StartScreenStateChanged` | remover | remove_StartScreenStateChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `StartScreenStateChanged`; quem o dispara é DESCONHECIDO |
 | 4 | `get_LightDismiss` | getter | get_LightDismiss() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `LightDismiss` |
@@ -4132,12 +4132,12 @@ Implementa `PaintStudio.ViewModel.IStartViewModel`, `PaintStudio.ViewModel.__ISt
 | 28 | `get_ShouldShowSecondaryChallenge` | getter | get_ShouldShowSecondaryChallenge() : `bool` | acessor da propriedade `ShouldShowSecondaryChallenge` |
 | 29 | `set_ShouldShowSecondaryChallenge` | setter | set_ShouldShowSecondaryChallenge(`bool`) | acessor da propriedade `ShouldShowSecondaryChallenge` |
 | 30 | `get_Show` | getter | get_Show() : `bool` | acessor da propriedade `Show` |
-| 31 | `ShowStartScreen` | metodo | ShowStartScreen(`bool`, `CommonUtils.StartScreenChangeVisibilityReason`) | INFERIDO pelo nome: operação de mostração |
-| 32 | `InitialiseStartScreenContent` | metodo | InitialiseStartScreenContent() | finalidade DESCONHECIDO |
-| 33 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
-| 34 | `LoadQuest` | metodo | LoadQuest(`CoreEngine.StartScreenData`) | INFERIDO pelo nome: operação de carregamento |
-| 35 | `LoadVideo` | metodo | LoadVideo(`CoreEngine.StartScreenData`) | INFERIDO pelo nome: operação de carregamento |
-| 36 | `LightDismissImpl` | metodo | LightDismissImpl(`CommonUtils.StartScreenChangeVisibilityReason`) | finalidade DESCONHECIDO |
+| 31 | `ShowStartScreen` | método | ShowStartScreen(`bool`, `CommonUtils.StartScreenChangeVisibilityReason`) | INFERIDO pelo nome: operação de mostração |
+| 32 | `InitialiseStartScreenContent` | método | InitialiseStartScreenContent() | finalidade DESCONHECIDO |
+| 33 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 34 | `LoadQuest` | método | LoadQuest(`CoreEngine.StartScreenData`) | INFERIDO pelo nome: operação de carregamento |
+| 35 | `LoadVideo` | método | LoadVideo(`CoreEngine.StartScreenData`) | INFERIDO pelo nome: operação de carregamento |
+| 36 | `LightDismissImpl` | método | LightDismissImpl(`CommonUtils.StartScreenChangeVisibilityReason`) | finalidade DESCONHECIDO |
 | 37 | `get_IsLandingPageOpen` | getter | get_IsLandingPageOpen() : `bool` | acessor da propriedade `IsLandingPageOpen` |
 | 38 | `get_IsVideoPlayerPageOpen` | getter | get_IsVideoPlayerPageOpen() : `bool` | acessor da propriedade `IsVideoPlayerPageOpen` |
 | 39 | `get_IsLoading` | getter | get_IsLoading() : `bool` | acessor da propriedade `IsLoading` |
@@ -4171,7 +4171,7 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 | 7 | `get_AutomationName` | getter | get_AutomationName() : `string` | acessor da propriedade `AutomationName` |
 | 8 | `get_AutomationId` | getter | get_AutomationId() : `string` | acessor da propriedade `AutomationId` |
 | 9 | `get_ListItemEnabled` | getter | get_ListItemEnabled() : `bool` | acessor da propriedade `ListItemEnabled` |
-| 10 | `Select` | metodo | Select() | INFERIDO pelo nome: operação de seleção |
+| 10 | `Select` | método | Select() | INFERIDO pelo nome: operação de seleção |
 
 ### Família `StickerOption` (núcleo)
 
@@ -4190,7 +4190,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 4 | `get_Name` | getter | get_Name() : `string` | acessor da propriedade `Name` |
 | 5 | `get_Key` | getter | get_Key() : `string` | acessor da propriedade `Key` |
 | 6 | `get_Capability` | getter | get_Capability() : `CommonUtils.SelectionCapability` | acessor da propriedade `Capability` |
-| 7 | `Select` | metodo | Select() | INFERIDO pelo nome: operação de seleção |
+| 7 | `Select` | método | Select() | INFERIDO pelo nome: operação de seleção |
 
 ### Família `StickerPresetOption` (núcleo)
 
@@ -4219,7 +4219,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.StickerPresetOption` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.StickerPresetOption` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.StickerPresetOption`
 
@@ -4229,7 +4229,7 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`) | construtor |
 | 2 | `add_StickerOptionSelected` | adder | add_StickerOptionSelected(`PaintStudio.ViewModel.StickerOptionSelectedHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `StickerOptionSelected`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_StickerOptionSelected` | remover | remove_StickerOptionSelected(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `StickerOptionSelected`; quem o dispara é DESCONHECIDO |
 | 4 | `get_Key` | getter | get_Key() : `string` | acessor da propriedade `Key` |
@@ -4240,7 +4240,7 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 | 9 | `get_AutomationId` | getter | get_AutomationId() : `string` | acessor da propriedade `AutomationId` |
 | 10 | `get_ListItemEnabled` | getter | get_ListItemEnabled() : `bool` | acessor da propriedade `ListItemEnabled` |
 | 11 | `get_Extension` | getter | get_Extension() : `string` | acessor da propriedade `Extension` |
-| 12 | `Select` | metodo | Select() | INFERIDO pelo nome: operação de seleção |
+| 12 | `Select` | método | Select() | INFERIDO pelo nome: operação de seleção |
 
 ### Família `StickerShapeOption` (núcleo)
 
@@ -4270,7 +4270,7 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 | 7 | `get_AutomationName` | getter | get_AutomationName() : `string` | acessor da propriedade `AutomationName` |
 | 8 | `get_AutomationId` | getter | get_AutomationId() : `string` | acessor da propriedade `AutomationId` |
 | 9 | `get_ListItemEnabled` | getter | get_ListItemEnabled() : `bool` | acessor da propriedade `ListItemEnabled` |
-| 10 | `Select` | metodo | Select() | INFERIDO pelo nome: operação de seleção |
+| 10 | `Select` | método | Select() | INFERIDO pelo nome: operação de seleção |
 
 ### Família `StickerToolGroup` (núcleo)
 
@@ -4291,10 +4291,10 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IStickerTool
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `AddToolboxBlock` | metodo | AddToolboxBlock(`PaintStudio.ViewModel.IToolBoxBlock`) | INFERIDO pelo nome: operação de adição |
-| 2 | `UpdateSelectedTool` | metodo | UpdateSelectedTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de atualização |
-| 3 | `UpdateSelectedToolsBlocks` | metodo | UpdateSelectedToolsBlocks() | INFERIDO pelo nome: operação de atualização |
-| 4 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 1 | `AddToolboxBlock` | método | AddToolboxBlock(`PaintStudio.ViewModel.IToolBoxBlock`) | INFERIDO pelo nome: operação de adição |
+| 2 | `UpdateSelectedTool` | método | UpdateSelectedTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de atualização |
+| 3 | `UpdateSelectedToolsBlocks` | método | UpdateSelectedToolsBlocks() | INFERIDO pelo nome: operação de atualização |
+| 4 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `StickerToolViewModel` (núcleo)
 
@@ -4316,8 +4316,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 7 | `get_IsMaintainAspectRatioAllowed` | getter | get_IsMaintainAspectRatioAllowed() : `bool` | acessor da propriedade `IsMaintainAspectRatioAllowed` |
 | 8 | `add_OpacityValueChanged` | adder | add_OpacityValueChanged(`Windows.Foundation.EventHandler`1<class:1060>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OpacityValueChanged`; quem o dispara é DESCONHECIDO |
 | 9 | `remove_OpacityValueChanged` | remover | remove_OpacityValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OpacityValueChanged`; quem o dispara é DESCONHECIDO |
-| 10 | `CancelStickerPlacement` | metodo | CancelStickerPlacement() | INFERIDO pelo nome: operação de cancelamento |
-| 11 | `SmartSelectCancelled` | metodo | SmartSelectCancelled(`CoreEngine.StickerFactoryOutput`) | finalidade DESCONHECIDO |
+| 10 | `CancelStickerPlacement` | método | CancelStickerPlacement() | INFERIDO pelo nome: operação de cancelamento |
+| 11 | `SmartSelectCancelled` | método | SmartSelectCancelled(`CoreEngine.StickerFactoryOutput`) | finalidade DESCONHECIDO |
 | 12 | `add_OnStickerPlacementFinished` | adder | add_OnStickerPlacementFinished(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnStickerPlacementFinished`; quem o dispara é DESCONHECIDO |
 | 13 | `remove_OnStickerPlacementFinished` | remover | remove_OnStickerPlacementFinished(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnStickerPlacementFinished`; quem o dispara é DESCONHECIDO |
 
@@ -4333,7 +4333,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 3 | `get_VerticalFlipped` | getter | get_VerticalFlipped() : `bool` | acessor da propriedade `VerticalFlipped` |
 | 4 | `set_VerticalFlipped` | setter | set_VerticalFlipped(`bool`) | acessor da propriedade `VerticalFlipped` |
 | 5 | `get_ManipulationComponent` | getter | get_ManipulationComponent() : `PaintStudio.ViewModel.IBoxManipulateTool` | acessor da propriedade `ManipulationComponent` |
-| 6 | `SetSelectedIndex` | metodo | SetSelectedIndex(`i4`) | finalidade DESCONHECIDO |
+| 6 | `SetSelectedIndex` | método | SetSelectedIndex(`i4`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IStickerToolViewModelProtectedVirtuals`
 
@@ -4392,7 +4392,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSele
 | 33 | `get_Cancel` | getter | get_Cancel() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Cancel` |
 | 34 | `get_Delete` | getter | get_Delete() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Delete` |
 | 35 | `get_IsMaintainAspectRatioAllowed` | getter | get_IsMaintainAspectRatioAllowed() : `bool` | acessor da propriedade `IsMaintainAspectRatioAllowed` |
-| 36 | `CancelStickerPlacement` | metodo | CancelStickerPlacement() | INFERIDO pelo nome: operação de cancelamento |
+| 36 | `CancelStickerPlacement` | método | CancelStickerPlacement() | INFERIDO pelo nome: operação de cancelamento |
 | 37 | `get_ActionCommand` | getter | get_ActionCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ActionCommand` |
 | 38 | `get_CommitActionCommand` | getter | get_CommitActionCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `CommitActionCommand` |
 | 39 | `get_SupportsAction` | getter | get_SupportsAction() : `bool` | acessor da propriedade `SupportsAction` |
@@ -4404,26 +4404,26 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSele
 | 45 | `set_HorizontalFlipped` | setter | set_HorizontalFlipped(`bool`) | acessor da propriedade `HorizontalFlipped` |
 | 46 | `get_VerticalFlipped` | getter | get_VerticalFlipped() : `bool` | acessor da propriedade `VerticalFlipped` |
 | 47 | `set_VerticalFlipped` | setter | set_VerticalFlipped(`bool`) | acessor da propriedade `VerticalFlipped` |
-| 48 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 49 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 50 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 51 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 48 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 49 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 50 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 51 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
 | 52 | `get_OffersSelection` | getter | get_OffersSelection() : `bool` | acessor da propriedade `OffersSelection` |
-| 53 | `Interact` | metodo | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
+| 53 | `Interact` | método | Interact(`Windows.Foundation.Point`) | finalidade DESCONHECIDO |
 | 54 | `add_HasCustomUndoChanged` | adder | add_HasCustomUndoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
 | 55 | `remove_HasCustomUndoChanged` | remover | remove_HasCustomUndoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
-| 56 | `CustomUndo` | metodo | CustomUndo() : `bool` | finalidade DESCONHECIDO |
+| 56 | `CustomUndo` | método | CustomUndo() : `bool` | finalidade DESCONHECIDO |
 | 57 | `get_HasCustomUndoStep` | getter | get_HasCustomUndoStep() : `bool` | acessor da propriedade `HasCustomUndoStep` |
-| 58 | `IncreaseSize` | metodo | IncreaseSize() | finalidade DESCONHECIDO |
-| 59 | `DecreaseSize` | metodo | DecreaseSize() | finalidade DESCONHECIDO |
+| 58 | `IncreaseSize` | método | IncreaseSize() | finalidade DESCONHECIDO |
+| 59 | `DecreaseSize` | método | DecreaseSize() | finalidade DESCONHECIDO |
 | 60 | `get_FreeRotateComponent` | getter | get_FreeRotateComponent() : `PaintStudio.ViewModel.IFreeRotateViewModel` | acessor da propriedade `FreeRotateComponent` |
 | 61 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
 | 62 | `get_ManipulationComponent` | getter | get_ManipulationComponent() : `PaintStudio.ViewModel.IBoxManipulateTool` | acessor da propriedade `ManipulationComponent` |
-| 63 | `SetSelectedIndex` | metodo | SetSelectedIndex(`i4`) | finalidade DESCONHECIDO |
-| 64 | `SmartSelectCancelled` | metodo | SmartSelectCancelled(`CoreEngine.StickerFactoryOutput`) | finalidade DESCONHECIDO |
+| 63 | `SetSelectedIndex` | método | SetSelectedIndex(`i4`) | finalidade DESCONHECIDO |
+| 64 | `SmartSelectCancelled` | método | SmartSelectCancelled(`CoreEngine.StickerFactoryOutput`) | finalidade DESCONHECIDO |
 | 65 | `add_OnStickerPlacementFinished` | adder | add_OnStickerPlacementFinished(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnStickerPlacementFinished`; quem o dispara é DESCONHECIDO |
 | 66 | `remove_OnStickerPlacementFinished` | remover | remove_OnStickerPlacementFinished(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnStickerPlacementFinished`; quem o dispara é DESCONHECIDO |
-| 67 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 67 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `TextFormat` (núcleo)
 
@@ -4467,7 +4467,7 @@ Implementa `PaintStudio.ViewModel.__ITextFormatPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor() | construtor |
+| 1 | `.ctor` | método | .ctor() | construtor |
 | 2 | `get_FontFamily` | getter | get_FontFamily() : `string` | acessor da propriedade `FontFamily` |
 | 3 | `set_FontFamily` | setter | set_FontFamily(`string`) | acessor da propriedade `FontFamily` |
 | 4 | `get_FontSize` | getter | get_FontSize() : `i4` | acessor da propriedade `FontSize` |
@@ -4514,7 +4514,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.StringFormat`, `string`) : `PaintStudio.ViewModel.TextPackage` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.StringFormat`, `string`) : `PaintStudio.ViewModel.TextPackage` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.TextPackage`
 
@@ -4524,7 +4524,7 @@ Implementa `PaintStudio.ViewModel.__ITextPackagePublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.StringFormat`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.StringFormat`, `string`) | construtor |
 | 2 | `get_Format` | getter | get_Format() : `PaintStudio.ViewModel.StringFormat` | acessor da propriedade `Format` |
 | 3 | `set_Format` | setter | set_Format(`PaintStudio.ViewModel.StringFormat`) | acessor da propriedade `Format` |
 | 4 | `get_TextData` | getter | get_TextData() : `string` | acessor da propriedade `TextData` |
@@ -4549,7 +4549,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 6 | `get_XYTranslateCommand` | getter | get_XYTranslateCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `XYTranslateCommand` |
 | 7 | `get_IsXYPositioning` | getter | get_IsXYPositioning() : `bool` | acessor da propriedade `IsXYPositioning` |
 | 8 | `set_IsXYPositioning` | setter | set_IsXYPositioning(`bool`) | acessor da propriedade `IsXYPositioning` |
-| 9 | `TranslateXY` | metodo | TranslateXY(`Windows.Foundation.Point`, `bool`) | finalidade DESCONHECIDO |
+| 9 | `TranslateXY` | método | TranslateXY(`Windows.Foundation.Point`, `bool`) | finalidade DESCONHECIDO |
 | 10 | `get_ScaleAnchor` | getter | get_ScaleAnchor() : `object` | acessor da propriedade `ScaleAnchor` |
 | 11 | `set_ScaleAnchor` | setter | set_ScaleAnchor(`object`) | acessor da propriedade `ScaleAnchor` |
 | 12 | `get_ScaleCenterLock` | getter | get_ScaleCenterLock() : `bool` | acessor da propriedade `ScaleCenterLock` |
@@ -4557,7 +4557,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 14 | `get_ScaleCommand` | getter | get_ScaleCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ScaleCommand` |
 | 15 | `get_IsScaling` | getter | get_IsScaling() : `bool` | acessor da propriedade `IsScaling` |
 | 16 | `set_IsScaling` | setter | set_IsScaling(`bool`) | acessor da propriedade `IsScaling` |
-| 17 | `Scale` | metodo | Scale(`Windows.Foundation.Point`) | INFERIDO pelo nome: operação de escala |
+| 17 | `Scale` | método | Scale(`Windows.Foundation.Point`) | INFERIDO pelo nome: operação de escala |
 | 18 | `get_Dimension` | getter | get_Dimension() : `Windows.Foundation.Size` | acessor da propriedade `Dimension` |
 | 19 | `set_Dimension` | setter | set_Dimension(`Windows.Foundation.Size`) | acessor da propriedade `Dimension` |
 | 20 | `get_ZRotation` | getter | get_ZRotation() : `r4` | acessor da propriedade `ZRotation` |
@@ -4626,7 +4626,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSele
 | 6 | `get_XYTranslateCommand` | getter | get_XYTranslateCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `XYTranslateCommand` |
 | 7 | `get_IsXYPositioning` | getter | get_IsXYPositioning() : `bool` | acessor da propriedade `IsXYPositioning` |
 | 8 | `set_IsXYPositioning` | setter | set_IsXYPositioning(`bool`) | acessor da propriedade `IsXYPositioning` |
-| 9 | `TranslateXY` | metodo | TranslateXY(`Windows.Foundation.Point`, `bool`) | finalidade DESCONHECIDO |
+| 9 | `TranslateXY` | método | TranslateXY(`Windows.Foundation.Point`, `bool`) | finalidade DESCONHECIDO |
 | 10 | `get_ScaleAnchor` | getter | get_ScaleAnchor() : `object` | acessor da propriedade `ScaleAnchor` |
 | 11 | `set_ScaleAnchor` | setter | set_ScaleAnchor(`object`) | acessor da propriedade `ScaleAnchor` |
 | 12 | `get_ScaleCenterLock` | getter | get_ScaleCenterLock() : `bool` | acessor da propriedade `ScaleCenterLock` |
@@ -4634,7 +4634,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSele
 | 14 | `get_ScaleCommand` | getter | get_ScaleCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ScaleCommand` |
 | 15 | `get_IsScaling` | getter | get_IsScaling() : `bool` | acessor da propriedade `IsScaling` |
 | 16 | `set_IsScaling` | setter | set_IsScaling(`bool`) | acessor da propriedade `IsScaling` |
-| 17 | `Scale` | metodo | Scale(`Windows.Foundation.Point`) | INFERIDO pelo nome: operação de escala |
+| 17 | `Scale` | método | Scale(`Windows.Foundation.Point`) | INFERIDO pelo nome: operação de escala |
 | 18 | `get_Dimension` | getter | get_Dimension() : `Windows.Foundation.Size` | acessor da propriedade `Dimension` |
 | 19 | `set_Dimension` | setter | set_Dimension(`Windows.Foundation.Size`) | acessor da propriedade `Dimension` |
 | 20 | `get_ManipulationCompletedCommand` | getter | get_ManipulationCompletedCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ManipulationCompletedCommand` |
@@ -4685,23 +4685,23 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSele
 | 65 | `get_ShouldSelectAllText` | getter | get_ShouldSelectAllText() : `bool` | acessor da propriedade `ShouldSelectAllText` |
 | 66 | `get_DataToPaste` | getter | get_DataToPaste() : `string` | acessor da propriedade `DataToPaste` |
 | 67 | `get_IsDataToPasteRtf` | getter | get_IsDataToPasteRtf() : `bool` | acessor da propriedade `IsDataToPasteRtf` |
-| 68 | `SelectAll` | metodo | SelectAll() : `bool` | INFERIDO pelo nome: operação de seleção |
-| 69 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 70 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 71 | `PrepareUndo` | metodo | PrepareUndo() | finalidade DESCONHECIDO |
+| 68 | `SelectAll` | método | SelectAll() : `bool` | INFERIDO pelo nome: operação de seleção |
+| 69 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 70 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 71 | `PrepareUndo` | método | PrepareUndo() | finalidade DESCONHECIDO |
 | 72 | `get_Cancel` | getter | get_Cancel() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Cancel` |
 | 73 | `get_UnsupportedFontFamily` | getter | get_UnsupportedFontFamily() : `bool` | acessor da propriedade `UnsupportedFontFamily` |
 | 74 | `set_UnsupportedFontFamily` | setter | set_UnsupportedFontFamily(`bool`) | acessor da propriedade `UnsupportedFontFamily` |
-| 75 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 76 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 77 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
+| 75 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 76 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 77 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
 | 78 | `get_PointerPosition` | getter | get_PointerPosition() : `Windows.Foundation.Point` | acessor da propriedade `PointerPosition` |
 | 79 | `set_PointerPosition` | setter | set_PointerPosition(`Windows.Foundation.Point`) | acessor da propriedade `PointerPosition` |
 | 80 | `get_MaintainAspectRatioByDefault` | getter | get_MaintainAspectRatioByDefault() : `bool` | acessor da propriedade `MaintainAspectRatioByDefault` |
 | 81 | `get_LightDismissCommand` | getter | get_LightDismissCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `LightDismissCommand` |
 | 82 | `add_OnTextToolFinished` | adder | add_OnTextToolFinished(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnTextToolFinished`; quem o dispara é DESCONHECIDO |
 | 83 | `remove_OnTextToolFinished` | remover | remove_OnTextToolFinished(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnTextToolFinished`; quem o dispara é DESCONHECIDO |
-| 84 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 84 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ThumbnailViewModel` (núcleo)
 
@@ -4759,15 +4759,15 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`.
 | 17 | `remove_SupportsFreeViewModeChanged` | remover | remove_SupportsFreeViewModeChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SupportsFreeViewModeChanged`; quem o dispara é DESCONHECIDO |
 | 18 | `add_OnInteractorTypesChanged` | adder | add_OnInteractorTypesChanged(`PaintStudio.ViewModel.InteractorTypesChangedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnInteractorTypesChanged`; quem o dispara é DESCONHECIDO |
 | 19 | `remove_OnInteractorTypesChanged` | remover | remove_OnInteractorTypesChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnInteractorTypesChanged`; quem o dispara é DESCONHECIDO |
-| 20 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 21 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 22 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 23 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 24 | `PrepareUndo` | metodo | PrepareUndo() | finalidade DESCONHECIDO |
-| 25 | `PrepareRedo` | metodo | PrepareRedo() | finalidade DESCONHECIDO |
-| 26 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
-| 27 | `SetDefaultHelpContext` | metodo | SetDefaultHelpContext() | finalidade DESCONHECIDO |
-| 28 | `OnPostSelected` | metodo | OnPostSelected() | finalidade DESCONHECIDO |
+| 20 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 21 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 22 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 23 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 24 | `PrepareUndo` | método | PrepareUndo() | finalidade DESCONHECIDO |
+| 25 | `PrepareRedo` | método | PrepareRedo() | finalidade DESCONHECIDO |
+| 26 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
+| 27 | `SetDefaultHelpContext` | método | SetDefaultHelpContext() | finalidade DESCONHECIDO |
+| 28 | `OnPostSelected` | método | OnPostSelected() | finalidade DESCONHECIDO |
 | 29 | `get_PresentsContext` | getter | get_PresentsContext() : `bool` | acessor da propriedade `PresentsContext` |
 | 30 | `get_OffersSelection` | getter | get_OffersSelection() : `bool` | acessor da propriedade `OffersSelection` |
 | 31 | `add_OnEnabledChanged` | adder | add_OnEnabledChanged(`Windows.Foundation.EventHandler`1<bool>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnEnabledChanged`; quem o dispara é DESCONHECIDO |
@@ -4794,7 +4794,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `SetToolNameHeader` | metodo | SetToolNameHeader(`string`) | finalidade DESCONHECIDO |
+| 1 | `SetToolNameHeader` | método | SetToolNameHeader(`string`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IToolBaseProtectedVirtuals`
 
@@ -4841,15 +4841,15 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlockProvid
 | 18 | `remove_SupportsFreeViewModeChanged` | remover | remove_SupportsFreeViewModeChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SupportsFreeViewModeChanged`; quem o dispara é DESCONHECIDO |
 | 19 | `add_OnInteractorTypesChanged` | adder | add_OnInteractorTypesChanged(`PaintStudio.ViewModel.InteractorTypesChangedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnInteractorTypesChanged`; quem o dispara é DESCONHECIDO |
 | 20 | `remove_OnInteractorTypesChanged` | remover | remove_OnInteractorTypesChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnInteractorTypesChanged`; quem o dispara é DESCONHECIDO |
-| 21 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 22 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
-| 23 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 24 | `CancelTransaction` | metodo | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
-| 25 | `PrepareUndo` | metodo | PrepareUndo() | finalidade DESCONHECIDO |
-| 26 | `PrepareRedo` | metodo | PrepareRedo() | finalidade DESCONHECIDO |
-| 27 | `PinchZooming` | metodo | PinchZooming() | finalidade DESCONHECIDO |
-| 28 | `SetDefaultHelpContext` | metodo | SetDefaultHelpContext() | finalidade DESCONHECIDO |
-| 29 | `OnPostSelected` | metodo | OnPostSelected() | finalidade DESCONHECIDO |
+| 21 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 22 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 23 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 24 | `CancelTransaction` | método | CancelTransaction() | INFERIDO pelo nome: operação de cancelamento |
+| 25 | `PrepareUndo` | método | PrepareUndo() | finalidade DESCONHECIDO |
+| 26 | `PrepareRedo` | método | PrepareRedo() | finalidade DESCONHECIDO |
+| 27 | `PinchZooming` | método | PinchZooming() | finalidade DESCONHECIDO |
+| 28 | `SetDefaultHelpContext` | método | SetDefaultHelpContext() | finalidade DESCONHECIDO |
+| 29 | `OnPostSelected` | método | OnPostSelected() | finalidade DESCONHECIDO |
 | 30 | `get_Blocks` | getter | get_Blocks() : `Windows.Foundation.Collections.IObservableVector`1<class:72>` | acessor da propriedade `Blocks` |
 | 31 | `add_ToolChangeRequested` | adder | add_ToolChangeRequested(`PaintStudio.ViewModel.ToolChangeRequestedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `ToolChangeRequested`; quem o dispara é DESCONHECIDO |
 | 32 | `remove_ToolChangeRequested` | remover | remove_ToolChangeRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ToolChangeRequested`; quem o dispara é DESCONHECIDO |
@@ -4860,8 +4860,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlockProvid
 | 37 | `add_OnEnabledChanged` | adder | add_OnEnabledChanged(`Windows.Foundation.EventHandler`1<bool>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnEnabledChanged`; quem o dispara é DESCONHECIDO |
 | 38 | `remove_OnEnabledChanged` | remover | remove_OnEnabledChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnEnabledChanged`; quem o dispara é DESCONHECIDO |
 | 39 | `get_ListItemEnabled` | getter | get_ListItemEnabled() : `bool` | acessor da propriedade `ListItemEnabled` |
-| 40 | `SetToolNameHeader` | metodo | SetToolNameHeader(`string`) | finalidade DESCONHECIDO |
-| 41 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 40 | `SetToolNameHeader` | método | SetToolNameHeader(`string`) | finalidade DESCONHECIDO |
+| 41 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ToolGroup` (núcleo)
 
@@ -4874,10 +4874,10 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `AddToolboxBlock` | metodo | AddToolboxBlock(`PaintStudio.ViewModel.IToolBoxBlock`) | INFERIDO pelo nome: operação de adição |
-| 2 | `AddCommandBlock` | metodo | AddCommandBlock(`PaintStudio.ViewModel.CommandBlock`) | INFERIDO pelo nome: operação de adição |
-| 3 | `ContainsTool` | metodo | ContainsTool(`PaintStudio.ViewModel.ITool`) : `bool` | finalidade DESCONHECIDO |
-| 4 | `FindTool` | metodo | FindTool(`PaintStudio.ViewModel.ToolType`) : `PaintStudio.ViewModel.ITool` | finalidade DESCONHECIDO |
+| 1 | `AddToolboxBlock` | método | AddToolboxBlock(`PaintStudio.ViewModel.IToolBoxBlock`) | INFERIDO pelo nome: operação de adição |
+| 2 | `AddCommandBlock` | método | AddCommandBlock(`PaintStudio.ViewModel.CommandBlock`) | INFERIDO pelo nome: operação de adição |
+| 3 | `ContainsTool` | método | ContainsTool(`PaintStudio.ViewModel.ITool`) : `bool` | finalidade DESCONHECIDO |
+| 4 | `FindTool` | método | FindTool(`PaintStudio.ViewModel.ToolType`) : `PaintStudio.ViewModel.ITool` | finalidade DESCONHECIDO |
 | 5 | `get_DefaultTool` | getter | get_DefaultTool() : `PaintStudio.ViewModel.ITool` | acessor da propriedade `DefaultTool` |
 | 6 | `set_DefaultTool` | setter | set_DefaultTool(`PaintStudio.ViewModel.ITool`) | acessor da propriedade `DefaultTool` |
 | 7 | `get_SelectedTool` | getter | get_SelectedTool() : `PaintStudio.ViewModel.ITool` | acessor da propriedade `SelectedTool` |
@@ -4888,7 +4888,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 12 | `set_ToolSelectionEnabled` | setter | set_ToolSelectionEnabled(`bool`) | acessor da propriedade `ToolSelectionEnabled` |
 | 13 | `add_SelectedToolChanged` | adder | add_SelectedToolChanged(`PaintStudio.ViewModel.SelectedToolChangedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `SelectedToolChanged`; quem o dispara é DESCONHECIDO |
 | 14 | `remove_SelectedToolChanged` | remover | remove_SelectedToolChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SelectedToolChanged`; quem o dispara é DESCONHECIDO |
-| 15 | `VerifySelectedTool` | metodo | VerifySelectedTool() | finalidade DESCONHECIDO |
+| 15 | `VerifySelectedTool` | método | VerifySelectedTool() | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IToolGroupProtectedVirtuals`
 
@@ -4912,8 +4912,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IAccessKeyProv
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `ContainsTool` | metodo | ContainsTool(`PaintStudio.ViewModel.ITool`) : `bool` | finalidade DESCONHECIDO |
-| 2 | `FindTool` | metodo | FindTool(`PaintStudio.ViewModel.ToolType`) : `PaintStudio.ViewModel.ITool` | finalidade DESCONHECIDO |
+| 1 | `ContainsTool` | método | ContainsTool(`PaintStudio.ViewModel.ITool`) : `bool` | finalidade DESCONHECIDO |
+| 2 | `FindTool` | método | FindTool(`PaintStudio.ViewModel.ToolType`) : `PaintStudio.ViewModel.ITool` | finalidade DESCONHECIDO |
 | 3 | `get_DefaultTool` | getter | get_DefaultTool() : `PaintStudio.ViewModel.ITool` | acessor da propriedade `DefaultTool` |
 | 4 | `set_DefaultTool` | setter | set_DefaultTool(`PaintStudio.ViewModel.ITool`) | acessor da propriedade `DefaultTool` |
 | 5 | `get_SelectedTool` | getter | get_SelectedTool() : `PaintStudio.ViewModel.ITool` | acessor da propriedade `SelectedTool` |
@@ -4925,10 +4925,10 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IAccessKeyProv
 | 11 | `set_ToolSelectionEnabled` | setter | set_ToolSelectionEnabled(`bool`) | acessor da propriedade `ToolSelectionEnabled` |
 | 12 | `add_SelectedToolChanged` | adder | add_SelectedToolChanged(`PaintStudio.ViewModel.SelectedToolChangedDelegate`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `SelectedToolChanged`; quem o dispara é DESCONHECIDO |
 | 13 | `remove_SelectedToolChanged` | remover | remove_SelectedToolChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SelectedToolChanged`; quem o dispara é DESCONHECIDO |
-| 14 | `AddToolboxBlock` | metodo | AddToolboxBlock(`PaintStudio.ViewModel.IToolBoxBlock`) | INFERIDO pelo nome: operação de adição |
-| 15 | `AddCommandBlock` | metodo | AddCommandBlock(`PaintStudio.ViewModel.CommandBlock`) | INFERIDO pelo nome: operação de adição |
-| 16 | `VerifySelectedTool` | metodo | VerifySelectedTool() | finalidade DESCONHECIDO |
-| 17 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 14 | `AddToolboxBlock` | método | AddToolboxBlock(`PaintStudio.ViewModel.IToolBoxBlock`) | INFERIDO pelo nome: operação de adição |
+| 15 | `AddCommandBlock` | método | AddCommandBlock(`PaintStudio.ViewModel.CommandBlock`) | INFERIDO pelo nome: operação de adição |
+| 16 | `VerifySelectedTool` | método | VerifySelectedTool() | finalidade DESCONHECIDO |
+| 17 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `ToolViewModelInjector` (núcleo)
 
@@ -4941,7 +4941,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `UpdateActiveTool` | metodo | UpdateActiveTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de atualização |
+| 1 | `UpdateActiveTool` | método | UpdateActiveTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de atualização |
 
 ### Família `ToolsViewModel` (núcleo)
 
@@ -4980,20 +4980,20 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 24 | `get_SidebarNarratorText` | getter | get_SidebarNarratorText() : `string` | acessor da propriedade `SidebarNarratorText` |
 | 25 | `get_IsPinchZooming` | getter | get_IsPinchZooming() : `bool` | acessor da propriedade `IsPinchZooming` |
 | 26 | `set_IsPinchZooming` | setter | set_IsPinchZooming(`bool`) | acessor da propriedade `IsPinchZooming` |
-| 27 | `PrepareToolsForUndo` | metodo | PrepareToolsForUndo() | finalidade DESCONHECIDO |
-| 28 | `PrepareToolsForRedo` | metodo | PrepareToolsForRedo() | finalidade DESCONHECIDO |
-| 29 | `PrepareToolsForFileOperations` | metodo | PrepareToolsForFileOperations() | finalidade DESCONHECIDO |
-| 30 | `ResetSessionDefaults` | metodo | ResetSessionDefaults() | INFERIDO pelo nome: operação de reposição |
-| 31 | `ChangeToTool` | metodo | ChangeToTool(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
-| 32 | `ChangeToPublishView` | metodo | ChangeToPublishView() | finalidade DESCONHECIDO |
-| 33 | `ChangeToCommunityTab` | metodo | ChangeToCommunityTab() | finalidade DESCONHECIDO |
-| 34 | `SwitchToCanvasTab` | metodo | SwitchToCanvasTab() | INFERIDO pelo nome: operação de mudança |
-| 35 | `ResetActiveToolTab` | metodo | ResetActiveToolTab() | INFERIDO pelo nome: operação de reposição |
-| 36 | `GoBackToPreviousToolTab` | metodo | GoBackToPreviousToolTab() | finalidade DESCONHECIDO |
-| 37 | `CancelAllToolActions` | metodo | CancelAllToolActions() | INFERIDO pelo nome: operação de cancelamento |
+| 27 | `PrepareToolsForUndo` | método | PrepareToolsForUndo() | finalidade DESCONHECIDO |
+| 28 | `PrepareToolsForRedo` | método | PrepareToolsForRedo() | finalidade DESCONHECIDO |
+| 29 | `PrepareToolsForFileOperations` | método | PrepareToolsForFileOperations() | finalidade DESCONHECIDO |
+| 30 | `ResetSessionDefaults` | método | ResetSessionDefaults() | INFERIDO pelo nome: operação de reposição |
+| 31 | `ChangeToTool` | método | ChangeToTool(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
+| 32 | `ChangeToPublishView` | método | ChangeToPublishView() | finalidade DESCONHECIDO |
+| 33 | `ChangeToCommunityTab` | método | ChangeToCommunityTab() | finalidade DESCONHECIDO |
+| 34 | `SwitchToCanvasTab` | método | SwitchToCanvasTab() | INFERIDO pelo nome: operação de mudança |
+| 35 | `ResetActiveToolTab` | método | ResetActiveToolTab() | INFERIDO pelo nome: operação de reposição |
+| 36 | `GoBackToPreviousToolTab` | método | GoBackToPreviousToolTab() | finalidade DESCONHECIDO |
+| 37 | `CancelAllToolActions` | método | CancelAllToolActions() | INFERIDO pelo nome: operação de cancelamento |
 | 38 | `get_IsPipetteSelected` | getter | get_IsPipetteSelected() : `bool` | acessor da propriedade `IsPipetteSelected` |
 | 39 | `set_IsPipetteSelected` | setter | set_IsPipetteSelected(`bool`) | acessor da propriedade `IsPipetteSelected` |
-| 40 | `FindTool` | metodo | FindTool(`PaintStudio.ViewModel.ToolType`) : `PaintStudio.ViewModel.ITool` | finalidade DESCONHECIDO |
+| 40 | `FindTool` | método | FindTool(`PaintStudio.ViewModel.ToolType`) : `PaintStudio.ViewModel.ITool` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IToolsViewModelPublicNonVirtuals`
 
@@ -5047,19 +5047,19 @@ Implementa `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.ITool
 | 26 | `set_IsPipetteSelected` | setter | set_IsPipetteSelected(`bool`) | acessor da propriedade `IsPipetteSelected` |
 | 27 | `get_IsPinchZooming` | getter | get_IsPinchZooming() : `bool` | acessor da propriedade `IsPinchZooming` |
 | 28 | `set_IsPinchZooming` | setter | set_IsPinchZooming(`bool`) | acessor da propriedade `IsPinchZooming` |
-| 29 | `PrepareToolsForUndo` | metodo | PrepareToolsForUndo() | finalidade DESCONHECIDO |
-| 30 | `PrepareToolsForRedo` | metodo | PrepareToolsForRedo() | finalidade DESCONHECIDO |
-| 31 | `ResetSessionDefaults` | metodo | ResetSessionDefaults() | INFERIDO pelo nome: operação de reposição |
-| 32 | `PrepareToolsForFileOperations` | metodo | PrepareToolsForFileOperations() | finalidade DESCONHECIDO |
-| 33 | `GoBackToPreviousToolTab` | metodo | GoBackToPreviousToolTab() | finalidade DESCONHECIDO |
-| 34 | `ChangeToTool` | metodo | ChangeToTool(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
-| 35 | `ChangeToPublishView` | metodo | ChangeToPublishView() | finalidade DESCONHECIDO |
-| 36 | `ChangeToCommunityTab` | metodo | ChangeToCommunityTab() | finalidade DESCONHECIDO |
-| 37 | `SwitchToCanvasTab` | metodo | SwitchToCanvasTab() | INFERIDO pelo nome: operação de mudança |
-| 38 | `ResetActiveToolTab` | metodo | ResetActiveToolTab() | INFERIDO pelo nome: operação de reposição |
-| 39 | `UpdateActiveTool` | metodo | UpdateActiveTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de atualização |
-| 40 | `FindTool` | metodo | FindTool(`PaintStudio.ViewModel.ToolType`) : `PaintStudio.ViewModel.ITool` | finalidade DESCONHECIDO |
-| 41 | `CancelAllToolActions` | metodo | CancelAllToolActions() | INFERIDO pelo nome: operação de cancelamento |
+| 29 | `PrepareToolsForUndo` | método | PrepareToolsForUndo() | finalidade DESCONHECIDO |
+| 30 | `PrepareToolsForRedo` | método | PrepareToolsForRedo() | finalidade DESCONHECIDO |
+| 31 | `ResetSessionDefaults` | método | ResetSessionDefaults() | INFERIDO pelo nome: operação de reposição |
+| 32 | `PrepareToolsForFileOperations` | método | PrepareToolsForFileOperations() | finalidade DESCONHECIDO |
+| 33 | `GoBackToPreviousToolTab` | método | GoBackToPreviousToolTab() | finalidade DESCONHECIDO |
+| 34 | `ChangeToTool` | método | ChangeToTool(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
+| 35 | `ChangeToPublishView` | método | ChangeToPublishView() | finalidade DESCONHECIDO |
+| 36 | `ChangeToCommunityTab` | método | ChangeToCommunityTab() | finalidade DESCONHECIDO |
+| 37 | `SwitchToCanvasTab` | método | SwitchToCanvasTab() | INFERIDO pelo nome: operação de mudança |
+| 38 | `ResetActiveToolTab` | método | ResetActiveToolTab() | INFERIDO pelo nome: operação de reposição |
+| 39 | `UpdateActiveTool` | método | UpdateActiveTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de atualização |
+| 40 | `FindTool` | método | FindTool(`PaintStudio.ViewModel.ToolType`) : `PaintStudio.ViewModel.ITool` | finalidade DESCONHECIDO |
+| 41 | `CancelAllToolActions` | método | CancelAllToolActions() | INFERIDO pelo nome: operação de cancelamento |
 | 42 | `get_ChangeToCanvasToolCanvasModeCommand` | getter | get_ChangeToCanvasToolCanvasModeCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `ChangeToCanvasToolCanvasModeCommand` |
 
 ### Família `UnitsHelper` (núcleo)
@@ -5080,10 +5080,10 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `UnitName` | metodo | UnitName(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
-| 2 | `UnitSuffix` | metodo | UnitSuffix(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
-| 3 | `TextFormat` | metodo | TextFormat(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
-| 4 | `SpeechFormat` | metodo | SpeechFormat(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
+| 1 | `UnitName` | método | UnitName(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
+| 2 | `UnitSuffix` | método | UnitSuffix(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
+| 3 | `TextFormat` | método | TextFormat(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
+| 4 | `SpeechFormat` | método | SpeechFormat(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.UnitsHelper`
 
@@ -5093,11 +5093,11 @@ Implementa `PaintStudio.ViewModel.__IUnitsHelperPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `UnitName` | metodo | UnitName(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | método estático |
-| 2 | `UnitSuffix` | metodo | UnitSuffix(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | método estático |
-| 3 | `TextFormat` | metodo | TextFormat(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | método estático |
-| 4 | `SpeechFormat` | metodo | SpeechFormat(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | método estático |
-| 5 | `.ctor` | metodo | .ctor() | construtor |
+| 1 | `UnitName` | método | UnitName(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | método estático |
+| 2 | `UnitSuffix` | método | UnitSuffix(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | método estático |
+| 3 | `TextFormat` | método | TextFormat(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | método estático |
+| 4 | `SpeechFormat` | método | SpeechFormat(`PaintStudio.ViewModel.Units`, `CommonUtils.Localisation.ILocalisationManager`) : `string` | método estático |
+| 5 | `.ctor` | método | .ctor() | construtor |
 
 ### Família `VideoExportViewModel` (núcleo)
 
@@ -5116,8 +5116,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 4 | `get_CanSave` | getter | get_CanSave() : `bool` | acessor da propriedade `CanSave` |
 | 5 | `get_IsRecording` | getter | get_IsRecording() : `bool` | acessor da propriedade `IsRecording` |
 | 6 | `set_IsRecording` | setter | set_IsRecording(`bool`) | acessor da propriedade `IsRecording` |
-| 7 | `ExportToVideo` | metodo | ExportToVideo() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
-| 8 | `Cancel` | metodo | Cancel() | INFERIDO pelo nome: operação de cancelamento |
+| 7 | `ExportToVideo` | método | ExportToVideo() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 8 | `Cancel` | método | Cancel() | INFERIDO pelo nome: operação de cancelamento |
 
 #### `PaintStudio.ViewModel.__IVideoExportViewModelProtectedNonVirtuals`
 
@@ -5133,7 +5133,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CoreEngine.IVideoExportService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IEdpService`, `PaintStudio.ViewModel.ILoadingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.VideoExportViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CoreEngine.IVideoExportService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IEdpService`, `PaintStudio.ViewModel.ILoadingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.VideoExportViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.VideoExportViewModel`
 
@@ -5143,15 +5143,15 @@ Implementa `PaintStudio.ViewModel.__IVideoExportViewModelPublicNonVirtuals`, `Pa
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CoreEngine.IVideoExportService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IEdpService`, `PaintStudio.ViewModel.ILoadingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CoreEngine.IVideoExportService`, `CommonUtils.Localisation.ILocalisationManager`, `CoreEngine.IEdpService`, `PaintStudio.ViewModel.ILoadingViewModel`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `add_OnVideoExportEnabledChanged` | adder | add_OnVideoExportEnabledChanged(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnVideoExportEnabledChanged`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_OnVideoExportEnabledChanged` | remover | remove_OnVideoExportEnabledChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnVideoExportEnabledChanged`; quem o dispara é DESCONHECIDO |
 | 4 | `get_VideoExportEnabled` | getter | get_VideoExportEnabled() : `bool` | acessor da propriedade `VideoExportEnabled` |
 | 5 | `get_CanSave` | getter | get_CanSave() : `bool` | acessor da propriedade `CanSave` |
 | 6 | `get_IsRecording` | getter | get_IsRecording() : `bool` | acessor da propriedade `IsRecording` |
 | 7 | `set_IsRecording` | setter | set_IsRecording(`bool`) | acessor da propriedade `IsRecording` |
-| 8 | `ExportToVideo` | metodo | ExportToVideo() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
-| 9 | `Cancel` | metodo | Cancel() | INFERIDO pelo nome: operação de cancelamento |
+| 8 | `ExportToVideo` | método | ExportToVideo() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 9 | `Cancel` | método | Cancel() | INFERIDO pelo nome: operação de cancelamento |
 
 ### Família `VideoViewModel` (núcleo)
 
@@ -5180,7 +5180,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`Windows.UI.Xaml.Media.Imaging.BitmapImage`, `Windows.Foundation.Uri`, `string`, `Windows.Foundation.Uri`, `string`, `bool`) : `PaintStudio.ViewModel.VideoViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`Windows.UI.Xaml.Media.Imaging.BitmapImage`, `Windows.Foundation.Uri`, `string`, `Windows.Foundation.Uri`, `string`, `bool`) : `PaintStudio.ViewModel.VideoViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.VideoViewModel`
 
@@ -5190,7 +5190,7 @@ Implementa `PaintStudio.ViewModel.__IVideoViewModelPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`Windows.UI.Xaml.Media.Imaging.BitmapImage`, `Windows.Foundation.Uri`, `string`, `Windows.Foundation.Uri`, `string`, `bool`) | construtor |
+| 1 | `.ctor` | método | .ctor(`Windows.UI.Xaml.Media.Imaging.BitmapImage`, `Windows.Foundation.Uri`, `string`, `Windows.Foundation.Uri`, `string`, `bool`) | construtor |
 | 2 | `get_ThumbnailData` | getter | get_ThumbnailData() : `PaintStudio.ViewModel.ThumbnailViewModel` | acessor da propriedade `ThumbnailData` |
 | 3 | `get_Title` | getter | get_Title() : `string` | acessor da propriedade `Title` |
 | 4 | `get_Uri` | getter | get_Uri() : `Windows.Foundation.Uri` | acessor da propriedade `Uri` |
@@ -5211,7 +5211,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `RequestTool` | metodo | RequestTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de pedido |
+| 1 | `RequestTool` | método | RequestTool(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de pedido |
 
 ### Família `VolumeBrushToolViewModel` (núcleo)
 
@@ -5246,7 +5246,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CoreEngine.IVolumeBrushTool`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CoreEngine.IHelpService`, `CoreEngine.IAppStateTracker`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.VolumeBrushToolViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CoreEngine.IVolumeBrushTool`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CoreEngine.IHelpService`, `CoreEngine.IAppStateTracker`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) : `PaintStudio.ViewModel.VolumeBrushToolViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.VolumeBrushToolViewModel`
 
@@ -5256,7 +5256,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUndoOverrider
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CoreEngine.IVolumeBrushTool`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CoreEngine.IHelpService`, `CoreEngine.IAppStateTracker`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CoreEngine.IVolumeBrushTool`, `CommonUtils.Localisation.ILocalisationManager`, `CommonUtils.IDialogHelper`, `CoreEngine.IHelpService`, `CoreEngine.IAppStateTracker`, `bool`, `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`) | construtor |
 | 2 | `get_FreehandPathVM` | getter | get_FreehandPathVM() : `PaintStudio.ViewModel.FreehandPathViewModel` | acessor da propriedade `FreehandPathVM` |
 | 3 | `get_ClockFill` | getter | get_ClockFill() : `r4` | acessor da propriedade `ClockFill` |
 | 4 | `get_CompleteEditPosition` | getter | get_CompleteEditPosition() : `Windows.Foundation.Point` | acessor da propriedade `CompleteEditPosition` |
@@ -5264,23 +5264,23 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUndoOverrider
 | 6 | `get_CancelEdit` | getter | get_CancelEdit() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `CancelEdit` |
 | 7 | `get_SelectEditableStrokeCommands` | getter | get_SelectEditableStrokeCommands() : `Windows.Foundation.Collections.IVector`1<object>` | acessor da propriedade `SelectEditableStrokeCommands` |
 | 8 | `get_PathEditorVM` | getter | get_PathEditorVM() : `PaintStudio.ViewModel.PathEditorViewModel` | acessor da propriedade `PathEditorVM` |
-| 9 | `GetSelected` | metodo | GetSelected() : `bool` | finalidade DESCONHECIDO |
-| 10 | `SetSelected` | metodo | SetSelected(`bool`) | finalidade DESCONHECIDO |
+| 9 | `GetSelected` | método | GetSelected() : `bool` | finalidade DESCONHECIDO |
+| 10 | `SetSelected` | método | SetSelected(`bool`) | finalidade DESCONHECIDO |
 | 11 | `get_SupportsFreeViewMode` | getter | get_SupportsFreeViewMode() : `bool` | acessor da propriedade `SupportsFreeViewMode` |
-| 12 | `CompleteTransaction` | metodo | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
-| 13 | `SelectAll` | metodo | SelectAll() : `bool` | INFERIDO pelo nome: operação de seleção |
+| 12 | `CompleteTransaction` | método | CompleteTransaction() | INFERIDO pelo nome: operação de conclusão |
+| 13 | `SelectAll` | método | SelectAll() : `bool` | INFERIDO pelo nome: operação de seleção |
 | 14 | `add_HasCustomUndoChanged` | adder | add_HasCustomUndoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
 | 15 | `remove_HasCustomUndoChanged` | remover | remove_HasCustomUndoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
-| 16 | `CustomUndo` | metodo | CustomUndo() : `bool` | finalidade DESCONHECIDO |
+| 16 | `CustomUndo` | método | CustomUndo() : `bool` | finalidade DESCONHECIDO |
 | 17 | `get_HasCustomUndoStep` | getter | get_HasCustomUndoStep() : `bool` | acessor da propriedade `HasCustomUndoStep` |
 | 18 | `add_HasIsInCustomUndoRedoModeChanged` | adder | add_HasIsInCustomUndoRedoModeChanged(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasIsInCustomUndoRedoModeChanged`; quem o dispara é DESCONHECIDO |
 | 19 | `remove_HasIsInCustomUndoRedoModeChanged` | remover | remove_HasIsInCustomUndoRedoModeChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasIsInCustomUndoRedoModeChanged`; quem o dispara é DESCONHECIDO |
 | 20 | `get_IsInCustomUndoRedoMode` | getter | get_IsInCustomUndoRedoMode() : `bool` | acessor da propriedade `IsInCustomUndoRedoMode` |
 | 21 | `add_HasCustomRedoChanged` | adder | add_HasCustomRedoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
 | 22 | `remove_HasCustomRedoChanged` | remover | remove_HasCustomRedoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
-| 23 | `CustomRedo` | metodo | CustomRedo() : `bool` | finalidade DESCONHECIDO |
+| 23 | `CustomRedo` | método | CustomRedo() : `bool` | finalidade DESCONHECIDO |
 | 24 | `get_HasCustomRedoStep` | getter | get_HasCustomRedoStep() : `bool` | acessor da propriedade `HasCustomRedoStep` |
-| 25 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 25 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `AboutClosedEventHandler` (UI)
 
@@ -5293,8 +5293,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.IAboutViewModel`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.IAboutViewModel`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `AboutViewModel` (UI)
 
@@ -5327,7 +5327,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.AboutViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.AboutViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.AboutViewModel`
 
@@ -5337,7 +5337,7 @@ Implementa `PaintStudio.ViewModel.IAboutViewModel`, `PaintStudio.ViewModel.__IAb
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.Localisation.ILocalisationManager`) | construtor |
 | 2 | `get_LicenseUrl` | getter | get_LicenseUrl() : `string` | acessor da propriedade `LicenseUrl` |
 | 3 | `get_PrivacyUrl` | getter | get_PrivacyUrl() : `string` | acessor da propriedade `PrivacyUrl` |
 | 4 | `get_ServicesAgreementUrl` | getter | get_ServicesAgreementUrl() : `string` | acessor da propriedade `ServicesAgreementUrl` |
@@ -5389,13 +5389,13 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `InitInboxConfigValues` | metodo | InitInboxConfigValues() : `Configuration.IManager` | finalidade DESCONHECIDO |
-| 2 | `InitCloudConfigValues` | metodo | InitCloudConfigValues() : `Configuration.IManager` | finalidade DESCONHECIDO |
-| 3 | `InitAppConfigValues` | metodo | InitAppConfigValues() | finalidade DESCONHECIDO |
-| 4 | `SetUpPersistentValues` | metodo | SetUpPersistentValues() | finalidade DESCONHECIDO |
-| 5 | `BeginCloudRetrieval` | metodo | BeginCloudRetrieval() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
-| 6 | `ResetCloudConfigPollTimer` | metodo | ResetCloudConfigPollTimer() | INFERIDO pelo nome: operação de reposição |
-| 7 | `LoadCloudConfigCache` | metodo | LoadCloudConfigCache() | INFERIDO pelo nome: operação de carregamento |
+| 1 | `InitInboxConfigValues` | método | InitInboxConfigValues() : `Configuration.IManager` | finalidade DESCONHECIDO |
+| 2 | `InitCloudConfigValues` | método | InitCloudConfigValues() : `Configuration.IManager` | finalidade DESCONHECIDO |
+| 3 | `InitAppConfigValues` | método | InitAppConfigValues() | finalidade DESCONHECIDO |
+| 4 | `SetUpPersistentValues` | método | SetUpPersistentValues() | finalidade DESCONHECIDO |
+| 5 | `BeginCloudRetrieval` | método | BeginCloudRetrieval() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 6 | `ResetCloudConfigPollTimer` | método | ResetCloudConfigPollTimer() | INFERIDO pelo nome: operação de reposição |
+| 7 | `LoadCloudConfigCache` | método | LoadCloudConfigCache() | INFERIDO pelo nome: operação de carregamento |
 | 8 | `add_AppConfigUpdated` | adder | add_AppConfigUpdated(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `AppConfigUpdated`; quem o dispara é DESCONHECIDO |
 | 9 | `remove_AppConfigUpdated` | remover | remove_AppConfigUpdated(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `AppConfigUpdated`; quem o dispara é DESCONHECIDO |
 
@@ -5414,13 +5414,13 @@ Implementa `PaintStudio.ViewModel.IAppConfig`, `PaintStudio.ViewModel.__IAppConf
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `InitInboxConfigValues` | metodo | InitInboxConfigValues() : `Configuration.IManager` | finalidade DESCONHECIDO |
-| 2 | `InitCloudConfigValues` | metodo | InitCloudConfigValues() : `Configuration.IManager` | finalidade DESCONHECIDO |
-| 3 | `InitAppConfigValues` | metodo | InitAppConfigValues() | finalidade DESCONHECIDO |
-| 4 | `SetUpPersistentValues` | metodo | SetUpPersistentValues() | finalidade DESCONHECIDO |
-| 5 | `BeginCloudRetrieval` | metodo | BeginCloudRetrieval() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
-| 6 | `ResetCloudConfigPollTimer` | metodo | ResetCloudConfigPollTimer() | INFERIDO pelo nome: operação de reposição |
-| 7 | `LoadCloudConfigCache` | metodo | LoadCloudConfigCache() | INFERIDO pelo nome: operação de carregamento |
+| 1 | `InitInboxConfigValues` | método | InitInboxConfigValues() : `Configuration.IManager` | finalidade DESCONHECIDO |
+| 2 | `InitCloudConfigValues` | método | InitCloudConfigValues() : `Configuration.IManager` | finalidade DESCONHECIDO |
+| 3 | `InitAppConfigValues` | método | InitAppConfigValues() | finalidade DESCONHECIDO |
+| 4 | `SetUpPersistentValues` | método | SetUpPersistentValues() | finalidade DESCONHECIDO |
+| 5 | `BeginCloudRetrieval` | método | BeginCloudRetrieval() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 6 | `ResetCloudConfigPollTimer` | método | ResetCloudConfigPollTimer() | INFERIDO pelo nome: operação de reposição |
+| 7 | `LoadCloudConfigCache` | método | LoadCloudConfigCache() | INFERIDO pelo nome: operação de carregamento |
 | 8 | `add_AppConfigUpdated` | adder | add_AppConfigUpdated(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `AppConfigUpdated`; quem o dispara é DESCONHECIDO |
 | 9 | `remove_AppConfigUpdated` | remover | remove_AppConfigUpdated(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `AppConfigUpdated`; quem o dispara é DESCONHECIDO |
 
@@ -5512,7 +5512,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `OnPropertyChanged` | metodo | OnPropertyChanged(`string`) | finalidade DESCONHECIDO |
+| 1 | `OnPropertyChanged` | método | OnPropertyChanged(`string`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IBindableBaseProtectedFactory`
 
@@ -5531,11 +5531,11 @@ Implementa `Windows.UI.Xaml.Data.INotifyPropertyChanged`, `Windows.UI.Xaml.Data.
 | --- | --- | --- | --- | --- |
 | 1 | `add_PropertyChanged` | adder | add_PropertyChanged(`Windows.UI.Xaml.Data.PropertyChangedEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `PropertyChanged`; quem o dispara é DESCONHECIDO |
 | 2 | `remove_PropertyChanged` | remover | remove_PropertyChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `PropertyChanged`; quem o dispara é DESCONHECIDO |
-| 3 | `GetCustomProperty` | metodo | GetCustomProperty(`string`) : `Windows.UI.Xaml.Data.ICustomProperty` | finalidade DESCONHECIDO |
-| 4 | `GetIndexedProperty` | metodo | GetIndexedProperty(`string`, `Windows.UI.Xaml.Interop.TypeName`) : `Windows.UI.Xaml.Data.ICustomProperty` | finalidade DESCONHECIDO |
-| 5 | `GetStringRepresentation` | metodo | GetStringRepresentation() : `string` | finalidade DESCONHECIDO |
+| 3 | `GetCustomProperty` | método | GetCustomProperty(`string`) : `Windows.UI.Xaml.Data.ICustomProperty` | finalidade DESCONHECIDO |
+| 4 | `GetIndexedProperty` | método | GetIndexedProperty(`string`, `Windows.UI.Xaml.Interop.TypeName`) : `Windows.UI.Xaml.Data.ICustomProperty` | finalidade DESCONHECIDO |
+| 5 | `GetStringRepresentation` | método | GetStringRepresentation() : `string` | finalidade DESCONHECIDO |
 | 6 | `get_Type` | getter | get_Type() : `Windows.UI.Xaml.Interop.TypeName` | acessor da propriedade `Type` |
-| 7 | `OnPropertyChanged` | metodo | OnPropertyChanged(`string`) | finalidade DESCONHECIDO |
+| 7 | `OnPropertyChanged` | método | OnPropertyChanged(`string`) | finalidade DESCONHECIDO |
 
 ### Família `BindableValueOption` (UI)
 
@@ -5562,7 +5562,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.BindableValueOption` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.BindableValueOption` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.BindableValueOption`
 
@@ -5572,7 +5572,7 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`, `string`) | construtor |
 | 2 | `get_Title` | getter | get_Title() : `string` | acessor da propriedade `Title` |
 | 3 | `get_IconKey` | getter | get_IconKey() : `string` | acessor da propriedade `IconKey` |
 | 4 | `get_Tooltip` | getter | get_Tooltip() : `string` | acessor da propriedade `Tooltip` |
@@ -5623,8 +5623,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `r4`, `r4`, `r4`) : `PaintStudio.ViewModel.BoundFloatBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `string`, `r4`, `r4`, `r4`) : `PaintStudio.ViewModel.BoundFloatBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `r4`, `r4`, `r4`) : `PaintStudio.ViewModel.BoundFloatBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `string`, `r4`, `r4`, `r4`) : `PaintStudio.ViewModel.BoundFloatBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.BoundFloatBlock`
 
@@ -5634,8 +5634,8 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IBoundFloa
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `string`, `r4`, `r4`, `r4`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `r4`, `r4`, `r4`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `string`, `r4`, `r4`, `r4`) | construtor |
+| 2 | `.ctor` | método | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `r4`, `r4`, `r4`) | construtor |
 | 3 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 4 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 5 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
@@ -5689,7 +5689,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 9 | `remove_ColorValueChanged` | remover | remove_ColorValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ColorValueChanged`; quem o dispara é DESCONHECIDO |
 | 10 | `add_BrushSelectionChanged` | adder | add_BrushSelectionChanged(`Windows.Foundation.EventHandler`1<class:744>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `BrushSelectionChanged`; quem o dispara é DESCONHECIDO |
 | 11 | `remove_BrushSelectionChanged` | remover | remove_BrushSelectionChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `BrushSelectionChanged`; quem o dispara é DESCONHECIDO |
-| 12 | `SetShouldShowBrushes` | metodo | SetShouldShowBrushes(`bool`) | finalidade DESCONHECIDO |
+| 12 | `SetShouldShowBrushes` | método | SetShouldShowBrushes(`bool`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IColorChipSelectorBlockProtectedNonVirtuals`
 
@@ -5705,8 +5705,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.ColorChipSelectorBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `Windows.Foundation.Collections.IVector`1<class:744>`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.ColorChipSelectorBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.ColorChipSelectorBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `Windows.Foundation.Collections.IVector`1<class:744>`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.ColorChipSelectorBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ColorChipSelectorBlock`
 
@@ -5716,8 +5716,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `Windows.Foundation.Collections.IVector`1<class:744>`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `Windows.Foundation.Collections.IVector`1<class:744>`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
 | 3 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 4 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 5 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
@@ -5732,8 +5732,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 | 14 | `remove_ColorValueChanged` | remover | remove_ColorValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ColorValueChanged`; quem o dispara é DESCONHECIDO |
 | 15 | `add_BrushSelectionChanged` | adder | add_BrushSelectionChanged(`Windows.Foundation.EventHandler`1<class:744>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `BrushSelectionChanged`; quem o dispara é DESCONHECIDO |
 | 16 | `remove_BrushSelectionChanged` | remover | remove_BrushSelectionChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `BrushSelectionChanged`; quem o dispara é DESCONHECIDO |
-| 17 | `SetShouldShowBrushes` | metodo | SetShouldShowBrushes(`bool`) | finalidade DESCONHECIDO |
-| 18 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 17 | `SetShouldShowBrushes` | método | SetShouldShowBrushes(`bool`) | finalidade DESCONHECIDO |
+| 18 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `CommandBlock` (UI)
 
@@ -5755,9 +5755,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | finalidade DESCONHECIDO |
-| 3 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | finalidade DESCONHECIDO |
+| 3 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__ICommandBlockStatics`
 
@@ -5766,8 +5766,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateCmdBlock` | metodo | CreateCmdBlock(`Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | INFERIDO pelo nome: operação de criação |
-| 2 | `CreateCmdBlock` | metodo | CreateCmdBlock(`Windows.UI.Xaml.Input.ICommand`, `string`) : `PaintStudio.ViewModel.CommandBlock` | INFERIDO pelo nome: operação de criação |
+| 1 | `CreateCmdBlock` | método | CreateCmdBlock(`Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | INFERIDO pelo nome: operação de criação |
+| 2 | `CreateCmdBlock` | método | CreateCmdBlock(`Windows.UI.Xaml.Input.ICommand`, `string`) : `PaintStudio.ViewModel.CommandBlock` | INFERIDO pelo nome: operação de criação |
 
 #### `PaintStudio.ViewModel.CommandBlock`
 
@@ -5777,15 +5777,15 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ICommandBl
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
-| 3 | `.ctor` | metodo | .ctor(`string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
+| 3 | `.ctor` | método | .ctor(`string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
 | 4 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 5 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 6 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 7 | `get_Command` | getter | get_Command() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Command` |
-| 8 | `CreateCmdBlock` | metodo | CreateCmdBlock(`Windows.UI.Xaml.Input.ICommand`, `string`) : `PaintStudio.ViewModel.CommandBlock` | método estático |
-| 9 | `CreateCmdBlock` | metodo | CreateCmdBlock(`Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | método estático |
+| 8 | `CreateCmdBlock` | método | CreateCmdBlock(`Windows.UI.Xaml.Input.ICommand`, `string`) : `PaintStudio.ViewModel.CommandBlock` | método estático |
+| 9 | `CreateCmdBlock` | método | CreateCmdBlock(`Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.CommandBlock` | método estático |
 
 ### Família `CompositeBlock` (UI)
 
@@ -5810,8 +5810,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`) : `PaintStudio.ViewModel.CompositeBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.CompositeBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`) : `PaintStudio.ViewModel.CompositeBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.CompositeBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.CompositeBlock`
 
@@ -5821,8 +5821,8 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IComposite
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `string`) | construtor |
 | 3 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 4 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 5 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
@@ -5856,7 +5856,7 @@ Implementa `PaintStudio.ViewModel.__IContextViewModelPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor() | construtor |
+| 1 | `.ctor` | método | .ctor() | construtor |
 | 2 | `get_Title` | getter | get_Title() : `string` | acessor da propriedade `Title` |
 | 3 | `get_HasContext` | getter | get_HasContext() : `bool` | acessor da propriedade `HasContext` |
 | 4 | `get_Blocks` | getter | get_Blocks() : `Windows.Foundation.Collections.IVector`1<class:72>` | acessor da propriedade `Blocks` |
@@ -5931,7 +5931,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`, `string`, `bool`, `PaintStudio.ViewModel.CheckBoxState`) : `PaintStudio.ViewModel.DescriptiveCheckBox` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`, `string`, `bool`, `PaintStudio.ViewModel.CheckBoxState`) : `PaintStudio.ViewModel.DescriptiveCheckBox` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.DescriptiveCheckBox`
 
@@ -5941,7 +5941,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IDescripti
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`, `string`, `bool`, `PaintStudio.ViewModel.CheckBoxState`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`, `string`, `bool`, `PaintStudio.ViewModel.CheckBoxState`) | construtor |
 | 2 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 3 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 4 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -5990,7 +5990,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.DialMenuContext`, `string`, `string`) : `PaintStudio.ViewModel.DialMenuContextData` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.DialMenuContext`, `string`, `string`) : `PaintStudio.ViewModel.DialMenuContextData` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IDialMenuContextDataStatics`
 
@@ -5999,7 +5999,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `Empty` | metodo | Empty() : `PaintStudio.ViewModel.DialMenuContextData` | finalidade DESCONHECIDO |
+| 1 | `Empty` | método | Empty() : `PaintStudio.ViewModel.DialMenuContextData` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.DialMenuContextData`
 
@@ -6009,11 +6009,11 @@ Implementa `PaintStudio.ViewModel.__IDialMenuContextDataPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.DialMenuContext`, `string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.DialMenuContext`, `string`, `string`) | construtor |
 | 2 | `get_Context` | getter | get_Context() : `PaintStudio.ViewModel.DialMenuContext` | acessor da propriedade `Context` |
 | 3 | `get_DisplayText` | getter | get_DisplayText() : `string` | acessor da propriedade `DisplayText` |
 | 4 | `get_IconPath` | getter | get_IconPath() : `string` | acessor da propriedade `IconPath` |
-| 5 | `Empty` | metodo | Empty() : `PaintStudio.ViewModel.DialMenuContextData` | método estático |
+| 5 | `Empty` | método | Empty() : `PaintStudio.ViewModel.DialMenuContextData` | método estático |
 
 ### Família `DialMenuContextHelper` (UI)
 
@@ -6026,9 +6026,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `SetColorPaletteDialMenuContexts` | metodo | SetColorPaletteDialMenuContexts(`PaintStudio.ViewModel.ISelectableColorPalette`) | finalidade DESCONHECIDO |
-| 2 | `RemoveColorPaletteDialMenuContexts` | metodo | RemoveColorPaletteDialMenuContexts(`PaintStudio.ViewModel.ISelectableColorPalette`) | INFERIDO pelo nome: operação de remoção |
-| 3 | `SnapDialRotationToItem` | metodo | SnapDialRotationToItem(`r8`, `PaintStudio.ViewModel.ISelectableColorPalette`) | finalidade DESCONHECIDO |
+| 1 | `SetColorPaletteDialMenuContexts` | método | SetColorPaletteDialMenuContexts(`PaintStudio.ViewModel.ISelectableColorPalette`) | finalidade DESCONHECIDO |
+| 2 | `RemoveColorPaletteDialMenuContexts` | método | RemoveColorPaletteDialMenuContexts(`PaintStudio.ViewModel.ISelectableColorPalette`) | INFERIDO pelo nome: operação de remoção |
+| 3 | `SnapDialRotationToItem` | método | SnapDialRotationToItem(`r8`, `PaintStudio.ViewModel.ISelectableColorPalette`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Helpers.__IDialMenuContextHelperPublicNonVirtuals`
 
@@ -6044,7 +6044,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.IDialMenuContextManager`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.Helpers.DialMenuContextHelper` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.IDialMenuContextManager`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.Helpers.DialMenuContextHelper` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Helpers.DialMenuContextHelper`
 
@@ -6054,10 +6054,10 @@ Implementa `PaintStudio.ViewModel.IDialMenuContextHelper`, `PaintStudio.ViewMode
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.IDialMenuContextManager`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
-| 2 | `SetColorPaletteDialMenuContexts` | metodo | SetColorPaletteDialMenuContexts(`PaintStudio.ViewModel.ISelectableColorPalette`) | finalidade DESCONHECIDO |
-| 3 | `RemoveColorPaletteDialMenuContexts` | metodo | RemoveColorPaletteDialMenuContexts(`PaintStudio.ViewModel.ISelectableColorPalette`) | INFERIDO pelo nome: operação de remoção |
-| 4 | `SnapDialRotationToItem` | metodo | SnapDialRotationToItem(`r8`, `PaintStudio.ViewModel.ISelectableColorPalette`) | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.IDialMenuContextManager`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 2 | `SetColorPaletteDialMenuContexts` | método | SetColorPaletteDialMenuContexts(`PaintStudio.ViewModel.ISelectableColorPalette`) | finalidade DESCONHECIDO |
+| 3 | `RemoveColorPaletteDialMenuContexts` | método | RemoveColorPaletteDialMenuContexts(`PaintStudio.ViewModel.ISelectableColorPalette`) | INFERIDO pelo nome: operação de remoção |
+| 4 | `SnapDialRotationToItem` | método | SnapDialRotationToItem(`r8`, `PaintStudio.ViewModel.ISelectableColorPalette`) | finalidade DESCONHECIDO |
 
 ### Família `DialRotationChanged` (UI)
 
@@ -6070,8 +6070,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`r8`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`r8`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `DialogHelper` (UI)
 
@@ -6091,7 +6091,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.DialogHelper` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.DialogHelper` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.DialogHelper`
 
@@ -6101,12 +6101,12 @@ Implementa `CommonUtils.IDialogHelper`, `PaintStudio.ViewModel.__IDialogHelperPu
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.Localisation.ILocalisationManager`) | construtor |
-| 2 | `ShowExternalResourcesDialog` | metodo | ShowExternalResourcesDialog() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
-| 3 | `ShowDialogWithButtons` | metodo | ShowDialogWithButtons(`string`, `string`, `string`, `Windows.Foundation.Collections.IVectorView`1<string>`) : `Windows.Foundation.IAsyncOperation`1<i4>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<i4>` |
-| 4 | `ShowOutOfRangeDialog` | metodo | ShowOutOfRangeDialog(`string`, `string`, `string`) | INFERIDO pelo nome: operação de mostração |
-| 5 | `ShowOutOfRangeDialog` | metodo | ShowOutOfRangeDialog(`string`, `string`, `string`, `string`, `string`) | INFERIDO pelo nome: operação de mostração |
-| 6 | `ShowInvalidValueDialog` | metodo | ShowInvalidValueDialog(`string`) | INFERIDO pelo nome: operação de mostração |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 2 | `ShowExternalResourcesDialog` | método | ShowExternalResourcesDialog() : `Windows.Foundation.IAsyncOperation`1<bool>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<bool>` |
+| 3 | `ShowDialogWithButtons` | método | ShowDialogWithButtons(`string`, `string`, `string`, `Windows.Foundation.Collections.IVectorView`1<string>`) : `Windows.Foundation.IAsyncOperation`1<i4>` | assíncrono, devolve `Windows.Foundation.IAsyncOperation`1<i4>` |
+| 4 | `ShowOutOfRangeDialog` | método | ShowOutOfRangeDialog(`string`, `string`, `string`) | INFERIDO pelo nome: operação de mostração |
+| 5 | `ShowOutOfRangeDialog` | método | ShowOutOfRangeDialog(`string`, `string`, `string`, `string`, `string`) | INFERIDO pelo nome: operação de mostração |
+| 6 | `ShowInvalidValueDialog` | método | ShowInvalidValueDialog(`string`) | INFERIDO pelo nome: operação de mostração |
 
 ### Família `ExpandingCompositeBlock` (UI)
 
@@ -6139,7 +6139,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`) : `PaintStudio.ViewModel.ExpandingCompositeBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`) : `PaintStudio.ViewModel.ExpandingCompositeBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ExpandingCompositeBlock`
 
@@ -6149,7 +6149,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IExpanding
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`) | construtor |
 | 2 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 3 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 4 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
@@ -6172,7 +6172,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | --- | --- | --- | --- | --- |
 | 1 | `add_OnOpenProjectsRequested` | adder | add_OnOpenProjectsRequested(`PaintStudio.ViewModel.OpenProjectsHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnOpenProjectsRequested`; quem o dispara é DESCONHECIDO |
 | 2 | `remove_OnOpenProjectsRequested` | remover | remove_OnOpenProjectsRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnOpenProjectsRequested`; quem o dispara é DESCONHECIDO |
-| 3 | `ShowOpenPane` | metodo | ShowOpenPane(`PaintStudio.ViewModel.PaintDeferral`) | INFERIDO pelo nome: operação de mostração |
+| 3 | `ShowOpenPane` | método | ShowOpenPane(`PaintStudio.ViewModel.PaintDeferral`) | INFERIDO pelo nome: operação de mostração |
 
 #### `PaintStudio.ViewModel.__IFileMenuHelperProtectedVirtuals`
 
@@ -6191,8 +6191,8 @@ Implementa `PaintStudio.ViewModel.IFileMenuHelper`, `PaintStudio.ViewModel.__IFi
 | --- | --- | --- | --- | --- |
 | 1 | `add_OnOpenProjectsRequested` | adder | add_OnOpenProjectsRequested(`PaintStudio.ViewModel.OpenProjectsHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `OnOpenProjectsRequested`; quem o dispara é DESCONHECIDO |
 | 2 | `remove_OnOpenProjectsRequested` | remover | remove_OnOpenProjectsRequested(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `OnOpenProjectsRequested`; quem o dispara é DESCONHECIDO |
-| 3 | `ShowOpenPane` | metodo | ShowOpenPane(`PaintStudio.ViewModel.PaintDeferral`) | INFERIDO pelo nome: operação de mostração |
-| 4 | `.ctor` | metodo | .ctor() | construtor |
+| 3 | `ShowOpenPane` | método | ShowOpenPane(`PaintStudio.ViewModel.PaintDeferral`) | INFERIDO pelo nome: operação de mostração |
+| 4 | `.ctor` | método | .ctor() | construtor |
 
 ### Família `FilterBlock` (UI)
 
@@ -6215,7 +6215,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.IFilterViewModel`, `Configuration.IManager`) : `PaintStudio.ViewModel.FilterBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.IFilterViewModel`, `Configuration.IManager`) : `PaintStudio.ViewModel.FilterBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.FilterBlock`
 
@@ -6225,7 +6225,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IFilterBlo
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.IFilterViewModel`, `Configuration.IManager`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.IFilterViewModel`, `Configuration.IManager`) | construtor |
 | 2 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 3 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 4 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
@@ -6287,7 +6287,7 @@ Implementa `PaintStudio.ViewModel.__IFocusAlerterPublicNonVirtuals`.
 | 10 | `set_PreviousControlFocusRequired` | setter | set_PreviousControlFocusRequired(`bool`) | acessor da propriedade `PreviousControlFocusRequired` |
 | 11 | `get_CanvasFocusRequired` | getter | get_CanvasFocusRequired() : `bool` | acessor da propriedade `CanvasFocusRequired` |
 | 12 | `set_CanvasFocusRequired` | setter | set_CanvasFocusRequired(`bool`) | acessor da propriedade `CanvasFocusRequired` |
-| 13 | `.ctor` | metodo | .ctor() | construtor |
+| 13 | `.ctor` | método | .ctor() | construtor |
 
 ### Família `FreeRotatable` (UI)
 
@@ -6332,7 +6332,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`Windows.Foundation.Collections.IVector`1<class:1000>`) : `PaintStudio.ViewModel.GlobalTopBarViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`Windows.Foundation.Collections.IVector`1<class:1000>`) : `PaintStudio.ViewModel.GlobalTopBarViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.GlobalTopBarViewModel`
 
@@ -6342,7 +6342,7 @@ Implementa `PaintStudio.ViewModel.IGlobalTopBarViewModel`, `PaintStudio.ViewMode
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`Windows.Foundation.Collections.IVector`1<class:1000>`) | construtor |
+| 1 | `.ctor` | método | .ctor(`Windows.Foundation.Collections.IVector`1<class:1000>`) | construtor |
 | 2 | `get_TopBarItems` | getter | get_TopBarItems() : `Windows.Foundation.Collections.IVector`1<class:1000>` | acessor da propriedade `TopBarItems` |
 | 3 | `get_SelectedTopBarItem` | getter | get_SelectedTopBarItem() : `object` | acessor da propriedade `SelectedTopBarItem` |
 | 4 | `set_SelectedTopBarItem` | setter | set_SelectedTopBarItem(`object`) | acessor da propriedade `SelectedTopBarItem` |
@@ -6370,8 +6370,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:72>`) : `PaintStudio.ViewModel.GroupBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:72>`, `string`) : `PaintStudio.ViewModel.GroupBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:72>`) : `PaintStudio.ViewModel.GroupBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:72>`, `string`) : `PaintStudio.ViewModel.GroupBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.GroupBlock`
 
@@ -6381,8 +6381,8 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IGroupBloc
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:72>`, `string`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:72>`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:72>`, `string`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:72>`) | construtor |
 | 3 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 4 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 5 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
@@ -6402,8 +6402,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `HelpAndFeedbackItem` (UI)
 
@@ -6436,7 +6436,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.Foundation.Uri`, `string`, `PaintStudio.ViewModel.Commands.ButtonCommand`, `string`) : `PaintStudio.ViewModel.HelpAndFeedbackItem` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.Foundation.Uri`, `string`, `PaintStudio.ViewModel.Commands.ButtonCommand`, `string`) : `PaintStudio.ViewModel.HelpAndFeedbackItem` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.HelpAndFeedbackItem`
 
@@ -6446,7 +6446,7 @@ Implementa `PaintStudio.ViewModel.IHelpAndFeedbackItem`, `PaintStudio.ViewModel.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.Foundation.Uri`, `string`, `PaintStudio.ViewModel.Commands.ButtonCommand`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `Windows.Foundation.Uri`, `string`, `PaintStudio.ViewModel.Commands.ButtonCommand`, `string`) | construtor |
 | 2 | `get_Title` | getter | get_Title() : `string` | acessor da propriedade `Title` |
 | 3 | `get_Subtitle` | getter | get_Subtitle() : `string` | acessor da propriedade `Subtitle` |
 | 4 | `get_ImageURL` | getter | get_ImageURL() : `Windows.Foundation.Uri` | acessor da propriedade `ImageURL` |
@@ -6468,7 +6468,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `ShowPicker` | metodo | ShowPicker(`Windows.UI.Xaml.Input.ICommand`, `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.ColorViewModel`, `string`) | INFERIDO pelo nome: operação de mostração |
+| 1 | `ShowPicker` | método | ShowPicker(`Windows.UI.Xaml.Input.ICommand`, `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.ColorViewModel`, `string`) | INFERIDO pelo nome: operação de mostração |
 | 2 | `get_CurrentCustomColor` | getter | get_CurrentCustomColor() : `PaintStudio.ViewModel.ColorViewModel` | acessor da propriedade `CurrentCustomColor` |
 | 3 | `get_SaveCustomColorCommand` | getter | get_SaveCustomColorCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `SaveCustomColorCommand` |
 | 4 | `get_RejectCustomColorCommandCommand` | getter | get_RejectCustomColorCommandCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `RejectCustomColorCommandCommand` |
@@ -6491,7 +6491,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.HsvColorPickerViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.HsvColorPickerViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.HsvColorPickerViewModel`
 
@@ -6501,8 +6501,8 @@ Implementa `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `PaintStudio.ViewMo
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
-| 2 | `ShowPicker` | metodo | ShowPicker(`Windows.UI.Xaml.Input.ICommand`, `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.ColorViewModel`, `string`) | INFERIDO pelo nome: operação de mostração |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 2 | `ShowPicker` | método | ShowPicker(`Windows.UI.Xaml.Input.ICommand`, `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.ColorViewModel`, `string`) | INFERIDO pelo nome: operação de mostração |
 | 3 | `get_CurrentCustomColor` | getter | get_CurrentCustomColor() : `PaintStudio.ViewModel.ColorViewModel` | acessor da propriedade `CurrentCustomColor` |
 | 4 | `get_SaveCustomColorCommand` | getter | get_SaveCustomColorCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `SaveCustomColorCommand` |
 | 5 | `get_RejectCustomColorCommandCommand` | getter | get_RejectCustomColorCommandCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `RejectCustomColorCommandCommand` |
@@ -6532,8 +6532,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `Windows.Foundation.Uri`) : `PaintStudio.ViewModel.ImageUIBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.Foundation.Uri`, `string`) : `PaintStudio.ViewModel.ImageUIBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `Windows.Foundation.Uri`) : `PaintStudio.ViewModel.ImageUIBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.Foundation.Uri`, `string`) : `PaintStudio.ViewModel.ImageUIBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ImageUIBlock`
 
@@ -6543,8 +6543,8 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IImageUIBl
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.Foundation.Uri`, `string`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `Windows.Foundation.Uri`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `Windows.Foundation.Uri`, `string`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `Windows.Foundation.Uri`) | construtor |
 | 3 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 4 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 5 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -6593,7 +6593,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 | 7 | `get_ItemList` | getter | get_ItemList() : `Windows.Foundation.Collections.IVector`1<object>` | acessor da propriedade `ItemList` |
 | 8 | `add_CurrentValueChanged` | adder | add_CurrentValueChanged(`Windows.Foundation.EventHandler`1<i4>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CurrentValueChanged`; quem o dispara é DESCONHECIDO |
 | 9 | `remove_CurrentValueChanged` | remover | remove_CurrentValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CurrentValueChanged`; quem o dispara é DESCONHECIDO |
-| 10 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 10 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `IndexSelectableBlockItem` (UI)
 
@@ -6619,8 +6619,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`) : `PaintStudio.ViewModel.IndexSelectableBlockItem` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.IndexSelectableBlockItem` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`) : `PaintStudio.ViewModel.IndexSelectableBlockItem` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.IndexSelectableBlockItem` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.IndexSelectableBlockItem`
 
@@ -6630,14 +6630,14 @@ Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.__IIndexSele
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `string`) | construtor |
 | 3 | `get_Tooltip` | getter | get_Tooltip() : `string` | acessor da propriedade `Tooltip` |
 | 4 | `get_TooltipDescription` | getter | get_TooltipDescription() : `string` | acessor da propriedade `TooltipDescription` |
 | 5 | `get_TooltipAutomationId` | getter | get_TooltipAutomationId() : `string` | acessor da propriedade `TooltipAutomationId` |
 | 6 | `get_IconKey` | getter | get_IconKey() : `string` | acessor da propriedade `IconKey` |
 | 7 | `get_AutomationId` | getter | get_AutomationId() : `string` | acessor da propriedade `AutomationId` |
-| 8 | `ToString` | metodo | ToString() : `string` | finalidade DESCONHECIDO |
+| 8 | `ToString` | método | ToString() : `string` | finalidade DESCONHECIDO |
 
 ### Família `InputPreview` (UI)
 
@@ -6650,7 +6650,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `SetHoverState` | metodo | SetHoverState(`CommonUtils.PointerData`) | finalidade DESCONHECIDO |
+| 1 | `SetHoverState` | método | SetHoverState(`CommonUtils.PointerData`) | finalidade DESCONHECIDO |
 
 ### Família `InputQueue` (UI)
 
@@ -6663,7 +6663,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `QueueEvent` | metodo | QueueEvent(`CommonUtils.PointerData`) | finalidade DESCONHECIDO |
+| 1 | `QueueEvent` | método | QueueEvent(`CommonUtils.PointerData`) | finalidade DESCONHECIDO |
 
 ### Família `InteractionMapping` (UI)
 
@@ -6687,7 +6687,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`) : `PaintStudio.ViewModel.InteractionMapping` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`) : `PaintStudio.ViewModel.InteractionMapping` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.InteractionMapping`
 
@@ -6697,7 +6697,7 @@ Implementa `PaintStudio.ViewModel.__IInteractionMappingPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`) | construtor |
 | 2 | `get_InteractionName` | getter | get_InteractionName() : `string` | acessor da propriedade `InteractionName` |
 | 3 | `get_Tooltip` | getter | get_Tooltip() : `string` | acessor da propriedade `Tooltip` |
 | 4 | `get_IconKey` | getter | get_IconKey() : `string` | acessor da propriedade `IconKey` |
@@ -6726,7 +6726,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:492>`) : `PaintStudio.ViewModel.InteractionMappingGroup` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:492>`) : `PaintStudio.ViewModel.InteractionMappingGroup` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.InteractionMappingGroup`
 
@@ -6736,13 +6736,13 @@ Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.__IInteracti
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:492>`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:492>`) | construtor |
 | 2 | `get_MappingID` | getter | get_MappingID() : `string` | acessor da propriedade `MappingID` |
 | 3 | `get_InputType` | getter | get_InputType() : `string` | acessor da propriedade `InputType` |
 | 4 | `get_Tooltip` | getter | get_Tooltip() : `string` | acessor da propriedade `Tooltip` |
 | 5 | `get_HelpText` | getter | get_HelpText() : `string` | acessor da propriedade `HelpText` |
 | 6 | `get_Mappings` | getter | get_Mappings() : `Windows.Foundation.Collections.IVector`1<class:492>` | acessor da propriedade `Mappings` |
-| 7 | `ToString` | metodo | ToString() : `string` | finalidade DESCONHECIDO |
+| 7 | `ToString` | método | ToString() : `string` | finalidade DESCONHECIDO |
 
 ### Família `InteractionMappingsViewModel` (UI)
 
@@ -6764,7 +6764,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 7 | `get_SelectedMappingGroup` | getter | get_SelectedMappingGroup() : `PaintStudio.ViewModel.InteractionMappingGroup` | acessor da propriedade `SelectedMappingGroup` |
 | 8 | `set_SelectedMappingGroup` | setter | set_SelectedMappingGroup(`PaintStudio.ViewModel.InteractionMappingGroup`) | acessor da propriedade `SelectedMappingGroup` |
 | 9 | `get_MappingGroups` | getter | get_MappingGroups() : `Windows.Foundation.Collections.IVector`1<class:504>` | acessor da propriedade `MappingGroups` |
-| 10 | `SetMappingGroups` | metodo | SetMappingGroups(`Windows.Foundation.Collections.IVector`1<class:504>`) | finalidade DESCONHECIDO |
+| 10 | `SetMappingGroups` | método | SetMappingGroups(`Windows.Foundation.Collections.IVector`1<class:504>`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IInteractionMappingsViewModelProtectedNonVirtuals`
 
@@ -6780,7 +6780,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`Windows.Foundation.Collections.IVector`1<class:504>`) : `PaintStudio.ViewModel.InteractionMappingsViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`Windows.Foundation.Collections.IVector`1<class:504>`) : `PaintStudio.ViewModel.InteractionMappingsViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.InteractionMappingsViewModel`
 
@@ -6790,7 +6790,7 @@ Implementa `PaintStudio.ViewModel.__IInteractionMappingsViewModelPublicNonVirtua
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`Windows.Foundation.Collections.IVector`1<class:504>`) | construtor |
+| 1 | `.ctor` | método | .ctor(`Windows.Foundation.Collections.IVector`1<class:504>`) | construtor |
 | 2 | `add_IsOpenChanged` | adder | add_IsOpenChanged(`PaintStudio.ViewModel.IsOpenChangedHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `IsOpenChanged`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_IsOpenChanged` | remover | remove_IsOpenChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `IsOpenChanged`; quem o dispara é DESCONHECIDO |
 | 4 | `add_SelectedMappingGroupChanged` | adder | add_SelectedMappingGroupChanged(`PaintStudio.ViewModel.SelectedMappingGroupChangedHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `SelectedMappingGroupChanged`; quem o dispara é DESCONHECIDO |
@@ -6800,7 +6800,7 @@ Implementa `PaintStudio.ViewModel.__IInteractionMappingsViewModelPublicNonVirtua
 | 8 | `get_SelectedMappingGroup` | getter | get_SelectedMappingGroup() : `PaintStudio.ViewModel.InteractionMappingGroup` | acessor da propriedade `SelectedMappingGroup` |
 | 9 | `set_SelectedMappingGroup` | setter | set_SelectedMappingGroup(`PaintStudio.ViewModel.InteractionMappingGroup`) | acessor da propriedade `SelectedMappingGroup` |
 | 10 | `get_MappingGroups` | getter | get_MappingGroups() : `Windows.Foundation.Collections.IVector`1<class:504>` | acessor da propriedade `MappingGroups` |
-| 11 | `SetMappingGroups` | metodo | SetMappingGroups(`Windows.Foundation.Collections.IVector`1<class:504>`) | finalidade DESCONHECIDO |
+| 11 | `SetMappingGroups` | método | SetMappingGroups(`Windows.Foundation.Collections.IVector`1<class:504>`) | finalidade DESCONHECIDO |
 
 ### Família `InteractorChangeRequestedDelegate` (UI)
 
@@ -6813,8 +6813,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.IManipulationViewModel`, `Windows.Foundation.Collections.IVectorView`1<valuetype:420>`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.IManipulationViewModel`, `Windows.Foundation.Collections.IVectorView`1<valuetype:420>`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `InteractorType` (UI)
 
@@ -6839,8 +6839,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`Windows.Foundation.Collections.IVector`1<valuetype:420>`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`Windows.Foundation.Collections.IVector`1<valuetype:420>`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `InteractorViewModel` (UI)
 
@@ -6873,7 +6873,7 @@ Implementa `PaintStudio.ViewModel.IInteractorViewModel`, `PaintStudio.ViewModel.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor() | construtor |
+| 1 | `.ctor` | método | .ctor() | construtor |
 | 2 | `get_SelectedTool` | getter | get_SelectedTool() : `PaintStudio.ViewModel.ITool` | acessor da propriedade `SelectedTool` |
 | 3 | `set_SelectedTool` | setter | set_SelectedTool(`PaintStudio.ViewModel.ITool`) | acessor da propriedade `SelectedTool` |
 | 4 | `get_ToolInteractorTypes` | getter | get_ToolInteractorTypes() : `Windows.Foundation.Collections.IVector`1<valuetype:420>` | acessor da propriedade `ToolInteractorTypes` |
@@ -6890,8 +6890,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `ItemPickerBlock` (UI)
 
@@ -6908,7 +6908,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 2 | `set_Items` | setter | set_Items(`Windows.Foundation.Collections.IVector`1<object>`) | acessor da propriedade `Items` |
 | 3 | `get_SelectedIndex` | getter | get_SelectedIndex() : `i4` | acessor da propriedade `SelectedIndex` |
 | 4 | `set_SelectedIndex` | setter | set_SelectedIndex(`i4`) | acessor da propriedade `SelectedIndex` |
-| 5 | `RefreshSelectedIndex` | metodo | RefreshSelectedIndex() | INFERIDO pelo nome: operação de atualização |
+| 5 | `RefreshSelectedIndex` | método | RefreshSelectedIndex() | INFERIDO pelo nome: operação de atualização |
 | 6 | `add_SelectedIndexChanged` | adder | add_SelectedIndexChanged(`Windows.Foundation.EventHandler`1<i4>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `SelectedIndexChanged`; quem o dispara é DESCONHECIDO |
 | 7 | `remove_SelectedIndexChanged` | remover | remove_SelectedIndexChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SelectedIndexChanged`; quem o dispara é DESCONHECIDO |
 
@@ -6926,8 +6926,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<object>`, `i4`) : `PaintStudio.ViewModel.ItemPickerBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<object>`, `i4`) : `PaintStudio.ViewModel.ItemPickerBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<object>`, `i4`) : `PaintStudio.ViewModel.ItemPickerBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<object>`, `i4`) : `PaintStudio.ViewModel.ItemPickerBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ItemPickerBlock`
 
@@ -6937,8 +6937,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<object>`, `i4`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<object>`, `i4`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<object>`, `i4`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<object>`, `i4`) | construtor |
 | 3 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 4 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 5 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -6946,10 +6946,10 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 | 7 | `set_Items` | setter | set_Items(`Windows.Foundation.Collections.IVector`1<object>`) | acessor da propriedade `Items` |
 | 8 | `get_SelectedIndex` | getter | get_SelectedIndex() : `i4` | acessor da propriedade `SelectedIndex` |
 | 9 | `set_SelectedIndex` | setter | set_SelectedIndex(`i4`) | acessor da propriedade `SelectedIndex` |
-| 10 | `RefreshSelectedIndex` | metodo | RefreshSelectedIndex() | INFERIDO pelo nome: operação de atualização |
+| 10 | `RefreshSelectedIndex` | método | RefreshSelectedIndex() | INFERIDO pelo nome: operação de atualização |
 | 11 | `add_SelectedIndexChanged` | adder | add_SelectedIndexChanged(`Windows.Foundation.EventHandler`1<i4>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `SelectedIndexChanged`; quem o dispara é DESCONHECIDO |
 | 12 | `remove_SelectedIndexChanged` | remover | remove_SelectedIndexChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SelectedIndexChanged`; quem o dispara é DESCONHECIDO |
-| 13 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 13 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `KeyMapping` (UI)
 
@@ -6972,7 +6972,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 8 | `set_HasCommandUpdated` | setter | set_HasCommandUpdated(`bool`) | acessor da propriedade `HasCommandUpdated` |
 | 9 | `get_AllowKeyPressesFromTextBox` | getter | get_AllowKeyPressesFromTextBox() : `bool` | acessor da propriedade `AllowKeyPressesFromTextBox` |
 | 10 | `get_DisableInDemoMode` | getter | get_DisableInDemoMode() : `bool` | acessor da propriedade `DisableInDemoMode` |
-| 11 | `CheckCanExecute` | metodo | CheckCanExecute() : `bool` | INFERIDO pelo nome: operação de verificação |
+| 11 | `CheckCanExecute` | método | CheckCanExecute() : `bool` | INFERIDO pelo nome: operação de verificação |
 
 #### `PaintStudio.ViewModel.__IKeyMappingFactory`
 
@@ -6981,8 +6981,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.UI.Xaml.Input.ICommand`, `object`, `PaintStudio.ViewModel.TriggerType`) : `PaintStudio.ViewModel.KeyMapping` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.UI.Xaml.Input.ICommand`, `object`, `PaintStudio.ViewModel.TriggerType`, `bool`) : `PaintStudio.ViewModel.KeyMapping` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.UI.Xaml.Input.ICommand`, `object`, `PaintStudio.ViewModel.TriggerType`) : `PaintStudio.ViewModel.KeyMapping` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.UI.Xaml.Input.ICommand`, `object`, `PaintStudio.ViewModel.TriggerType`, `bool`) : `PaintStudio.ViewModel.KeyMapping` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.KeyMapping`
 
@@ -6992,8 +6992,8 @@ Implementa `PaintStudio.ViewModel.__IKeyMappingPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.UI.Xaml.Input.ICommand`, `object`, `PaintStudio.ViewModel.TriggerType`, `bool`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.UI.Xaml.Input.ICommand`, `object`, `PaintStudio.ViewModel.TriggerType`) | construtor |
+| 1 | `.ctor` | método | .ctor(`Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.UI.Xaml.Input.ICommand`, `object`, `PaintStudio.ViewModel.TriggerType`, `bool`) | construtor |
+| 2 | `.ctor` | método | .ctor(`Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.System.VirtualKey`, `Windows.UI.Xaml.Input.ICommand`, `object`, `PaintStudio.ViewModel.TriggerType`) | construtor |
 | 3 | `get_Key` | getter | get_Key() : `Windows.System.VirtualKey` | acessor da propriedade `Key` |
 | 4 | `get_KeyModifier` | getter | get_KeyModifier() : `Windows.System.VirtualKey` | acessor da propriedade `KeyModifier` |
 | 5 | `get_SecondaryKeyModifier` | getter | get_SecondaryKeyModifier() : `Windows.System.VirtualKey` | acessor da propriedade `SecondaryKeyModifier` |
@@ -7004,7 +7004,7 @@ Implementa `PaintStudio.ViewModel.__IKeyMappingPublicNonVirtuals`.
 | 10 | `set_HasCommandUpdated` | setter | set_HasCommandUpdated(`bool`) | acessor da propriedade `HasCommandUpdated` |
 | 11 | `get_AllowKeyPressesFromTextBox` | getter | get_AllowKeyPressesFromTextBox() : `bool` | acessor da propriedade `AllowKeyPressesFromTextBox` |
 | 12 | `get_DisableInDemoMode` | getter | get_DisableInDemoMode() : `bool` | acessor da propriedade `DisableInDemoMode` |
-| 13 | `CheckCanExecute` | metodo | CheckCanExecute() : `bool` | INFERIDO pelo nome: operação de verificação |
+| 13 | `CheckCanExecute` | método | CheckCanExecute() : `bool` | INFERIDO pelo nome: operação de verificação |
 
 ### Família `ListItemAutomationPropertyProvider` (UI)
 
@@ -7033,8 +7033,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.IManipulationViewModel`, `Windows.Foundation.Rect`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.IManipulationViewModel`, `Windows.Foundation.Rect`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `MeViewModel` (UI)
 
@@ -7055,7 +7055,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 6 | `get_IsSignInEnabled` | getter | get_IsSignInEnabled() : `bool` | acessor da propriedade `IsSignInEnabled` |
 | 7 | `get_ProfileImageSource` | getter | get_ProfileImageSource() : `Windows.UI.Xaml.Media.ImageBrush` | acessor da propriedade `ProfileImageSource` |
 | 8 | `get_SignInOut` | getter | get_SignInOut() : `PaintStudio.ViewModel.Commands.ButtonCommand` | acessor da propriedade `SignInOut` |
-| 9 | `UpdateCommunityEnabledValues` | metodo | UpdateCommunityEnabledValues() | INFERIDO pelo nome: operação de atualização |
+| 9 | `UpdateCommunityEnabledValues` | método | UpdateCommunityEnabledValues() | INFERIDO pelo nome: operação de atualização |
 
 #### `PaintStudio.ViewModel.__IMeViewModelPublicNonVirtuals`
 
@@ -7080,7 +7080,7 @@ Implementa `PaintStudio.ViewModel.IMeViewModel`, `PaintStudio.ViewModel.__IMeVie
 | 6 | `get_Tooltip` | getter | get_Tooltip() : `string` | acessor da propriedade `Tooltip` |
 | 7 | `get_ProfileImageSource` | getter | get_ProfileImageSource() : `Windows.UI.Xaml.Media.ImageBrush` | acessor da propriedade `ProfileImageSource` |
 | 8 | `get_IsSignInEnabled` | getter | get_IsSignInEnabled() : `bool` | acessor da propriedade `IsSignInEnabled` |
-| 9 | `UpdateCommunityEnabledValues` | metodo | UpdateCommunityEnabledValues() | INFERIDO pelo nome: operação de atualização |
+| 9 | `UpdateCommunityEnabledValues` | método | UpdateCommunityEnabledValues() | INFERIDO pelo nome: operação de atualização |
 
 ### Família `MegabytesQuantityViewModel` (UI)
 
@@ -7093,7 +7093,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `SetBytes` | metodo | SetBytes(`u8`) | finalidade DESCONHECIDO |
+| 1 | `SetBytes` | método | SetBytes(`u8`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.__IMegabytesQuantityViewModelFactory`
 
@@ -7102,7 +7102,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.MegabytesQuantityViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.MegabytesQuantityViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.MegabytesQuantityViewModel`
 
@@ -7112,10 +7112,10 @@ Implementa `PaintStudio.ViewModel.IQuantityViewModel`, `PaintStudio.ViewModel.__
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.Localisation.ILocalisationManager`) | construtor |
 | 2 | `get_QuantityValue` | getter | get_QuantityValue() : `string` | acessor da propriedade `QuantityValue` |
 | 3 | `get_QuantityUnits` | getter | get_QuantityUnits() : `string` | acessor da propriedade `QuantityUnits` |
-| 4 | `SetBytes` | metodo | SetBytes(`u8`) | finalidade DESCONHECIDO |
+| 4 | `SetBytes` | método | SetBytes(`u8`) | finalidade DESCONHECIDO |
 
 ### Família `MenuCommand` (UI)
 
@@ -7137,7 +7137,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.MenuCommand` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.MenuCommand` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.MenuCommand`
 
@@ -7147,9 +7147,9 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IMenuCommand
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
 | 2 | `get_Command` | getter | get_Command() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Command` |
-| 3 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 3 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `MenuGroup` (UI)
 
@@ -7175,7 +7175,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `bool`, `Windows.Foundation.Collections.IVector`1<class:1348>`) : `PaintStudio.ViewModel.MenuGroup` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `bool`, `Windows.Foundation.Collections.IVector`1<class:1348>`) : `PaintStudio.ViewModel.MenuGroup` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.MenuGroup`
 
@@ -7185,13 +7185,13 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IMenuGroupPu
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `bool`, `Windows.Foundation.Collections.IVector`1<class:1348>`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `bool`, `Windows.Foundation.Collections.IVector`1<class:1348>`) | construtor |
 | 2 | `get_MenuItems` | getter | get_MenuItems() : `Windows.Foundation.Collections.IVector`1<class:1348>` | acessor da propriedade `MenuItems` |
 | 3 | `set_MenuItems` | setter | set_MenuItems(`Windows.Foundation.Collections.IVector`1<class:1348>`) | acessor da propriedade `MenuItems` |
 | 4 | `get_IsEnabled` | getter | get_IsEnabled() : `bool` | acessor da propriedade `IsEnabled` |
 | 5 | `set_IsEnabled` | setter | set_IsEnabled(`bool`) | acessor da propriedade `IsEnabled` |
 | 6 | `get_IsSubGroup` | getter | get_IsSubGroup() : `bool` | acessor da propriedade `IsSubGroup` |
-| 7 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 7 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `MenuItem` (UI)
 
@@ -7218,7 +7218,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`, `string`, `string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.MenuItem` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`, `string`, `string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.MenuItem` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.MenuItem`
 
@@ -7228,7 +7228,7 @@ Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.IAccessKeyPr
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`, `string`, `string`, `string`, `string`, `bool`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`, `string`, `string`, `string`, `string`, `bool`) | construtor |
 | 2 | `get_Title` | getter | get_Title() : `string` | acessor da propriedade `Title` |
 | 3 | `get_IconKey` | getter | get_IconKey() : `string` | acessor da propriedade `IconKey` |
 | 4 | `get_SelectedTemplateName` | getter | get_SelectedTemplateName() : `string` | acessor da propriedade `SelectedTemplateName` |
@@ -7239,7 +7239,7 @@ Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.IAccessKeyPr
 | 9 | `get_AutomationId` | getter | get_AutomationId() : `string` | acessor da propriedade `AutomationId` |
 | 10 | `get_AccessKey` | getter | get_AccessKey() : `string` | acessor da propriedade `AccessKey` |
 | 11 | `get_ListItemEnabled` | getter | get_ListItemEnabled() : `bool` | acessor da propriedade `ListItemEnabled` |
-| 12 | `ToString` | metodo | ToString() : `string` | finalidade DESCONHECIDO |
+| 12 | `ToString` | método | ToString() : `string` | finalidade DESCONHECIDO |
 
 ### Família `MenuItemType` (UI)
 
@@ -7283,7 +7283,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.MenuToggle` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.MenuToggle` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.MenuToggle`
 
@@ -7293,12 +7293,12 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IMenuToggleP
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `bool`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `bool`) | construtor |
 | 2 | `get_CurrentValue` | getter | get_CurrentValue() : `bool` | acessor da propriedade `CurrentValue` |
 | 3 | `set_CurrentValue` | setter | set_CurrentValue(`bool`) | acessor da propriedade `CurrentValue` |
 | 4 | `add_CurrentValueChanged` | adder | add_CurrentValueChanged(`Windows.Foundation.EventHandler`1<bool>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CurrentValueChanged`; quem o dispara é DESCONHECIDO |
 | 5 | `remove_CurrentValueChanged` | remover | remove_CurrentValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CurrentValueChanged`; quem o dispara é DESCONHECIDO |
-| 6 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 6 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `MenuViewModel` (UI)
 
@@ -7333,7 +7333,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 20 | `set_DefaultFileMenuIndex` | setter | set_DefaultFileMenuIndex(`i4`) | acessor da propriedade `DefaultFileMenuIndex` |
 | 21 | `get_CurrentFileOperationsIndex` | getter | get_CurrentFileOperationsIndex() : `i4` | acessor da propriedade `CurrentFileOperationsIndex` |
 | 22 | `set_CurrentFileOperationsIndex` | setter | set_CurrentFileOperationsIndex(`i4`) | acessor da propriedade `CurrentFileOperationsIndex` |
-| 23 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 23 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
 
 #### `PaintStudio.ViewModel.__IMenuViewModelPublicNonVirtuals`
 
@@ -7372,8 +7372,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IMenuViewModel
 | 20 | `set_RefreshMenuPane` | setter | set_RefreshMenuPane(`bool`) | acessor da propriedade `RefreshMenuPane` |
 | 21 | `get_CurrentFileOperationsIndex` | getter | get_CurrentFileOperationsIndex() : `i4` | acessor da propriedade `CurrentFileOperationsIndex` |
 | 22 | `set_CurrentFileOperationsIndex` | setter | set_CurrentFileOperationsIndex(`i4`) | acessor da propriedade `CurrentFileOperationsIndex` |
-| 23 | `UpdateCloudConfigValues` | metodo | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
-| 24 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 23 | `UpdateCloudConfigValues` | método | UpdateCloudConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 24 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `NotificationManager` (UI)
 
@@ -7386,7 +7386,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `RequestNotificationPopup` | metodo | RequestNotificationPopup(`string`, `string`, `string`, `string`, `string`, `CommonUtils.SimpleEventHandler`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de pedido |
+| 1 | `RequestNotificationPopup` | método | RequestNotificationPopup(`string`, `string`, `string`, `string`, `string`, `CommonUtils.SimpleEventHandler`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de pedido |
 
 ### Família `NotificationPopupViewModel` (UI)
 
@@ -7414,7 +7414,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `GetCurrentNotificationID` | metodo | GetCurrentNotificationID() : `string` | finalidade DESCONHECIDO |
+| 1 | `GetCurrentNotificationID` | método | GetCurrentNotificationID() : `string` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.NotificationPopupViewModel`
 
@@ -7424,7 +7424,7 @@ Implementa `PaintStudio.ViewModel.INotificationPopupViewModel`, `PaintStudio.Vie
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor() | construtor |
+| 1 | `.ctor` | método | .ctor() | construtor |
 | 2 | `get_IsVisible` | getter | get_IsVisible() : `bool` | acessor da propriedade `IsVisible` |
 | 3 | `get_IconKey` | getter | get_IconKey() : `string` | acessor da propriedade `IconKey` |
 | 4 | `get_NotificationHeader` | getter | get_NotificationHeader() : `string` | acessor da propriedade `NotificationHeader` |
@@ -7432,8 +7432,8 @@ Implementa `PaintStudio.ViewModel.INotificationPopupViewModel`, `PaintStudio.Vie
 | 6 | `get_CustomButtonText` | getter | get_CustomButtonText() : `string` | acessor da propriedade `CustomButtonText` |
 | 7 | `get_CustomCommand` | getter | get_CustomCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `CustomCommand` |
 | 8 | `get_CloseCommand` | getter | get_CloseCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `CloseCommand` |
-| 9 | `RequestNotificationPopup` | metodo | RequestNotificationPopup(`string`, `string`, `string`, `string`, `string`, `CommonUtils.SimpleEventHandler`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de pedido |
-| 10 | `GetCurrentNotificationID` | metodo | GetCurrentNotificationID() : `string` | finalidade DESCONHECIDO |
+| 9 | `RequestNotificationPopup` | método | RequestNotificationPopup(`string`, `string`, `string`, `string`, `string`, `CommonUtils.SimpleEventHandler`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de pedido |
+| 10 | `GetCurrentNotificationID` | método | GetCurrentNotificationID() : `string` | finalidade DESCONHECIDO |
 
 ### Família `OnActiveToolChangedHandler` (UI)
 
@@ -7446,8 +7446,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `OnProfileCreationCompleted` (UI)
 
@@ -7460,8 +7460,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `OnSupportToolChangedHandler` (UI)
 
@@ -7474,8 +7474,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `OpenProjectsHandler` (UI)
 
@@ -7488,8 +7488,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.PaintDeferral`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.PaintDeferral`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `OutputCentreContentType` (UI)
 
@@ -7514,9 +7514,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `GoBack` | metodo | GoBack() | finalidade DESCONHECIDO |
-| 2 | `NavigateToOutputCentrePreview` | metodo | NavigateToOutputCentrePreview(`object`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de navegação |
-| 3 | `NavigateToOutputCentreAdjustAngleAndFraming` | metodo | NavigateToOutputCentreAdjustAngleAndFraming(`object`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de navegação |
+| 1 | `GoBack` | método | GoBack() | finalidade DESCONHECIDO |
+| 2 | `NavigateToOutputCentrePreview` | método | NavigateToOutputCentrePreview(`object`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de navegação |
+| 3 | `NavigateToOutputCentreAdjustAngleAndFraming` | método | NavigateToOutputCentreAdjustAngleAndFraming(`object`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de navegação |
 
 ### Família `PaintDeferral` (UI)
 
@@ -7538,7 +7538,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IPaintDeferr
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 1 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `PaintSessionNameChangedDelegate` (UI)
 
@@ -7551,8 +7551,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.PaintSessionViewModel`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.PaintSessionViewModel`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `PointSelectionEventRequestedDelegate` (UI)
 
@@ -7566,8 +7566,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.IManipulationViewModel`, `Windows.Foundation.Point`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.IManipulationViewModel`, `Windows.Foundation.Point`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `PopoutColorSelectorBlock` (UI)
 
@@ -7604,7 +7604,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.PopoutColorSelectorBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.PopoutColorSelectorBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.PopoutColorSelectorBlock`
 
@@ -7614,7 +7614,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `PaintStudio.ViewModel.ISelectableColorPalette`, `CommonUtils.Localisation.ILocalisationManager`) | construtor |
 | 2 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
 | 3 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 4 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
@@ -7627,7 +7627,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 | 11 | `set_IsPopoutEnabled` | setter | set_IsPopoutEnabled(`bool`) | acessor da propriedade `IsPopoutEnabled` |
 | 12 | `add_ColorValueChanged` | adder | add_ColorValueChanged(`Windows.Foundation.EventHandler`1<class:740>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `ColorValueChanged`; quem o dispara é DESCONHECIDO |
 | 13 | `remove_ColorValueChanged` | remover | remove_ColorValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ColorValueChanged`; quem o dispara é DESCONHECIDO |
-| 14 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 14 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `QuantityViewModel` (UI)
 
@@ -7674,8 +7674,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.RadioButtonBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.RadioButtonBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.RadioButtonBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.RadioButtonBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.RadioButtonBlock`
 
@@ -7685,8 +7685,8 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IRadioButt
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`, `bool`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `bool`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`, `bool`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `string`, `bool`) | construtor |
 | 3 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 4 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 5 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -7709,7 +7709,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | --- | --- | --- | --- | --- |
 | 1 | `add_HasCustomRedoChanged` | adder | add_HasCustomRedoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
 | 2 | `remove_HasCustomRedoChanged` | remover | remove_HasCustomRedoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomRedoChanged`; quem o dispara é DESCONHECIDO |
-| 3 | `CustomRedo` | metodo | CustomRedo() : `bool` | finalidade DESCONHECIDO |
+| 3 | `CustomRedo` | método | CustomRedo() : `bool` | finalidade DESCONHECIDO |
 | 4 | `get_HasCustomRedoStep` | getter | get_HasCustomRedoStep() : `bool` | acessor da propriedade `HasCustomRedoStep` |
 
 ### Família `RightClickMenuItem` (UI)
@@ -7759,7 +7759,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IRightClickMen
 | 2 | `get_ItemID` | getter | get_ItemID() : `string` | acessor da propriedade `ItemID` |
 | 3 | `get_IconGlyph` | getter | get_IconGlyph() : `string` | acessor da propriedade `IconGlyph` |
 | 4 | `get_Text` | getter | get_Text() : `string` | acessor da propriedade `Text` |
-| 5 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 5 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `RightClickMenuViewModel` (UI)
 
@@ -7781,7 +7781,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.ICameraViewModel`, `PaintStudio.ViewModel.ICanvasViewModel`, `PaintStudio.ViewModel.IClipboardViewModel`, `PaintStudio.ViewModel.ContextViewModel`, `Configuration.IManager`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.RightClickMenuViewModel` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.ICameraViewModel`, `PaintStudio.ViewModel.ICanvasViewModel`, `PaintStudio.ViewModel.IClipboardViewModel`, `PaintStudio.ViewModel.ContextViewModel`, `Configuration.IManager`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.RightClickMenuViewModel` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.RightClickMenuViewModel`
 
@@ -7791,7 +7791,7 @@ Implementa `PaintStudio.ViewModel.__IRightClickMenuViewModelPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.ICameraViewModel`, `PaintStudio.ViewModel.ICanvasViewModel`, `PaintStudio.ViewModel.IClipboardViewModel`, `PaintStudio.ViewModel.ContextViewModel`, `Configuration.IManager`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.ICameraViewModel`, `PaintStudio.ViewModel.ICanvasViewModel`, `PaintStudio.ViewModel.IClipboardViewModel`, `PaintStudio.ViewModel.ContextViewModel`, `Configuration.IManager`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
 | 2 | `get_MenuItems` | getter | get_MenuItems() : `object` | acessor da propriedade `MenuItems` |
 
 ### Família `SelectAllOverrider` (UI)
@@ -7805,7 +7805,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `SelectAll` | metodo | SelectAll() : `bool` | INFERIDO pelo nome: operação de seleção |
+| 1 | `SelectAll` | método | SelectAll() : `bool` | INFERIDO pelo nome: operação de seleção |
 
 ### Família `SelectModePropertiesChangedHandler` (UI)
 
@@ -7818,8 +7818,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `SelectableInvokerViewModel` (UI)
 
@@ -7852,8 +7852,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke() | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke() | INFERIDO pelo nome: operação de invocação |
 
 ### Família `SelectedToolChangedDelegate` (UI)
 
@@ -7866,8 +7866,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `SeparatorBlock` (UI)
 
@@ -7887,7 +7887,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`) : `PaintStudio.ViewModel.SeparatorBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`) : `PaintStudio.ViewModel.SeparatorBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.SeparatorBlock`
 
@@ -7897,7 +7897,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ISeparator
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`) | construtor |
 | 2 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 3 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 4 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -7913,8 +7913,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`bool`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `SizeMode` (UI)
 
@@ -7951,7 +7951,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`) : `PaintStudio.ViewModel.StaticSelectionSizeTextBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`) : `PaintStudio.ViewModel.StaticSelectionSizeTextBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.StaticSelectionSizeTextBlock`
 
@@ -7961,7 +7961,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IStaticSel
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`) | construtor |
 | 2 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 3 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 4 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -7981,8 +7981,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.IStickerOption`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.IStickerOption`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `StringFormat` (UI)
 
@@ -8008,7 +8008,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `UpdateProperties` | metodo | UpdateProperties() | INFERIDO pelo nome: operação de atualização |
+| 1 | `UpdateProperties` | método | UpdateProperties() | INFERIDO pelo nome: operação de atualização |
 | 2 | `get_FontStyles` | getter | get_FontStyles() : `Windows.Foundation.Collections.IVectorView`1<string>` | acessor da propriedade `FontStyles` |
 | 3 | `set_FontStyles` | setter | set_FontStyles(`Windows.Foundation.Collections.IVectorView`1<string>`) | acessor da propriedade `FontStyles` |
 | 4 | `get_PresetSizes` | getter | get_PresetSizes() : `Windows.Foundation.Collections.IVector`1<i4>` | acessor da propriedade `PresetSizes` |
@@ -8069,7 +8069,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `Windows.Foundation.Collections.IVectorView`1<string>`, `Windows.Foundation.Collections.IVector`1<i4>`, `PaintStudio.ViewModel.TextFormat`, `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewModel.ISelectableColorPalette`, `bool`) : `PaintStudio.ViewModel.TextToolBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `Windows.Foundation.Collections.IVectorView`1<string>`, `Windows.Foundation.Collections.IVector`1<i4>`, `PaintStudio.ViewModel.TextFormat`, `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewModel.ISelectableColorPalette`, `bool`) : `PaintStudio.ViewModel.TextToolBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.TextToolBlock`
 
@@ -8079,8 +8079,8 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `Windows.Foundation.Collections.IVectorView`1<string>`, `Windows.Foundation.Collections.IVector`1<i4>`, `PaintStudio.ViewModel.TextFormat`, `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewModel.ISelectableColorPalette`, `bool`) | construtor |
-| 2 | `UpdateProperties` | metodo | UpdateProperties() | INFERIDO pelo nome: operação de atualização |
+| 1 | `.ctor` | método | .ctor(`string`, `Windows.Foundation.Collections.IVectorView`1<string>`, `Windows.Foundation.Collections.IVector`1<i4>`, `PaintStudio.ViewModel.TextFormat`, `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewModel.ISelectableColorPalette`, `bool`) | construtor |
+| 2 | `UpdateProperties` | método | UpdateProperties() | INFERIDO pelo nome: operação de atualização |
 | 3 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 4 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 5 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -8129,7 +8129,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `Pa
 | 48 | `remove_HasBackgroundChanged` | remover | remove_HasBackgroundChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasBackgroundChanged`; quem o dispara é DESCONHECIDO |
 | 49 | `add_SelectModePropertiesChanged` | adder | add_SelectModePropertiesChanged(`PaintStudio.ViewModel.SelectModePropertiesChangedHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `SelectModePropertiesChanged`; quem o dispara é DESCONHECIDO |
 | 50 | `remove_SelectModePropertiesChanged` | remover | remove_SelectModePropertiesChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `SelectModePropertiesChanged`; quem o dispara é DESCONHECIDO |
-| 51 | `Close` | metodo | Close() | INFERIDO pelo nome: operação de fecho |
+| 51 | `Close` | método | Close() | INFERIDO pelo nome: operação de fecho |
 
 ### Família `TextUIBlock` (UI)
 
@@ -8161,8 +8161,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`) : `PaintStudio.ViewModel.TextUIBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.TextUIBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`) : `PaintStudio.ViewModel.TextUIBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`) : `PaintStudio.ViewModel.TextUIBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.TextUIBlock`
 
@@ -8172,8 +8172,8 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ITextUIBlo
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `string`) | construtor |
 | 3 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 4 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 5 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -8213,10 +8213,10 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `bool`) : `PaintStudio.ViewModel.ToggleBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `bool`) : `PaintStudio.ViewModel.ToggleBlock` | finalidade DESCONHECIDO |
-| 3 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.ToggleBlock` | finalidade DESCONHECIDO |
-| 4 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.ToggleBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `bool`) : `PaintStudio.ViewModel.ToggleBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `bool`) : `PaintStudio.ViewModel.ToggleBlock` | finalidade DESCONHECIDO |
+| 3 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.ToggleBlock` | finalidade DESCONHECIDO |
+| 4 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `string`, `bool`) : `PaintStudio.ViewModel.ToggleBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ToggleBlock`
 
@@ -8226,10 +8226,10 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IToggleBlo
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `string`, `bool`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `bool`) | construtor |
-| 3 | `.ctor` | metodo | .ctor(`string`, `string`, `bool`) | construtor |
-| 4 | `.ctor` | metodo | .ctor(`string`, `bool`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `string`, `bool`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `string`, `bool`) | construtor |
+| 3 | `.ctor` | método | .ctor(`string`, `string`, `bool`) | construtor |
+| 4 | `.ctor` | método | .ctor(`string`, `bool`) | construtor |
 | 5 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 6 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 7 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -8275,9 +8275,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.ToolBoxBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.ToolBoxBlock` | finalidade DESCONHECIDO |
-| 3 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`, `string`) : `PaintStudio.ViewModel.ToolBoxBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.ToolBoxBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.ToolBoxBlock` | finalidade DESCONHECIDO |
+| 3 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`, `string`) : `PaintStudio.ViewModel.ToolBoxBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ToolBoxBlock`
 
@@ -8287,9 +8287,9 @@ Implementa `PaintStudio.ViewModel.__IToolBoxBlockPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`, `string`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
-| 3 | `.ctor` | metodo | .ctor(`string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`, `string`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
+| 3 | `.ctor` | método | .ctor(`string`, `Windows.Foundation.Collections.IVector`1<class:400>`, `PaintStudio.ViewModel.ITool`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
 | 4 | `get_DoubleTapCommand` | getter | get_DoubleTapCommand() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `DoubleTapCommand` |
 
 ### Família `ToolChangeRequestedDelegate` (UI)
@@ -8303,8 +8303,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.ITool`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `ToolType` (UI)
 
@@ -8349,7 +8349,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ITwoLineSe
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor() | construtor |
+| 1 | `.ctor` | método | .ctor() | construtor |
 | 2 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 3 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 4 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -8395,7 +8395,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | --- | --- | --- | --- | --- |
 | 1 | `add_HasCustomUndoChanged` | adder | add_HasCustomUndoChanged(`CommonUtils.SimpleEventHandlerBool`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
 | 2 | `remove_HasCustomUndoChanged` | remover | remove_HasCustomUndoChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HasCustomUndoChanged`; quem o dispara é DESCONHECIDO |
-| 3 | `CustomUndo` | metodo | CustomUndo() : `bool` | finalidade DESCONHECIDO |
+| 3 | `CustomUndo` | método | CustomUndo() : `bool` | finalidade DESCONHECIDO |
 | 4 | `get_HasCustomUndoStep` | getter | get_HasCustomUndoStep() : `bool` | acessor da propriedade `HasCustomUndoStep` |
 
 ### Família `UndoRedoOverrider` (UI)
@@ -8453,7 +8453,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 14 | `get_MaxValue` | getter | get_MaxValue() : `i4` | acessor da propriedade `MaxValue` |
 | 15 | `set_MaxValue` | setter | set_MaxValue(`i4`) | acessor da propriedade `MaxValue` |
 | 16 | `get_IsTextBoxVisible` | getter | get_IsTextBoxVisible() : `bool` | acessor da propriedade `IsTextBoxVisible` |
-| 17 | `UpdateBlockTitle` | metodo | UpdateBlockTitle(`string`) | INFERIDO pelo nome: operação de atualização |
+| 17 | `UpdateBlockTitle` | método | UpdateBlockTitle(`string`) | INFERIDO pelo nome: operação de atualização |
 | 18 | `add_CurrentValueChanged` | adder | add_CurrentValueChanged(`Windows.Foundation.EventHandler`1<i4>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CurrentValueChanged`; quem o dispara é DESCONHECIDO |
 | 19 | `remove_CurrentValueChanged` | remover | remove_CurrentValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CurrentValueChanged`; quem o dispara é DESCONHECIDO |
 
@@ -8471,9 +8471,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`) : `PaintStudio.ViewModel.ValidatingSliderBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`, `string`) : `PaintStudio.ViewModel.ValidatingSliderBlock` | finalidade DESCONHECIDO |
-| 3 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`, `bool`) : `PaintStudio.ViewModel.ValidatingSliderBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`) : `PaintStudio.ViewModel.ValidatingSliderBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`, `string`) : `PaintStudio.ViewModel.ValidatingSliderBlock` | finalidade DESCONHECIDO |
+| 3 | `CreateInstance` | método | CreateInstance(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`, `bool`) : `PaintStudio.ViewModel.ValidatingSliderBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ValidatingSliderBlock`
 
@@ -8483,9 +8483,9 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IValidatin
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`, `bool`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`, `string`) | construtor |
-| 3 | `.ctor` | metodo | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`, `bool`) | construtor |
+| 2 | `.ctor` | método | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`, `string`) | construtor |
+| 3 | `.ctor` | método | .ctor(`CommonUtils.IDialogHelper`, `string`, `string`, `string`, `string`, `string`, `string`, `i4`, `i4`, `i4`) | construtor |
 | 4 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 5 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 6 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -8505,7 +8505,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IValidatin
 | 20 | `get_MaxValue` | getter | get_MaxValue() : `i4` | acessor da propriedade `MaxValue` |
 | 21 | `set_MaxValue` | setter | set_MaxValue(`i4`) | acessor da propriedade `MaxValue` |
 | 22 | `get_IsTextBoxVisible` | getter | get_IsTextBoxVisible() : `bool` | acessor da propriedade `IsTextBoxVisible` |
-| 23 | `UpdateBlockTitle` | metodo | UpdateBlockTitle(`string`) | INFERIDO pelo nome: operação de atualização |
+| 23 | `UpdateBlockTitle` | método | UpdateBlockTitle(`string`) | INFERIDO pelo nome: operação de atualização |
 | 24 | `add_CurrentValueChanged` | adder | add_CurrentValueChanged(`Windows.Foundation.EventHandler`1<i4>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CurrentValueChanged`; quem o dispara é DESCONHECIDO |
 | 25 | `remove_CurrentValueChanged` | remover | remove_CurrentValueChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CurrentValueChanged`; quem o dispara é DESCONHECIDO |
 
@@ -8530,8 +8530,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `Windows.Foundation.Uri`) : `PaintStudio.ViewModel.VideoUIBlock` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.Foundation.Uri`, `string`) : `PaintStudio.ViewModel.VideoUIBlock` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `Windows.Foundation.Uri`) : `PaintStudio.ViewModel.VideoUIBlock` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.Foundation.Uri`, `string`) : `PaintStudio.ViewModel.VideoUIBlock` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.VideoUIBlock`
 
@@ -8541,8 +8541,8 @@ Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IVideoUIBl
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.Foundation.Uri`, `string`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `Windows.Foundation.Uri`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `Windows.Foundation.Uri`, `string`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `Windows.Foundation.Uri`) | construtor |
 | 3 | `get_BlockId` | getter | get_BlockId() : `string` | acessor da propriedade `BlockId` |
 | 4 | `get_TemplatePrefix` | getter | get_TemplatePrefix() : `string` | acessor da propriedade `TemplatePrefix` |
 | 5 | `get_BlockTitle` | getter | get_BlockTitle() : `string` | acessor da propriedade `BlockTitle` |
@@ -8560,9 +8560,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `PrepareConfig` | metodo | PrepareConfig() | finalidade DESCONHECIDO |
-| 2 | `Initialise` | metodo | Initialise(`Windows.ApplicationModel.Activation.IActivatedEventArgs`, `PaintStudio.ViewModel.IPageNavigator`) : `PaintStudio.ViewModel.PaintDeferral` | finalidade DESCONHECIDO |
-| 3 | `PostLaunchInitialise` | metodo | PostLaunchInitialise() | INFERIDO pelo nome: operação de poste |
+| 1 | `PrepareConfig` | método | PrepareConfig() | finalidade DESCONHECIDO |
+| 2 | `Initialise` | método | Initialise(`Windows.ApplicationModel.Activation.IActivatedEventArgs`, `PaintStudio.ViewModel.IPageNavigator`) : `PaintStudio.ViewModel.PaintDeferral` | finalidade DESCONHECIDO |
+| 3 | `PostLaunchInitialise` | método | PostLaunchInitialise() | INFERIDO pelo nome: operação de poste |
 | 4 | `get_Initialised` | getter | get_Initialised() : `bool` | acessor da propriedade `Initialised` |
 | 5 | `get_DialMenuContextManager` | getter | get_DialMenuContextManager() : `PaintStudio.ViewModel.IDialMenuContextManager` | acessor da propriedade `DialMenuContextManager` |
 | 6 | `get_OpenVM` | getter | get_OpenVM() : `PaintStudio.ViewModel.IOpenViewModel` | acessor da propriedade `OpenVM` |
@@ -8600,11 +8600,11 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 38 | `get_OutputCentre3D` | getter | get_OutputCentre3D() : `PaintStudio.ViewModel.IOutputCentre3DViewModel` | acessor da propriedade `OutputCentre3D` |
 | 39 | `get_ScreenAnnouncementHelper` | getter | get_ScreenAnnouncementHelper() : `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper` | acessor da propriedade `ScreenAnnouncementHelper` |
 | 40 | `get_DialogHelp` | getter | get_DialogHelp() : `CommonUtils.IDialogHelper` | acessor da propriedade `DialogHelp` |
-| 41 | `OnSuspend` | metodo | OnSuspend() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 42 | `PrepareForSuspendAsync` | metodo | PrepareForSuspendAsync(`bool`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 43 | `OnLaunched` | metodo | OnLaunched(`bool`, `Windows.ApplicationModel.Activation.ActivationKind`, `string`, `string`) | finalidade DESCONHECIDO |
-| 44 | `OnAppActivatedChanged` | metodo | OnAppActivatedChanged(`Windows.UI.Core.CoreWindowActivationState`) | finalidade DESCONHECIDO |
-| 45 | `OnAppWindowRestored` | metodo | OnAppWindowRestored() | finalidade DESCONHECIDO |
+| 41 | `OnSuspend` | método | OnSuspend() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 42 | `PrepareForSuspendAsync` | método | PrepareForSuspendAsync(`bool`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 43 | `OnLaunched` | método | OnLaunched(`bool`, `Windows.ApplicationModel.Activation.ActivationKind`, `string`, `string`) | finalidade DESCONHECIDO |
+| 44 | `OnAppActivatedChanged` | método | OnAppActivatedChanged(`Windows.UI.Core.CoreWindowActivationState`) | finalidade DESCONHECIDO |
+| 45 | `OnAppWindowRestored` | método | OnAppWindowRestored() | finalidade DESCONHECIDO |
 | 46 | `add_LaunchComplete` | adder | add_LaunchComplete(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `LaunchComplete`; quem o dispara é DESCONHECIDO |
 | 47 | `remove_LaunchComplete` | remover | remove_LaunchComplete(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `LaunchComplete`; quem o dispara é DESCONHECIDO |
 | 48 | `add_CanvasReady` | adder | add_CanvasReady(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CanvasReady`; quem o dispara é DESCONHECIDO |
@@ -8625,10 +8625,10 @@ Implementa `PaintStudio.ViewModel.IViewModelLocator`, `PaintStudio.ViewModel.__I
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor() | construtor |
-| 2 | `PrepareConfig` | metodo | PrepareConfig() | finalidade DESCONHECIDO |
-| 3 | `Initialise` | metodo | Initialise(`Windows.ApplicationModel.Activation.IActivatedEventArgs`, `PaintStudio.ViewModel.IPageNavigator`) : `PaintStudio.ViewModel.PaintDeferral` | finalidade DESCONHECIDO |
-| 4 | `PostLaunchInitialise` | metodo | PostLaunchInitialise() | INFERIDO pelo nome: operação de poste |
+| 1 | `.ctor` | método | .ctor() | construtor |
+| 2 | `PrepareConfig` | método | PrepareConfig() | finalidade DESCONHECIDO |
+| 3 | `Initialise` | método | Initialise(`Windows.ApplicationModel.Activation.IActivatedEventArgs`, `PaintStudio.ViewModel.IPageNavigator`) : `PaintStudio.ViewModel.PaintDeferral` | finalidade DESCONHECIDO |
+| 4 | `PostLaunchInitialise` | método | PostLaunchInitialise() | INFERIDO pelo nome: operação de poste |
 | 5 | `get_Initialised` | getter | get_Initialised() : `bool` | acessor da propriedade `Initialised` |
 | 6 | `get_DialMenuContextManager` | getter | get_DialMenuContextManager() : `PaintStudio.ViewModel.IDialMenuContextManager` | acessor da propriedade `DialMenuContextManager` |
 | 7 | `get_OpenVM` | getter | get_OpenVM() : `PaintStudio.ViewModel.IOpenViewModel` | acessor da propriedade `OpenVM` |
@@ -8666,11 +8666,11 @@ Implementa `PaintStudio.ViewModel.IViewModelLocator`, `PaintStudio.ViewModel.__I
 | 39 | `get_OutputCentre3D` | getter | get_OutputCentre3D() : `PaintStudio.ViewModel.IOutputCentre3DViewModel` | acessor da propriedade `OutputCentre3D` |
 | 40 | `get_ScreenAnnouncementHelper` | getter | get_ScreenAnnouncementHelper() : `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper` | acessor da propriedade `ScreenAnnouncementHelper` |
 | 41 | `get_DialogHelp` | getter | get_DialogHelp() : `CommonUtils.IDialogHelper` | acessor da propriedade `DialogHelp` |
-| 42 | `OnSuspend` | metodo | OnSuspend() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 43 | `PrepareForSuspendAsync` | metodo | PrepareForSuspendAsync(`bool`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 44 | `OnLaunched` | metodo | OnLaunched(`bool`, `Windows.ApplicationModel.Activation.ActivationKind`, `string`, `string`) | finalidade DESCONHECIDO |
-| 45 | `OnAppWindowRestored` | metodo | OnAppWindowRestored() | finalidade DESCONHECIDO |
-| 46 | `OnAppActivatedChanged` | metodo | OnAppActivatedChanged(`Windows.UI.Core.CoreWindowActivationState`) | finalidade DESCONHECIDO |
+| 42 | `OnSuspend` | método | OnSuspend() : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 43 | `PrepareForSuspendAsync` | método | PrepareForSuspendAsync(`bool`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 44 | `OnLaunched` | método | OnLaunched(`bool`, `Windows.ApplicationModel.Activation.ActivationKind`, `string`, `string`) | finalidade DESCONHECIDO |
+| 45 | `OnAppWindowRestored` | método | OnAppWindowRestored() | finalidade DESCONHECIDO |
+| 46 | `OnAppActivatedChanged` | método | OnAppActivatedChanged(`Windows.UI.Core.CoreWindowActivationState`) | finalidade DESCONHECIDO |
 | 47 | `add_LaunchComplete` | adder | add_LaunchComplete(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `LaunchComplete`; quem o dispara é DESCONHECIDO |
 | 48 | `remove_LaunchComplete` | remover | remove_LaunchComplete(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `LaunchComplete`; quem o dispara é DESCONHECIDO |
 | 49 | `add_CanvasReady` | adder | add_CanvasReady(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CanvasReady`; quem o dispara é DESCONHECIDO |
@@ -8704,7 +8704,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `Windows.Foundation.Uri`, `string`) : `PaintStudio.ViewModel.ViewerFilter` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `Windows.Foundation.Uri`, `string`) : `PaintStudio.ViewModel.ViewerFilter` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.ViewerFilter`
 
@@ -8714,7 +8714,7 @@ Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintSt
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `Windows.Foundation.Uri`, `string`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `Windows.Foundation.Uri`, `string`) | construtor |
 | 2 | `get_Name` | getter | get_Name() : `string` | acessor da propriedade `Name` |
 | 3 | `set_Name` | setter | set_Name(`string`) | acessor da propriedade `Name` |
 | 4 | `get_Hex` | getter | get_Hex() : `string` | acessor da propriedade `Hex` |
@@ -8738,8 +8738,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`Windows.Storage.StorageFile`, `u4`) : `bool` | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`Windows.Storage.StorageFile`, `u4`) : `bool` | INFERIDO pelo nome: operação de invocação |
 
 ### Família `CommunityConfig` (fora de âmbito)
 
@@ -8880,7 +8880,7 @@ Não se implementa. Os tipos são:
 
 | Tipo | Natureza | Membros |
 | --- | --- | --- |
-| `PaintStudio.ViewModel.PublishStateId` | enumeracao | 9 |
+| `PaintStudio.ViewModel.PublishStateId` | enumeração | 9 |
 
 ### Família `PublishTool` (fora de âmbito)
 
@@ -8909,7 +8909,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CheckCanExecute` | metodo | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
+| 1 | `CheckCanExecute` | método | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
 | 2 | `get_ButtonId` | getter | get_ButtonId() : `string` | acessor da propriedade `ButtonId` |
 | 3 | `get_ButtonText` | getter | get_ButtonText() : `string` | acessor da propriedade `ButtonText` |
 | 4 | `get_ButtonToolTip` | getter | get_ButtonToolTip() : `string` | acessor da propriedade `ButtonToolTip` |
@@ -8929,14 +8929,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `bool`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
-| 3 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
-| 4 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`, `bool`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
-| 5 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
-| 6 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.IdentifiableExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
-| 7 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
-| 8 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.IdentifiableExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `bool`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
+| 3 | `CreateInstance` | método | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
+| 4 | `CreateInstance` | método | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`, `bool`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
+| 5 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
+| 6 | `CreateInstance` | método | CreateInstance(`string`, `string`, `PaintStudio.ViewModel.Commands.IdentifiableExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
+| 7 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
+| 8 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.IdentifiableExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) : `PaintStudio.ViewModel.Commands.ButtonCommand` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Commands.ButtonCommand`
 
@@ -8946,19 +8946,19 @@ Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__I
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.IdentifiableExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) | construtor |
-| 3 | `.ctor` | metodo | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.IdentifiableExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) | construtor |
-| 4 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`) | construtor |
-| 5 | `.ctor` | metodo | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`, `bool`) | construtor |
-| 6 | `.ctor` | metodo | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) | construtor |
-| 7 | `.ctor` | metodo | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `bool`) | construtor |
-| 8 | `.ctor` | metodo | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.IdentifiableExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) | construtor |
+| 2 | `.ctor` | método | .ctor(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) | construtor |
+| 3 | `.ctor` | método | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.IdentifiableExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) | construtor |
+| 4 | `.ctor` | método | .ctor(`string`, `string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`) | construtor |
+| 5 | `.ctor` | método | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`, `bool`) | construtor |
+| 6 | `.ctor` | método | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `string`) | construtor |
+| 7 | `.ctor` | método | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`, `bool`) | construtor |
+| 8 | `.ctor` | método | .ctor(`string`, `string`, `PaintStudio.ViewModel.Commands.ExecuteDelegate`, `PaintStudio.ViewModel.Commands.CanExecuteDelegate`) | construtor |
 | 9 | `add_CanExecuteChanged` | adder | add_CanExecuteChanged(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
 | 10 | `remove_CanExecuteChanged` | remover | remove_CanExecuteChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
-| 11 | `CanExecute` | metodo | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
-| 12 | `Execute` | metodo | Execute(`object`) | finalidade DESCONHECIDO |
-| 13 | `CheckCanExecute` | metodo | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
+| 11 | `CanExecute` | método | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
+| 12 | `Execute` | método | Execute(`object`) | finalidade DESCONHECIDO |
+| 13 | `CheckCanExecute` | método | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
 | 14 | `get_ButtonId` | getter | get_ButtonId() : `string` | acessor da propriedade `ButtonId` |
 | 15 | `get_ButtonText` | getter | get_ButtonText() : `string` | acessor da propriedade `ButtonText` |
 | 16 | `get_ButtonToolTip` | getter | get_ButtonToolTip() : `string` | acessor da propriedade `ButtonToolTip` |
@@ -8976,8 +8976,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`object`) : `bool` | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`object`) : `bool` | INFERIDO pelo nome: operação de invocação |
 
 ### Família `ExecuteDelegate` (UI)
 
@@ -8991,8 +8991,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`object`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`object`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `IdentifiableExecuteDelegate` (UI)
 
@@ -9006,8 +9006,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`object`, `string`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`object`, `string`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `ManipulationCanExecuteDelegate` (UI)
 
@@ -9021,8 +9021,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`CommonUtils.ManipulationEventData`) : `bool` | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`CommonUtils.ManipulationEventData`) : `bool` | INFERIDO pelo nome: operação de invocação |
 
 ### Família `ManipulationCommand` (UI)
 
@@ -9043,7 +9043,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.Commands.ManipulationExecuteDelegate`, `PaintStudio.ViewModel.Commands.ManipulationCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.ManipulationCommand` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.Commands.ManipulationExecuteDelegate`, `PaintStudio.ViewModel.Commands.ManipulationCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.ManipulationCommand` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Commands.ManipulationCommand`
 
@@ -9053,11 +9053,11 @@ Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__I
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.Commands.ManipulationExecuteDelegate`, `PaintStudio.ViewModel.Commands.ManipulationCanExecuteDelegate`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.Commands.ManipulationExecuteDelegate`, `PaintStudio.ViewModel.Commands.ManipulationCanExecuteDelegate`) | construtor |
 | 2 | `add_CanExecuteChanged` | adder | add_CanExecuteChanged(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_CanExecuteChanged` | remover | remove_CanExecuteChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
-| 4 | `CanExecute` | metodo | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
-| 5 | `Execute` | metodo | Execute(`object`) | finalidade DESCONHECIDO |
+| 4 | `CanExecute` | método | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
+| 5 | `Execute` | método | Execute(`object`) | finalidade DESCONHECIDO |
 
 ### Família `ManipulationExecuteDelegate` (UI)
 
@@ -9071,8 +9071,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`CommonUtils.ManipulationEventData`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`CommonUtils.ManipulationEventData`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `MarqueeSelectCanExecuteDelegate` (UI)
 
@@ -9086,8 +9086,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`CommonUtils.MarqueeSelectionEventData`) : `bool` | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`CommonUtils.MarqueeSelectionEventData`) : `bool` | INFERIDO pelo nome: operação de invocação |
 
 ### Família `MarqueeSelectCommand` (UI)
 
@@ -9108,7 +9108,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.Commands.MarqueeSelectExecuteDelegate`, `PaintStudio.ViewModel.Commands.MarqueeSelectCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.MarqueeSelectCommand` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.Commands.MarqueeSelectExecuteDelegate`, `PaintStudio.ViewModel.Commands.MarqueeSelectCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.MarqueeSelectCommand` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Commands.MarqueeSelectCommand`
 
@@ -9118,11 +9118,11 @@ Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__I
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.Commands.MarqueeSelectExecuteDelegate`, `PaintStudio.ViewModel.Commands.MarqueeSelectCanExecuteDelegate`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.Commands.MarqueeSelectExecuteDelegate`, `PaintStudio.ViewModel.Commands.MarqueeSelectCanExecuteDelegate`) | construtor |
 | 2 | `add_CanExecuteChanged` | adder | add_CanExecuteChanged(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_CanExecuteChanged` | remover | remove_CanExecuteChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
-| 4 | `CanExecute` | metodo | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
-| 5 | `Execute` | metodo | Execute(`object`) | finalidade DESCONHECIDO |
+| 4 | `CanExecute` | método | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
+| 5 | `Execute` | método | Execute(`object`) | finalidade DESCONHECIDO |
 
 ### Família `MarqueeSelectExecuteDelegate` (UI)
 
@@ -9136,8 +9136,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`CommonUtils.MarqueeSelectionEventData`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`CommonUtils.MarqueeSelectionEventData`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `PointSelectCanExecuteDelegate` (UI)
 
@@ -9151,8 +9151,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`CommonUtils.PointSelectionEventData`) : `bool` | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`CommonUtils.PointSelectionEventData`) : `bool` | INFERIDO pelo nome: operação de invocação |
 
 ### Família `PointSelectCommand` (UI)
 
@@ -9173,7 +9173,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.Commands.PointSelectExecuteDelegate`, `PaintStudio.ViewModel.Commands.PointSelectCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.PointSelectCommand` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.Commands.PointSelectExecuteDelegate`, `PaintStudio.ViewModel.Commands.PointSelectCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.PointSelectCommand` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Commands.PointSelectCommand`
 
@@ -9183,11 +9183,11 @@ Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__I
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.Commands.PointSelectExecuteDelegate`, `PaintStudio.ViewModel.Commands.PointSelectCanExecuteDelegate`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.Commands.PointSelectExecuteDelegate`, `PaintStudio.ViewModel.Commands.PointSelectCanExecuteDelegate`) | construtor |
 | 2 | `add_CanExecuteChanged` | adder | add_CanExecuteChanged(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_CanExecuteChanged` | remover | remove_CanExecuteChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
-| 4 | `CanExecute` | metodo | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
-| 5 | `Execute` | metodo | Execute(`object`) | finalidade DESCONHECIDO |
+| 4 | `CanExecute` | método | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
+| 5 | `Execute` | método | Execute(`object`) | finalidade DESCONHECIDO |
 
 ### Família `PointSelectExecuteDelegate` (UI)
 
@@ -9201,8 +9201,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`CommonUtils.PointSelectionEventData`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`CommonUtils.PointSelectionEventData`) | INFERIDO pelo nome: operação de invocação |
 
 ### Família `PointTestCommand` (UI)
 
@@ -9218,8 +9218,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | --- | --- | --- | --- | --- |
 | 1 | `add_PointInvalidated` | adder | add_PointInvalidated(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `PointInvalidated`; quem o dispara é DESCONHECIDO |
 | 2 | `remove_PointInvalidated` | remover | remove_PointInvalidated(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `PointInvalidated`; quem o dispara é DESCONHECIDO |
-| 3 | `TestPoint` | metodo | TestPoint(`Windows.Foundation.Point`) : `bool` | finalidade DESCONHECIDO |
-| 4 | `InvalidatePoint` | metodo | InvalidatePoint() | finalidade DESCONHECIDO |
+| 3 | `TestPoint` | método | TestPoint(`Windows.Foundation.Point`) : `bool` | finalidade DESCONHECIDO |
+| 4 | `InvalidatePoint` | método | InvalidatePoint() | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Commands.__IPointTestCommandProtectedNonVirtuals`
 
@@ -9235,7 +9235,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.Commands.PointTestDelegate`) : `PaintStudio.ViewModel.Commands.PointTestCommand` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.Commands.PointTestDelegate`) : `PaintStudio.ViewModel.Commands.PointTestCommand` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Commands.PointTestCommand`
 
@@ -9245,11 +9245,11 @@ Implementa `PaintStudio.ViewModel.Commands.__IPointTestCommandPublicNonVirtuals`
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.Commands.PointTestDelegate`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.Commands.PointTestDelegate`) | construtor |
 | 2 | `add_PointInvalidated` | adder | add_PointInvalidated(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `PointInvalidated`; quem o dispara é DESCONHECIDO |
 | 3 | `remove_PointInvalidated` | remover | remove_PointInvalidated(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `PointInvalidated`; quem o dispara é DESCONHECIDO |
-| 4 | `TestPoint` | metodo | TestPoint(`Windows.Foundation.Point`) : `bool` | finalidade DESCONHECIDO |
-| 5 | `InvalidatePoint` | metodo | InvalidatePoint() | finalidade DESCONHECIDO |
+| 4 | `TestPoint` | método | TestPoint(`Windows.Foundation.Point`) : `bool` | finalidade DESCONHECIDO |
+| 5 | `InvalidatePoint` | método | InvalidatePoint() | finalidade DESCONHECIDO |
 
 ### Família `PointTestDelegate` (UI)
 
@@ -9263,8 +9263,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`Windows.Foundation.Point`) : `bool` | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`Windows.Foundation.Point`) : `bool` | INFERIDO pelo nome: operação de invocação |
 
 ### Família `ProjectionMatrixCommand` (UI)
 
@@ -9292,7 +9292,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`, `Windows.UI.Xaml.Media.Media3D.Matrix3D`) : `PaintStudio.ViewModel.Commands.ProjectionMatrixCommand` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`, `Windows.UI.Xaml.Media.Media3D.Matrix3D`) : `PaintStudio.ViewModel.Commands.ProjectionMatrixCommand` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Commands.ProjectionMatrixCommand`
 
@@ -9302,7 +9302,7 @@ Implementa `PaintStudio.ViewModel.Commands.__IProjectionMatrixCommandPublicNonVi
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`, `Windows.UI.Xaml.Media.Media3D.Matrix3D`) | construtor |
+| 1 | `.ctor` | método | .ctor(`string`, `string`, `string`, `Windows.UI.Xaml.Input.ICommand`, `Windows.UI.Xaml.Media.Media3D.Matrix3D`) | construtor |
 | 2 | `get_CommandID` | getter | get_CommandID() : `string` | acessor da propriedade `CommandID` |
 | 3 | `get_Tooltip` | getter | get_Tooltip() : `string` | acessor da propriedade `Tooltip` |
 | 4 | `get_TooltipDescription` | getter | get_TooltipDescription() : `string` | acessor da propriedade `TooltipDescription` |
@@ -9322,7 +9322,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CheckCanExecute` | metodo | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
+| 1 | `CheckCanExecute` | método | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
 
 #### `PaintStudio.ViewModel.Commands.__ISimpleCommandProtectedVirtuals`
 
@@ -9338,8 +9338,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.SimpleEventHandler`) : `PaintStudio.ViewModel.Commands.SimpleCommand` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.SimpleEventHandler`, `PaintStudio.ViewModel.Commands.SimpleCommandCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.SimpleCommand` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.SimpleEventHandler`) : `PaintStudio.ViewModel.Commands.SimpleCommand` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`CommonUtils.SimpleEventHandler`, `PaintStudio.ViewModel.Commands.SimpleCommandCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.SimpleCommand` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Commands.SimpleCommand`
 
@@ -9349,13 +9349,13 @@ Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__I
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.SimpleEventHandler`, `PaintStudio.ViewModel.Commands.SimpleCommandCanExecuteDelegate`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`CommonUtils.SimpleEventHandler`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.SimpleEventHandler`, `PaintStudio.ViewModel.Commands.SimpleCommandCanExecuteDelegate`) | construtor |
+| 2 | `.ctor` | método | .ctor(`CommonUtils.SimpleEventHandler`) | construtor |
 | 3 | `add_CanExecuteChanged` | adder | add_CanExecuteChanged(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
 | 4 | `remove_CanExecuteChanged` | remover | remove_CanExecuteChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
-| 5 | `Execute` | metodo | Execute(`object`) | finalidade DESCONHECIDO |
-| 6 | `CanExecute` | metodo | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
-| 7 | `CheckCanExecute` | metodo | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
+| 5 | `Execute` | método | Execute(`object`) | finalidade DESCONHECIDO |
+| 6 | `CanExecute` | método | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
+| 7 | `CheckCanExecute` | método | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
 
 ### Família `SimpleCommandCanExecuteDelegate` (UI)
 
@@ -9369,8 +9369,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`object`) : `bool` | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`object`) : `bool` | INFERIDO pelo nome: operação de invocação |
 
 ### Família `SingleArgumentCommand` (UI)
 
@@ -9384,7 +9384,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CheckCanExecute` | metodo | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
+| 1 | `CheckCanExecute` | método | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
 
 #### `PaintStudio.ViewModel.Commands.__ISingleArgumentCommandProtectedVirtuals`
 
@@ -9400,8 +9400,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.Commands.SingleArgumentCommandExecuteDelegate`) : `PaintStudio.ViewModel.Commands.SingleArgumentCommand` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.Commands.SingleArgumentCommandExecuteDelegate`, `PaintStudio.ViewModel.Commands.SingleArgumentCommandCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.SingleArgumentCommand` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.Commands.SingleArgumentCommandExecuteDelegate`) : `PaintStudio.ViewModel.Commands.SingleArgumentCommand` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.Commands.SingleArgumentCommandExecuteDelegate`, `PaintStudio.ViewModel.Commands.SingleArgumentCommandCanExecuteDelegate`) : `PaintStudio.ViewModel.Commands.SingleArgumentCommand` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Commands.SingleArgumentCommand`
 
@@ -9411,13 +9411,13 @@ Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__I
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.Commands.SingleArgumentCommandExecuteDelegate`, `PaintStudio.ViewModel.Commands.SingleArgumentCommandCanExecuteDelegate`) | construtor |
-| 2 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.Commands.SingleArgumentCommandExecuteDelegate`) | construtor |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.Commands.SingleArgumentCommandExecuteDelegate`, `PaintStudio.ViewModel.Commands.SingleArgumentCommandCanExecuteDelegate`) | construtor |
+| 2 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.Commands.SingleArgumentCommandExecuteDelegate`) | construtor |
 | 3 | `add_CanExecuteChanged` | adder | add_CanExecuteChanged(`Windows.Foundation.EventHandler`1<object>`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
 | 4 | `remove_CanExecuteChanged` | remover | remove_CanExecuteChanged(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `CanExecuteChanged`; quem o dispara é DESCONHECIDO |
-| 5 | `Execute` | metodo | Execute(`object`) | finalidade DESCONHECIDO |
-| 6 | `CanExecute` | metodo | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
-| 7 | `CheckCanExecute` | metodo | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
+| 5 | `Execute` | método | Execute(`object`) | finalidade DESCONHECIDO |
+| 6 | `CanExecute` | método | CanExecute(`object`) : `bool` | finalidade DESCONHECIDO |
+| 7 | `CheckCanExecute` | método | CheckCanExecute() | INFERIDO pelo nome: operação de verificação |
 
 ### Família `SingleArgumentCommandCanExecuteDelegate` (UI)
 
@@ -9431,8 +9431,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`object`) : `bool` | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`object`) : `bool` | INFERIDO pelo nome: operação de invocação |
 
 ### Família `SingleArgumentCommandExecuteDelegate` (UI)
 
@@ -9446,8 +9446,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`object`) | INFERIDO pelo nome: operação de invocação |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`object`) | INFERIDO pelo nome: operação de invocação |
 
 
 ## Namespace `PaintStudio.ViewModel.Helpers`
@@ -9463,9 +9463,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `HandleProtocolActivation` | metodo | HandleProtocolActivation(`Windows.Foundation.Uri`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 2 | `HandleFileAssociationActivation` | metodo | HandleFileAssociationActivation(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 3 | `UpdateCommunityConfigValues` | metodo | UpdateCommunityConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 1 | `HandleProtocolActivation` | método | HandleProtocolActivation(`Windows.Foundation.Uri`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 2 | `HandleFileAssociationActivation` | método | HandleFileAssociationActivation(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 3 | `UpdateCommunityConfigValues` | método | UpdateCommunityConfigValues() | INFERIDO pelo nome: operação de atualização |
 
 #### `PaintStudio.ViewModel.Helpers.__ILaunchArgumentHandlerPublicNonVirtuals`
 
@@ -9481,7 +9481,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.IImport3dObjectViewModel`, `MSASignIn.IMSASignInService`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.ILoadingViewModel`, `CoreEngine.IAppStateTracker`, `Configuration.IManager`, `Configuration.IManager`, `CoreEngine.ISessionManager`) : `PaintStudio.ViewModel.Helpers.LaunchArgumentHandler` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.IImport3dObjectViewModel`, `MSASignIn.IMSASignInService`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.ILoadingViewModel`, `CoreEngine.IAppStateTracker`, `Configuration.IManager`, `Configuration.IManager`, `CoreEngine.ISessionManager`) : `PaintStudio.ViewModel.Helpers.LaunchArgumentHandler` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Helpers.__ILaunchArgumentHandlerStatics`
 
@@ -9490,9 +9490,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `ParseVerb` | metodo | ParseVerb(`Windows.Foundation.Uri`) : `PaintStudio.ViewModel.Helpers.ActivationVerbType` | finalidade DESCONHECIDO |
-| 2 | `ContainsParamType` | metodo | ContainsParamType(`Windows.Foundation.Uri`, `PaintStudio.ViewModel.Helpers.ActivationParamType`) : `bool` | finalidade DESCONHECIDO |
-| 3 | `ParseParamType` | metodo | ParseParamType(`Windows.Foundation.Uri`, `PaintStudio.ViewModel.Helpers.ActivationParamType`) : `string` | finalidade DESCONHECIDO |
+| 1 | `ParseVerb` | método | ParseVerb(`Windows.Foundation.Uri`) : `PaintStudio.ViewModel.Helpers.ActivationVerbType` | finalidade DESCONHECIDO |
+| 2 | `ContainsParamType` | método | ContainsParamType(`Windows.Foundation.Uri`, `PaintStudio.ViewModel.Helpers.ActivationParamType`) : `bool` | finalidade DESCONHECIDO |
+| 3 | `ParseParamType` | método | ParseParamType(`Windows.Foundation.Uri`, `PaintStudio.ViewModel.Helpers.ActivationParamType`) : `string` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Helpers.LaunchArgumentHandler`
 
@@ -9502,13 +9502,13 @@ Implementa `PaintStudio.ViewModel.Helpers.ILaunchArgumentHandler`, `PaintStudio.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.IImport3dObjectViewModel`, `MSASignIn.IMSASignInService`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.ILoadingViewModel`, `CoreEngine.IAppStateTracker`, `Configuration.IManager`, `Configuration.IManager`, `CoreEngine.ISessionManager`) | construtor |
-| 2 | `HandleProtocolActivation` | metodo | HandleProtocolActivation(`Windows.Foundation.Uri`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 3 | `HandleFileAssociationActivation` | metodo | HandleFileAssociationActivation(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
-| 4 | `UpdateCommunityConfigValues` | metodo | UpdateCommunityConfigValues() | INFERIDO pelo nome: operação de atualização |
-| 5 | `ParseVerb` | metodo | ParseVerb(`Windows.Foundation.Uri`) : `PaintStudio.ViewModel.Helpers.ActivationVerbType` | método estático |
-| 6 | `ContainsParamType` | metodo | ContainsParamType(`Windows.Foundation.Uri`, `PaintStudio.ViewModel.Helpers.ActivationParamType`) : `bool` | método estático |
-| 7 | `ParseParamType` | metodo | ParseParamType(`Windows.Foundation.Uri`, `PaintStudio.ViewModel.Helpers.ActivationParamType`) : `string` | método estático |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.IImport3dObjectViewModel`, `MSASignIn.IMSASignInService`, `CommonUtils.Localisation.ILocalisationManager`, `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.ILoadingViewModel`, `CoreEngine.IAppStateTracker`, `Configuration.IManager`, `Configuration.IManager`, `CoreEngine.ISessionManager`) | construtor |
+| 2 | `HandleProtocolActivation` | método | HandleProtocolActivation(`Windows.Foundation.Uri`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 3 | `HandleFileAssociationActivation` | método | HandleFileAssociationActivation(`Windows.Storage.StorageFile`, `CommonUtils.OpenTriggerType`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 4 | `UpdateCommunityConfigValues` | método | UpdateCommunityConfigValues() | INFERIDO pelo nome: operação de atualização |
+| 5 | `ParseVerb` | método | ParseVerb(`Windows.Foundation.Uri`) : `PaintStudio.ViewModel.Helpers.ActivationVerbType` | método estático |
+| 6 | `ContainsParamType` | método | ContainsParamType(`Windows.Foundation.Uri`, `PaintStudio.ViewModel.Helpers.ActivationParamType`) : `bool` | método estático |
+| 7 | `ParseParamType` | método | ParseParamType(`Windows.Foundation.Uri`, `PaintStudio.ViewModel.Helpers.ActivationParamType`) : `string` | método estático |
 
 ### Família `ActivationParamType` (UI)
 
@@ -9567,11 +9567,11 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `HSVToRGB` | metodo | HSVToRGB(`PaintStudio.ViewModel.Helpers.HSVColor`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
-| 2 | `RGBToHSV` | metodo | RGBToHSV(`Windows.UI.Color`) : `PaintStudio.ViewModel.Helpers.HSVColor` | finalidade DESCONHECIDO |
-| 3 | `HexStringToColor` | metodo | HexStringToColor(`string`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
-| 4 | `ColorToArgbHexString` | metodo | ColorToArgbHexString(`Windows.UI.Color`) : `string` | finalidade DESCONHECIDO |
-| 5 | `ColorToRgbHexString` | metodo | ColorToRgbHexString(`Windows.UI.Color`) : `string` | finalidade DESCONHECIDO |
+| 1 | `HSVToRGB` | método | HSVToRGB(`PaintStudio.ViewModel.Helpers.HSVColor`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 2 | `RGBToHSV` | método | RGBToHSV(`Windows.UI.Color`) : `PaintStudio.ViewModel.Helpers.HSVColor` | finalidade DESCONHECIDO |
+| 3 | `HexStringToColor` | método | HexStringToColor(`string`) : `Windows.UI.Color` | finalidade DESCONHECIDO |
+| 4 | `ColorToArgbHexString` | método | ColorToArgbHexString(`Windows.UI.Color`) : `string` | finalidade DESCONHECIDO |
+| 5 | `ColorToRgbHexString` | método | ColorToRgbHexString(`Windows.UI.Color`) : `string` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Helpers.ColorUtils`
 
@@ -9581,12 +9581,12 @@ Implementa `PaintStudio.ViewModel.Helpers.__IColorUtilsPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `HSVToRGB` | metodo | HSVToRGB(`PaintStudio.ViewModel.Helpers.HSVColor`) : `Windows.UI.Color` | método estático |
-| 2 | `RGBToHSV` | metodo | RGBToHSV(`Windows.UI.Color`) : `PaintStudio.ViewModel.Helpers.HSVColor` | método estático |
-| 3 | `HexStringToColor` | metodo | HexStringToColor(`string`) : `Windows.UI.Color` | método estático |
-| 4 | `ColorToArgbHexString` | metodo | ColorToArgbHexString(`Windows.UI.Color`) : `string` | método estático |
-| 5 | `ColorToRgbHexString` | metodo | ColorToRgbHexString(`Windows.UI.Color`) : `string` | método estático |
-| 6 | `.ctor` | metodo | .ctor() | construtor |
+| 1 | `HSVToRGB` | método | HSVToRGB(`PaintStudio.ViewModel.Helpers.HSVColor`) : `Windows.UI.Color` | método estático |
+| 2 | `RGBToHSV` | método | RGBToHSV(`Windows.UI.Color`) : `PaintStudio.ViewModel.Helpers.HSVColor` | método estático |
+| 3 | `HexStringToColor` | método | HexStringToColor(`string`) : `Windows.UI.Color` | método estático |
+| 4 | `ColorToArgbHexString` | método | ColorToArgbHexString(`Windows.UI.Color`) : `string` | método estático |
+| 5 | `ColorToRgbHexString` | método | ColorToRgbHexString(`Windows.UI.Color`) : `string` | método estático |
+| 6 | `.ctor` | método | .ctor() | construtor |
 
 ### Família `DialogueBoxButton` (UI)
 
@@ -9612,7 +9612,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.Helpers.DialogueBoxButton` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `Windows.UI.Xaml.Input.ICommand`) : `PaintStudio.ViewModel.Helpers.DialogueBoxButton` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Helpers.DialogueBoxButton`
 
@@ -9626,7 +9626,7 @@ Implementa `PaintStudio.ViewModel.Helpers.__IDialogueBoxButtonPublicNonVirtuals`
 | 2 | `set_Text` | setter | set_Text(`string`) | acessor da propriedade `Text` |
 | 3 | `get_Command` | getter | get_Command() : `Windows.UI.Xaml.Input.ICommand` | acessor da propriedade `Command` |
 | 4 | `set_Command` | setter | set_Command(`Windows.UI.Xaml.Input.ICommand`) | acessor da propriedade `Command` |
-| 5 | `.ctor` | metodo | .ctor(`string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
+| 5 | `.ctor` | método | .ctor(`string`, `Windows.UI.Xaml.Input.ICommand`) | construtor |
 
 ### Família `DialogueBoxDetails` (UI)
 
@@ -9662,8 +9662,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`) : `PaintStudio.ViewModel.Helpers.DialogueBoxDetails` | finalidade DESCONHECIDO |
-| 2 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) : `PaintStudio.ViewModel.Helpers.DialogueBoxDetails` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`) : `PaintStudio.ViewModel.Helpers.DialogueBoxDetails` | finalidade DESCONHECIDO |
+| 2 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) : `PaintStudio.ViewModel.Helpers.DialogueBoxDetails` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Helpers.DialogueBoxDetails`
 
@@ -9687,8 +9687,8 @@ Implementa `PaintStudio.ViewModel.Helpers.__IDialogueBoxDetailsPublicNonVirtuals
 | 12 | `set_InitialTextEntry` | setter | set_InitialTextEntry(`string`) | acessor da propriedade `InitialTextEntry` |
 | 13 | `get_EscapeCommand` | getter | get_EscapeCommand() : `PaintStudio.ViewModel.Commands.SimpleCommand` | acessor da propriedade `EscapeCommand` |
 | 14 | `set_EscapeCommand` | setter | set_EscapeCommand(`PaintStudio.ViewModel.Commands.SimpleCommand`) | acessor da propriedade `EscapeCommand` |
-| 15 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) | construtor |
-| 16 | `.ctor` | metodo | .ctor(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`) | construtor |
+| 15 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) | construtor |
+| 16 | `.ctor` | método | .ctor(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`) | construtor |
 
 ### Família `DialogueManager` (UI)
 
@@ -9712,14 +9712,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 | 2 | `remove_ShowDialogueDelegate` | remover | remove_ShowDialogueDelegate(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ShowDialogueDelegate`; quem o dispara é DESCONHECIDO |
 | 3 | `add_HideDialogueDelegate` | adder | add_HideDialogueDelegate(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HideDialogueDelegate`; quem o dispara é DESCONHECIDO |
 | 4 | `remove_HideDialogueDelegate` | remover | remove_HideDialogueDelegate(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HideDialogueDelegate`; quem o dispara é DESCONHECIDO |
-| 5 | `CheckDialogues` | metodo | CheckDialogues() | INFERIDO pelo nome: operação de verificação |
-| 6 | `HideCurrentDialogue` | metodo | HideCurrentDialogue() | INFERIDO pelo nome: operação de ocultação |
-| 7 | `ShowDialogue` | metodo | ShowDialogue(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`) | INFERIDO pelo nome: operação de mostração |
-| 8 | `ShowDialogue` | metodo | ShowDialogue(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`, `PaintStudio.ViewModel.Commands.SimpleCommand`) | INFERIDO pelo nome: operação de mostração |
-| 9 | `ShowDialogue` | metodo | ShowDialogue(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) | INFERIDO pelo nome: operação de mostração |
-| 10 | `ShowErrorPopup` | metodo | ShowErrorPopup(`string`, `string`, `string`) | INFERIDO pelo nome: operação de mostração |
-| 11 | `ShowErrorPopup` | metodo | ShowErrorPopup(`string`, `string`, `string`, `string`) | INFERIDO pelo nome: operação de mostração |
-| 12 | `ShowErrorPopup` | metodo | ShowErrorPopup(`string`, `string`, `string`, `string`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de mostração |
+| 5 | `CheckDialogues` | método | CheckDialogues() | INFERIDO pelo nome: operação de verificação |
+| 6 | `HideCurrentDialogue` | método | HideCurrentDialogue() | INFERIDO pelo nome: operação de ocultação |
+| 7 | `ShowDialogue` | método | ShowDialogue(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`) | INFERIDO pelo nome: operação de mostração |
+| 8 | `ShowDialogue` | método | ShowDialogue(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`, `PaintStudio.ViewModel.Commands.SimpleCommand`) | INFERIDO pelo nome: operação de mostração |
+| 9 | `ShowDialogue` | método | ShowDialogue(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) | INFERIDO pelo nome: operação de mostração |
+| 10 | `ShowErrorPopup` | método | ShowErrorPopup(`string`, `string`, `string`) | INFERIDO pelo nome: operação de mostração |
+| 11 | `ShowErrorPopup` | método | ShowErrorPopup(`string`, `string`, `string`, `string`) | INFERIDO pelo nome: operação de mostração |
+| 12 | `ShowErrorPopup` | método | ShowErrorPopup(`string`, `string`, `string`, `string`, `CommonUtils.SimpleEventHandler`) | INFERIDO pelo nome: operação de mostração |
 | 13 | `get_DialogueOpen` | getter | get_DialogueOpen() : `bool` | acessor da propriedade `DialogueOpen` |
 
 #### `PaintStudio.ViewModel.Helpers.DialogueManager`
@@ -9734,16 +9734,16 @@ Implementa `PaintStudio.ViewModel.Helpers.__IDialogueManagerPublicNonVirtuals`.
 | 2 | `remove_ShowDialogueDelegate` | remover | remove_ShowDialogueDelegate(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `ShowDialogueDelegate`; quem o dispara é DESCONHECIDO |
 | 3 | `add_HideDialogueDelegate` | adder | add_HideDialogueDelegate(`CommonUtils.SimpleEventHandler`) : `Windows.Foundation.EventRegistrationToken` | acessor do evento `HideDialogueDelegate`; quem o dispara é DESCONHECIDO |
 | 4 | `remove_HideDialogueDelegate` | remover | remove_HideDialogueDelegate(`Windows.Foundation.EventRegistrationToken`) | acessor do evento `HideDialogueDelegate`; quem o dispara é DESCONHECIDO |
-| 5 | `CheckDialogues` | metodo | CheckDialogues() | método estático |
-| 6 | `HideCurrentDialogue` | metodo | HideCurrentDialogue() | método estático |
-| 7 | `ShowDialogue` | metodo | ShowDialogue(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) | método estático |
-| 8 | `ShowDialogue` | metodo | ShowDialogue(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`, `PaintStudio.ViewModel.Commands.SimpleCommand`) | método estático |
-| 9 | `ShowDialogue` | metodo | ShowDialogue(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`) | método estático |
-| 10 | `ShowErrorPopup` | metodo | ShowErrorPopup(`string`, `string`, `string`, `string`, `CommonUtils.SimpleEventHandler`) | método estático |
-| 11 | `ShowErrorPopup` | metodo | ShowErrorPopup(`string`, `string`, `string`, `string`) | método estático |
-| 12 | `ShowErrorPopup` | metodo | ShowErrorPopup(`string`, `string`, `string`) | método estático |
+| 5 | `CheckDialogues` | método | CheckDialogues() | método estático |
+| 6 | `HideCurrentDialogue` | método | HideCurrentDialogue() | método estático |
+| 7 | `ShowDialogue` | método | ShowDialogue(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) | método estático |
+| 8 | `ShowDialogue` | método | ShowDialogue(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`, `PaintStudio.ViewModel.Commands.SimpleCommand`) | método estático |
+| 9 | `ShowDialogue` | método | ShowDialogue(`string`, `string`, `string`, `Windows.Foundation.Collections.IVector`1<class:644>`) | método estático |
+| 10 | `ShowErrorPopup` | método | ShowErrorPopup(`string`, `string`, `string`, `string`, `CommonUtils.SimpleEventHandler`) | método estático |
+| 11 | `ShowErrorPopup` | método | ShowErrorPopup(`string`, `string`, `string`, `string`) | método estático |
+| 12 | `ShowErrorPopup` | método | ShowErrorPopup(`string`, `string`, `string`) | método estático |
 | 13 | `get_DialogueOpen` | getter | get_DialogueOpen() : `bool` | acessor da propriedade `DialogueOpen` |
-| 14 | `.ctor` | metodo | .ctor() | construtor |
+| 14 | `.ctor` | método | .ctor() | construtor |
 
 ### Família `HSVColor` (UI)
 
@@ -9770,7 +9770,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`r8`, `r8`, `r8`) : `PaintStudio.ViewModel.Helpers.HSVColor` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`r8`, `r8`, `r8`) : `PaintStudio.ViewModel.Helpers.HSVColor` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Helpers.HSVColor`
 
@@ -9780,7 +9780,7 @@ Implementa `PaintStudio.ViewModel.Helpers.__IHSVColorPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`r8`, `r8`, `r8`) | construtor |
+| 1 | `.ctor` | método | .ctor(`r8`, `r8`, `r8`) | construtor |
 | 2 | `get_Hue` | getter | get_Hue() : `r8` | acessor da propriedade `Hue` |
 | 3 | `set_Hue` | setter | set_Hue(`r8`) | acessor da propriedade `Hue` |
 | 4 | `get_Saturation` | getter | get_Saturation() : `r8` | acessor da propriedade `Saturation` |
@@ -9811,7 +9811,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`CommonUtils.Localisation.ILocalisationManager`) : `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`
 
@@ -9821,7 +9821,7 @@ Implementa `PaintStudio.ViewModel.Helpers.__IScreenAnnouncementHelperPublicNonVi
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`CommonUtils.Localisation.ILocalisationManager`) | construtor |
+| 1 | `.ctor` | método | .ctor(`CommonUtils.Localisation.ILocalisationManager`) | construtor |
 | 2 | `get_AnnouncementText` | getter | get_AnnouncementText() : `string` | acessor da propriedade `AnnouncementText` |
 | 3 | `get_AnnouncementId` | getter | get_AnnouncementId() : `string` | acessor da propriedade `AnnouncementId` |
 | 4 | `get_AnnouncementKind` | getter | get_AnnouncementKind() : `i4` | acessor da propriedade `AnnouncementKind` |
@@ -9850,8 +9850,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`object`, `native-int`) | construtor |
-| 2 | `Invoke` | metodo | Invoke(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
+| 1 | `.ctor` | método | .ctor(`object`, `native-int`) | construtor |
+| 2 | `Invoke` | método | Invoke(`PaintStudio.ViewModel.Helpers.DialogueBoxDetails`) : `Windows.Foundation.IAsyncAction` | assíncrono, devolve `Windows.Foundation.IAsyncAction` |
 
 ### Família `UIBlockHelper` (UI)
 
@@ -9871,9 +9871,9 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CompareAndUpdateUIBlockLists` | metodo | CompareAndUpdateUIBlockLists(`Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | finalidade DESCONHECIDO |
-| 2 | `AddOrUpdateUIBlocksFromIndex` | metodo | AddOrUpdateUIBlocksFromIndex(`i4`, `Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | INFERIDO pelo nome: operação de adição |
-| 3 | `InsertBlocksAtIndex` | metodo | InsertBlocksAtIndex(`u4`, `Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | INFERIDO pelo nome: operação de inserção |
+| 1 | `CompareAndUpdateUIBlockLists` | método | CompareAndUpdateUIBlockLists(`Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | finalidade DESCONHECIDO |
+| 2 | `AddOrUpdateUIBlocksFromIndex` | método | AddOrUpdateUIBlocksFromIndex(`i4`, `Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | INFERIDO pelo nome: operação de adição |
+| 3 | `InsertBlocksAtIndex` | método | InsertBlocksAtIndex(`u4`, `Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | INFERIDO pelo nome: operação de inserção |
 
 #### `PaintStudio.ViewModel.Helpers.UIBlockHelper`
 
@@ -9883,10 +9883,10 @@ Implementa `PaintStudio.ViewModel.Helpers.__IUIBlockHelperPublicNonVirtuals`.
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CompareAndUpdateUIBlockLists` | metodo | CompareAndUpdateUIBlockLists(`Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | método estático |
-| 2 | `AddOrUpdateUIBlocksFromIndex` | metodo | AddOrUpdateUIBlocksFromIndex(`i4`, `Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | método estático |
-| 3 | `InsertBlocksAtIndex` | metodo | InsertBlocksAtIndex(`u4`, `Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | método estático |
-| 4 | `.ctor` | metodo | .ctor() | construtor |
+| 1 | `CompareAndUpdateUIBlockLists` | método | CompareAndUpdateUIBlockLists(`Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | método estático |
+| 2 | `AddOrUpdateUIBlocksFromIndex` | método | AddOrUpdateUIBlocksFromIndex(`i4`, `Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | método estático |
+| 3 | `InsertBlocksAtIndex` | método | InsertBlocksAtIndex(`u4`, `Windows.Foundation.Collections.IVector`1<class:72>`, `Windows.Foundation.Collections.IVector`1<class:72>`) | método estático |
+| 4 | `.ctor` | método | .ctor() | construtor |
 
 
 ## Namespace `PaintStudio.ViewModel.Mediators`
@@ -9902,7 +9902,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `OnSupportToolChanged` | metodo | OnSupportToolChanged(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
+| 1 | `OnSupportToolChanged` | método | OnSupportToolChanged(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Mediators.__IDialInputMediatorFactory`
 
@@ -9911,7 +9911,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.IDialMenuContextManager`) : `PaintStudio.ViewModel.Mediators.DialInputMediator` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.IDialMenuContextManager`) : `PaintStudio.ViewModel.Mediators.DialInputMediator` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Mediators.DialInputMediator`
 
@@ -9921,8 +9921,8 @@ Implementa `PaintStudio.ViewModel.Mediators.__IDialInputMediatorPublicNonVirtual
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.IDialMenuContextManager`) | construtor |
-| 2 | `OnSupportToolChanged` | metodo | OnSupportToolChanged(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.IDialMenuContextManager`) | construtor |
+| 2 | `OnSupportToolChanged` | método | OnSupportToolChanged(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
 
 ### Família `ToolSelectionMediator` (UI)
 
@@ -9935,8 +9935,8 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `OnActiveToolChanged` | metodo | OnActiveToolChanged(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
-| 2 | `OnSupportToolChanged` | metodo | OnSupportToolChanged(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
+| 1 | `OnActiveToolChanged` | método | OnActiveToolChanged(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
+| 2 | `OnSupportToolChanged` | método | OnSupportToolChanged(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Mediators.__IToolSelectionMediatorFactory`
 
@@ -9945,7 +9945,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `CreateInstance` | metodo | CreateInstance(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.IInteractorViewModel`) : `PaintStudio.ViewModel.Mediators.ToolSelectionMediator` | finalidade DESCONHECIDO |
+| 1 | `CreateInstance` | método | CreateInstance(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.IInteractorViewModel`) : `PaintStudio.ViewModel.Mediators.ToolSelectionMediator` | finalidade DESCONHECIDO |
 
 #### `PaintStudio.ViewModel.Mediators.ToolSelectionMediator`
 
@@ -9955,9 +9955,9 @@ Implementa `PaintStudio.ViewModel.Mediators.__IToolSelectionMediatorPublicNonVir
 
 | Ordem | Membro | Papel | Assinatura | Observação |
 | --- | --- | --- | --- | --- |
-| 1 | `.ctor` | metodo | .ctor(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.IInteractorViewModel`) | construtor |
-| 2 | `OnActiveToolChanged` | metodo | OnActiveToolChanged(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
-| 3 | `OnSupportToolChanged` | metodo | OnSupportToolChanged(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
+| 1 | `.ctor` | método | .ctor(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.IInteractorViewModel`) | construtor |
+| 2 | `OnActiveToolChanged` | método | OnActiveToolChanged(`PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
+| 3 | `OnSupportToolChanged` | método | OnSupportToolChanged(`PaintStudio.ViewModel.ITool`) | finalidade DESCONHECIDO |
 
 
 ## Namespace `PaintStudio.ViewModel.Experimentation`
@@ -9982,7 +9982,7 @@ Não se implementa. Os tipos são:
 
 | Tipo | Natureza | Membros |
 | --- | --- | --- |
-| `PaintStudio.ViewModel.Experimentation.ExpFeatureKeys` | enumeracao | 3 |
+| `PaintStudio.ViewModel.Experimentation.ExpFeatureKeys` | enumeração | 3 |
 
 
 ## Tipos fora de âmbito, resumidos
