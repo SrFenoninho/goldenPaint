@@ -170,7 +170,7 @@ Opções de animação do canvas.
 
 #### `PaintStudio.ViewModel.__IAnimationOptionPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000032`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -181,7 +181,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IAnimationOptionFactory`
 
-interface, núcleo. Token `0x02000033`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -190,7 +190,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.AnimationOption`
 
-classe, núcleo. Token `0x02000034`. Estende `System.Object`.
+classe, núcleo. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.__IAnimationOptionPublicNonVirtuals`.
 
@@ -210,7 +210,7 @@ Modelo da aplicação: comandos globais, abertura e gravação, fim de sessão e
 
 #### `PaintStudio.ViewModel.IAppViewModel`
 
-interface, núcleo. Token `0x0200003e`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -243,7 +243,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IAppViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200003f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -252,14 +252,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IAppViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x02000040`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.AppViewModel`
 
-classe, núcleo. Token `0x02000041`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IAppViewModel`, `PaintStudio.ViewModel.__IAppViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IAppViewModelProtectedVirtuals`.
 
@@ -298,7 +298,7 @@ Relações de aspecto disponíveis para o canvas.
 
 #### `PaintStudio.ViewModel.__IAspectRatioOptionPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200005b`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -310,7 +310,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IAspectRatioOptionFactory`
 
-interface, núcleo. Token `0x0200005c`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -319,7 +319,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.AspectRatioOption`
 
-classe, núcleo. Token `0x0200005d`. Estende `System.Object`.
+classe, núcleo. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.__IAspectRatioOptionPublicNonVirtuals`.
 
@@ -340,7 +340,7 @@ Capacidade de ferramenta que manipula uma caixa de seleção.
 
 #### `PaintStudio.ViewModel.IBoxManipulateTool`
 
-interface, núcleo. Token `0x02000108`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.ICreateBoxSelectionTool`.
 
@@ -365,7 +365,7 @@ Câmara da cena: vista atual, vistas fixas e transição entre elas.
 
 #### `PaintStudio.ViewModel.ICameraViewModel`
 
-interface, núcleo. Token `0x02000044`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -423,14 +423,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICameraViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x0200006f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.CameraViewModel`
 
-classe, núcleo. Token `0x02000070`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICameraViewModel`, `PaintStudio.ViewModel.__ICameraViewModelProtectedVirtuals`.
 
@@ -494,7 +494,7 @@ Bloco de opções do canvas: modo de dimensionamento, relação de aspecto e ani
 
 #### `PaintStudio.ViewModel.__ICanvasOptionBlockPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000083`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -545,14 +545,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICanvasOptionBlockProtectedNonVirtuals`
 
-interface, núcleo. Token `0x02000084`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ICanvasOptionBlockFactory`
 
-interface, núcleo. Token `0x02000085`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -563,7 +563,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.CanvasOptionBlock`
 
-classe, núcleo. Token `0x02000086`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ICanvasOptionBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__ICanvasOptionBlockProtectedNonVirtuals`.
 
@@ -625,7 +625,7 @@ Estado do dimensionamento do canvas e histórico dos tamanhos, com a lista de ta
 
 #### `PaintStudio.ViewModel.ICanvasSizeModeViewModel`
 
-interface, núcleo. Token `0x02000087`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -634,7 +634,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICanvasSizeModeViewModelFactory`
 
-interface, núcleo. Token `0x02000088`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -643,7 +643,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.CanvasSizeModeViewModel`
 
-classe, núcleo. Token `0x02000089`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.ICanvasSizeModeViewModel`.
 
@@ -659,7 +659,7 @@ Base das ferramentas que mexem no canvas. Chama `CoreEngine.IHelpService`.
 
 #### `PaintStudio.ViewModel.ICanvasToolViewModel`
 
-interface, núcleo. Token `0x0200008b`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -668,14 +668,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICanvasToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000091`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ICanvasToolViewModelFactory`
 
-interface, núcleo. Token `0x02000092`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -684,7 +684,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.CanvasToolViewModel`
 
-classe, núcleo. Token `0x02000093`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICanvasToolViewModel`, `PaintStudio.ViewModel.__ICanvasToolViewModelPublicNonVirtuals`.
 
@@ -707,7 +707,7 @@ Estado do canvas: dimensões, fundo, vista e histórico. Fala com `ICanvasServic
 
 #### `PaintStudio.ViewModel.ICanvasViewModel`
 
-interface, núcleo. Token `0x020001d9`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -742,7 +742,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICanvasViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200026d`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -751,7 +751,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICanvasViewModelFactory`
 
-interface, núcleo. Token `0x0200026e`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -760,7 +760,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.CanvasViewModel`
 
-classe, núcleo. Token `0x0200026f`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICanvasViewModel`, `PaintStudio.ViewModel.__ICanvasViewModelPublicNonVirtuals`.
 
@@ -803,7 +803,7 @@ Disponibilidade da vista no mundo, com verificação assíncrona.
 
 #### `PaintStudio.ViewModel.ICastViewModel`
 
-interface, núcleo. Token `0x0200009c`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -816,14 +816,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICastViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200009d`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.CastViewModel`
 
-classe, núcleo. Token `0x0200009e`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICastViewModel`, `PaintStudio.ViewModel.__ICastViewModelPublicNonVirtuals`.
 
@@ -842,7 +842,7 @@ Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICastViewModel
 
 #### `PaintStudio.ViewModel.IClipboardViewModel`
 
-interface, núcleo. Token `0x02000045`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -874,14 +874,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IClipboardViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x02000262`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IClipboardViewModelFactory`
 
-interface, núcleo. Token `0x02000263`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -890,7 +890,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ClipboardViewModel`
 
-classe, núcleo. Token `0x02000264`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IClipboardViewModel`, `PaintStudio.ViewModel.__IClipboardViewModelProtectedVirtuals`.
 
@@ -929,7 +929,7 @@ Paleta de cores do documento e cor selecionada.
 
 #### `PaintStudio.ViewModel.IColorPaletteViewModel`
 
-interface, núcleo. Token `0x0200013f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -945,14 +945,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IColorPaletteViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000270`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.ColorPaletteViewModel`
 
-classe, núcleo. Token `0x02000271`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IColorPaletteViewModel`, `PaintStudio.ViewModel.__IColorPaletteViewModelPublicNonVirtuals`.
 
@@ -975,7 +975,7 @@ Conta-gotas. Fala com `CoreEngine.Camera.ICameraService`, `IColorPipetteTool` e 
 
 #### `PaintStudio.ViewModel.IColorPipetteViewModel`
 
-interface, núcleo. Token `0x020000c0`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -993,14 +993,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IColorPipetteViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020000c1`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IColorPipetteViewModelFactory`
 
-interface, núcleo. Token `0x020000c2`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1009,7 +1009,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ColorPipetteViewModel`
 
-classe, núcleo. Token `0x020000c3`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IColorPipetteViewModel`, `PaintStudio.ViewModel.__IColorPipetteViewModelProtectedVirtuals`.
 
@@ -1036,7 +1036,7 @@ Cor do documento: canais, alfa e conversionões. É usada pelos stickers, pelas 
 
 #### `PaintStudio.ViewModel.__IColorViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020000b6`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1057,7 +1057,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IColorViewModelFactory`
 
-interface, núcleo. Token `0x020000b7`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1067,7 +1067,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IColorViewModelStatics`
 
-interface, núcleo. Token `0x020000b8`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1077,7 +1077,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ColorViewModel`
 
-classe, núcleo. Token `0x020000b9`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IColorViewModelPublicNonVirtuals`.
 
@@ -1108,7 +1108,7 @@ Capacidade de ferramenta que cria uma seleção rectangular.
 
 #### `PaintStudio.ViewModel.ICreateBoxSelectionTool`
 
-interface, núcleo. Token `0x02000107`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1134,7 +1134,7 @@ Aplica o recorte ao documento. Fala com `CoreEngine.IManipulation2dTool` e com a
 
 #### `PaintStudio.ViewModel.__ICropInvokerViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020000fc`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1143,14 +1143,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICropInvokerViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020000fd`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ICropInvokerViewModelFactory`
 
-interface, núcleo. Token `0x020000fe`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1159,7 +1159,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.CropInvokerViewModel`
 
-classe, núcleo. Token `0x020000ff`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.ISelectableInvokerViewModel`, `PaintStudio.ViewModel.__ICropInvokerViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__ICropInvokerViewModelProtectedVirtuals`.
 
@@ -1185,7 +1185,7 @@ Ferramenta de recorte: só monta o comando e deixa o corte ao invocador.
 
 #### `PaintStudio.ViewModel.__ICropToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000103`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1207,21 +1207,21 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICropToolViewModelProtectedNonVirtuals`
 
-interface, núcleo. Token `0x02000104`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ICropToolViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x02000105`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.CropToolViewModel`
 
-classe, núcleo. Token `0x02000106`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUndoOverrider`, `PaintStudio.ViewModel.IRedoOverrider`, `PaintStudio.ViewModel.IUndoRedoOverrider`, `PaintStudio.ViewModel.__ICropToolViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__ICropToolViewModelProtectedNonVirtuals`, `PaintStudio.ViewModel.__ICropToolViewModelProtectedVirtuals`.
 
@@ -1266,14 +1266,14 @@ Ferramenta de sticker personalizado. Recebe `CoreEngine.StickerFactoryOutput`.
 
 #### `PaintStudio.ViewModel.__ICustomStickerToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000112`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.CustomStickerToolViewModel`
 
-classe, núcleo. Token `0x02000113`. Estende `PaintStudio.ViewModel.StickerToolViewModel`.
+classe, núcleo. Estende `PaintStudio.ViewModel.StickerToolViewModel`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__ICustomStickerToolViewModelPublicNonVirtuals`.
 
@@ -1290,7 +1290,7 @@ Estado do menu do dial: contexto ativo e itens. Fala com `CoreEngine.IAppStateTr
 
 #### `PaintStudio.ViewModel.IDialMenuContextManager`
 
-interface, núcleo. Token `0x0200013a`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1319,7 +1319,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IDialMenuContextManagerPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000143`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1328,7 +1328,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IDialMenuContextManagerFactory`
 
-interface, núcleo. Token `0x02000144`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1337,7 +1337,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.DialMenuContextManager`
 
-classe, núcleo. Token `0x02000145`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IDialMenuContextManager`, `PaintStudio.ViewModel.__IDialMenuContextManagerPublicNonVirtuals`.
 
@@ -1373,7 +1373,7 @@ Ferramenta de desenho. Recebe o `CoreEngine.ToolType` que representa.
 
 #### `PaintStudio.ViewModel.IDrawingTool`
 
-interface, núcleo. Token `0x020000ba`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1398,7 +1398,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IDrawingToolProtectedVirtuals`
 
-interface, núcleo. Token `0x02000213`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1407,14 +1407,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IDrawingToolProtectedFactory`
 
-interface, núcleo. Token `0x02000214`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.DrawingTool`
 
-classe, núcleo. Token `0x02000215`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IDrawingTool`, `PaintStudio.ViewModel.__IDrawingToolProtectedVirtuals`.
 
@@ -1450,7 +1450,7 @@ Operações de ficheiro do ponto de vista da aplicação: novo, abrir, importar,
 
 #### `PaintStudio.ViewModel.IFileOperationsHelper`
 
-interface, núcleo. Token `0x02000043`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1487,14 +1487,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IFileOperationsHelperProtectedVirtuals`
 
-interface, núcleo. Token `0x02000178`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IFileOperationsHelperFactory`
 
-interface, núcleo. Token `0x02000179`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1503,7 +1503,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FileOperationsHelper`
 
-classe, núcleo. Token `0x0200017a`. Estende `System.Object`.
+classe, núcleo. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IFileOperationsHelper`, `PaintStudio.ViewModel.__IFileOperationsHelperProtectedVirtuals`.
 
@@ -1546,7 +1546,7 @@ Bloco de seleção de ficheiro. Fala com `CoreEngine.IAppStateTracker`.
 
 #### `PaintStudio.ViewModel.__IFilePickerBlockPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000116`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1565,14 +1565,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IFilePickerBlockProtectedNonVirtuals`
 
-interface, núcleo. Token `0x02000117`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IFilePickerBlockFactory`
 
-interface, núcleo. Token `0x02000118`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1581,7 +1581,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FilePickerBlock`
 
-classe, núcleo. Token `0x02000119`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IFilePickerBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IFilePickerBlockProtectedNonVirtuals`.
 
@@ -1610,7 +1610,7 @@ Ficheiro com miniatura, usado no ecrã inicial e no diálogo de abertura.
 
 #### `PaintStudio.ViewModel.__IFileWithThumbnailPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000114`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1623,7 +1623,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FileWithThumbnail`
 
-classe, núcleo. Token `0x02000115`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IFileWithThumbnailPublicNonVirtuals`.
 
@@ -1641,7 +1641,7 @@ Ferramenta de preenchimento por clique. Fala com `CoreEngine.IFillBucketTool` e 
 
 #### `PaintStudio.ViewModel.IFillClickTool`
 
-interface, núcleo. Token `0x020001f2`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IPointClickTool`.
 
@@ -1659,14 +1659,14 @@ Implementa `PaintStudio.ViewModel.IPointClickTool`.
 
 #### `PaintStudio.ViewModel.__IFillClickToolPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001f3`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IFillClickToolFactory`
 
-interface, núcleo. Token `0x020001f4`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1675,7 +1675,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FillClickTool`
 
-classe, núcleo. Token `0x020001f5`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IFreeRotatable`, `PaintStudio.ViewModel.IPointClickTool`, `PaintStudio.ViewModel.IFillClickTool`, `PaintStudio.ViewModel.__IFillClickToolPublicNonVirtuals`.
 
@@ -1704,7 +1704,7 @@ Filtros de visualização. Fala com `CoreEngine.ISceneEnvService`.
 
 #### `PaintStudio.ViewModel.IFilterViewModel`
 
-interface, núcleo. Token `0x020000db`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1720,7 +1720,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IFilterViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020000dc`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1729,14 +1729,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IFilterViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020000dd`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IFilterViewModelFactory`
 
-interface, núcleo. Token `0x020000de`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1745,7 +1745,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FilterViewModel`
 
-classe, núcleo. Token `0x020000df`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IFilterViewModel`, `PaintStudio.ViewModel.__IFilterViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IFilterViewModelProtectedVirtuals`.
 
@@ -1768,14 +1768,14 @@ Ferramenta de enquadramento de câmara. Fala com `CoreEngine.IHelpService`.
 
 #### `PaintStudio.ViewModel.__IFrameCameraToolPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001ab`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IFrameCameraToolFactory`
 
-interface, núcleo. Token `0x020001ac`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1784,7 +1784,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FrameCameraTool`
 
-classe, núcleo. Token `0x020001ad`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IFrameCameraToolPublicNonVirtuals`.
 
@@ -1801,7 +1801,7 @@ Ferramenta de desenho livre de formas.
 
 #### `PaintStudio.ViewModel.__IFreeHandShapeToolPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000180`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1821,7 +1821,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FreeHandShapeTool`
 
-classe, núcleo. Token `0x02000181`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IFreeHandShapeToolPublicNonVirtuals`.
 
@@ -1853,7 +1853,7 @@ Rotação livre da cena, com o ângulo e o estado de rotação em curso.
 
 #### `PaintStudio.ViewModel.IFreeRotateViewModel`
 
-interface, núcleo. Token `0x0200017d`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1872,14 +1872,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IFreeRotateViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200017e`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.FreeRotateViewModel`
 
-classe, núcleo. Token `0x0200017f`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IFreeRotateViewModel`, `PaintStudio.ViewModel.__IFreeRotateViewModelPublicNonVirtuals`.
 
@@ -1904,7 +1904,7 @@ Ponto de um traço em modo de desenho livre. Recebe `CoreEngine.IFreehandPathCre
 
 #### `PaintStudio.ViewModel.__IFreehandPathViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200015a`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1918,7 +1918,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IFreehandPathViewModelFactory`
 
-interface, núcleo. Token `0x0200015b`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1927,7 +1927,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FreehandPathViewModel`
 
-classe, núcleo. Token `0x0200015c`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IFreehandPathViewModelPublicNonVirtuals`.
 
@@ -1948,7 +1948,7 @@ Ecrã de ajuda e comentários. Fala com `CoreEngine.IAppStateTracker`.
 
 #### `PaintStudio.ViewModel.IHelpAndFeedbackViewModel`
 
-interface, núcleo. Token `0x02000183`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1957,14 +1957,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IHelpAndFeedbackViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000187`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IHelpAndFeedbackViewModelFactory`
 
-interface, núcleo. Token `0x02000188`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -1973,7 +1973,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.HelpAndFeedbackViewModel`
 
-classe, núcleo. Token `0x02000189`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IHelpAndFeedbackViewModel`, `PaintStudio.ViewModel.__IHelpAndFeedbackViewModelPublicNonVirtuals`.
 
@@ -1989,7 +1989,7 @@ Ecrã de ajuda. Fala com `CoreEngine.IHelpService`.
 
 #### `PaintStudio.ViewModel.IHelpViewModel`
 
-interface, núcleo. Token `0x0200018a`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2001,14 +2001,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IHelpViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200018b`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IHelpViewModelFactory`
 
-interface, núcleo. Token `0x0200018c`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2017,7 +2017,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.HelpViewModel`
 
-classe, núcleo. Token `0x0200018d`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IHelpViewModel`, `PaintStudio.ViewModel.__IHelpViewModelPublicNonVirtuals`.
 
@@ -2035,7 +2035,7 @@ Importação de objetos 3D. Recebe `CoreEngine.IImport3dObjectTool` e `IHelpServ
 
 #### `PaintStudio.ViewModel.IImport3dObjectViewModel`
 
-interface, núcleo. Token `0x02000170`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2046,14 +2046,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IImport3dObjectViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000195`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IImport3dObjectViewModelFactory`
 
-interface, núcleo. Token `0x02000196`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2062,7 +2062,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Import3dObjectViewModel`
 
-classe, núcleo. Token `0x02000197`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IImport3dObjectViewModel`, `PaintStudio.ViewModel.__IImport3dObjectViewModelPublicNonVirtuals`.
 
@@ -2082,7 +2082,7 @@ Iluminação da cena. Fala com `CoreEngine.ISceneEnvService`.
 
 #### `PaintStudio.ViewModel.ILightingViewModel`
 
-interface, núcleo. Token `0x020000e0`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`.
 
@@ -2096,14 +2096,14 @@ Implementa `PaintStudio.ViewModel.IUIBlock`.
 
 #### `PaintStudio.ViewModel.__ILightingViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020000e1`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ILightingViewModelFactory`
 
-interface, núcleo. Token `0x020000e2`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2112,7 +2112,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.LightingViewModel`
 
-classe, núcleo. Token `0x020000e3`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.ILightingViewModel`, `PaintStudio.ViewModel.__ILightingViewModelPublicNonVirtuals`.
 
@@ -2134,7 +2134,7 @@ Capacidade de ferramenta que manipula uma linha.
 
 #### `PaintStudio.ViewModel.ILineManipulateTool`
 
-interface, núcleo. Token `0x0200019b`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2158,7 +2158,7 @@ Ferramenta de stickers em linha.
 
 #### `PaintStudio.ViewModel.__ILineStickerToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200019c`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2168,7 +2168,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.LineStickerToolViewModel`
 
-classe, núcleo. Token `0x0200019d`. Estende `PaintStudio.ViewModel.StickerToolViewModel`.
+classe, núcleo. Estende `PaintStudio.ViewModel.StickerToolViewModel`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ILineManipulateTool`, `PaintStudio.ViewModel.__ILineStickerToolViewModelPublicNonVirtuals`.
 
@@ -2205,7 +2205,7 @@ Estado de carregamento. Fala com `CoreEngine.IAppStateTracker`.
 
 #### `PaintStudio.ViewModel.ILoadingViewModel`
 
-interface, núcleo. Token `0x020000a9`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2229,7 +2229,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ILoadingViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020000aa`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2239,7 +2239,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ILoadingViewModelFactory`
 
-interface, núcleo. Token `0x020000ab`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2248,7 +2248,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.LoadingViewModel`
 
-classe, núcleo. Token `0x020000ac`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ILoadingViewModel`, `PaintStudio.ViewModel.__ILoadingViewModelPublicNonVirtuals`.
 
@@ -2281,7 +2281,7 @@ Estado da manipulação 2D: seleção, deslocamento, escala e rotação no plano
 
 #### `PaintStudio.ViewModel.IManipulation2dViewModel`
 
-interface, núcleo. Token `0x020001f6`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IManipulationViewModel`.
 
@@ -2309,7 +2309,7 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IMan
 
 #### `PaintStudio.ViewModel.__IManipulation2dViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001f7`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2320,14 +2320,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IManipulation2dViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020001f8`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Manipulation2dViewModel`
 
-classe, núcleo. Token `0x020001f9`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IUndoOverrider`, `PaintStudio.ViewModel.IScalableManipulationTool`, `PaintStudio.ViewModel.IManipulationViewModel`, `PaintStudio.ViewModel.IManipulation2dViewModel`, `PaintStudio.ViewModel.__IManipulation2dViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IManipulation2dViewModelProtectedVirtuals`.
 
@@ -2385,7 +2385,7 @@ Estado da manipulação 3D: modos de eixo e de manipulação da cena.
 
 #### `PaintStudio.ViewModel.IManipulation3dViewModel`
 
-interface, núcleo. Token `0x020001fa`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IManipulationViewModel`.
 
@@ -2444,14 +2444,14 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IMan
 
 #### `PaintStudio.ViewModel.__IManipulation3dViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020001fb`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Manipulation3dViewModel`
 
-classe, núcleo. Token `0x020001fc`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IScalableManipulationTool`, `PaintStudio.ViewModel.IManipulationViewModel`, `PaintStudio.ViewModel.IManipulation3dViewModel`, `PaintStudio.ViewModel.__IManipulation3dViewModelProtectedVirtuals`.
 
@@ -2533,7 +2533,7 @@ Junção da manipulação com o canvas, com a parte de 2D e a de 3D.
 
 #### `PaintStudio.ViewModel.IManipulationCanvasViewModel`
 
-interface, núcleo. Token `0x02000098`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IManipulationViewModel`.
 
@@ -2551,14 +2551,14 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IMan
 
 #### `PaintStudio.ViewModel.__IManipulationCanvasViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020001fd`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.ManipulationCanvasViewModel`
 
-classe, núcleo. Token `0x020001fe`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IManipulationViewModel`, `PaintStudio.ViewModel.IManipulationCanvasViewModel`, `PaintStudio.ViewModel.__IManipulationCanvasViewModelProtectedVirtuals`.
 
@@ -2598,7 +2598,7 @@ Ferramenta de manipulação. Fala com `CoreEngine.Camera.ICameraService`, `ICanv
 
 #### `PaintStudio.ViewModel.IManipulationTool`
 
-interface, núcleo. Token `0x020001ff`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2608,7 +2608,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IManipulationToolPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000200`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2617,14 +2617,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IManipulationToolProtectedVirtuals`
 
-interface, núcleo. Token `0x02000201`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IManipulationToolFactory`
 
-interface, núcleo. Token `0x02000202`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2633,7 +2633,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ManipulationTool`
 
-classe, núcleo. Token `0x02000203`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUndoOverrider`, `PaintStudio.ViewModel.IRedoOverrider`, `PaintStudio.ViewModel.IUndoRedoOverrider`, `PaintStudio.ViewModel.IManipulationTool`, `PaintStudio.ViewModel.__IManipulationToolPublicNonVirtuals`, `PaintStudio.ViewModel.__IManipulationToolProtectedVirtuals`.
 
@@ -2673,7 +2673,7 @@ Contrato comum à manipulação 2D e 3D da cena.
 
 #### `PaintStudio.ViewModel.IManipulationViewModel`
 
-interface, núcleo. Token `0x02000097`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlockProvider`.
 
@@ -2702,7 +2702,7 @@ Lista de materiais e material ativo da cena. Não recebe serviço do motor, mas 
 
 #### `PaintStudio.ViewModel.IMaterialViewModel`
 
-interface, núcleo. Token `0x020000c4`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2716,7 +2716,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMaterialViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020000c5`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2725,7 +2725,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMaterialViewModelFactory`
 
-interface, núcleo. Token `0x020000c6`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2734,7 +2734,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMaterialViewModelStatics`
 
-interface, núcleo. Token `0x020000c7`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2743,7 +2743,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.MaterialViewModel`
 
-classe, núcleo. Token `0x020000c8`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.IMaterialViewModel`, `PaintStudio.ViewModel.__IMaterialViewModelPublicNonVirtuals`.
 
@@ -2766,7 +2766,7 @@ Verifica o limite de memória. Fala com `CoreEngine.IMemoryReporterService`.
 
 #### `PaintStudio.ViewModel.__IMemoryLimitCheckerPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200001f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2775,7 +2775,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMemoryLimitCheckerFactory`
 
-interface, núcleo. Token `0x02000020`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2784,7 +2784,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.MemoryLimitChecker`
 
-classe, núcleo. Token `0x02000021`. Estende `System.Object`.
+classe, núcleo. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IMemoryLimitCheckerPublicNonVirtuals`.
 
@@ -2799,7 +2799,7 @@ Fluxo de abertura: escolha de ficheiro, miniaturas e sessão nova.
 
 #### `PaintStudio.ViewModel.IOpenViewModel`
 
-interface, núcleo. Token `0x0200017c`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2829,14 +2829,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IOpenViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x02000249`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.OpenViewModel`
 
-classe, núcleo. Token `0x0200024a`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IOpenViewModel`, `PaintStudio.ViewModel.__IOpenViewModelProtectedVirtuals`.
 
@@ -2872,7 +2872,7 @@ Pré-visualização do modelo 3D em edição.
 
 #### `PaintStudio.ViewModel.IOutputCentre3DViewModel`
 
-interface, núcleo. Token `0x020001a7`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2906,14 +2906,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IOutputCentre3DViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001a9`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.OutputCentre3DViewModel`
 
-classe, núcleo. Token `0x020001aa`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IOutputCentre3DViewModel`, `PaintStudio.ViewModel.__IOutputCentre3DViewModelPublicNonVirtuals`.
 
@@ -2952,7 +2952,7 @@ Contrato comum às pré-visualizações do centro de saída.
 
 #### `PaintStudio.ViewModel.IOutputCentreFileViewModel`
 
-interface, núcleo. Token `0x020001ae`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2983,14 +2983,14 @@ Pré-visualização de uma imagem. Fala com `CoreEngine.ICanvasService` e `IFile
 
 #### `PaintStudio.ViewModel.__IOutputCentreImageViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020001af`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IOutputCentreImageViewModelFactory`
 
-interface, núcleo. Token `0x020001b0`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -2999,7 +2999,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.OutputCentreImageViewModel`
 
-classe, núcleo. Token `0x020001b1`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IOutputCentreFileViewModel`, `PaintStudio.ViewModel.__IOutputCentreImageViewModelProtectedVirtuals`.
 
@@ -3032,7 +3032,7 @@ Pré-visualização do resultado antes de gravar.
 
 #### `PaintStudio.ViewModel.__IOutputCentrePreviewViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001ba`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3060,21 +3060,21 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IOutputCentrePreviewViewModelProtectedNonVirtuals`
 
-interface, núcleo. Token `0x020001bb`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IOutputCentrePreviewViewModelProtectedFactory`
 
-interface, núcleo. Token `0x020001bc`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.OutputCentrePreviewViewModel`
 
-classe, núcleo. Token `0x020001bd`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IOutputCentrePreviewViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IOutputCentrePreviewViewModelProtectedNonVirtuals`.
 
@@ -3107,14 +3107,14 @@ Pré-visualização de um vídeo com animação da câmara. Fala com `AnimationS
 
 #### `PaintStudio.ViewModel.__IOutputCentreVideoViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020001c5`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IOutputCentreVideoViewModelFactory`
 
-interface, núcleo. Token `0x020001c6`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3123,7 +3123,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.OutputCentreVideoViewModel`
 
-classe, núcleo. Token `0x020001c7`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IOutputCentreFileViewModel`, `PaintStudio.ViewModel.__IOutputCentreVideoViewModelProtectedVirtuals`.
 
@@ -3156,7 +3156,7 @@ Sessão de pintura: nome, cena eformas de ficheiro. Recebe `CoreEngine.ISession`
 
 #### `PaintStudio.ViewModel.IPaintSessionViewModel`
 
-interface, núcleo. Token `0x0200017b`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3185,14 +3185,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IPaintSessionViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x02000247`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.PaintSessionViewModel`
 
-classe, núcleo. Token `0x02000248`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IPaintSessionViewModel`, `PaintStudio.ViewModel.__IPaintSessionViewModelProtectedVirtuals`.
 
@@ -3227,7 +3227,7 @@ Editor de trajetos. Recebe `CoreEngine.IPathEditorWrapper` e `IAppStateTracker`.
 
 #### `PaintStudio.ViewModel.__IPathEditorViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001ca`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3236,7 +3236,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IPathEditorViewModelFactory`
 
-interface, núcleo. Token `0x020001cb`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3245,7 +3245,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.PathEditorViewModel`
 
-classe, núcleo. Token `0x020001cc`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IPathEditorViewModelPublicNonVirtuals`.
 
@@ -3261,7 +3261,7 @@ Ponto de um traço. Recebe `CoreEngine.IPathEditorWrapper` e `IAppStateTracker`,
 
 #### `PaintStudio.ViewModel.__IPathPointViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000005`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3279,7 +3279,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IPathPointViewModelFactory`
 
-interface, núcleo. Token `0x02000006`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3288,7 +3288,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.PathPointViewModel`
 
-classe, núcleo. Token `0x02000007`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IPathPointViewModelPublicNonVirtuals`.
 
@@ -3313,7 +3313,7 @@ Capacidade de ferramenta que reage a um clique com um ponto.
 
 #### `PaintStudio.ViewModel.IPointClickTool`
 
-interface, núcleo. Token `0x0200010c`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3326,14 +3326,14 @@ Ferramenta de stickers de preset.
 
 #### `PaintStudio.ViewModel.__IPresetStickerToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000204`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.PresetStickerToolViewModel`
 
-classe, núcleo. Token `0x02000205`. Estende `PaintStudio.ViewModel.StickerToolViewModel`.
+classe, núcleo. Estende `PaintStudio.ViewModel.StickerToolViewModel`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IPresetStickerToolViewModelPublicNonVirtuals`.
 
@@ -3347,7 +3347,7 @@ Qualidade de renderização da cena, lida e escrita através de `OutputCentreVid
 
 #### `PaintStudio.ViewModel.IQualitySettingsViewModel`
 
-interface, núcleo. Token `0x0200024f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3362,14 +3362,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IQualitySettingsViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000250`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.QualitySettingsViewModel`
 
-classe, núcleo. Token `0x02000251`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IQualitySettingsViewModel`, `PaintStudio.ViewModel.__IQualitySettingsViewModelPublicNonVirtuals`.
 
@@ -3389,7 +3389,7 @@ Ecrã de escolha de destino de gravação, com a lista de botões de formato.
 
 #### `PaintStudio.ViewModel.__ISaveCategoryViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000029`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3400,7 +3400,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ISaveCategoryViewModelFactory`
 
-interface, núcleo. Token `0x0200002a`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3409,7 +3409,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.SaveCategoryViewModel`
 
-classe, núcleo. Token `0x0200002b`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__ISaveCategoryViewModelPublicNonVirtuals`.
 
@@ -3426,7 +3426,7 @@ Escolha de formato e qualidade na gravação. É uma das poucas classes utilitá
 
 #### `PaintStudio.ViewModel.__ISaveChoicePublicNonVirtuals`
 
-interface, núcleo. Token `0x020001b2`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3439,7 +3439,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ISaveChoiceFactory`
 
-interface, núcleo. Token `0x020001b3`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3448,7 +3448,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.SaveChoice`
 
-classe, núcleo. Token `0x020001b4`. Estende `System.Object`.
+classe, núcleo. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__ISaveChoicePublicNonVirtuals`.
 
@@ -3467,7 +3467,7 @@ Capacidade de ferramenta que manipula com escala.
 
 #### `PaintStudio.ViewModel.IScalableManipulationTool`
 
-interface, núcleo. Token `0x0200010d`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3481,14 +3481,14 @@ Ferramenta de cena. Recebe `CoreEngine.IHelpService` e `ISceneEnvService`.
 
 #### `PaintStudio.ViewModel.__ISceneToolPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000209`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ISceneToolFactory`
 
-interface, núcleo. Token `0x0200020a`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3497,7 +3497,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.SceneTool`
 
-classe, núcleo. Token `0x0200020b`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__ISceneToolPublicNonVirtuals`.
 
@@ -3516,7 +3516,7 @@ Paleta de cores selecionável. Recebe `CoreEngine.IMaterialPreviewGenerator` e `
 
 #### `PaintStudio.ViewModel.ISelectableColorPalette`
 
-interface, núcleo. Token `0x020000bf`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3551,14 +3551,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ISelectableColorPaletteProtectedVirtuals`
 
-interface, núcleo. Token `0x02000140`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ISelectableColorPaletteFactory`
 
-interface, núcleo. Token `0x02000141`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3568,7 +3568,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.SelectableColorPalette`
 
-classe, núcleo. Token `0x02000142`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.ISelectableColorPalette`, `PaintStudio.ViewModel.__ISelectableColorPaletteProtectedVirtuals`.
 
@@ -3610,7 +3610,7 @@ Delegado que sinaliza uma mudança de `CoreEngine.ActivityType`.
 
 #### `PaintStudio.ViewModel.SelectedActivityChangedHandler`
 
-delegado, núcleo. Token `0x02000225`. Estende `System.MulticastDelegate`.
+delegado, núcleo. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3624,7 +3624,7 @@ Ferramenta de seleção. Recebe `Camera.ICameraService`, `IAppStateTracker`, `IS
 
 #### `PaintStudio.ViewModel.ISelectionTool`
 
-interface, núcleo. Token `0x02000172`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3654,14 +3654,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ISelectionToolProtectedVirtuals`
 
-interface, núcleo. Token `0x0200020c`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ISelectionToolFactory`
 
-interface, núcleo. Token `0x0200020d`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3670,7 +3670,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.SelectionTool`
 
-classe, núcleo. Token `0x0200020e`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ISelectionTool`, `PaintStudio.ViewModel.__ISelectionToolProtectedVirtuals`.
 
@@ -3714,7 +3714,7 @@ Invoca as operações de seleção e devolve o `CoreEngine.ActivityType` que oco
 
 #### `PaintStudio.ViewModel.__ISelectionToolInvokerViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001da`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3725,14 +3725,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ISelectionToolInvokerViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020001db`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.SelectionToolInvokerViewModel`
 
-classe, núcleo. Token `0x020001dc`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.ISelectableInvokerViewModel`, `PaintStudio.ViewModel.__ISelectionToolInvokerViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__ISelectionToolInvokerViewModelProtectedVirtuals`.
 
@@ -3758,7 +3758,7 @@ Ferramenta que cria e edita formas 3D na cena. O motor é chamado por comando, n
 
 #### `PaintStudio.ViewModel.__IShape3dToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200020f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3769,7 +3769,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Shape3dToolViewModel`
 
-classe, núcleo. Token `0x02000210`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSelectionTool`, `PaintStudio.ViewModel.__IShape3dToolViewModelPublicNonVirtuals`.
 
@@ -3805,7 +3805,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.__IShapeStickerToolGroupPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001e2`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3814,7 +3814,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ShapeStickerToolGroup`
 
-classe, núcleo. Token `0x020001e3`. Estende `PaintStudio.ViewModel.ToolGroup`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolGroup`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IShapeStickerToolGroupPublicNonVirtuals`.
 
@@ -3835,14 +3835,14 @@ Ferramenta de stickers com forma.
 
 #### `PaintStudio.ViewModel.__IShapeStickerToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000211`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.ShapeStickerToolViewModel`
 
-classe, núcleo. Token `0x02000212`. Estende `PaintStudio.ViewModel.StickerToolViewModel`.
+classe, núcleo. Estende `PaintStudio.ViewModel.StickerToolViewModel`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IShapeStickerToolViewModelPublicNonVirtuals`.
 
@@ -3857,21 +3857,21 @@ Pincel 3D simples, usado para pintar sobre a cena.
 
 #### `PaintStudio.ViewModel.__ISimple3dBrushViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000216`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ISimple3dBrushViewModelProtectedFactory`
 
-interface, núcleo. Token `0x02000217`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Simple3dBrushViewModel`
 
-classe, núcleo. Token `0x02000218`. Estende `PaintStudio.ViewModel.DrawingTool`.
+classe, núcleo. Estende `PaintStudio.ViewModel.DrawingTool`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IFreeRotatable`, `PaintStudio.ViewModel.__ISimple3dBrushViewModelPublicNonVirtuals`.
 
@@ -3890,14 +3890,14 @@ Invoca a seleção inteligente. Recebe `CoreEngine.ISmartSelectInvoker` e `IAppS
 
 #### `PaintStudio.ViewModel.__ISmartSelectInvokerViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020001e7`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ISmartSelectInvokerViewModelFactory`
 
-interface, núcleo. Token `0x020001e8`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3906,7 +3906,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.SmartSelectInvokerViewModel`
 
-classe, núcleo. Token `0x020001e9`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.ISelectableInvokerViewModel`, `PaintStudio.ViewModel.__ISmartSelectInvokerViewModelProtectedVirtuals`.
 
@@ -3930,7 +3930,7 @@ Ferramenta de seleção inteligente, que chama `CoreEngine.ISmartSelectInvoker` 
 
 #### `PaintStudio.ViewModel.ISmartSelectToolViewModel`
 
-interface, núcleo. Token `0x02000219`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IManipulationViewModel`.
 
@@ -3952,7 +3952,7 @@ Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IMan
 
 #### `PaintStudio.ViewModel.__ISmartSelectToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200021a`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -3962,14 +3962,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ISmartSelectToolViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x0200021b`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.SmartSelectToolViewModel`
 
-classe, núcleo. Token `0x0200021c`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.IUndoOverrider`, `PaintStudio.ViewModel.IRedoOverrider`, `PaintStudio.ViewModel.IUndoRedoOverrider`, `PaintStudio.ViewModel.IManipulationViewModel`, `PaintStudio.ViewModel.ISmartSelectToolViewModel`, `PaintStudio.ViewModel.__ISmartSelectToolViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__ISmartSelectToolViewModelProtectedVirtuals`.
 
@@ -4025,7 +4025,7 @@ Ecrã inicial: ficheiros recentes e novo projeto. Recebe `CoreEngine.IFileManage
 
 #### `PaintStudio.ViewModel.IStartViewModel`
 
-interface, núcleo. Token `0x02000255`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4068,7 +4068,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IStartViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000256`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4080,14 +4080,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IStartViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x02000257`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IStartViewModelFactory`
 
-interface, núcleo. Token `0x02000258`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4096,7 +4096,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.StartViewModel`
 
-classe, núcleo. Token `0x02000259`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IStartViewModel`, `PaintStudio.ViewModel.__IStartViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IStartViewModelProtectedVirtuals`.
 
@@ -4149,14 +4149,14 @@ Opções de linha de sticker.
 
 #### `PaintStudio.ViewModel.__IStickerLineOptionProtectedVirtuals`
 
-interface, núcleo. Token `0x02000127`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.StickerLineOption`
 
-classe, núcleo. Token `0x02000128`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.IStickerOption`, `PaintStudio.ViewModel.__IStickerLineOptionProtectedVirtuals`.
 
@@ -4179,7 +4179,7 @@ Contrato das opções de um sticker.
 
 #### `PaintStudio.ViewModel.IStickerOption`
 
-interface, núcleo. Token `0x02000120`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4198,7 +4198,7 @@ Opções de preset de sticker, com os comandos que alteram o preset.
 
 #### `PaintStudio.ViewModel.__IStickerPresetOptionPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000121`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4207,14 +4207,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IStickerPresetOptionProtectedVirtuals`
 
-interface, núcleo. Token `0x02000122`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IStickerPresetOptionFactory`
 
-interface, núcleo. Token `0x02000123`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4223,7 +4223,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.StickerPresetOption`
 
-classe, núcleo. Token `0x02000124`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.IStickerOption`, `PaintStudio.ViewModel.__IStickerPresetOptionPublicNonVirtuals`, `PaintStudio.ViewModel.__IStickerPresetOptionProtectedVirtuals`.
 
@@ -4248,14 +4248,14 @@ Opções de forma de sticker.
 
 #### `PaintStudio.ViewModel.__IStickerShapeOptionProtectedVirtuals`
 
-interface, núcleo. Token `0x02000125`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.StickerShapeOption`
 
-classe, núcleo. Token `0x02000126`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.IStickerOption`, `PaintStudio.ViewModel.__IStickerShapeOptionProtectedVirtuals`.
 
@@ -4278,14 +4278,14 @@ Grupo de ferramentas de sticker.
 
 #### `PaintStudio.ViewModel.__IStickerToolGroupPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001ed`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.StickerToolGroup`
 
-classe, núcleo. Token `0x020001ee`. Estende `PaintStudio.ViewModel.ToolGroup`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolGroup`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IStickerToolGroupPublicNonVirtuals`.
 
@@ -4302,7 +4302,7 @@ Base das ferramentas de sticker. Recebe `CoreEngine.StickerFactoryOutput` e devo
 
 #### `PaintStudio.ViewModel.IStickerToolViewModel`
 
-interface, núcleo. Token `0x02000109`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4323,7 +4323,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IStickerToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200010e`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4337,21 +4337,21 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IStickerToolViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x0200010f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IStickerToolViewModelProtectedFactory`
 
-interface, núcleo. Token `0x02000110`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.StickerToolViewModel`
 
-classe, núcleo. Token `0x02000111`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSelectionTool`, `PaintStudio.ViewModel.IBoxManipulateTool`, `PaintStudio.ViewModel.IStickerToolViewModel`, `PaintStudio.ViewModel.IActionButtonViewModel`, `PaintStudio.ViewModel.IUndoOverrider`, `PaintStudio.ViewModel.IFreeRotatable`, `PaintStudio.ViewModel.IPointClickTool`, `PaintStudio.ViewModel.IScalableManipulationTool`, `PaintStudio.ViewModel.__IStickerToolViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IStickerToolViewModelProtectedVirtuals`.
 
@@ -4431,7 +4431,7 @@ Formato de texto: fonte, tamanho, cor, alinhamento e opções de desenho.
 
 #### `PaintStudio.ViewModel.__ITextFormatPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200026b`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4461,7 +4461,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.TextFormat`
 
-classe, núcleo. Token `0x0200026c`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__ITextFormatPublicNonVirtuals`.
 
@@ -4497,7 +4497,7 @@ Conteúdo de texto pronto a aplicar, com o texto, o formato e a seleção.
 
 #### `PaintStudio.ViewModel.__ITextPackagePublicNonVirtuals`
 
-interface, núcleo. Token `0x0200021d`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4509,7 +4509,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ITextPackageFactory`
 
-interface, núcleo. Token `0x0200021e`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4518,7 +4518,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.TextPackage`
 
-classe, núcleo. Token `0x0200021f`. Estende `System.Object`.
+classe, núcleo. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__ITextPackagePublicNonVirtuals`.
 
@@ -4536,7 +4536,7 @@ Ferramenta de texto. Recebe a seleção de um bloco de texto e produz `TextPacka
 
 #### `PaintStudio.ViewModel.ITextTool`
 
-interface, núcleo. Token `0x02000220`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4594,7 +4594,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ITextToolPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000222`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4605,14 +4605,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ITextToolProtectedNonVirtuals`
 
-interface, núcleo. Token `0x02000223`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.TextTool`
 
-classe, núcleo. Token `0x02000224`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.ICreateBoxSelectionTool`, `PaintStudio.ViewModel.IBoxManipulateTool`, `PaintStudio.ViewModel.ITextTool`, `PaintStudio.ViewModel.ISelectAllOverrider`, `PaintStudio.ViewModel.__ITextToolPublicNonVirtuals`, `PaintStudio.ViewModel.__ITextToolProtectedNonVirtuals`.
 
@@ -4709,7 +4709,7 @@ Miniatura de um ficheiro e o seu estado de carregamento.
 
 #### `PaintStudio.ViewModel.__IThumbnailViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200025d`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4719,7 +4719,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ThumbnailViewModel`
 
-classe, núcleo. Token `0x0200025e`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IThumbnailViewModelPublicNonVirtuals`.
 
@@ -4734,7 +4734,7 @@ Contrato de uma ferramenta que o utilizador escolhe na barra. Só se sabe que ex
 
 #### `PaintStudio.ViewModel.ITool`
 
-interface, núcleo. Token `0x02000064`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlockProvider`.
 
@@ -4779,7 +4779,7 @@ Base de todas as ferramentas. Expõe o que toda a ferramenta tem de ter para ent
 
 #### `PaintStudio.ViewModel.__IToolBasePublicNonVirtuals`
 
-interface, núcleo. Token `0x0200008c`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4789,7 +4789,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IToolBaseProtectedNonVirtuals`
 
-interface, núcleo. Token `0x0200008d`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4798,7 +4798,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IToolBaseProtectedVirtuals`
 
-interface, núcleo. Token `0x0200008e`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4808,14 +4808,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IToolBaseProtectedFactory`
 
-interface, núcleo. Token `0x0200008f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.ToolBase`
 
-classe, núcleo. Token `0x02000090`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlockProvider`, `PaintStudio.ViewModel.ITool`, `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.__IToolBasePublicNonVirtuals`, `PaintStudio.ViewModel.__IToolBaseProtectedNonVirtuals`, `PaintStudio.ViewModel.__IToolBaseProtectedVirtuals`.
 
@@ -4869,7 +4869,7 @@ Agrupamento de ferramentas que aparece como um só item e alterna entre elas.
 
 #### `PaintStudio.ViewModel.IToolGroup`
 
-interface, núcleo. Token `0x020001de`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4892,21 +4892,21 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IToolGroupProtectedVirtuals`
 
-interface, núcleo. Token `0x020001df`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IToolGroupProtectedFactory`
 
-interface, núcleo. Token `0x020001e0`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.ToolGroup`
 
-classe, núcleo. Token `0x020001e1`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IAccessKeyProvider`, `PaintStudio.ViewModel.IToolGroup`, `PaintStudio.ViewModel.__IToolGroupProtectedVirtuals`.
 
@@ -4936,7 +4936,7 @@ Injeta a instância de view model de uma ferramenta a partir da fábrica declara
 
 #### `PaintStudio.ViewModel.IToolViewModelInjector`
 
-interface, núcleo. Token `0x020000f6`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4949,7 +4949,7 @@ Lista de ferramentas disponíveis e esquema da barra de ferramentas. Recebe o `C
 
 #### `PaintStudio.ViewModel.IToolsViewModel`
 
-interface, núcleo. Token `0x020000f5`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -4997,7 +4997,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IToolsViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020000f7`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5006,14 +5006,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IToolsViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x020000f8`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.ToolsViewModel`
 
-classe, núcleo. Token `0x020000f9`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IToolsViewModel`, `PaintStudio.ViewModel.IToolViewModelInjector`, `PaintStudio.ViewModel.__IToolsViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IToolsViewModelProtectedVirtuals`.
 
@@ -5068,14 +5068,14 @@ Conversão entre as unidades internas e as unidades de ficheiro. É uma classe u
 
 #### `PaintStudio.ViewModel.__IUnitsHelperPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200007f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IUnitsHelperStatics`
 
-interface, núcleo. Token `0x02000080`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5087,7 +5087,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.UnitsHelper`
 
-classe, núcleo. Token `0x02000081`. Estende `System.Object`.
+classe, núcleo. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IUnitsHelperPublicNonVirtuals`.
 
@@ -5105,7 +5105,7 @@ Exportação de vídeo. Recebe `CoreEngine.IVideoExportService` e `IEdpService`.
 
 #### `PaintStudio.ViewModel.__IVideoExportViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x020001b6`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5121,14 +5121,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IVideoExportViewModelProtectedNonVirtuals`
 
-interface, núcleo. Token `0x020001b7`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IVideoExportViewModelFactory`
 
-interface, núcleo. Token `0x020001b8`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5137,7 +5137,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.VideoExportViewModel`
 
-classe, núcleo. Token `0x020001b9`. Estende `System.Object`.
+classe, núcleo. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IVideoExportViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IVideoExportViewModelProtectedNonVirtuals`.
 
@@ -5159,7 +5159,7 @@ Estado de um vídeo importado na cena.
 
 #### `PaintStudio.ViewModel.__IVideoViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x0200025f`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5175,7 +5175,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IVideoViewModelFactory`
 
-interface, núcleo. Token `0x02000260`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5184,7 +5184,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.VideoViewModel`
 
-classe, núcleo. Token `0x02000261`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IVideoViewModelPublicNonVirtuals`.
 
@@ -5206,7 +5206,7 @@ Navega de uma ferramenta para outra mantendo o contexto partilhado.
 
 #### `PaintStudio.ViewModel.IViewModelToolNavigator`
 
-interface, núcleo. Token `0x020000fb`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5219,7 +5219,7 @@ Pincel de volume. Recebe `CoreEngine.IVolumeBrushTool` e `IHelpService`.
 
 #### `PaintStudio.ViewModel.__IVolumeBrushToolViewModelPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000229`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5234,14 +5234,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IVolumeBrushToolViewModelProtectedVirtuals`
 
-interface, núcleo. Token `0x0200022a`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IVolumeBrushToolViewModelFactory`
 
-interface, núcleo. Token `0x0200022b`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5250,7 +5250,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.VolumeBrushToolViewModel`
 
-classe, núcleo. Token `0x0200022c`. Estende `PaintStudio.ViewModel.ToolBase`.
+classe, núcleo. Estende `PaintStudio.ViewModel.ToolBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUndoOverrider`, `PaintStudio.ViewModel.IRedoOverrider`, `PaintStudio.ViewModel.IUndoRedoOverrider`, `PaintStudio.ViewModel.ISelectAllOverrider`, `PaintStudio.ViewModel.__IVolumeBrushToolViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IVolumeBrushToolViewModelProtectedVirtuals`.
 
@@ -5288,7 +5288,7 @@ Delegado do fecho do ecrã sobre.
 
 #### `PaintStudio.ViewModel.AboutClosedEventHandler`
 
-delegado, UI. Token `0x0200002c`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5302,7 +5302,7 @@ Ecrã sobre.
 
 #### `PaintStudio.ViewModel.IAboutViewModel`
 
-interface, UI. Token `0x0200002d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5315,14 +5315,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IAboutViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x0200002e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IAboutViewModelFactory`
 
-interface, UI. Token `0x0200002f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5331,7 +5331,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.AboutViewModel`
 
-classe, UI. Token `0x02000030`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IAboutViewModel`, `PaintStudio.ViewModel.__IAboutViewModelPublicNonVirtuals`.
 
@@ -5350,7 +5350,7 @@ Teclas de acesso para leitores de ecrã.
 
 #### `PaintStudio.ViewModel.IAccessKeyProvider`
 
-interface, UI. Token `0x020000cd`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5364,7 +5364,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.IActionButtonViewModel`
 
-interface, UI. Token `0x0200010a`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5384,7 +5384,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.IAppConfig`
 
-interface, UI. Token `0x02000038`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5401,14 +5401,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IAppConfigProtectedVirtuals`
 
-interface, UI. Token `0x02000039`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.AppConfig`
 
-classe, UI. Token `0x0200003a`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IAppConfig`, `PaintStudio.ViewModel.__IAppConfigProtectedVirtuals`.
 
@@ -5430,7 +5430,7 @@ Dados de automação para leitores de ecrã.
 
 #### `PaintStudio.ViewModel.IAutomationDataViewModel`
 
-interface, UI. Token `0x0200005e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5444,14 +5444,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IAutomationDataViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x0200005f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.AutomationDataViewModel`
 
-classe, UI. Token `0x02000060`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IAutomationDataViewModel`, `PaintStudio.ViewModel.__IAutomationDataViewModelPublicNonVirtuals`.
 
@@ -5470,21 +5470,21 @@ Base dos blocos da barra de ferramentas.
 
 #### `PaintStudio.ViewModel.__IBaseToolBoxBlockProtectedVirtuals`
 
-interface, UI. Token `0x02000066`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IBaseToolBoxBlockProtectedFactory`
 
-interface, UI. Token `0x02000067`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.BaseToolBoxBlock`
 
-classe, UI. Token `0x02000068`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.IToolBoxBlock`, `PaintStudio.ViewModel.__IBaseToolBoxBlockProtectedVirtuals`.
 
@@ -5507,7 +5507,7 @@ Base de tudo o que notifica mudanças de propriedade. Estende `Windows.UI.Xaml.D
 
 #### `PaintStudio.ViewModel.__IBindableBaseProtectedVirtuals`
 
-interface, UI. Token `0x02000002`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5516,14 +5516,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IBindableBaseProtectedFactory`
 
-interface, UI. Token `0x02000003`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.BindableBase`
 
-classe, UI. Token `0x02000004`. Estende `Windows.UI.Xaml.DependencyObject`.
+classe, UI. Estende `Windows.UI.Xaml.DependencyObject`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.UI.Xaml.Data.INotifyPropertyChanged`, `Windows.UI.Xaml.Data.ICustomPropertyProvider`, `PaintStudio.ViewModel.__IBindableBaseProtectedVirtuals`.
 
@@ -5544,7 +5544,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.__IBindableValueOptionPublicNonVirtuals`
 
-interface, UI. Token `0x02000035`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5557,7 +5557,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IBindableValueOptionFactory`
 
-interface, UI. Token `0x02000036`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5566,7 +5566,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.BindableValueOption`
 
-classe, UI. Token `0x02000037`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.__IBindableValueOptionPublicNonVirtuals`.
 
@@ -5588,7 +5588,7 @@ Bloco que liga um valor real a um limite.
 
 #### `PaintStudio.ViewModel.__IBoundFloatBlockPublicNonVirtuals`
 
-interface, UI. Token `0x0200006b`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5611,14 +5611,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IBoundFloatBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x0200006c`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IBoundFloatBlockFactory`
 
-interface, UI. Token `0x0200006d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5628,7 +5628,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.BoundFloatBlock`
 
-classe, UI. Token `0x0200006e`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IBoundFloatBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IBoundFloatBlockProtectedNonVirtuals`.
 
@@ -5661,7 +5661,7 @@ Estados de uma caixa de verificação.
 
 #### `PaintStudio.ViewModel.CheckBoxState`
 
-enumeração, UI. Token `0x02000017`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -5673,7 +5673,7 @@ Seletor de cor em forma de amostras.
 
 #### `PaintStudio.ViewModel.__IColorChipSelectorBlockPublicNonVirtuals`
 
-interface, UI. Token `0x020000bb`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5693,14 +5693,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IColorChipSelectorBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x020000bc`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IColorChipSelectorBlockFactory`
 
-interface, UI. Token `0x020000bd`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5710,7 +5710,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ColorChipSelectorBlock`
 
-classe, UI. Token `0x020000be`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IColorChipSelectorBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IColorChipSelectorBlockProtectedNonVirtuals`.
 
@@ -5741,7 +5741,7 @@ Bloco que executa um comando.
 
 #### `PaintStudio.ViewModel.__ICommandBlockPublicNonVirtuals`
 
-interface, UI. Token `0x020000c9`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5750,7 +5750,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICommandBlockFactory`
 
-interface, UI. Token `0x020000ca`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5761,7 +5761,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICommandBlockStatics`
 
-interface, UI. Token `0x020000cb`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5771,7 +5771,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.CommandBlock`
 
-classe, UI. Token `0x020000cc`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ICommandBlockPublicNonVirtuals`.
 
@@ -5793,7 +5793,7 @@ Bloco que junta outros blocos.
 
 #### `PaintStudio.ViewModel.__ICompositeBlockPublicNonVirtuals`
 
-interface, UI. Token `0x02000099`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5805,7 +5805,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ICompositeBlockFactory`
 
-interface, UI. Token `0x0200009a`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5815,7 +5815,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.CompositeBlock`
 
-classe, UI. Token `0x0200009b`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ICompositeBlockPublicNonVirtuals`.
 
@@ -5838,7 +5838,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.__IContextViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x0200011d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5850,7 +5850,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ContextViewModel`
 
-classe, UI. Token `0x0200011e`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IContextViewModelPublicNonVirtuals`.
 
@@ -5868,7 +5868,7 @@ Menu de depuração.
 
 #### `PaintStudio.ViewModel.__IDebugMenuViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x02000161`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5882,7 +5882,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.DebugMenuViewModel`
 
-classe, UI. Token `0x02000162`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IDebugMenuViewModelPublicNonVirtuals`.
 
@@ -5901,7 +5901,7 @@ Caixa de verificação com descrição.
 
 #### `PaintStudio.ViewModel.__IDescriptiveCheckBoxPublicNonVirtuals`
 
-interface, UI. Token `0x02000013`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5919,14 +5919,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IDescriptiveCheckBoxProtectedNonVirtuals`
 
-interface, UI. Token `0x02000014`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IDescriptiveCheckBoxFactory`
 
-interface, UI. Token `0x02000015`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5935,7 +5935,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.DescriptiveCheckBox`
 
-classe, UI. Token `0x02000016`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IDescriptiveCheckBoxPublicNonVirtuals`, `PaintStudio.ViewModel.__IDescriptiveCheckBoxProtectedNonVirtuals`.
 
@@ -5962,7 +5962,7 @@ Contexto do menu do dial.
 
 #### `PaintStudio.ViewModel.DialMenuContext`
 
-enumeração, UI. Token `0x0200013b`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -5974,7 +5974,7 @@ Dados do contexto do menu do dial.
 
 #### `PaintStudio.ViewModel.__IDialMenuContextDataPublicNonVirtuals`
 
-interface, UI. Token `0x02000136`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5985,7 +5985,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IDialMenuContextDataFactory`
 
-interface, UI. Token `0x02000137`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -5994,7 +5994,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IDialMenuContextDataStatics`
 
-interface, UI. Token `0x02000138`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6003,7 +6003,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.DialMenuContextData`
 
-classe, UI. Token `0x02000139`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IDialMenuContextDataPublicNonVirtuals`.
 
@@ -6021,7 +6021,7 @@ Ajudante do contexto do menu do dial.
 
 #### `PaintStudio.ViewModel.IDialMenuContextHelper`
 
-interface, UI. Token `0x02000134`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6032,14 +6032,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.__IDialMenuContextHelperPublicNonVirtuals`
 
-interface, UI. Token `0x0200013c`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Helpers.__IDialMenuContextHelperFactory`
 
-interface, UI. Token `0x0200013d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6048,7 +6048,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.DialMenuContextHelper`
 
-classe, UI. Token `0x0200013e`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IDialMenuContextHelper`, `PaintStudio.ViewModel.Helpers.__IDialMenuContextHelperPublicNonVirtuals`.
 
@@ -6065,7 +6065,7 @@ Delegado de rotação do dial.
 
 #### `PaintStudio.ViewModel.DialRotationChanged`
 
-delegado, UI. Token `0x02000135`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6079,14 +6079,14 @@ Diálogos da aplicação, com um método assíncrono que devolve um inteiro.
 
 #### `PaintStudio.ViewModel.__IDialogHelperPublicNonVirtuals`
 
-interface, UI. Token `0x02000146`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IDialogHelperFactory`
 
-interface, UI. Token `0x02000147`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6095,7 +6095,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.DialogHelper`
 
-classe, UI. Token `0x02000148`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `CommonUtils.IDialogHelper`, `PaintStudio.ViewModel.__IDialogHelperPublicNonVirtuals`.
 
@@ -6114,7 +6114,7 @@ Bloco que abre e fecha outros blocos.
 
 #### `PaintStudio.ViewModel.__IExpandingCompositeBlockPublicNonVirtuals`
 
-interface, UI. Token `0x02000149`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6127,14 +6127,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IExpandingCompositeBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x0200014a`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IExpandingCompositeBlockFactory`
 
-interface, UI. Token `0x0200014b`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6143,7 +6143,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ExpandingCompositeBlock`
 
-classe, UI. Token `0x0200014c`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IExpandingCompositeBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IExpandingCompositeBlockProtectedNonVirtuals`.
 
@@ -6165,7 +6165,7 @@ Ações do menu de ficheiro.
 
 #### `PaintStudio.ViewModel.IFileMenuHelper`
 
-interface, UI. Token `0x0200014e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6176,14 +6176,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IFileMenuHelperProtectedVirtuals`
 
-interface, UI. Token `0x0200014f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.FileMenuHelper`
 
-classe, UI. Token `0x02000150`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IFileMenuHelper`, `PaintStudio.ViewModel.__IFileMenuHelperProtectedVirtuals`.
 
@@ -6201,7 +6201,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.__IFilterBlockPublicNonVirtuals`
 
-interface, UI. Token `0x020000d8`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6210,7 +6210,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IFilterBlockFactory`
 
-interface, UI. Token `0x020000d9`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6219,7 +6219,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FilterBlock`
 
-classe, UI. Token `0x020000da`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IFilterBlockPublicNonVirtuals`.
 
@@ -6237,7 +6237,7 @@ Contexto de aplicação de um filtro.
 
 #### `PaintStudio.ViewModel.FilterContext`
 
-enumeração, UI. Token `0x020000e7`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -6249,7 +6249,7 @@ Alerta de foco para leitores de ecrã.
 
 #### `PaintStudio.ViewModel.__IFocusAlerterPublicNonVirtuals`
 
-interface, UI. Token `0x02000071`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6269,7 +6269,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.FocusAlerter`
 
-classe, UI. Token `0x02000072`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IFocusAlerterPublicNonVirtuals`.
 
@@ -6296,7 +6296,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.IFreeRotatable`
 
-interface, UI. Token `0x0200010b`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6309,7 +6309,7 @@ Barra superior global.
 
 #### `PaintStudio.ViewModel.IGlobalTopBarViewModel`
 
-interface, UI. Token `0x0200015d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6320,14 +6320,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IGlobalTopBarViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x0200015e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IGlobalTopBarViewModelFactory`
 
-interface, UI. Token `0x0200015f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6336,7 +6336,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.GlobalTopBarViewModel`
 
-classe, UI. Token `0x02000160`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IGlobalTopBarViewModel`, `PaintStudio.ViewModel.__IGlobalTopBarViewModelPublicNonVirtuals`.
 
@@ -6353,7 +6353,7 @@ Bloco que agrupa itens.
 
 #### `PaintStudio.ViewModel.__IGroupBlockPublicNonVirtuals`
 
-interface, UI. Token `0x0200011a`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6365,7 +6365,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IGroupBlockFactory`
 
-interface, UI. Token `0x0200011b`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6375,7 +6375,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.GroupBlock`
 
-classe, UI. Token `0x0200011c`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IGroupBlockPublicNonVirtuals`.
 
@@ -6397,7 +6397,7 @@ Delegado de mudança de fundo.
 
 #### `PaintStudio.ViewModel.HasBackgroundChangedHandler`
 
-delegado, UI. Token `0x02000265`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6411,7 +6411,7 @@ Item do ecrã de ajuda.
 
 #### `PaintStudio.ViewModel.IHelpAndFeedbackItem`
 
-interface, UI. Token `0x02000182`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6424,14 +6424,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IHelpAndFeedbackItemPublicNonVirtuals`
 
-interface, UI. Token `0x02000184`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IHelpAndFeedbackItemFactory`
 
-interface, UI. Token `0x02000185`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6440,7 +6440,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.HelpAndFeedbackItem`
 
-classe, UI. Token `0x02000186`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IHelpAndFeedbackItem`, `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.__IHelpAndFeedbackItemPublicNonVirtuals`.
 
@@ -6463,7 +6463,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.IHsvColorPickerViewModel`
 
-interface, UI. Token `0x0200018e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6479,14 +6479,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IHsvColorPickerViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x0200018f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IHsvColorPickerViewModelFactory`
 
-interface, UI. Token `0x02000190`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6495,7 +6495,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.HsvColorPickerViewModel`
 
-classe, UI. Token `0x02000191`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IHsvColorPickerViewModel`, `PaintStudio.ViewModel.__IHsvColorPickerViewModelPublicNonVirtuals`.
 
@@ -6517,7 +6517,7 @@ Bloco de imagem.
 
 #### `PaintStudio.ViewModel.__IImageUIBlockPublicNonVirtuals`
 
-interface, UI. Token `0x02000192`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6527,7 +6527,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IImageUIBlockFactory`
 
-interface, UI. Token `0x02000193`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6537,7 +6537,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ImageUIBlock`
 
-classe, UI. Token `0x02000194`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IImageUIBlockPublicNonVirtuals`.
 
@@ -6557,7 +6557,7 @@ Bloco com itens selecionáveis por índice.
 
 #### `PaintStudio.ViewModel.__IIndexSelectableBlockPublicNonVirtuals`
 
-interface, UI. Token `0x0200016a`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6571,14 +6571,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IIndexSelectableBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x0200016b`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.IndexSelectableBlock`
 
-classe, UI. Token `0x0200016c`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IIndexSelectableBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IIndexSelectableBlockProtectedNonVirtuals`.
 
@@ -6601,7 +6601,7 @@ Item selecionável de um bloco com índice.
 
 #### `PaintStudio.ViewModel.__IIndexSelectableBlockItemPublicNonVirtuals`
 
-interface, UI. Token `0x02000167`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6614,7 +6614,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IIndexSelectableBlockItemFactory`
 
-interface, UI. Token `0x02000168`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6624,7 +6624,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.IndexSelectableBlockItem`
 
-classe, UI. Token `0x02000169`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.__IIndexSelectableBlockItemPublicNonVirtuals`.
 
@@ -6645,7 +6645,7 @@ Pré-visualização de um evento de entrada.
 
 #### `PaintStudio.ViewModel.IInputPreview`
 
-interface, UI. Token `0x020000f2`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6658,7 +6658,7 @@ Fila de eventos de entrada.
 
 #### `PaintStudio.ViewModel.IInputQueue`
 
-interface, UI. Token `0x020000f1`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6671,7 +6671,7 @@ Mapeamento de uma interação para uma ação.
 
 #### `PaintStudio.ViewModel.__IInteractionMappingPublicNonVirtuals`
 
-interface, UI. Token `0x02000079`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6682,7 +6682,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IInteractionMappingFactory`
 
-interface, UI. Token `0x0200007a`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6691,7 +6691,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.InteractionMapping`
 
-classe, UI. Token `0x0200007b`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IInteractionMappingPublicNonVirtuals`.
 
@@ -6708,7 +6708,7 @@ Grupo de mapeamentos de interação.
 
 #### `PaintStudio.ViewModel.__IInteractionMappingGroupPublicNonVirtuals`
 
-interface, UI. Token `0x0200007c`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6721,7 +6721,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IInteractionMappingGroupFactory`
 
-interface, UI. Token `0x0200007d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6730,7 +6730,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.InteractionMappingGroup`
 
-classe, UI. Token `0x0200007e`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.__IInteractionMappingGroupPublicNonVirtuals`.
 
@@ -6750,7 +6750,7 @@ Conjunto de mapeamentos de interação.
 
 #### `PaintStudio.ViewModel.__IInteractionMappingsViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x02000075`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6768,14 +6768,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IInteractionMappingsViewModelProtectedNonVirtuals`
 
-interface, UI. Token `0x02000076`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IInteractionMappingsViewModelFactory`
 
-interface, UI. Token `0x02000077`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6784,7 +6784,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.InteractionMappingsViewModel`
 
-classe, UI. Token `0x02000078`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IInteractionMappingsViewModelPublicNonVirtuals`, `PaintStudio.ViewModel.__IInteractionMappingsViewModelProtectedNonVirtuals`.
 
@@ -6808,7 +6808,7 @@ Delegado de pedido de mudança de interator.
 
 #### `PaintStudio.ViewModel.InteractorChangeRequestedDelegate`
 
-delegado, UI. Token `0x02000096`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6822,7 +6822,7 @@ Tipos de interator.
 
 #### `PaintStudio.ViewModel.InteractorType`
 
-enumeração, UI. Token `0x02000069`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -6834,7 +6834,7 @@ Delegado de mudança da lista de interatores.
 
 #### `PaintStudio.ViewModel.InteractorTypesChangedDelegate`
 
-delegado, UI. Token `0x02000063`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6848,7 +6848,7 @@ View model de um interator.
 
 #### `PaintStudio.ViewModel.IInteractorViewModel`
 
-interface, UI. Token `0x02000198`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6860,14 +6860,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IInteractorViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x02000199`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.InteractorViewModel`
 
-classe, UI. Token `0x0200019a`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IInteractorViewModel`, `PaintStudio.ViewModel.__IInteractorViewModelPublicNonVirtuals`.
 
@@ -6885,7 +6885,7 @@ Delegado de mudança de estado aberto.
 
 #### `PaintStudio.ViewModel.IsOpenChangedHandler`
 
-delegado, UI. Token `0x02000073`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6899,7 +6899,7 @@ Bloco que deixa escolher um item de uma lista.
 
 #### `PaintStudio.ViewModel.__IItemPickerBlockPublicNonVirtuals`
 
-interface, UI. Token `0x0200012d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6914,14 +6914,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IItemPickerBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x0200012e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IItemPickerBlockFactory`
 
-interface, UI. Token `0x0200012f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6931,7 +6931,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ItemPickerBlock`
 
-classe, UI. Token `0x02000130`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IItemPickerBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IItemPickerBlockProtectedNonVirtuals`.
 
@@ -6957,7 +6957,7 @@ Mapa de teclas para ações.
 
 #### `PaintStudio.ViewModel.__IKeyMappingPublicNonVirtuals`
 
-interface, UI. Token `0x02000053`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6976,7 +6976,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IKeyMappingFactory`
 
-interface, UI. Token `0x02000054`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -6986,7 +6986,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.KeyMapping`
 
-classe, UI. Token `0x02000055`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IKeyMappingPublicNonVirtuals`.
 
@@ -7012,7 +7012,7 @@ Fornece propriedades de automação a um item de lista.
 
 #### `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`
 
-interface, UI. Token `0x02000031`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7028,7 +7028,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.MarqueeSelectionEventRequestedDelegate`
 
-delegado, UI. Token `0x02000094`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7042,7 +7042,7 @@ Vista do utilizador na interface.
 
 #### `PaintStudio.ViewModel.IMeViewModel`
 
-interface, UI. Token `0x0200023f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7059,14 +7059,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMeViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x02000240`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.MeViewModel`
 
-classe, UI. Token `0x02000241`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IMeViewModel`, `PaintStudio.ViewModel.__IMeViewModelPublicNonVirtuals`.
 
@@ -7088,7 +7088,7 @@ Texto com uma quantidade em megabytes.
 
 #### `PaintStudio.ViewModel.__IMegabytesQuantityViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x02000174`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7097,7 +7097,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMegabytesQuantityViewModelFactory`
 
-interface, UI. Token `0x02000175`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7106,7 +7106,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.MegabytesQuantityViewModel`
 
-classe, UI. Token `0x02000176`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IQuantityViewModel`, `PaintStudio.ViewModel.__IMegabytesQuantityViewModelPublicNonVirtuals`.
 
@@ -7123,7 +7123,7 @@ Item de menu que executa um comando.
 
 #### `PaintStudio.ViewModel.__IMenuCommandPublicNonVirtuals`
 
-interface, UI. Token `0x0200019e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7132,7 +7132,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMenuCommandFactory`
 
-interface, UI. Token `0x0200019f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7141,7 +7141,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.MenuCommand`
 
-classe, UI. Token `0x020001a0`. Estende `PaintStudio.ViewModel.RightClickMenuItemBase`.
+classe, UI. Estende `PaintStudio.ViewModel.RightClickMenuItemBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IMenuCommandPublicNonVirtuals`.
 
@@ -7157,7 +7157,7 @@ Grupo de itens de menu.
 
 #### `PaintStudio.ViewModel.__IMenuGroupPublicNonVirtuals`
 
-interface, UI. Token `0x020001a1`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7170,7 +7170,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMenuGroupFactory`
 
-interface, UI. Token `0x020001a2`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7179,7 +7179,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.MenuGroup`
 
-classe, UI. Token `0x020001a3`. Estende `PaintStudio.ViewModel.RightClickMenuItemBase`.
+classe, UI. Estende `PaintStudio.ViewModel.RightClickMenuItemBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IMenuGroupPublicNonVirtuals`.
 
@@ -7199,7 +7199,7 @@ Item de menu.
 
 #### `PaintStudio.ViewModel.__IMenuItemPublicNonVirtuals`
 
-interface, UI. Token `0x020001a4`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7213,7 +7213,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMenuItemFactory`
 
-interface, UI. Token `0x020001a5`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7222,7 +7222,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.MenuItem`
 
-classe, UI. Token `0x020001a6`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IStringable`, `PaintStudio.ViewModel.IAccessKeyProvider`, `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.__IMenuItemPublicNonVirtuals`.
 
@@ -7247,7 +7247,7 @@ Tipos de item de menu.
 
 #### `PaintStudio.ViewModel.MenuItemType`
 
-enumeração, UI. Token `0x02000159`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -7259,7 +7259,7 @@ Item de menu de liga e desliga.
 
 #### `PaintStudio.ViewModel.__IMenuTogglePublicNonVirtuals`
 
-interface, UI. Token `0x02000155`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7271,14 +7271,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMenuToggleProtectedNonVirtuals`
 
-interface, UI. Token `0x02000156`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IMenuToggleFactory`
 
-interface, UI. Token `0x02000157`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7287,7 +7287,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.MenuToggle`
 
-classe, UI. Token `0x02000158`. Estende `PaintStudio.ViewModel.RightClickMenuItemBase`.
+classe, UI. Estende `PaintStudio.ViewModel.RightClickMenuItemBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IMenuTogglePublicNonVirtuals`, `PaintStudio.ViewModel.__IMenuToggleProtectedNonVirtuals`.
 
@@ -7306,7 +7306,7 @@ Menu principal.
 
 #### `PaintStudio.ViewModel.IMenuViewModel`
 
-interface, UI. Token `0x0200025a`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7337,14 +7337,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IMenuViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x0200025b`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.MenuViewModel`
 
-classe, UI. Token `0x0200025c`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IMenuViewModel`, `PaintStudio.ViewModel.__IMenuViewModelPublicNonVirtuals`.
 
@@ -7381,7 +7381,7 @@ Fila de notificações.
 
 #### `PaintStudio.ViewModel.INotificationManager`
 
-interface, UI. Token `0x02000022`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7394,7 +7394,7 @@ Pop-up de notificação.
 
 #### `PaintStudio.ViewModel.INotificationPopupViewModel`
 
-interface, UI. Token `0x02000023`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7409,7 +7409,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__INotificationPopupViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x02000024`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7418,7 +7418,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.NotificationPopupViewModel`
 
-classe, UI. Token `0x02000025`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.INotificationPopupViewModel`, `PaintStudio.ViewModel.INotificationManager`, `PaintStudio.ViewModel.__INotificationPopupViewModelPublicNonVirtuals`.
 
@@ -7441,7 +7441,7 @@ Delegado de ferramenta ativa alterada.
 
 #### `PaintStudio.ViewModel.OnActiveToolChangedHandler`
 
-delegado, UI. Token `0x020000f3`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7455,7 +7455,7 @@ Delegado de criação de perfil concluída, da comunidade.
 
 #### `PaintStudio.ViewModel.OnProfileCreationCompleted`
 
-delegado, UI. Token `0x0200016d`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7469,7 +7469,7 @@ Delegado de ferramenta de suporte alterada.
 
 #### `PaintStudio.ViewModel.OnSupportToolChangedHandler`
 
-delegado, UI. Token `0x020000f4`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7483,7 +7483,7 @@ Delegado de abertura de projetos.
 
 #### `PaintStudio.ViewModel.OpenProjectsHandler`
 
-delegado, UI. Token `0x0200014d`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7497,7 +7497,7 @@ Tipos de conteúdo do centro de saída.
 
 #### `PaintStudio.ViewModel.OutputCentreContentType`
 
-enumeração, UI. Token `0x020001b5`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -7509,7 +7509,7 @@ Navegação entre páginas.
 
 #### `PaintStudio.ViewModel.IPageNavigator`
 
-interface, UI. Token `0x020001a8`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7525,14 +7525,14 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.__IPaintDeferralPublicNonVirtuals`
 
-interface, UI. Token `0x020001c8`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.PaintDeferral`
 
-classe, UI. Token `0x020001c9`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.__IPaintDeferralPublicNonVirtuals`.
 
@@ -7546,7 +7546,7 @@ Delegado de mudança de nome da sessão.
 
 #### `PaintStudio.ViewModel.PaintSessionNameChangedDelegate`
 
-delegado, UI. Token `0x02000245`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7561,7 +7561,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.PointSelectionEventRequestedDelegate`
 
-delegado, UI. Token `0x02000095`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7575,7 +7575,7 @@ Seletor de cor que abre fora da barra.
 
 #### `PaintStudio.ViewModel.__IPopoutColorSelectorBlockPublicNonVirtuals`
 
-interface, UI. Token `0x020001cd`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7592,14 +7592,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IPopoutColorSelectorBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x020001ce`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IPopoutColorSelectorBlockFactory`
 
-interface, UI. Token `0x020001cf`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7608,7 +7608,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.PopoutColorSelectorBlock`
 
-classe, UI. Token `0x020001d0`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IPopoutColorSelectorBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IPopoutColorSelectorBlockProtectedNonVirtuals`.
 
@@ -7635,7 +7635,7 @@ Texto com uma quantidade e uma unidade.
 
 #### `PaintStudio.ViewModel.IQuantityViewModel`
 
-interface, UI. Token `0x02000173`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7649,7 +7649,7 @@ Bloco de opções exclusivas.
 
 #### `PaintStudio.ViewModel.__IRadioButtonBlockPublicNonVirtuals`
 
-interface, UI. Token `0x0200024b`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7662,14 +7662,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IRadioButtonBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x0200024c`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IRadioButtonBlockFactory`
 
-interface, UI. Token `0x0200024d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7679,7 +7679,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.RadioButtonBlock`
 
-classe, UI. Token `0x0200024e`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IRadioButtonBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IRadioButtonBlockProtectedNonVirtuals`.
 
@@ -7702,7 +7702,7 @@ Permite substituir o comportamento de refazer.
 
 #### `PaintStudio.ViewModel.IRedoOverrider`
 
-interface, UI. Token `0x02000101`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7719,7 +7719,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.IRightClickMenuItem`
 
-interface, UI. Token `0x02000151`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7735,21 +7735,21 @@ Base dos itens do menu de contexto.
 
 #### `PaintStudio.ViewModel.__IRightClickMenuItemBasePublicNonVirtuals`
 
-interface, UI. Token `0x02000152`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IRightClickMenuItemBaseProtectedFactory`
 
-interface, UI. Token `0x02000153`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.RightClickMenuItemBase`
 
-classe, UI. Token `0x02000154`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IRightClickMenuItem`, `PaintStudio.ViewModel.__IRightClickMenuItemBasePublicNonVirtuals`.
 
@@ -7767,7 +7767,7 @@ Menu de contexto.
 
 #### `PaintStudio.ViewModel.__IRightClickMenuViewModelPublicNonVirtuals`
 
-interface, UI. Token `0x020001d6`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7776,7 +7776,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IRightClickMenuViewModelFactory`
 
-interface, UI. Token `0x020001d7`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7785,7 +7785,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.RightClickMenuViewModel`
 
-classe, UI. Token `0x020001d8`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IRightClickMenuViewModelPublicNonVirtuals`.
 
@@ -7800,7 +7800,7 @@ Permite substituir o comportamento de selecionar tudo.
 
 #### `PaintStudio.ViewModel.ISelectAllOverrider`
 
-interface, UI. Token `0x02000221`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7813,7 +7813,7 @@ Delegado de mudança das propriedades do modo de seleção.
 
 #### `PaintStudio.ViewModel.SelectModePropertiesChangedHandler`
 
-delegado, UI. Token `0x02000266`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7827,7 +7827,7 @@ View model que pode ser invocado a partir de uma seleção.
 
 #### `PaintStudio.ViewModel.ISelectableInvokerViewModel`
 
-interface, UI. Token `0x020000fa`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`.
 
@@ -7847,7 +7847,7 @@ Delegado de mudança do grupo de mapeamento ativo.
 
 #### `PaintStudio.ViewModel.SelectedMappingGroupChangedHandler`
 
-delegado, UI. Token `0x02000074`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7861,7 +7861,7 @@ Delegado de mudança de ferramenta ativa.
 
 #### `PaintStudio.ViewModel.SelectedToolChangedDelegate`
 
-delegado, UI. Token `0x020001dd`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7875,14 +7875,14 @@ Separador entre itens de um bloco.
 
 #### `PaintStudio.ViewModel.__ISeparatorBlockPublicNonVirtuals`
 
-interface, UI. Token `0x020001be`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ISeparatorBlockFactory`
 
-interface, UI. Token `0x020001bf`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7891,7 +7891,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.SeparatorBlock`
 
-classe, UI. Token `0x020001c0`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ISeparatorBlockPublicNonVirtuals`.
 
@@ -7908,7 +7908,7 @@ Delegado de mudança de modo de edição.
 
 #### `PaintStudio.ViewModel.SetEditModeDelegate`
 
-delegado, UI. Token `0x02000246`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7922,7 +7922,7 @@ Modos de dimensionamento.
 
 #### `PaintStudio.ViewModel.SizeMode`
 
-enumeração, UI. Token `0x0200008a`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -7934,7 +7934,7 @@ Texto que mostra o tamanho da seleção.
 
 #### `PaintStudio.ViewModel.__IStaticSelectionSizeTextBlockPublicNonVirtuals`
 
-interface, UI. Token `0x020001ea`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7946,7 +7946,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IStaticSelectionSizeTextBlockFactory`
 
-interface, UI. Token `0x020001eb`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7955,7 +7955,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.StaticSelectionSizeTextBlock`
 
-classe, UI. Token `0x020001ec`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IStaticSelectionSizeTextBlockPublicNonVirtuals`.
 
@@ -7976,7 +7976,7 @@ Delegado de opção de sticker selecionada.
 
 #### `PaintStudio.ViewModel.StickerOptionSelectedHandler`
 
-delegado, UI. Token `0x0200011f`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -7990,7 +7990,7 @@ Formatação de texto.
 
 #### `PaintStudio.ViewModel.StringFormat`
 
-enumeração, UI. Token `0x0200022d`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -8003,7 +8003,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.__ITextToolBlockPublicNonVirtuals`
 
-interface, UI. Token `0x02000267`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8057,14 +8057,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ITextToolBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x02000268`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ITextToolBlockFactory`
 
-interface, UI. Token `0x02000269`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8073,7 +8073,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.TextToolBlock`
 
-classe, UI. Token `0x0200026a`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.Foundation.IClosable`, `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ITextToolBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__ITextToolBlockProtectedNonVirtuals`.
 
@@ -8137,7 +8137,7 @@ Bloco de texto.
 
 #### `PaintStudio.ViewModel.__ITextUIBlockPublicNonVirtuals`
 
-interface, UI. Token `0x02000129`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8149,14 +8149,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__ITextUIBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x0200012a`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__ITextUIBlockFactory`
 
-interface, UI. Token `0x0200012b`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8166,7 +8166,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.TextUIBlock`
 
-classe, UI. Token `0x0200012c`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ITextUIBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__ITextUIBlockProtectedNonVirtuals`.
 
@@ -8188,7 +8188,7 @@ Bloco de liga e desliga.
 
 #### `PaintStudio.ViewModel.__IToggleBlockPublicNonVirtuals`
 
-interface, UI. Token `0x02000163`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8201,14 +8201,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IToggleBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x02000164`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IToggleBlockFactory`
 
-interface, UI. Token `0x02000165`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8220,7 +8220,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ToggleBlock`
 
-classe, UI. Token `0x02000166`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IToggleBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IToggleBlockProtectedNonVirtuals`.
 
@@ -8245,7 +8245,7 @@ Bloco concreto da barra de ferramentas.
 
 #### `PaintStudio.ViewModel.IToolBoxBlock`
 
-interface, UI. Token `0x02000065`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`.
 
@@ -8261,7 +8261,7 @@ Implementa `PaintStudio.ViewModel.IUIBlock`.
 
 #### `PaintStudio.ViewModel.__IToolBoxBlockPublicNonVirtuals`
 
-interface, UI. Token `0x02000226`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8270,7 +8270,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IToolBoxBlockFactory`
 
-interface, UI. Token `0x02000227`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8281,7 +8281,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ToolBoxBlock`
 
-classe, UI. Token `0x02000228`. Estende `PaintStudio.ViewModel.BaseToolBoxBlock`.
+classe, UI. Estende `PaintStudio.ViewModel.BaseToolBoxBlock`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.__IToolBoxBlockPublicNonVirtuals`.
 
@@ -8298,7 +8298,7 @@ Delegado de pedido de troca de ferramenta.
 
 #### `PaintStudio.ViewModel.ToolChangeRequestedDelegate`
 
-delegado, UI. Token `0x02000062`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8312,7 +8312,7 @@ Tipos de ferramenta.
 
 #### `PaintStudio.ViewModel.ToolType`
 
-enumeração, UI. Token `0x0200006a`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -8324,7 +8324,7 @@ Tipos de gatilho de uma opção.
 
 #### `PaintStudio.ViewModel.TriggerType`
 
-enumeração, UI. Token `0x0200005a`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -8336,14 +8336,14 @@ Separador de duas linhas.
 
 #### `PaintStudio.ViewModel.__ITwoLineSeparatorPublicNonVirtuals`
 
-interface, UI. Token `0x0200022e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.TwoLineSeparator`
 
-classe, UI. Token `0x0200022f`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__ITwoLineSeparatorPublicNonVirtuals`.
 
@@ -8360,7 +8360,7 @@ Contrato de um bloco de interface, a peça que a barra e os menus instanciam.
 
 #### `PaintStudio.ViewModel.IUIBlock`
 
-interface, UI. Token `0x02000012`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8375,7 +8375,7 @@ Fornece blocos de interface a pedido.
 
 #### `PaintStudio.ViewModel.IUIBlockProvider`
 
-interface, UI. Token `0x02000061`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8388,7 +8388,7 @@ Permite substituir o comportamento de desfazer.
 
 #### `PaintStudio.ViewModel.IUndoOverrider`
 
-interface, UI. Token `0x02000100`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8404,7 +8404,7 @@ Permite substituir desfazer e refazer ao mesmo tempo.
 
 #### `PaintStudio.ViewModel.IUndoRedoOverrider`
 
-interface, UI. Token `0x02000102`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUndoOverrider`, `PaintStudio.ViewModel.IRedoOverrider`.
 
@@ -8420,7 +8420,7 @@ Unidades de medida.
 
 #### `PaintStudio.ViewModel.Units`
 
-enumeração, UI. Token `0x02000082`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -8432,7 +8432,7 @@ Controlo deslizante que valida o valor.
 
 #### `PaintStudio.ViewModel.__IValidatingSliderBlockPublicNonVirtuals`
 
-interface, UI. Token `0x020001c1`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8459,14 +8459,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IValidatingSliderBlockProtectedNonVirtuals`
 
-interface, UI. Token `0x020001c2`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.__IValidatingSliderBlockFactory`
 
-interface, UI. Token `0x020001c3`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8477,7 +8477,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ValidatingSliderBlock`
 
-classe, UI. Token `0x020001c4`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IValidatingSliderBlockPublicNonVirtuals`, `PaintStudio.ViewModel.__IValidatingSliderBlockProtectedNonVirtuals`.
 
@@ -8515,7 +8515,7 @@ Bloco de vídeo.
 
 #### `PaintStudio.ViewModel.__IVideoUIBlockPublicNonVirtuals`
 
-interface, UI. Token `0x02000252`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8525,7 +8525,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IVideoUIBlockFactory`
 
-interface, UI. Token `0x02000253`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8535,7 +8535,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.VideoUIBlock`
 
-classe, UI. Token `0x02000254`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IUIBlock`, `PaintStudio.ViewModel.__IVideoUIBlockPublicNonVirtuals`.
 
@@ -8555,7 +8555,7 @@ Registo que resolve um nome de view model para a instância correspondente.
 
 #### `PaintStudio.ViewModel.IViewModelLocator`
 
-interface, UI. Token `0x020000ad`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8612,14 +8612,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IViewModelLocatorProtectedVirtuals`
 
-interface, UI. Token `0x020000ae`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.ViewModelLocator`
 
-classe, UI. Token `0x020000af`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IViewModelLocator`, `PaintStudio.ViewModel.__IViewModelLocatorProtectedVirtuals`.
 
@@ -8683,7 +8683,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.__IViewerFilterPublicNonVirtuals`
 
-interface, UI. Token `0x020000e4`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8699,7 +8699,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.__IViewerFilterFactory`
 
-interface, UI. Token `0x020000e5`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8708,7 +8708,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.ViewerFilter`
 
-classe, UI. Token `0x020000e6`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.IListItemAutomationPropertyProvider`, `PaintStudio.ViewModel.__IViewerFilterPublicNonVirtuals`.
 
@@ -8733,7 +8733,7 @@ Delegado de escrita de ficheiro.
 
 #### `PaintStudio.ViewModel.WriteFileCallback`
 
-delegado, UI. Token `0x02000042`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8904,7 +8904,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.__IButtonCommandPublicNonVirtuals`
 
-interface, UI. Token `0x0200001b`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8917,14 +8917,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.__IButtonCommandProtectedVirtuals`
 
-interface, UI. Token `0x0200001c`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Commands.__IButtonCommandFactory`
 
-interface, UI. Token `0x0200001d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8940,7 +8940,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.ButtonCommand`
 
-classe, UI. Token `0x0200001e`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__IButtonCommandPublicNonVirtuals`, `PaintStudio.ViewModel.Commands.__IButtonCommandProtectedVirtuals`.
 
@@ -8971,7 +8971,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.CanExecuteDelegate`
 
-delegado, UI. Token `0x0200001a`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -8986,7 +8986,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.ExecuteDelegate`
 
-delegado, UI. Token `0x02000018`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9001,7 +9001,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.IdentifiableExecuteDelegate`
 
-delegado, UI. Token `0x02000019`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9016,7 +9016,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.ManipulationCanExecuteDelegate`
 
-delegado, UI. Token `0x02000231`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9031,14 +9031,14 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.__IManipulationCommandProtectedVirtuals`
 
-interface, UI. Token `0x02000232`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Commands.__IManipulationCommandFactory`
 
-interface, UI. Token `0x02000233`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9047,7 +9047,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.ManipulationCommand`
 
-classe, UI. Token `0x02000234`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__IManipulationCommandProtectedVirtuals`.
 
@@ -9066,7 +9066,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.ManipulationExecuteDelegate`
 
-delegado, UI. Token `0x02000230`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9081,7 +9081,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.MarqueeSelectCanExecuteDelegate`
 
-delegado, UI. Token `0x0200023b`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9096,14 +9096,14 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.__IMarqueeSelectCommandProtectedVirtuals`
 
-interface, UI. Token `0x0200023c`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Commands.__IMarqueeSelectCommandFactory`
 
-interface, UI. Token `0x0200023d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9112,7 +9112,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.MarqueeSelectCommand`
 
-classe, UI. Token `0x0200023e`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__IMarqueeSelectCommandProtectedVirtuals`.
 
@@ -9131,7 +9131,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.MarqueeSelectExecuteDelegate`
 
-delegado, UI. Token `0x0200023a`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9146,7 +9146,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.PointSelectCanExecuteDelegate`
 
-delegado, UI. Token `0x02000236`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9161,14 +9161,14 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.__IPointSelectCommandProtectedVirtuals`
 
-interface, UI. Token `0x02000237`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Commands.__IPointSelectCommandFactory`
 
-interface, UI. Token `0x02000238`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9177,7 +9177,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.PointSelectCommand`
 
-classe, UI. Token `0x02000239`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__IPointSelectCommandProtectedVirtuals`.
 
@@ -9196,7 +9196,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.PointSelectExecuteDelegate`
 
-delegado, UI. Token `0x02000235`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9211,7 +9211,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.__IPointTestCommandPublicNonVirtuals`
 
-interface, UI. Token `0x020001d2`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9223,14 +9223,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.__IPointTestCommandProtectedNonVirtuals`
 
-interface, UI. Token `0x020001d3`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Commands.__IPointTestCommandFactory`
 
-interface, UI. Token `0x020001d4`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9239,7 +9239,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.PointTestCommand`
 
-classe, UI. Token `0x020001d5`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Commands.__IPointTestCommandPublicNonVirtuals`, `PaintStudio.ViewModel.Commands.__IPointTestCommandProtectedNonVirtuals`.
 
@@ -9258,7 +9258,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.PointTestDelegate`
 
-delegado, UI. Token `0x020001d1`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9273,7 +9273,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.__IProjectionMatrixCommandPublicNonVirtuals`
 
-interface, UI. Token `0x02000026`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9287,7 +9287,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.__IProjectionMatrixCommandFactory`
 
-interface, UI. Token `0x02000027`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9296,7 +9296,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.ProjectionMatrixCommand`
 
-classe, UI. Token `0x02000028`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Commands.__IProjectionMatrixCommandPublicNonVirtuals`.
 
@@ -9317,7 +9317,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.__ISimpleCommandPublicNonVirtuals`
 
-interface, UI. Token `0x0200004c`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9326,14 +9326,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.__ISimpleCommandProtectedVirtuals`
 
-interface, UI. Token `0x0200004d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Commands.__ISimpleCommandFactory`
 
-interface, UI. Token `0x0200004e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9343,7 +9343,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.SimpleCommand`
 
-classe, UI. Token `0x0200004f`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__ISimpleCommandPublicNonVirtuals`, `PaintStudio.ViewModel.Commands.__ISimpleCommandProtectedVirtuals`.
 
@@ -9364,7 +9364,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.SimpleCommandCanExecuteDelegate`
 
-delegado, UI. Token `0x0200004b`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9379,7 +9379,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.__ISingleArgumentCommandPublicNonVirtuals`
 
-interface, UI. Token `0x0200000d`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9388,14 +9388,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.__ISingleArgumentCommandProtectedVirtuals`
 
-interface, UI. Token `0x0200000e`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Commands.__ISingleArgumentCommandFactory`
 
-interface, UI. Token `0x0200000f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9405,7 +9405,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Commands.SingleArgumentCommand`
 
-classe, UI. Token `0x02000010`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `Windows.UI.Xaml.Input.ICommand`, `PaintStudio.ViewModel.Commands.__ISingleArgumentCommandPublicNonVirtuals`, `PaintStudio.ViewModel.Commands.__ISingleArgumentCommandProtectedVirtuals`.
 
@@ -9426,7 +9426,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.SingleArgumentCommandCanExecuteDelegate`
 
-delegado, UI. Token `0x0200000c`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9441,7 +9441,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Commands.SingleArgumentCommandExecuteDelegate`
 
-delegado, UI. Token `0x0200000b`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9458,7 +9458,7 @@ Trata a ativação da aplicação por associação de ficheiro e por protocolo. 
 
 #### `PaintStudio.ViewModel.Helpers.ILaunchArgumentHandler`
 
-interface, núcleo. Token `0x02000046`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9469,14 +9469,14 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.__ILaunchArgumentHandlerPublicNonVirtuals`
 
-interface, núcleo. Token `0x02000047`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Helpers.__ILaunchArgumentHandlerFactory`
 
-interface, núcleo. Token `0x02000048`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9485,7 +9485,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.__ILaunchArgumentHandlerStatics`
 
-interface, núcleo. Token `0x02000049`. Sem classe base.
+interface, núcleo. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9496,7 +9496,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.LaunchArgumentHandler`
 
-classe, núcleo. Token `0x0200004a`. Estende `System.Object`.
+classe, núcleo. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Helpers.ILaunchArgumentHandler`, `PaintStudio.ViewModel.Helpers.__ILaunchArgumentHandlerPublicNonVirtuals`.
 
@@ -9517,7 +9517,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Helpers.ActivationParamType`
 
-enumeração, UI. Token `0x02000057`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -9530,7 +9530,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Helpers.ActivationSourceType`
 
-enumeração, UI. Token `0x02000058`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -9543,7 +9543,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Helpers.ActivationVerbType`
 
-enumeração, UI. Token `0x02000056`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -9555,14 +9555,14 @@ Conversões de cor.
 
 #### `PaintStudio.ViewModel.Helpers.__IColorUtilsPublicNonVirtuals`
 
-interface, UI. Token `0x020000b3`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Helpers.__IColorUtilsStatics`
 
-interface, UI. Token `0x020000b4`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9575,7 +9575,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.ColorUtils`
 
-classe, UI. Token `0x020000b5`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Helpers.__IColorUtilsPublicNonVirtuals`.
 
@@ -9595,7 +9595,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Helpers.__IDialogueBoxButtonPublicNonVirtuals`
 
-interface, UI. Token `0x0200009f`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9607,7 +9607,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.__IDialogueBoxButtonFactory`
 
-interface, UI. Token `0x020000a0`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9616,7 +9616,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.DialogueBoxButton`
 
-classe, UI. Token `0x020000a1`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Helpers.__IDialogueBoxButtonPublicNonVirtuals`.
 
@@ -9635,7 +9635,7 @@ não descrevem o que os tipos fazem, apenas os seus membros.
 
 #### `PaintStudio.ViewModel.Helpers.__IDialogueBoxDetailsPublicNonVirtuals`
 
-interface, UI. Token `0x020000a2`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9657,7 +9657,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.__IDialogueBoxDetailsFactory`
 
-interface, UI. Token `0x020000a3`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9667,7 +9667,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.DialogueBoxDetails`
 
-classe, UI. Token `0x020000a4`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Helpers.__IDialogueBoxDetailsPublicNonVirtuals`.
 
@@ -9696,14 +9696,14 @@ Gestor da fila de diálogos.
 
 #### `PaintStudio.ViewModel.Helpers.__IDialogueManagerPublicNonVirtuals`
 
-interface, UI. Token `0x020000a6`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Helpers.__IDialogueManagerStatics`
 
-interface, UI. Token `0x020000a7`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9724,7 +9724,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.DialogueManager`
 
-classe, UI. Token `0x020000a8`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Helpers.__IDialogueManagerPublicNonVirtuals`.
 
@@ -9751,7 +9751,7 @@ Cor em matiz, saturação e valor.
 
 #### `PaintStudio.ViewModel.Helpers.__IHSVColorPublicNonVirtuals`
 
-interface, UI. Token `0x020000b0`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9765,7 +9765,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.__IHSVColorFactory`
 
-interface, UI. Token `0x020000b1`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9774,7 +9774,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.HSVColor`
 
-classe, UI. Token `0x020000b2`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Helpers.__IHSVColorPublicNonVirtuals`.
 
@@ -9794,7 +9794,7 @@ Anúncios para leitores de ecrã. Não é interface: é o texto que o Windows l�
 
 #### `PaintStudio.ViewModel.Helpers.__IScreenAnnouncementHelperPublicNonVirtuals`
 
-interface, UI. Token `0x02000008`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9806,7 +9806,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.__IScreenAnnouncementHelperFactory`
 
-interface, UI. Token `0x02000009`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9815,7 +9815,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.ScreenAnnouncementHelper`
 
-classe, UI. Token `0x0200000a`. Estende `PaintStudio.ViewModel.BindableBase`.
+classe, UI. Estende `PaintStudio.ViewModel.BindableBase`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Helpers.__IScreenAnnouncementHelperPublicNonVirtuals`.
 
@@ -9833,7 +9833,7 @@ Identificadores dos anúncios de leitor de ecrã.
 
 #### `PaintStudio.ViewModel.Helpers.ScreenAnnouncementId`
 
-enumeração, UI. Token `0x02000011`. Estende `System.Enum`.
+enumeração, UI. Estende `System.Enum`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Membro | Valor |
@@ -9845,7 +9845,7 @@ Delegado de pedido de diálogo.
 
 #### `PaintStudio.ViewModel.Helpers.ShowDialogueBoxEventHandler`
 
-delegado, UI. Token `0x020000a5`. Estende `System.MulticastDelegate`.
+delegado, UI. Estende `System.MulticastDelegate`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9859,14 +9859,14 @@ Utilitários para blocos de interface, com métodos estáticos.
 
 #### `PaintStudio.ViewModel.Helpers.__IUIBlockHelperPublicNonVirtuals`
 
-interface, UI. Token `0x020001e4`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 Sem membros declarados.
 
 #### `PaintStudio.ViewModel.Helpers.__IUIBlockHelperStatics`
 
-interface, UI. Token `0x020001e5`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9877,7 +9877,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Helpers.UIBlockHelper`
 
-classe, UI. Token `0x020001e6`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Helpers.__IUIBlockHelperPublicNonVirtuals`.
 
@@ -9897,7 +9897,7 @@ Encaminha a entrada do dial para o contexto de menu.
 
 #### `PaintStudio.ViewModel.Mediators.__IDialInputMediatorPublicNonVirtuals`
 
-interface, UI. Token `0x02000131`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9906,7 +9906,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Mediators.__IDialInputMediatorFactory`
 
-interface, UI. Token `0x02000132`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9915,7 +9915,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Mediators.DialInputMediator`
 
-classe, UI. Token `0x02000133`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Mediators.__IDialInputMediatorPublicNonVirtuals`.
 
@@ -9930,7 +9930,7 @@ Encaminha a seleção de ferramenta entre view models.
 
 #### `PaintStudio.ViewModel.Mediators.__IToolSelectionMediatorPublicNonVirtuals`
 
-interface, UI. Token `0x020001ef`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9940,7 +9940,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Mediators.__IToolSelectionMediatorFactory`
 
-interface, UI. Token `0x020001f0`. Sem classe base.
+interface, UI. Sem classe base.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 
 | Ordem | Membro | Papel | Assinatura | Observação |
@@ -9949,7 +9949,7 @@ Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `IN
 
 #### `PaintStudio.ViewModel.Mediators.ToolSelectionMediator`
 
-classe, UI. Token `0x020001f1`. Estende `System.Object`.
+classe, UI. Estende `System.Object`.
 Membros, tipos e ordem: `OBSERVADO` (EV-0031, EV-0035, EV-0041). Finalidade: `INFERIDO` pelo nome ou `DESCONHECIDO`, como diz a coluna «Observação».
 Implementa `PaintStudio.ViewModel.Mediators.__IToolSelectionMediatorPublicNonVirtuals`.
 

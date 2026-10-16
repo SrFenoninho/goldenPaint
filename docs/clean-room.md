@@ -34,12 +34,13 @@ O `opencode.json` desliga as tools `rea_*` por omissão e só o `p3d-analyst` as
 Uma spec só passa ao builder quando cumpre todos os pontos:
 
 1. Cada afirmação tem `EV-nnnn` e etiqueta `OBSERVADO`, `INFERIDO` ou `DESCONHECIDO`.
-2. Cada EV citada sustenta a frase onde aparece. Abrir a entrada no ledger e confirmar o âmbito. Se a EV cobre outra coisa, citar outra ou mudar a frase. Uma EV que ainda não existe não conta.
-3. O comando `grep -nE "FUN_|DAT_|local_|param_" specs/ficheiro.md` não devolve nada, e endereços de memória do binário não aparecem na spec (ficam no ledger).
+2. Cada EV citada sustenta a frase onde aparece. Abrir a entrada no ledger e confirmar o âmbito. Se a EV cobre outra coisa, citar outra ou mudar a frase. Uma EV que ainda não existe não conta. Isto revê-se a ler, por âmbito, e não por script: uma verificação automática por parágrafo dá falsos positivos porque as tabelas e as legendas usam as mesmas etiquetas.
+3. O comando `python3 work/scripts/review_specs.py` dá zero em todas as specs. Cobre nomes de ferramenta gerados, `FUN_`, `DAT_`, `local_` e `param_`, tokens de metadados em qualquer forma de escrita, e endereços de memória do binário, que ficam no ledger. Nota: um token de metadados pode aparecer como ``Token 0x02000032`` ou como ``Token `0x02000032` ``. Os dois têm de desaparecer.
 4. O comando `python3 work/scripts/check_pt_accents.py .` devolve zero ocorrências sem acento. A lista de palavras está no próprio script, e `--fix` aplica as correções. O script ignora identificadores entre backticks, porque nomes de membros não se traduzem.
 5. Os algoritmos estão em prosa e com casos de teste.
 6. Há critérios de aceitação.
 7. O que é `DESCONHECIDO` diz o que se tentou e o que falta.
+8. Cada número de um cabeçalho de tipo gerado tem uma EV que cobre essa coluna. Uma contagem de métodos vem de uma EV sobre a tabela de métodos, uma contagem de campos vem de uma EV sobre a tabela de campos, e uma marca de compilação vem de uma EV sobre as flags. Citar a EV de uma coluna não autoriza a usar noutra.
 
 ## Assets e serviços
 

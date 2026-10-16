@@ -41,9 +41,9 @@ excepcoes marcadas `UI` aqui são poucas e estão listadas com a razão.
 ## Conclusao principal sobre a arquitectura
 
 OBSERVADO. Os 232 tipos dividem-se em 73 interfaces, 42 interfaces auxiliares,
-76 classes finais, 40 delegados e o modulo. A grande maioria das interfaces
+76 classes finais, 40 delegados e o módulo. A grande maioria das interfaces
 declara métodos de comportamento do motor: ferramentas de pintura, tela, cena,
-ficheiros, texto, area de transferência, desfazer, sessões, câmera e qualidade.
+ficheiros, texto, área de transferência, desfazer, sessões, câmera e qualidade.
 [EV-0012]
 
 OBSERVADO. Apenas 34 dos 232 types usam contratos de plataforma para além de
@@ -4545,7 +4545,7 @@ scripts desta fase, ou contra um leitor de metadados equivalente.
 
 1. O ficheiro declara 232 tipos, 1327 métodos e 397 campos, e as contagens por
    namespace são 214 em `CoreEngine`, 10 em `CoreEngine.Camera`, 6 em
-   `CoreEngine.Quality`, 1 em `CoreEngine.VideoExport` e 1 modulo. [EV-0011] [EV-0012]
+   `CoreEngine.Quality`, 1 em `CoreEngine.VideoExport` e 1 módulo. [EV-0011] [EV-0012]
 
 2. Todas as 1355 referências de tipo com token das assinaturas resolvem para um
    nome, sem restos. [EV-0018]
@@ -4613,6 +4613,6 @@ scripts desta fase, ou contra um leitor de metadados equivalente.
 - Se algum dos 118 contratos de plataforma da tabela de referências e realmente
   usado. Falta implementação nativa para contar chamadas. [EV-0028]
 - Como `Windows.Storage.StorageFile` e `IRandomAccessStream` se traduzem num
-  sistema de ficheiros Linux, e qual e a alternativa para a area de transferência
+  sistema de ficheiros Linux, e qual e a alternativa para a área de transferência
   quando o contentor não e um ficheiro. Decisao de arquitectura, não de leitura
   de metadados. [EV-0014]
