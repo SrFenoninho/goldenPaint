@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["docs/clean-room.md"],
+  "mcp": {
+    "rea": {
+      "type": "local",
+      "command": ["npx", "-y", "rea-agents@latest", "mcp"],
+      "enabled": true,
+      "environment": {
+        "REA_ANALYSIS_PROVIDER": "ghidra",
+        "GHIDRA_INSTALL_DIR": "{env:GHIDRA_INSTALL_DIR}",
+        "JAVA_HOME": "{env:JAVA_HOME}",
+        "REA_GHIDRA_STARTUP_TIMEOUT_MS": "900000"
+      }
+    }
+  },
+  "tools": {
+    "rea_*": false
+  },
+  "permission": {
+    "bash": {
+      "*": "allow",
+      "sudo *": "deny",
+      "rm -rf *": "deny"
+    }
+  }
+}
