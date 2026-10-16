@@ -442,7 +442,7 @@ Uma tabela por tipo, com todos os membros na ordem de declaração dos metadados
 
 #### CoreEngine.ImageSizeInterop
 
-Marca `núcleo`. Forma: final, estrutura. 0 métodos, 2 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, estrutura. 0 métodos, 2 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.ValueType`.
 
@@ -453,7 +453,7 @@ Estende `System.ValueType`.
 
 #### CoreEngine.IRenderTarget
 
-Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -468,7 +468,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ToolSelectEvent
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -479,7 +479,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.ISelectableTool
 
-Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -494,7 +494,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IPaintToolConfig
 
-Marca `núcleo`. Forma: interface, abstrata. 17 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 17 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -520,7 +520,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IPaintToolCommands
 
-Marca `núcleo`. Forma: interface, abstrata. 8 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 8 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -537,7 +537,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.CursorHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -548,7 +548,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.ISystemCursorTool
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -558,7 +558,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IPaintTool
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -570,7 +570,7 @@ Implementa `CoreEngine.ISelectableTool`, `CoreEngine.IPaintToolConfig`, `CoreEng
 
 #### CoreEngine.ITweakableToolParameter
 
-Marca `núcleo`. Forma: interface, abstrata. 5 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 5 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -584,7 +584,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ITweakableTool
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -594,7 +594,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__ISaveChoicePublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 8 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 8 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -611,7 +611,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__ISaveChoiceFactory
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -621,7 +621,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.SaveChoice
 
-Marca `núcleo`. Forma: final. 9 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 9 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -641,7 +641,7 @@ Implementa `CoreEngine.__ISaveChoicePublicNonVirtuals`.
 
 #### CoreEngine.__IFileDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -653,7 +653,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IFileDataFactory
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -663,7 +663,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.FileData
 
-Marca `núcleo`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -678,7 +678,7 @@ Implementa `CoreEngine.__IFileDataPublicNonVirtuals`.
 
 #### CoreEngine.ISupportedFileTypeChecker
 
-Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -691,7 +691,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IFileManager
 
-Marca `núcleo`. Forma: interface, abstrata. 37 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 37 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -737,7 +737,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.AppProtectionStatusChangedHandler
 
-Marca `fora de âmbito`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -748,7 +748,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IEdpService
 
-Marca `fora de âmbito`. Forma: interface, abstrata. 15 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: interface, abstrata. 15 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -772,13 +772,13 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IDocumentManager
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.MediumType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -794,7 +794,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.ArtworkVersion
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -810,7 +810,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.PhoneArtworkVersion
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -826,7 +826,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.PencilHardness
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 13 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 13 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -848,7 +848,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.BrushShape
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 15 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 15 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -872,7 +872,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.BrushModelMode
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -884,7 +884,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.PaintToolType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 21 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 21 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -914,7 +914,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.StreakProfile
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -926,7 +926,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.ImportFilter
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -939,7 +939,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.FilterType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -954,7 +954,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.RotationDirection
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -968,7 +968,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.ExportImageFormat
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -983,7 +983,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.ShapeType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 26 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 26 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1018,7 +1018,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.LineType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1032,7 +1032,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.StickerType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1048,7 +1048,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.Shape3dType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 17 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 17 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1074,7 +1074,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.FileType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1089,7 +1089,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.FileOperationType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1101,7 +1101,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.AppProtectionStatus
 
-Marca `fora de âmbito`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1116,7 +1116,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.IFillBucketToolConfig
 
-Marca `núcleo`. Forma: interface, abstrata. 13 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 13 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1138,7 +1138,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IFillBucketTool
 
-Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1151,7 +1151,7 @@ Implementa `CoreEngine.ISelectableTool`, `CoreEngine.IFillBucketToolConfig`.
 
 #### CoreEngine.IClipboardData
 
-Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1162,7 +1162,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IClipboardBitmapDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1172,7 +1172,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IClipboardBitmapDataFactory
 
-Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1183,7 +1183,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ClipboardBitmapData
 
-Marca `núcleo`. Forma: final. 5 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 5 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -1199,7 +1199,7 @@ Implementa `CoreEngine.IClipboardData`, `CoreEngine.__IClipboardBitmapDataPublic
 
 #### CoreEngine.__IClipboardDocumentTextureDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1209,7 +1209,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ClipboardDocumentTextureData
 
-Marca `núcleo`. Forma: final. 3 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 3 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -1223,7 +1223,7 @@ Implementa `CoreEngine.IClipboardData`, `CoreEngine.__IClipboardDocumentTextureD
 
 #### CoreEngine.__ITextTextureDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1234,7 +1234,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__ITextTextureDataFactory
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1244,7 +1244,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.TextTextureData
 
-Marca `núcleo`. Forma: final. 3 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 3 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -1258,7 +1258,7 @@ Implementa `CoreEngine.__ITextTextureDataPublicNonVirtuals`.
 
 #### CoreEngine.GlyphsUpdatedEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1269,7 +1269,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.UnsupportedFontChangedEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1280,7 +1280,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.ITextOperation
 
-Marca `núcleo`. Forma: interface, abstrata. 37 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 37 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1326,7 +1326,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ITextOperationBatch
 
-Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1341,7 +1341,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ITextTool
 
-Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1358,7 +1358,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.ISelectionService
 
-Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1371,7 +1371,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ICanvasNotifyUpdate
 
-Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1382,7 +1382,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ICanvasService
 
-Marca `núcleo`. Forma: interface, abstrata. 36 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 36 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1429,13 +1429,13 @@ Implementa `CoreEngine.ICanvasNotifyUpdate`.
 
 #### CoreEngine.__IAnimationServicePublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.AnimationService
 
-Marca `núcleo`. Forma: final. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -1443,7 +1443,7 @@ Implementa `CoreEngine.__IAnimationServicePublicNonVirtuals`.
 
 #### CoreEngine.CoreEngineInitializationOptions
 
-Marca `núcleo`. Forma: final, estrutura. 0 métodos, 3 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, estrutura. 0 métodos, 3 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.ValueType`.
 
@@ -1455,7 +1455,7 @@ Estende `System.ValueType`.
 
 #### CoreEngine.UndoRedoHistorySizeChangedEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1466,7 +1466,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.UndoRedoHistoryPositionChangedEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1477,7 +1477,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IUndoService
 
-Marca `núcleo`. Forma: interface, abstrata. 15 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 15 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1501,7 +1501,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IInputQueueClient
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1511,7 +1511,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IInputPreviewStateSetter
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1521,7 +1521,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IAppStateLock
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1531,7 +1531,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IAppStateTracker
 
-Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1544,13 +1544,13 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IAppStateTrackerProtectedVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.AppStateTracker
 
-Marca `núcleo`. Forma: final. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -1567,7 +1567,7 @@ Implementa `Windows.Foundation.IClosable`, `CoreEngine.IAppStateTracker`, `CoreE
 
 #### CoreEngine.ToolType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 39 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 39 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1615,7 +1615,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.FillBucketType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1629,7 +1629,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.SceneAnimationType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1645,7 +1645,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.AppState
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 8 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 8 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -1662,7 +1662,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.IShapeTool
 
-Marca `núcleo`. Forma: interface, abstrata. 21 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 21 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1694,7 +1694,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.ProjectionMatrixChangedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1705,7 +1705,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.ClockFillUpdatedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1716,7 +1716,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.VisualScalarUpdatedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1727,7 +1727,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IFreeHandShapeTool
 
-Marca `núcleo`. Forma: interface, abstrata. 22 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 22 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1760,7 +1760,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.IAlignmentService
 
-Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1775,7 +1775,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IClipboardStringDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1786,7 +1786,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IClipboardStringDataFactory
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1796,7 +1796,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ClipboardStringData
 
-Marca `núcleo`. Forma: final. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -1813,7 +1813,7 @@ Implementa `CoreEngine.IClipboardData`, `CoreEngine.__IClipboardStringDataPublic
 
 #### CoreEngine.__IClipboard3dStorageFileDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1823,7 +1823,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IClipboard3dStorageFileDataFactory
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1833,7 +1833,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.Clipboard3dStorageFileData
 
-Marca `núcleo`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -1848,7 +1848,7 @@ Implementa `CoreEngine.IClipboardData`, `CoreEngine.__IClipboard3dStorageFileDat
 
 #### CoreEngine.__IClipboard3dGLTFBinaryDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1858,7 +1858,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IClipboard3dGLTFBinaryDataFactory
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -1868,7 +1868,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.Clipboard3dGLTFBinaryData
 
-Marca `núcleo`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -1883,13 +1883,13 @@ Implementa `CoreEngine.IClipboardData`, `CoreEngine.__IClipboard3dGLTFBinaryData
 
 #### CoreEngine.__IClipboardSceneNodeDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.ClipboardSceneNodeData
 
-Marca `núcleo`. Forma: final. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -1902,7 +1902,7 @@ Implementa `CoreEngine.IClipboardData`, `CoreEngine.__IClipboardSceneNodeDataPub
 
 #### CoreEngine.DeferredExportChainDelegate
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1913,7 +1913,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.PastingEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1924,7 +1924,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.PastedBitmapEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1935,7 +1935,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.PastedStringEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1946,7 +1946,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.PastedModelFileEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1957,7 +1957,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.PastedModelGTLFBinaryEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1968,7 +1968,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.PastedDocumentTextureEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1979,7 +1979,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.PastedSceneNodeEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -1990,7 +1990,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.DeferredOutboundPasteHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2001,7 +2001,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.DeferredPasteBusyHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2012,7 +2012,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.CutCopyEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2023,7 +2023,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IClipboardService
 
-Marca `núcleo`. Forma: interface, abstrata. 39 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 39 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2071,7 +2071,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.StringFormat
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -2084,7 +2084,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.PasteDataType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -2098,7 +2098,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.PaintSceneBxfSizeChangedEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2109,7 +2109,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.SceneContains3DEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2120,7 +2120,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.ISceneInfoService
 
-Marca `núcleo`. Forma: interface, abstrata. 8 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 8 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2137,7 +2137,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IExportOptionsPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 18 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 18 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2164,7 +2164,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IExportOptionsFactory
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2174,7 +2174,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ExportOptions
 
-Marca `núcleo`. Forma: final. 20 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 20 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -2205,7 +2205,7 @@ Implementa `CoreEngine.__IExportOptionsPublicNonVirtuals`.
 
 #### CoreEngine.__IExportSceneResultPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 10 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 10 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2224,7 +2224,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ExportSceneResult
 
-Marca `núcleo`. Forma: final. 11 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 11 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -2246,7 +2246,7 @@ Implementa `CoreEngine.__IExportSceneResultPublicNonVirtuals`.
 
 #### CoreEngine.IExport3dObjectTool
 
-Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2259,7 +2259,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ISessionMutexReleaseToken
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2269,7 +2269,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ISession
 
-Marca `núcleo`. Forma: interface, abstrata. 11 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 11 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2289,7 +2289,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.SessionChanged
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2300,7 +2300,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.ISessionManager
 
-Marca `núcleo`. Forma: interface, abstrata. 34 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 34 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2343,7 +2343,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.PaintSceneBxfFitInfo
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -2356,7 +2356,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.ExportTypes
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -2370,7 +2370,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.ICropTool
 
-Marca `núcleo`. Forma: interface, abstrata. 17 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 17 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2398,7 +2398,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.HelpContextChangedHandler
 
-Marca `UI`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `UI`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2409,7 +2409,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IHelpService
 
-Marca `UI`. Forma: interface, abstrata. 7 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `UI`. Forma: interface, abstrata. 7 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2425,7 +2425,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.SmartSelectStickerDelegate
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2436,7 +2436,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IToolsService
 
-Marca `núcleo`. Forma: interface, abstrata. 38 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 38 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2483,7 +2483,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IPaint3dTool
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2491,7 +2491,7 @@ Implementa `CoreEngine.ISelectableTool`, `CoreEngine.IPaintToolConfig`, `CoreEng
 
 #### CoreEngine.IMaterialPreviewGenerator
 
-Marca `UI`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `UI`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2506,7 +2506,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IColorPipetteTool
 
-Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2521,7 +2521,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.IFreeRotateTool
 
-Marca `núcleo`. Forma: interface, abstrata. 25 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 25 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2557,7 +2557,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.IBaseSmartSelectTool
 
-Marca `núcleo`. Forma: interface, abstrata. 29 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 29 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2595,7 +2595,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ModelLoadedEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2606,7 +2606,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IImport3dObjectTool
 
-Marca `núcleo`. Forma: interface, abstrata. 7 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 7 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2622,7 +2622,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IStickerTool
 
-Marca `núcleo`. Forma: interface, abstrata. 39 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 39 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2672,7 +2672,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.ILineStickerTool
 
-Marca `núcleo`. Forma: interface, abstrata. 15 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 15 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2696,7 +2696,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IManipulationTool
 
-Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2711,7 +2711,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.IStickerFactory
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2721,7 +2721,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IManipulation2dTool
 
-Marca `núcleo`. Forma: interface, abstrata. 39 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 39 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2771,7 +2771,7 @@ Implementa `CoreEngine.ISelectableTool`, `CoreEngine.IManipulationTool`, `CoreEn
 
 #### CoreEngine.RotationPixelDeltasUpdatedEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2782,7 +2782,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.FilteringChangedEventHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2793,7 +2793,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IManipulation3dTool
 
-Marca `núcleo`. Forma: interface, abstrata. 64 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 64 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2868,7 +2868,7 @@ Implementa `CoreEngine.ISelectableTool`, `CoreEngine.IManipulationTool`, `CoreEn
 
 #### CoreEngine.CanvasResizeFailedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -2879,7 +2879,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IManipulationCanvasTool
 
-Marca `núcleo`. Forma: interface, abstrata. 18 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 18 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2908,7 +2908,7 @@ Implementa `CoreEngine.ISelectableTool`, `CoreEngine.IManipulationTool`.
 
 #### CoreEngine.ISelectionHandler
 
-Marca `núcleo`. Forma: interface, abstrata. 5 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 5 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2922,7 +2922,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ISelectionTool
 
-Marca `núcleo`. Forma: interface, abstrata. 8 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 8 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2941,7 +2941,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.IShape3dTool
 
-Marca `núcleo`. Forma: interface, abstrata. 9 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 9 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2961,7 +2961,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.IShapeStickerTool
 
-Marca `núcleo`. Forma: interface, abstrata. 14 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 14 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -2984,7 +2984,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ISmartSelectInvoker
 
-Marca `núcleo`. Forma: interface, abstrata. 7 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 7 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3000,7 +3000,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ITextureStickerTool
 
-Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3012,7 +3012,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.PointProjectionMatrixChangedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3023,7 +3023,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IPathEditorWrapper
 
-Marca `núcleo`. Forma: interface, abstrata. 14 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 14 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3046,7 +3046,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IVolumeBrushTool
 
-Marca `núcleo`. Forma: interface, abstrata. 34 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 34 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3091,7 +3091,7 @@ Implementa `CoreEngine.ISelectableTool`.
 
 #### CoreEngine.IFreehandPathCreator
 
-Marca `núcleo`. Forma: interface, abstrata. 11 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 11 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3111,7 +3111,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.HelpId
 
-Marca `UI`. Forma: final, enumeração. 0 métodos, 9 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `UI`. Forma: final, enumeração. 0 métodos, 9 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3129,7 +3129,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.PlaneType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3143,7 +3143,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.VolumeBrushEditMode
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3156,7 +3156,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.VolumeBrushType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3172,7 +3172,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.TaperType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 6 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3187,7 +3187,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.IModelCore
 
-Marca `núcleo`. Forma: interface, abstrata. 30 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 30 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3226,13 +3226,13 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IModelCoreFactoryPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.__IModelCoreFactoryStatics
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3242,7 +3242,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ModelCoreFactory
 
-Marca `núcleo`. Forma: final. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3255,7 +3255,7 @@ Implementa `CoreEngine.__IModelCoreFactoryPublicNonVirtuals`.
 
 #### CoreEngine.ActivityStateChangedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3266,7 +3266,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IActivityService
 
-Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3279,7 +3279,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.EngineConfigIdUpdatedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3290,7 +3290,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.ISceneEnvService
 
-Marca `núcleo`. Forma: interface, abstrata. 12 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 12 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3311,7 +3311,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.IMemoryReporterService
 
-Marca `fora de âmbito`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3322,13 +3322,13 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IMemoryReporterServicePublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.MemoryReporterService
 
-Marca `fora de âmbito`. Forma: final. 3 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: final. 3 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3342,7 +3342,7 @@ Implementa `CoreEngine.IMemoryReporterService`, `CoreEngine.__IMemoryReporterSer
 
 #### CoreEngine.VideoExportEnabledChangedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3353,7 +3353,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IVideoExportService
 
-Marca `núcleo`. Forma: interface, abstrata. 11 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 11 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3373,7 +3373,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ActivityType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 54 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 54 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3436,7 +3436,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.__IStickerFactoryOutputPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 5 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 5 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3450,7 +3450,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.StickerFactoryOutput
 
-Marca `núcleo`. Forma: final. 5 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 5 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3466,7 +3466,7 @@ Implementa `CoreEngine.__IStickerFactoryOutputPublicNonVirtuals`.
 
 #### CoreEngine.__IVideoHeroDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3481,7 +3481,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IVideoHeroDataStatics
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3491,7 +3491,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.VideoHeroData
 
-Marca `fora de âmbito`. Forma: final. 7 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: final. 7 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3509,7 +3509,7 @@ Implementa `CoreEngine.__IVideoHeroDataPublicNonVirtuals`.
 
 #### CoreEngine.__IStaticHeroDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 6 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3524,7 +3524,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IStaticHeroDataStatics
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3534,7 +3534,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.StaticHeroData
 
-Marca `fora de âmbito`. Forma: final. 7 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: final. 7 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3552,7 +3552,7 @@ Implementa `CoreEngine.__IStaticHeroDataPublicNonVirtuals`.
 
 #### CoreEngine.__ISecondaryChallengeDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3564,7 +3564,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__ISecondaryChallengeDataStatics
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3574,7 +3574,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.SecondaryChallengeData
 
-Marca `fora de âmbito`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3589,7 +3589,7 @@ Implementa `CoreEngine.__ISecondaryChallengeDataPublicNonVirtuals`.
 
 #### CoreEngine.__ILandingPageDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3601,7 +3601,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__ILandingPageDataStatics
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3611,7 +3611,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.LandingPageData
 
-Marca `fora de âmbito`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: final. 4 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3626,7 +3626,7 @@ Implementa `CoreEngine.__ILandingPageDataPublicNonVirtuals`.
 
 #### CoreEngine.__IStartScreenDataPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 3 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3638,7 +3638,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IStartScreenDataStatics
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3648,7 +3648,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.StartScreenData
 
-Marca `fora de âmbito`. Forma: final. 5 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: final. 5 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3664,7 +3664,7 @@ Implementa `CoreEngine.__IStartScreenDataPublicNonVirtuals`.
 
 #### CoreEngine.IStartScreenServiceProvider
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3674,13 +3674,13 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IStartScreenServiceProviderPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.StartScreenServiceProvider
 
-Marca `fora de âmbito`. Forma: final. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `fora de âmbito`. Forma: final. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3693,7 +3693,7 @@ Implementa `CoreEngine.IStartScreenServiceProvider`, `CoreEngine.__IStartScreenS
 
 #### CoreEngine.AnchorType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 10 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 10 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3712,7 +3712,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.ExportVideoFrameRate
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 12 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 12 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3733,7 +3733,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.PropertyUpdatedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3744,7 +3744,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.DimensionsUpdatedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3755,7 +3755,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.OutOfRangeHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3766,7 +3766,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.SavePreviewCameraAnimationCompletedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3777,7 +3777,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IExport2DSession
 
-Marca `núcleo`. Forma: interface, abstrata. 51 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 51 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3837,7 +3837,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ExportVideoPropertyUpdatedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3848,7 +3848,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.ExportVideoProgressUpdatedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3859,7 +3859,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.VideoOutOfRangeHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -3870,7 +3870,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.IExportVideoSession
 
-Marca `núcleo`. Forma: interface, abstrata. 31 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 31 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3910,13 +3910,13 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.__IExportSessionFactoryPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.__IExportSessionFactoryStatics
 
-Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -3927,7 +3927,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ExportSessionFactory
 
-Marca `núcleo`. Forma: final. 3 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 3 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -3941,7 +3941,7 @@ Implementa `CoreEngine.__IExportSessionFactoryPublicNonVirtuals`.
 
 #### CoreEngine.ExportDimensionsChangeType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3953,7 +3953,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.ExportDimensionType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3965,7 +3965,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.ExportPropertyChangeType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3979,7 +3979,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.VideoExportPropertyChangeType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 8 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 8 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -3996,7 +3996,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.VideoExportDimensionType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -4008,7 +4008,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.__IActivityStatePublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -4019,7 +4019,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.ActivityState
 
-Marca `núcleo`. Forma: final. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -4034,7 +4034,7 @@ Implementa `CoreEngine.__IActivityStatePublicNonVirtuals`.
 
 #### CoreEngine.Camera.CameraViewUpdatedHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -4045,7 +4045,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.Camera.ICameraView
 
-Marca `núcleo`. Forma: interface, abstrata. 13 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 13 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -4067,7 +4067,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.Camera.CameraTransitionHandler
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -4078,7 +4078,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.Camera.ICameraService
 
-Marca `núcleo`. Forma: interface, abstrata. 20 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 20 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -4107,7 +4107,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.Camera.CameraViewType
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 7 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -4123,7 +4123,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.Camera.__IOrbitViewPublicNonVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -4133,13 +4133,13 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.Camera.__IOrbitViewProtectedVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.Camera.OrbitView
 
-Marca `núcleo`. Forma: final. 14 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 14 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -4164,7 +4164,7 @@ Implementa `CoreEngine.Camera.ICameraView`, `CoreEngine.Camera.__IOrbitViewPubli
 
 #### CoreEngine.Camera.OutputCentreAnimationCallbackDelegate
 
-Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, delegado. 2 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.MulticastDelegate`.
 
@@ -4175,7 +4175,7 @@ Estende `System.MulticastDelegate`.
 
 #### CoreEngine.Camera.IOutputCentreView
 
-Marca `núcleo`. Forma: interface, abstrata. 10 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 10 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -4198,7 +4198,7 @@ Implementa `CoreEngine.Camera.ICameraView`.
 
 #### CoreEngine.Quality.IQualityProvider
 
-Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 1 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -4208,7 +4208,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.Quality.IQualitySettingsService
 
-Marca `núcleo`. Forma: interface, abstrata. 14 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 14 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
@@ -4231,7 +4231,7 @@ Estende `Configuration.IManager`.
 
 #### CoreEngine.Quality.QualityLevel
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 5 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -4245,7 +4245,7 @@ Estende `System.Enum`.
 
 #### CoreEngine.Quality.SmoothingLevel
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 4 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -4258,13 +4258,13 @@ Estende `System.Enum`.
 
 #### CoreEngine.Quality.__IQualitySettingsServiceProtectedVirtuals
 
-Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: interface, abstrata. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
 #### CoreEngine.Quality.QualitySettingsService
 
-Marca `núcleo`. Forma: final. 16 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final. 16 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Object`.
 
@@ -4293,7 +4293,7 @@ Implementa `Windows.Foundation.IClosable`, `CoreEngine.Quality.IQualitySettingsS
 
 #### CoreEngine.VideoExport.VideoExportFormat
 
-Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: final, enumeração. 0 métodos, 3 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `System.Enum`.
 
@@ -4307,7 +4307,7 @@ Estende `System.Enum`.
 
 #### <Module>
 
-Marca `núcleo`. Forma: classe. 0 métodos, 0 campos. EV-0012, EV-0026, OBSERVADO.
+Marca `núcleo`. Forma: classe. 0 métodos, 0 campos. EV-0012, EV-0026, EV-0101, OBSERVADO.
 
 Estende `Configuration.IManager`.
 
