@@ -1,9 +1,6 @@
-# Índice de projetos do Paint 3D
+# Projectos do Paint 3D, estrutura
 
-Segunda das seis perguntas sobre o ficheiro de projeto. Esta spec cobre o
-índice de projetos locais que o Paint 3D mantém em `Projects/Projects.json`, ao
-lado das pastas de projeto. Não cobre o conteúdo de um projecto, que é o que
-`specs/formats/project-file.md` trata.
+Divide-se de `paint-project.md`, que foi spec única até 2026-10-17. As três partes são `paint-project-estrutura.md`, `paint-project-recursos.md` e `paint-project-exportacoes.md`. As EVs são as mesmas e não mudaram de número, e a numeração dos critérios recomeça em cada parte.
 
 ## Finalidade
 
@@ -648,210 +645,51 @@ tem de ser apagado e quando um nó fica com menos ficheiros do que os oito. O qu
 tentou: comparar as dez pastas. O que falta: um projecto com mais de dois nós e um
 nó com geometria de mais de uma forma.
 
-## Os ficheiros de recurso
+### O índice não é o ficheiro de projecto
 
-Os ficheiros `Resources_*` guardam o que a malha de um nó não guarda, e são
-eles que explicam o tamanho de uma pasta de projecto. Esta secção cobre só a
-estrutura geral. O conteúdo de cada malha fica para a fase 3.
+OBSERVADO. Não há um único ficheiro `.paint` na árvore de amostras, o que confirma
+EV-0151 por um segundo caminho (EV-0205).
 
-### Quantos ficheiros e como se chamam
+OBSERVADO. O `Projects.json` tem 3 298 bytes e é um ficheiro. As dez pastas de
+checkpoint somam 90 697 906 bytes em 208 ficheiros. A pasta mais pequena é
+`Checkpoint`, o projecto vazio, com 3 628 bytes em 12 ficheiros, e a maior é
+`Checkpoint (5)`, com 31 866 793 bytes em 25 ficheiros. O índice é 0.0036 por cento do
+total das pastas (EV-0205).
 
-OBSERVADO. `Checkpoint` não tem ficheiro de recurso. As outras nove pastas têm
-cinco ficheiros de recurso por nó, e `Checkpoint (7)` e `Checkpoint (10)` têm dois
-nós e dez ficheiros (EV-0190).
+INFERIDO. O `Projects.json` é o índice de projecto, e o ficheiro de projecto é a pasta
+que o `Path` aponta. Sustenta EV-0205 e EV-0163: o índice tem uma entrada por pasta, e
+o conteúdo está na pasta.
 
-OBSERVADO. As cinco famílias são `Resources_Mesh_<id do nó>.bin`,
-`Resources_Heirarchies_N.bin`, `Resources_SurfaceNormals_N.bin` e dois ficheiros
-`Resources_Surfaces_N.bin` (EV-0190).
+### `Thumbnail.png`
 
-OBSERVADO. Só o `Mesh` leva o identificador do nó no nome. O `Heirarchies` e o
-`SurfaceNormals` de um nó têm sempre o mesmo índice, 1 para o primeiro nó e 2 para
-o segundo. Os dois `Surfaces` de um nó têm índices que não são vizinhos dos do
-outro nó: em `06-dois-cubos` o primeiro cubo usa 8 e 9 e o segundo usa 41 e 42, e
-em `09-texto` os dois nós usam 11 e 12 (EV-0190).
+OBSERVADO. Cada uma das dez pastas de checkpoint tem um `Thumbnail.png`, e é o
+ficheiro a que o `URI` da entrada do índice aponta (EV-0206, EV-0163).
 
-DESCONHECIDO. Como é que os índices de `Surfaces` são atribuídos, quando 8 e 9
-num nó e 41 e 42 no seguinte da mesma pasta não são consecutivos. O que se tentou:
-ler o índice dos vinte ficheiros `Surfaces` e comparar com os dos outros nós da
-mesma pasta. O que falta: a rotina que atribui os índices.
+OBSERVADO. Os dez são PNG válidos com a assinatura `89 50 4e 47 0d 0a 1a 0a` e os
+blocos pela ordem `IHDR`, `sRGB`, `gAMA`, `pHYs`, `IDAT` e `IEND`, com um único bloco
+`IDAT`. Todos os dez têm 294 por 165, profundidade 8 e tipo de cor 6, que é RGBA com
+alfa (EV-0206).
 
-### `Resources_Mesh_<id>`
+OBSERVADO. O tamanho é o único que muda, de 672 bytes no projecto vazio a 39 328 em
+`07-sticker`, e os intermediários são 697, 786, 2255, 778, 1978, 3780 e 857
+(EV-0206).
 
-OBSERVADO. A carga útil começa com o identificador do nó em dois inteiros de 32
-bits, o de baixo primeiro, com `0xFFFFFFFF` em cima, e os dois juntos são o mesmo
-identificador que está no nome do ficheiro. A seguir vêm dois inteiros de 32 bits:
-24 e 36 para o cubo, 212 e 1260 para o doodle, 112 e 216 para a malha de texto
-(EV-0191).
+OBSERVADO. O motor tem dois literais para isto, `/Thumbnail.png`, que é o sufixo do
+`URI`, e `Thumbnail.png`, que é o nome do ficheiro dentro da pasta, e cada um tem uma
+referência de código única (EV-0206).
 
-| Offset na carga útil | Tamanho | Campo | Valor medido |
-| --- | --- | --- | --- |
-| 0 | 4 | `uint32`, parte de baixo do identificador do nó | 27, 29 ou 36 |
-| 4 | 4 | `uint32`, parte de cima | `0xFFFFFFFF` |
-| 8 | 4 | `uint32` | 24, 212 ou 112 |
-| 12 | 4 | `uint32` | 36, 1260 ou 216 |
+### Os dois ficheiros que não são de nó nem de recurso
 
-OBSERVADO. O tamanho acompanha o número de vértices da malha e não o número de
-nós. O `Mesh` do primeiro cubo tem 682 bytes e é byte a byte igual ao `Mesh` do
-segundo cubo de `06-dois-cubos`, também com 682 bytes. O doodle tem 10 162 bytes e
-a malha de texto 3154 (EV-0191).
+OBSERVADO. `SceneData.bin` tem 22 bytes nas dez pastas. Depois do cabeçalho comum vêm
+um inteiro de 16 bits que vale 1 e três inteiros de 32 bits que são a largura, a
+altura e o tamanho do mosaico: 717 por 599 com mosaico 256 em `Checkpoint (2)` a
+`Checkpoint (8)`, e 710 por 599 com mosaico 256 nas outras três. São os mesmos valores
+que o cabeçalho do `Canvas_N.bin` traz (EV-0207, EV-0172, EV-0174).
 
-DESCONHECIDO. O que são os dois inteiros e a divisão da carga útil em secções. O
-que se tentou: ler a carga como inteiros e como vírgulas, procurar a maior
-sequência de palavras de 16 e de 32 bits todas menores do que 36, que tem 6
-palavras de 16 bits, e testar se a carga é um múltiplo de A vezes 12 mais B vezes 2
-ou de A vezes 8 mais B vezes 4. O que falta: a rotina que escreve o `Mesh`.
-
-### `Resources_Surfaces_N`
-
-OBSERVADO. O primeiro inteiro da carga útil é igual ao número N do nome do ficheiro,
-nos vinte ficheiros. O segundo é zero nos vinte. O terceiro e o quarto crescem
-juntos e valem 2048 e 569, 4096 e 1138, 1024 e 465, ou 128 e 84, conforme o caso. O
-quinto é 257 nos vinte. O sexto é o campo que muda com a cor. O sétimo é zero e o
-oitavo é 105216, 111872, 10496 ou 33792 (EV-0192).
-
-| Offset na carga útil | Tamanho | Campo | Valor medido |
-| --- | --- | --- | --- |
-| 0 | 4 | `uint32`, índice do recurso | igual ao N do nome |
-| 4 | 4 | `uint32` | 0 nos vinte |
-| 8 | 4 | `uint32` | 2048, 4096, 1024 ou 128 |
-| 12 | 4 | `uint32` | 569, 1138, 465 ou 84 |
-| 16 | 4 | `uint32` | 257 nos vinte |
-| 20 | 4 | `uint32` | muda com a cor |
-| 24 | 4 | `uint32` | 0 nos vinte |
-| 28 | 4 | `uint32` | 105216, 111872, 10496 ou 33792 |
-
-DESCONHECIDO. O que são os sete inteiros e o formato da carga que vem a seguir. O
-que se tentou: ler a carga como inteiros de 32 bits, procurar as assinaturas de
-zstd, lz4, gzip, xz, lzma, bzip2, zlib, brotli, DDS, PNG e ktx2 nos primeiros 4096
-bytes, e nenhuma aparece. A carga não é divisível por 4, 8, 12, 16, 24 nem 48. O
-que falta: a rotina que escreve o `Surfaces`.
-
-### `Resources_SurfaceNormals_N`
-
-OBSERVADO. A carga útil tem 14 bytes de cabeçalho e depois 4 vezes n bytes, em que
-n é o segundo inteiro de 32 bits. A fórmula fecha sem resto nos dez ficheiros:
-4 654 030 é 14 mais 4 vezes 1 163 504, 18 628 846 é 14 mais 4 vezes 4 657 208 e
-40 734 é 14 mais 4 vezes 10 180 (EV-0193).
-
-| Offset na carga útil | Tamanho | Campo | Valor medido |
-| --- | --- | --- | --- |
-| 0 | 4 | `uint32` | 2 nos dez |
-| 4 | 4 | `uint32`, n | 10 180 a 4 657 208 |
-| 8 | 6 | não medido | o terceiro inteiro é zero e o quarto é um |
-| 14 | 4 por n | elemento | ver EV-0193 |
-
-OBSERVADO. O mesmo n aparece no `Resources_Heirarchies_N.bin` com o mesmo índice, e
-os dois ficheiros descrevem o mesmo conjunto de elementos (EV-0193).
-
-OBSERVADO. O `SurfaceNormals` guarda as normais em ficheiro próprio, separados das
-superfícies, e tem o seu próprio índice e o seu próprio tamanho. Nada é partilhado
-com o `Surfaces` além do índice (EV-0193).
-
-DESCONHECIDO. O que é um elemento destes 4 bytes. O que se tentou: ler os 4 bytes
-como um inteiro e como quatro inteiros com sinal de 8 bits, e contar o quarto byte
-de cada grupo, que toma vinte valores com 31, 159, 0 e 63 a dominar. O que falta: um
-ficheiro com poucos elementos para comparar com o motor.
-
-### `Resources_Heirarchies_N`
-
-OBSERVADO. A carga útil tem cinco inteiros de 32 bits antes dos dados: 2, depois 9,
-10 ou 6 conforme a amostra, depois o n, depois zero, depois 4. O n é o mesmo do
-`SurfaceNormals` com o mesmo índice. A seguir vêm trincas de vírgulas flutuantes, e
-no primeiro cubo de `02-cubo` começam por -239.382, -239.382, -239.382, 239.382,
-239.382, 239.382, 0.00208871 três vezes, e depois bytes iguais a 1 (EV-0194).
-
-| Offset na carga útil | Tamanho | Campo | Valor medido |
-| --- | --- | --- | --- |
-| 0 | 4 | `uint32` | 2 nos dez |
-| 4 | 4 | `uint32` | 9, 10 ou 6 |
-| 8 | 4 | `uint32`, n | o mesmo do `SurfaceNormals` |
-| 12 | 4 | `uint32` | 0 |
-| 16 | 4 | `uint32` | 4 |
-| 20 | variável | elemento | ver EV-0194 |
-
-OBSERVADO. O tamanho não é função só do n. A carga útil menos n vale 29 389 com n
-igual a 1 163 504, 37 465 com n igual a 1 252 784, 106 973 com n igual a 474 992 e
-8453 com n igual a 10 180, e a razão entre as duas coisas varia entre 0.025 e 0.83
-(EV-0194).
-
-OBSERVADO. A hierarquia é de elementos do recurso, e não de nós nem de materiais da
-cena. O ficheiro existe uma vez por nó e o seu índice acompanha o nó, e não a cena,
-e a carga útil tem o mesmo n do `SurfaceNormals` do mesmo nó (EV-0194).
-
-DESCONHECIDO. O que são os cinco inteiros, em particular o segundo, e a estrutura da
-carga útil, cujo elemento é de tamanho variável. O que se tentou: testar se a carga
-é um número de bytes mais n vezes um tamanho constante, e a razão não é constante.
-O que falta: a rotina que escreve o `Heirarchies` e um nó com um número de filhos
-diferente.
-
-### `02-cubo` contra `06-dois-cubos`
-
-OBSERVADO. `02-cubo` tem cinco ficheiros que somam 7 897 259 bytes, e `06-dois-cubos`
-tem dez que somam 16 402 950, o que é 2.077 vezes (EV-0195).
-
-| Ficheiro de `02-cubo` | Bytes |
-| --- | --- |
-| `Resources_SurfaceNormals_1.bin` | 4 654 038 |
-| `Resources_Surfaces_8.bin` | 1 316 149 |
-| `Resources_Heirarchies_1.bin` | 1 192 901 |
-| `Resources_Surfaces_9.bin` | 733 489 |
-| `Resources_Mesh_18446744069414584347.bin` | 682 |
-
-OBSERVADO. O maior ficheiro de recurso de `02-cubo` é o `SurfaceNormals`, com
-4 654 038 bytes, e é quase 59 por cento do total dos cinco (EV-0195).
-
-OBSERVADO. Os cinco ficheiros do primeiro cubo têm exactamente os mesmos tamanhos em
-`06-dois-cubos` que em `02-cubo`, e os cinco do segundo cubo somam 8 505 691 bytes,
-o que é 1.077 vezes o conjunto do primeiro. A soma é 2.077 vezes e não o dobro
-simples porque o segundo cubo é ligeiramente maior em cada ficheiro: o
-`SurfaceNormals` tem 5 011 158 contra 4 654 038, o `Heirarchies` tem 1 290 257 contra
-1 192 901, e os `Surfaces` 41 e 42 têm 1 415 481 e 788 113 contra 1 316 149 e 733 489
-(EV-0195).
-
-OBSERVADO. A malha dos dois cubos tem 682 bytes cada uma e é byte a byte igual
-(EV-0191, EV-0195).
-
-### Por que são grandes para um cubo
-
-OBSERVADO. A geometria é pequena. O `Mesh` do cubo tem 682 bytes, e os dois inteiros
-que o cabeçalho traz são 24 e 36, que são 8 vértices por 3 componentes e 12
-triângulos por 3 índices (EV-0191, EV-0196).
-
-OBSERVADO. O que é grande é o número n dos ficheiros de recurso, que é 1 163 504 para
-esse cubo de 24 vértices. Com 4 bytes por elemento, o `SurfaceNormals` sozinho ocupa
-4 654 016 dos seus 4 654 038 bytes (EV-0196).
-
-OBSERVADO. Quando o terceiro inteiro do `Surfaces` passa de 2048 para 4096 e o
-quarto de 569 para 1138, o n passa de 1 163 504 para 4 657 208, que é 4.002 vezes, e
-o `SurfaceNormals` passa de 4 654 038 para 18 628 854 bytes. No nó de texto o
-terceiro inteiro é 128, o quarto é 84, o n é 10 180 e o `SurfaceNormals` tem 40 742
-bytes (EV-0196).
-
-INFERIDO. Os elementos destes ficheiros são por texel da textura e não por vértice
-da malha. Sustenta EV-0196: o n é 485 vezes maior do que o número de vértices, e
-quadruplica quando as duas dimensões da textura duplicam, o que não acontece com
-uma contagem de vértices de uma malha de 24 vértices.
-
-DESCONHECIDO. A relação exacta entre n e as duas dimensões. O que se tentou:
-comparar n com o produto das duas dimensões, que dá 1 165 312 contra 1 163 504,
-4 661 248 contra 4 657 208, 476 160 contra 474 992 e 10 752 contra 10 180, e n é
-sempre um pouco menor, com diferenças de 1808, 4040, 1168 e 572, que não seguem
-regra simples. O que falta: saber qual é a contagem que o motor grava.
-
-### A cor de `05-cubo-cor`
-
-OBSERVADO. Entre `02-cubo` e `05-cubo-cor`, o `Mesh`, o `SurfaceNormals_1`, o
-`Heirarchies_1` e o `Surfaces_9` são byte a byte iguais, todos com o mesmo tamanho.
-Só o `Resources_Surfaces_8.bin` muda: passa de 1 316 149 para 586 301 bytes, e
-585 209 dos 586 301 primeiros bytes são diferentes, o que é 99.81 por cento
-(EV-0197).
-
-OBSERVADO. No cabeçalho do `Surfaces_8`, o terceiro, o quarto, o quinto, o sétimo e o
-oitavo inteiros ficam iguais, e o sexto muda de 336 924 672 para 150 083 584, o que
-nos bytes correspondentes vai de `00 10 15 14` para `00 18 f2 08` (EV-0197).
-
-OBSERVADO. Isto confirma o `LEIA-ME.md`, que diz que `05-cubo-cor` altera
-`Resources_Surfaces_8.bin` (EV-0197).
+OBSERVADO. `EngineConfigId.bin` tem 88 bytes nas dez pastas e é idêntico em todas. Depois
+do cabeçalho comum vem um inteiro de 32 bits que vale 38, que é o comprimento em
+caracteres, e depois 38 caracteres em UTF-16, que são o identificador
+`{A92A59C6-7278-46DD-99F2-1C7BF71E115B}` (EV-0207).
 
 ## A gravação, o checkpoint e o motor
 
@@ -1042,25 +880,6 @@ comparações são byte a byte, sobre o ficheiro inteiro.
 | `08-doodle` | 13 | 0 | 1 | 11 | 3 628 para 3 333 296 |
 | `09-texto` | 16 | 0 | 1 | 11 | 3 628 para 82 121 |
 
-### `05-cubo-cor`
-
-OBSERVADO. Nenhum ficheiro aparece, nenhum desaparece, 22 ficam byte a byte
-iguais e 3 mudam (EV-0208).
-
-OBSERVADO. Os três que mudam são `Nodes_18446744069414584347_Canvas3d.bin`, que
-fica nos mesmos 105 bytes, `Resources_Surfaces_8.bin`, que passa de 1 316 149 para
-586 301 bytes, e `Thumbnail.png`, que passa de 697 para 778 bytes (EV-0208).
-
-OBSERVADO. Dos oito inteiros de 32 bits do cabeçalho do `Surfaces_8`, sete ficam
-iguais e o sexto muda de 336 924 672 para 150 083 584. O inteiro está no offset 28
-do ficheiro e os seus bytes vão de `00 10 15 14` para `00 18 f2 08`, com o byte 28 a
-zero nos dois casos. Os três, quatro, cinco, sete e oito ficam em 2048, 569, 257, 0 e
-105216 (EV-0209).
-
-OBSERVADO. No corpo do `Surfaces_8`, 585 209 dos 586 301 primeiros bytes são
-diferentes, o que é 99.81 por cento. A diferença não é um remendo nem um
-acréscimo, é outra sequência (EV-0209).
-
 ### `06-dois-cubos`
 
 OBSERVADO. Aparecem 13 ficheiros, não desaparece nenhum e nenhum dos 24 ficheiros
@@ -1076,42 +895,6 @@ com 788 113 (EV-0210).
 INFERIDO. Inserir um segundo nó é adição pura, sem diferença em nenhum nó antigo.
 Sustenta EV-0210: os 24 ficheiros comuns, que incluem os oito do nó de baixo 27 e os
 cinco de recurso do mesmo nó, são byte a byte iguais.
-
-### `07-sticker`
-
-OBSERVADO. Nenhum ficheiro aparece, nenhum desaparece, 21 ficam byte a byte iguais e
-4 mudam: `Canvas3d`, que muda num só byte, o 104; `Resources_Surfaces_8.bin`, que
-passa de 1 316 149 para 1 479 229 bytes, mais 163 080;
-`Resources_Surfaces_9.bin`, que passa de 733 489 para 756 765 bytes, mais 23 276; e
-`Thumbnail.png`, que passa de 697 para 39 328 bytes (EV-0211).
-
-OBSERVADO. O sticker não acrescenta nenhum ficheiro e não usa um índice de recurso
-novo. Os dois ficheiros de superfície continuam a ser o 8 e o 9, e o primeiro inteiro
-do cabeçalho de cada um continua a ser igual ao N do nome (EV-0212).
-
-OBSERVADO. Nos dois ficheiros de superfície, só o sexto inteiro do cabeçalho muda:
-em `Surfaces_8` de 336 924 672 para 378 673 152, com os bytes de `00 10 15 14` para
-`00 18 92 16`, e em `Surfaces_9` de 187 763 712 para 193 722 368, com os bytes de
-`00 0c 31 0b` para `00 f8 8b 0b`. Os outros sete inteiros ficam iguais em cada
-ficheiro, e o terceiro e o quarto, que são 2048 e 569, não mudam (EV-0212).
-
-OBSERVADO. No corpo de `Surfaces_8` diferem 228 323 bytes de 1 316 149, 17.35 por
-cento, e no de `Surfaces_9` diferem 125 402 bytes de 733 489, 17.10 por cento. Em
-ambos a diferença começa no offset 29 e vai até ao fim, e não é contígua (EV-0212).
-
-OBSERVADO. O `Resources_Mesh_18446744069414584347.bin` é byte a byte igual nos dois
-projectos, e o mesmo acontece com o `MeshInstance`, o `NodeBounds` e o
-`SurfaceAlignmentProvider` do nó (EV-0212).
-
-OBSERVADO. Isto contraria o `LEIA-ME.md`, que escreve que em `07-sticker` o
-autocolante foi carimbado na malha. A malha do nó não muda, e o que muda são os dois
-ficheiros de superfície e um byte do `Canvas3d` (EV-0212).
-
-DESCONHECIDO. Se os bytes que entram são uma textura nova, um índice de material ou
-outra coisa. O que se tentou: comparar os dois ficheiros de superfície byte a byte, ver
-que nenhum índice de recurso novo aparece e que só o sexto inteiro do cabeçalho muda, e
-comparar com o `Resources_Mesh` do mesmo nó, que não muda. O que falta: decifrar o
-formato do ficheiro de superfície e o DDS do sticker, que a fase 3 trata.
 
 ### `08-doodle` e `09-texto`, a partir do projecto vazio
 
@@ -1157,210 +940,6 @@ cuja região de 55 bytes não tem fronteiras de campo medidas, como está em EV-
 por isso não se decide se o byte 104 é um lógico ou um índice de material. A medição
 é credível e a interpretação fica para a fase 3.
 
-## As exportações de modelo 3D
-
-O Paint 3D exporta modelos 3D em três formatos, e o conjunto de amostras traz seis
-ficheiros de referência: `02-cubo.glb`, `02-cubo.3mf` e `02-cubo.fbx`, e os mesmos
-três de `06-dois-cubos`. Esta secção mede o que está nos ficheiros, para o
-verificador saber o que testar quando chegar a fase dos formatos públicos.
-
-A caixa de exportação só ofrece nome e tipo, e as conversões são automáticas. Não
-há opção de textura, nem de cena, nem de unidades, e nenhum dos seis ficheiros tem
-campo de opção.
-
-### O que há em cada ficheiro
-
-| Ficheiro | Bytes | Contentor |
-| --- | --- | --- |
-| `02-cubo.glb` | 3260 | glTF binário, versão 2, um bloco JSON e um bloco `BIN` |
-| `06-dois-cubos.glb` | 4972 | o mesmo |
-| `02-cubo.3mf` | 1282 | ZIP deflate com três entradas |
-| `06-dois-cubos.3mf` | 1386 | o mesmo |
-| `02-cubo.fbx` | 16128 | FBX binário, versão 7400 |
-| `06-dois-cubos.fbx` | 20432 | o mesmo |
-
-OBSERVADO. Os dois `.fbx` são da variante binária,pelos 21 primeiros bytes
-`Kaydara FBX Binary  `. Não há nenhum `.fbx` em ASCII (EV-0217).
-
-### O eixo para cima
-
-OBSERVADO. O ficheiro glTF **não declara eixo para cima**. As suas treze chaves de
-topo são `accessors`, `asset`, `bufferViews`, `buffers`, `extensionsUsed`, `images`,
-`materials`, `meshes`, `nodes`, `samplers`, `scene`, `scenes` e `textures`, e nenhuma
-delas é um eixo ou uma orientação (EV-0218).
-
-OBSERVADO. O FBX declara os eixos, e `UpAxis` vale **1**, não 2, nos dois ficheiros.
-`UpAxisSign` vale 1, `FrontAxis` vale 2, `FrontAxisSign` vale 1, `CoordAxis` vale 0,
-`CoordAxisSign` vale 1, `OriginalUpAxis` vale -1 e `OriginalUpAxisSign` vale 1
-(EV-0223).
-
-INFERIDO. O FBX sai com o eixo Y para cima, e não com o Z como é o costume do
-formato. Sustenta EV-0223: `UpAxis` vale 1.
-
-OBSERVADO. O 3MF também não declara eixo para cima. O elemento `model` tem `unit`,
-`xml:lang` e dois espaços de nomes, e mais nada sobre orientação (EV-0221).
-
-OBSERVADO. Nos três formatos a coordenada Y é a que tem o valor 190.3516 e a
-coordenada X é a que tem o valor 238.6832, o que é a mesma repartição de eixos nos
-três, e nos três o valor de Y é o menor (EV-0219, EV-0222, EV-0224).
-
-OBSERVADO. O 3MF troca o Y e o Z na translação. A translação do glTF é 0.0146309,
-0.0288197 e 0.2000137, e a do 3MF é 0.0146309, -0.200014 e 0.0288197, que é a
-translação do glTF com o Y e o Z trocados e o Z com o sinal trocado (EV-0222).
-
-ADIADO. Como se lê a matriz de nove números do `transform` do 3MF. O que se tentou:
-dividir os doze números em nove de matriz e três de translação, o que dá uma
-matriz cuja terceira linha é nula e portanto singular, e a leitura alternativa, em
-que a translação vem primeiro, que também não fecha. O que falta: uma cena com
-rotação, para se ver qual dos doze números é a rotação.
-
-### As unidades
-
-OBSERVADO. O 3MF declara `unit="millimeter"`, e é a única declaração de unidade
-nos seis ficheiros (EV-0221).
-
-OBSERVADO. O glTF não declara unidade. Não há chave de unidade nem de metro nem de
-centímetro no JSON (EV-0218).
-
-OBSERVADO. O FBX declara `UnitScaleFactor` a 1.0 e `OriginalUnitScaleFactor` a 1.0, e
-`AxisLen` a 10.0 (EV-0223).
-
-OBSERVADO. Os três formatos levam as mesmas coordenadas de vértice, em unidades do
-motor e sem aplicar escala: 238.68316650390625 em X e 190.3516082763672 em Y e em Z
-(EV-0225).
-
-OBSERVADO. O factor de milésimo aparece no glTF, na propriedade `scale` do nó, e no
-3MF, na matriz do atributo `transform` do `item` (EV-0219, EV-0222).
-
-INFERIDO. A conversão para o mundo real é de milésimo de unidade de motor para
-unidade de mundo, e o valor no mundo é 0.2387 na coordenada maior, o que em metros
-dá 23.9 centímetros. Sustenta EV-0225 e EV-0219.
-
-OBSERVADO. O 3MF declara milímetro e leva o mesmo factor 0.001 do glTF. Lida à
-letra, a declaração dá um cubo com 0.2387 milímetros na aresta maior (EV-0221,
-EV-0225).
-
-DESCONHECIDO. A face ao mundo real que o Paint 3D assume. O que se tentou: comparar
-a dimensão exportada com o facto de a aplicação não ter campos numéricos em
-milímetros, o que o `LEIA-ME.md` regista. O que falta: uma exportação com um
-objecto de dimensão física conhecida, para servir de referência.
-
-### A escala
-
-| Formato | Onde está a escala | Valor medido |
-| --- | --- | --- |
-| glTF | `scale` do nó da malha | 0.0010000000474974513 nos três eixos |
-| 3MF | matriz do `transform` do `item` | 0.001 em duas posições e -0.001 numa |
-| FBX | `UnitScaleFactor` | 1.0 |
-
-OBSERVADO. A translação do glTF é o valor de posição do `NodePRS` multiplicado por
-0.001, e nenhum nó tem rotação nem quaternion (EV-0219).
-
-OBSERVADO. As dimensões do cubo batem entre os três formatos depois de converter,
-porque as coordenadas dos vértices são as mesmas e o factor é o mesmo em dois deles
-(EV-0225).
-
-DESCONHECIDO. Onde está a escala no FBX. O único valor de unidade medido é
-`UnitScaleFactor`, que é 1.0, e a transformação de cada nó não foi lida, como está
-em EV-0224.
-
-### Os nomes de nós
-
-| Formato | Nomes medidos |
-| --- | --- |
-| glTF | malhas `mesh_id27` e `mesh_id53`, um nó `root`, e os nós de malha sem nome |
-| 3MF | `object` com `id="2"` e `id="3"`, e `basematerials id="1"` |
-| FBX | malhas `mesh_id27` e `mesh_id53`, e a cadeia `root` |
-
-OBSERVADO. O identificador do nó sai exportado, e sai só a parte de baixo, com o
-formato `mesh_id` seguido do inteiro. É 27 e 53, que são os inteiros de baixo dos
-identificadores 18446744069414584347 e 18446744069414584373 de EV-0179 (EV-0220,
-EV-0224).
-
-OBSERVADO. O nome não é genérico: `Cube` não aparece em nenhum dos seis ficheiros
-(EV-0224).
-
-OBSERVADO. No glTF o nó que tem malha não tem nome, e o único nó com nome é `root`,
-que é o pai (EV-0220).
-
-OBSERVADO. No 3MF não há nome nenhum, só identificadores numéricos: `object` com
-`id="2"` e `id="3"`, e `item` com `objectid` (EV-0221).
-
-### Os materiais
-
-OBSERVADO. O glTF de um cubo tem um material, com nome `67`, e o de dois cubos tem
-dois, com nomes `69` e `71`. Cada um tem `doubleSided` a verdadeiro, `extras` com
-`MSFT_sRGBFactors` a falso, `pbrMetallicRoughness` com `baseColorTexture` e
-`metallicRoughnessTexture`, e a extensão `KHR_materials_pbrSpecularGlossiness` com
-`diffuseTexture` e `specularGlossinessTexture` (EV-0220).
-
-OBSERVADO. O glTF não leva cor de base nem factor metálico nem factor de rugosidade:
-os quatro materiais só apontam para texturas. As quatro texturas são de 8 por 8 com
-profundidade 8, tipo de cor 6 e 163 bytes cada, e duas delas são repetidas duas
-vezes (EV-0220).
-
-OBSERVADO. O 3MF tem um único `<base name="Material" displaycolor="#4048CCFF" />`, que
-é uma cor base fixa, e não há `basetextures`, nem `basematerials` com textura, nem
-`colorgroup` (EV-0221).
-
-OBSERVADO. O FBX tem `ShadingModel` igual a `Phong`, `DiffuseColor` com 0.8 nos três
-canais, `TransparencyFactor` a 0.0 e `EmissiveColor` a zero (EV-0224).
-
-OBSERVADO. Nenhum dos seis ficheiros tem imagem dentro. O glTF tem quatro PNG de 8
-por 8, o 3MF não tem textura nenhuma, e o FBX não tem nó `Video` nem `Texture`
-(EV-0220, EV-0221, EV-0224).
-
-OBSERVADO. A amostra `05-cubo-cor` não tem exportação, pelo que não há o que medir
-nem do sticker nem da cor nestas exportações (EV-0226).
-
-### As extensões e o que cada formato escreve
-
-OBSERVADO. O glTF declara uma só extensão, `KHR_materials_pbrSpecularGlossiness`, e é
-a única entrada de `extensionsUsed`. Não há `KHR_materials_unlit`, nem
-`KHR_texture_basisu`, nem `EXT_meshopt_compression`, nem outra (EV-0218).
-
-OBSERVADO. O `sampler` do glTF tem um só campo, `minFilter` com o valor 9985, e não
-declara `magFilter`, nem `wrapS`, nem `wrapT` (EV-0218).
-
-OBSERVADO. O glTF declara o produtor em `asset.generator`, que é
-`Microsoft GLTF Exporter 2.4.2.20` (EV-0218).
-
-OBSERVADO. O 3MF escreve cores e relações: um `basematerials` com um `base`, e um
-`_rels/.rels` com uma relação para `/3D/3dmodel.model`. Não escreve texturas, e o
-`[Content_Types].xml` declara a extensão `texture` sem haver nenhum ficheiro com essa
-extensão (EV-0221).
-
-OBSERVADO. O FBX não tem JSON nem texto. É binário, e os arranjos de `Vertices` e de
-`PolygonVertexIndex` têm codificação zero, ou seja, não estão comprimidos (EV-0217,
-EV-0224).
-
-OBSERVADO. O FBX escreve metadados de criação: `Creator` é
-`FBX SDK/FBX Plugins version 2020.3.2 build=de68e4aab`, `Title` é
-`Exported .fbx from Lift`, `Keywords` é `Microsoft Community Paint`, `Revision` é
-`rev. 1.00` e `Subject` é `fbx` (EV-0224).
-
-### O tamanho e o que domina
-
-OBSERVADO. O `glb` de um cubo tem 3260 bytes, dos quais 1928 são o bloco JSON e 1304
-são o bloco `BIN`. Dentro do bloco `BIN`, 72 bytes são os índices, 288 as posições,
-288 as normais e 652 as quatro imagens de 163 bytes (EV-0227).
-
-OBSERVADO. O `3mf` de um cubo tem 1282 bytes, dos quais 523 são o `3dmodel.model`,
-237 o `[Content_Types].xml` e 180 o `.rels` (EV-0227).
-
-OBSERVADO. O `fbx` de um cubo tem 16 128 bytes, e é o maior dos três para o mesmo
-conteúdo, apesar de ter menos bytes de vértices e de índices do que os outros dois
-(EV-0227).
-
-OBSERVADO. Com dois cubos, os três crescem: o `glb` de 3260 para 4972, o `3mf` de 1282
-para 1386 e o `fbx` de 16 128 para 20 432 (EV-0227).
-
-DESCONHECIDO. O que domina os 16 128 bytes do FBX. O que se tentou: contar os
-arranjos de vértices e de índices, que somam 720 bytes, e listar os literais do
-ficheiro, e ver que não há `Video`, nem `Texture`, nem arranjo comprimido. O que
-falta: um leitor de nós que atribua cada bloco ao seu tipo de objecto, para somar os
-blocos por categoria.
-
 ## Critérios de aceitação
 
 1. Ler `Projects/Projects.json` devolve um arranjo JSON de onze entradas neste conjunto de amostras, e o ficheiro é aceite sem BOM, sem CR e sem LF.
@@ -1394,29 +973,13 @@ blocos por categoria.
 29. Uma cena com dois nós tem o dobro dos ficheiros de nó de uma cena com um, e o conteúdo dos ficheiros do primeiro nó é igual ao que tinha antes.
 30. Um nó com a cor alterada tem o mesmo `NodePRS` e um `Canvas3d` que só difere no byte do offset 104.
 31. Uma rotação de 50 graus em torno do eixo Y é gravada como quaternion com componente nula em x e em z, e a posição e a escala ficam byte a byte iguais.
-32. Ler um `Resources_Mesh_<id>.bin` devolve, nos 16 bytes seguintes ao cabeçalho, o identificador do nó em dois inteiros de 32 bits e mais dois inteiros de 32 bits, e os dois primeiros reconstituem o identificador do nome do ficheiro.
-33. Ler um `Resources_Surfaces_N.bin` devolve, no primeiro inteiro de 32 bits da carga útil, o mesmo N que está no nome do ficheiro.
-34. Ler um `Resources_SurfaceNormals_N.bin` de tamanho T confirma que T menos 8 é 14 mais quatro vezes o segundo inteiro de 32 bits, e um ficheiro que não feche a conta é recusado com erro explícito.
-35. O `Resources_Heirarchies_N.bin` com o mesmo índice do `SurfaceNormals_N.bin` tem no terceiro inteiro de 32 bits o mesmo n, e os dois ficheiros são lidos como um conjunto só.
-36. Uma cena com dois nós tem o dobro dos ficheiros de recurso de uma cena com um, e a soma dos tamanhos é mais do que o dobro quando o segundo nó tem texturas maiores.
-37. Aplicar cor a um nó altera o `Resources_Surfaces_N.bin` do nó e não toca no `Mesh`, nem no `SurfaceNormals`, nem no `Heirarchies`, nem no segundo `Surfaces`.
-38. Gravar um projecto duas vezes sem mexer no conteúdo produz duas pastas de nomes distintos com conteúdo byte a byte igual, e o índice passa a ter mais uma entrada.
-39. Uma pasta de checkpoint nunca muda de nome nem de conteúdo depois de criada.
-40. Lê-se a miniatura de uma entrada pelo `URI`, e o ficheiro é um PNG de 294 por 165 com alfa, dentro da pasta a que o `Path` aponta.
-41. Ler `SceneData.bin` devolve a largura, a altura e o tamanho do mosaico, e os três valores são iguais aos do cabeçalho do `Canvas_0.bin` da mesma pasta.
-42. Ler `EngineConfigId.bin` devolve um comprimento em caracteres seguido desse número de caracteres em UTF-16, que é um identificador no formato de chave única.
-43. Inserir um nó novo acrescenta os ficheiros desse nó e os seus ficheiros de recurso, e não altera nenhum byte dos ficheiros do nó que já existia.
-44. Aplicar cor a um nó altera o byte 104 do `Canvas3d` desse nó e o sexto inteiro do `Surfaces` correspondente, e não altera nenhum outro ficheiro além da miniatura.
-45. Aplicar um sticker a um nó altera os dois ficheiros de superfície desse nó e o byte 104 do `Canvas3d`, sem acrescentar ficheiro nenhum e sem mudar a malha.
-46. Um nó escrito em cima de um projecto vazio não altera o mosaico, nem o `EngineConfigId.bin`, nem o `SceneData.bin`.
-47. Ler um `.glb` deste Paint 3D devolve `asset.generator` igual a `Microsoft GLTF Exporter 2.4.2.20` e um `extensionsUsed` com um só elemento, `KHR_materials_pbrSpecularGlossiness`.
-48. O `.glb` não declara eixo para cima nem unidade, e o `.3mf` também não; o `.fbx` declara `UpAxis` a 1 e `UnitScaleFactor` a 1.0.
-49. O `.3mf` declara `unit="millimeter"` e escreve um `_rels/.rels` com uma relação para `/3D/3dmodel.model`.
-50. As coordenadas de vértice dos três formatos são as mesmas, 238.68316650390625 em X e 190.3516082763672 em Y e em Z, e o factor 0.001 aparece na `scale` do nó do glTF e na matriz do `transform` do 3MF.
-51. O identificador do nó sai exportado pela forma `mesh_id` seguida do inteiro de baixo, e a cadeia `Cube` não aparece em nenhum dos seis ficheiros.
-52. O `.glb` não tem cor de base, nem factor metálico, nem factor de rugosidade no material, e o `.3mf` tem uma cor base fixa `#4048CCFF`.
-53. O `.fbx` não tem nó `Video` nem `Texture`, e os seus arranjos de vértices e de índices têm codificação zero.
-54. Um `.fbx` exportado pelo Paint 3D é lido como variante binária e tem a versão 7400 nos primeiros 27 bytes.
+32. Gravar um projecto duas vezes sem mexer no conteúdo produz duas pastas de nomes distintos com conteúdo byte a byte igual, e o índice passa a ter mais uma entrada.
+33. Uma pasta de checkpoint nunca muda de nome nem de conteúdo depois de criada.
+34. Lê-se a miniatura de uma entrada pelo `URI`, e o ficheiro é um PNG de 294 por 165 com alfa, dentro da pasta a que o `Path` aponta.
+35. Ler `SceneData.bin` devolve a largura, a altura e o tamanho do mosaico, e os três valores são iguais aos do cabeçalho do `Canvas_0.bin` da mesma pasta.
+36. Ler `EngineConfigId.bin` devolve um comprimento em caracteres seguido desse número de caracteres em UTF-16, que é um identificador no formato de chave única.
+37. Inserir um nó novo acrescenta os ficheiros desse nó e os seus ficheiros de recurso, e não altera nenhum byte dos ficheiros do nó que já existia.
+38. Um nó escrito em cima de um projecto vazio não altera o mosaico, nem o `EngineConfigId.bin`, nem o `SceneData.bin`.
 
 ## Contradições com o conjunto de amostras
 
@@ -1433,7 +996,6 @@ blocos por categoria.
 | `03-cubo-movido` foi um movimento | Foi uma rotação de 50.327811 graus em torno do eixo Y, com a posição byte a byte igual | EV-0181, EV-0189 |
 | `05-cubo-cor` mudou a transformação do nó | O `NodePRS` voltou ao valor da base e só o byte 104 do `Canvas3d` mudou | EV-0189 |
 | `05-cubo-cor` altera `Resources_Surfaces_8.bin` | Confirmado. É o único dos cinco ficheiros de recurso que muda, e muda de 1 316 149 para 586 301 bytes | EV-0197 |
-| `07-sticker` carimba o autocolante na malha | O `Resources_Mesh` é byte a byte igual. O que muda são os dois ficheiros de superfície e o byte 104 do `Canvas3d` | EV-0212 |
 | `05-cubo-cor` só mexe no `Resources_Surfaces_8.bin` | Confirmado, e o `Canvas3d` muda num byte e a miniatura muda | EV-0208, EV-0209 |
 | `06-dois-cubos` só acrescenta ficheiros | Confirmado. Nenhum dos 24 ficheiros antigos muda um byte | EV-0210 |
 
@@ -1475,5 +1037,4 @@ blocos por categoria.
 | A matriz do `transform` do 3MF | dividir os doze números em matriz e translação | uma cena com rotação |
 | A translação e a escala de cada nó no FBX | três versões de leitor de nós e depois leitura por padrão de bytes | um leitor que percorra a árvore até `Lcl Translation` |
 | O que domina os 16 KB do FBX | contar arranjos e listar literais | um leitor que atribua blocos a categorias |
-| A face ao mundo real que o Paint 3D assume | comparar a dimensão exportada com a ausência de campos numéricos | um objecto de dimensão física conhecida |
-| O que exporta a cor e o sticker | procurar exportação da `05-cubo-cor` | uma exportação da amostra `05-cubo-cor` |
+
