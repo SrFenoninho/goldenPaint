@@ -1,22 +1,44 @@
-# Formato de projeto
+# O ficheiro `.paint` do Paint 3D
 
-Primeira das três perguntas da fase 2. Esta spec cobre apenas onde é gravado e
-lido o ficheiro de projeto, que extensão tem, e como se liga a `SaveChoice`,
+Primeira das três perguntas da fase 2. Esta spec cobre apenas o ficheheiro
+`.paint`: onde é gravado e lido, que extensão tem, e como se liga a `SaveChoice`,
 `FileData` e `FileOperationsHelper`. O conteúdo do ficheiro e a cadeia de
 `IStateSerializable` ficam para as duas perguntas seguintes.
 
+## Duas coisas que se confundem
+
+**Um projecto do Paint 3D não é um ficheiro `.paint`.** O que o motor grava
+quando o utilizador escolhe Guardar é uma pasta de ficheiros `.bin` com um
+índice `Projects.json` ao lado. Isso está medido em
+`specs/formats/paint-project-estrutura.md`.
+
+**O ficheiro `.paint` é outra coisa.** É um contentor que o motor também sabe
+escrever, por `SaveProjectAsPaintFile`, e que o utilizador escolhe por
+`2D/3D - Paint (*.paint)`. O layout desse contentor é `DESCONHECIDO`, porque não
+existe nenhum `.paint` no pacote nem no conjunto de amostras, e o alvo não pode
+ser executado para produzir um.
+
+Esta spec é sobre o ficheiro. Onde aparece a palavra "projecto" a seguir, quer
+dizer o ficheiro `.paint`, e não a pasta. Onde aparece "projecto importado de um
+`.paint`", são as duas coisas em conjunto.
+
+Por decisão do utilizador, em 2026-10-18, escrever projectos compatíveis com o
+Paint 3D saiu de âmbito por YAGNI, e ler o ficheiro `.paint` também não entrou
+na fase 3b, que é só leitura da pasta. Esta spec fica escrita e medida, sem
+implementação prevista.
+
 ## Finalidade
 
-O ficheiro de projeto é o que o Paint 3D grava quando o utilizador escolhe
-Guardar, e o que lê quando o utilizador abre um ficheiro já guardado. Distingue-se
-dos ficheiros de exportação, que escrevem em formatos públicos e não preservam o estado
-da aplicação.
+O ficheiro `.paint` é um dos contentores que o Paint 3D sabe gravar, e o que lê
+quando o utilizador abre um ficheiro com essa extensão. Distingue-se dos
+ficheiros de exportação, que escrevem em formatos públicos e não preservam o
+estado da aplicação, e também da pasta de projecto, que é o que o Guardar
+produz por omissão.
 
 ## Extensão
 
-OBSERVADO. A extensão do ficheiro de projeto é `.paint` (EV-0128). O literal
-`.paint` existe uma vez no motor, e a 16 bytes dele existe o literal
-`2D/3D - Paint (*.paint)`.
+OBSERVADO. A extensão é `.paint` (EV-0128). O literal `.paint` existe uma vez
+no motor, e a 16 bytes dele existe o literal `2D/3D - Paint (*.paint)`.
 
 OBSERVADO. Esse literal pertence a um bloco contíguo de dez literais com a forma
 `Etiqueta (*.extensao)`, que são as etiquetas de formato que o motor mostra ao

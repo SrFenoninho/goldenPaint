@@ -1559,7 +1559,109 @@ def ev_0227(a):
         L += ["%-22s %d bytes" % (f, os.path.getsize(os.path.join(EXP, f)))]
     emit(227, L)
 
+# ## autoteste
+#
+# Corre com `python3 tools/paintproject_evidence.py --autoteste`. Sai com 1 se
+# algum valor não bater.
+#
+# O leitor de FBX foi corrigido a 2026-10-17 depois de ler o comprimento dos dados
+# no deslocamento errado, o que fazia o `UpAxis` sair a 9.59e+93 em vez de 1. O
+# defeito passou porque a saída gerada nunca foi comparada com um valor que se
+# soubesse de antemão. Estes valores são o que o ledger declara, medidos nos bytes
+# dos dois ficheiros reais.
+#
+# | reader | entrada | valor esperado | onde |
+# | --- | --- | --- | --- |
+# | `_fbx_prop` | `UpAxis` de `02-cubo.fbx` | `1` | EV-0223 |
+# | `_fbx_prop` | `UpAxisSign` | `1` | EV-0223 |
+# | `_fbx_prop` | `FrontAxis` | `2` | EV-0223 |
+# | `_fbx_prop` | `FrontAxisSign` | `1` | EV-0223 |
+# | `_fbx_prop` | `CoordAxis` | `0` | EV-0223 |
+# | `_fbx_prop` | `CoordAxisSign` | `1` | EV-0223 |
+# | `_fbx_prop` | `OriginalUpAxis` | `-1` | EV-0223 |
+# | `_fbx_prop` | `OriginalUpAxisSign` | `1` | EV-0223 |
+# | `_fbx_prop` | `UnitScaleFactor` | `1.0` | EV-0223 |
+# | `_fbx_prop` | `OriginalUnitScaleFactor` | `1.0` | EV-0223 |
+# | `_fbx_prop` | `AxisLen` | `10.0` | EV-0223 |
+# | `_kstr` | `DefaultCamera` | `Producer Perspective` | EV-0223 |
+# | `_kstr` | `Creator` | `FBX SDK/FBX Plugins version 2020.3.2` | EV-0224 |
+# | `_kstr` | `Title` | `Exported .fbx from Lift` | EV-0224 |
+# | `_kstr` | `Keywords` | `Microsoft Community Paint` | EV-0224 |
+# | `cab` | número 159 | começa por `EV-0159` | sintaxe |
+# | `hexs` | dois bytes | `01 02` | sintaxe |
+# | prefixo de `.bin` | `HDR8` | `1` e `11`, com 8 bytes | EV-0170 |
+#
+# O prefixo comum `01 00 00 00 0b 00 00 00` está em 243 de 243 ficheiros `.bin`
+# das dez amostras e é de tamanho fixo, o que prova que o 11 não é comprimento
+# nem contagem da carga útil.
+
+FBX_GLOBAL_SETTINGS = [
+    ("UpAxis", 1), ("UpAxisSign", 1), ("FrontAxis", 2), ("FrontAxisSign", 1),
+    ("CoordAxis", 0), ("CoordAxisSign", 1), ("OriginalUpAxis", -1),
+    ("OriginalUpAxisSign", 1), ("UnitScaleFactor", 1.0),
+    ("OriginalUnitScaleFactor", 1.0), ("AxisLen", 10.0),
+]
+FBX_CABECALHO = [
+    ("DefaultCamera", "Producer Perspective"),
+]
+# Estas tres vivem no FBXHeaderExtension, com o nome de comprimento de um byte,
+# e nao num registo de Properties70 como os onze de GlobalSettings.
+FBX_HEADER = [
+    ("Creator", "FBX SDK/FBX Plugins version 2020.3.2"),
+    ("Title", "Exported .fbx from Lift"),
+    ("Keywords", "Microsoft Community Paint"),
+]
+
+
+def autoteste():
+    falhas = []
+
+    def igual(nome, obtido, esperado):
+        if obtido != esperado:
+            falhas.append("%s: obtido %r, esperado %r" % (nome, obtido, esperado))
+
+    for ficheiro in ("02-cubo.fbx", "06-dois-cubos.fbx"):
+        caminho = os.path.join(EXP, ficheiro)
+        if not os.path.exists(caminho):
+            falhas.append("falta a amostra %s" % caminho)
+            continue
+        b = rd(caminho)
+        for nome, esperado in FBX_GLOBAL_SETTINGS:
+            p = _fbx_prop(b, nome)
+            if p is None:
+                falhas.append("%s %s: nao encontrado" % (ficheiro, nome))
+                continue
+            igual("%s %s" % (ficheiro, nome), p["valor"], esperado)
+            igual("%s %s bruto" % (ficheiro, nome), p["comprimento"], 4 if
+                  nome in ("UpAxis", "UpAxisSign", "FrontAxis", "FrontAxisSign",
+                           "CoordAxis", "CoordAxisSign", "OriginalUpAxis",
+                           "OriginalUpAxisSign") else 8)
+        for nome, esperado in FBX_CABECALHO:
+            igual("%s %s" % (ficheiro, nome), _kstr(b, nome), esperado)
+        for nome, esperado in FBX_HEADER:
+            p = _fbx_cabecalho(b, nome)
+            igual("%s %s" % (ficheiro, nome), None if p is None else p["valor"],
+                  esperado)
+
+    igual("hexs", hexs(b"\x01\x02"), "01 02")
+    igual("cab", cab(159, "alvo", "comando")[0], "# EV-0159")
+    igual("prefixo de .bin", struct.unpack_from("<2I", HDR8, 0), (1, 11))
+    igual("prefixo de .bin", len(HDR8), 8)
+
+    if falhas:
+        for f in falhas:
+            print("FALHA %s" % f)
+        print("----")
+        print("autoteste: %d falha(s)" % len(falhas))
+        return 1
+    print("autoteste: %d verificacoes, todas passam"
+          % (2 * (len(FBX_GLOBAL_SETTINGS) + len(FBX_CABECALHO)) + 4))
+    return 0
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--autoteste":
+        sys.exit(autoteste())
     lo = int(sys.argv[1]) if len(sys.argv) > 1 else 159
     hi = int(sys.argv[2]) if len(sys.argv) > 2 else 227
     main(lo, hi)

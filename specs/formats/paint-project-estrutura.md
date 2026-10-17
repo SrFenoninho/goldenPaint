@@ -4,6 +4,12 @@ Divide-se de `paint-project.md`, que foi spec única até 2026-10-17. As três p
 
 ## Finalidade
 
+**Um projecto do Paint 3D é uma pasta de ficheiros `.bin` com um índice
+`Projects.json` ao lado, e não um ficheiro `.paint`.** O que o Guardar produz por
+omissão é a pasta. O ficheiro `.paint` é outro contentor, que o motor também sabe
+escrever, e é o que `specs/formats/project-file.md` trata. Quando esta spec diz
+"projecto", quer dizer a pasta.
+
 O Paint 3D não abre ficheiros de projeto por um caminho escolhido pelo
 utilizador. Ele mantém um catálogo de projectos guardados, cada um numa pasta
 dentro da área de dados da aplicação, e um índice JSON que diz quais são, como se

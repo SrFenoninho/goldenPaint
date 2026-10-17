@@ -44,8 +44,13 @@ Uma spec só passa ao builder quando cumpre todos os pontos:
    python3 tools/check_no_foreign_chars.py .  # caracteres fora do alfabeto latino: 0
    python3 tools/check_no_assets_committed.py .  # assets versionados: 0
    python3 tools/check_project_samples.py ~/Documentos/LinuxPaint3D/golden/projetos  # conferencia: tudo coincide
+   python3 tools/check_evidence_selftests.py .  # todo o script com saida bruta tem autoteste
    python3 tools/check_pt_hunspell.py "$DIC"   # so falsos positivos, revistos a mao
    ```
+
+   O `check_pt_hunspell.py` aceita caminhos de ficheiros ou pastas depois do
+   dicionário. Sem caminhos varre `specs`, `docs`, `analysis`, `.opencode` e
+   salta `analysis/raw`.
 
    O `check_no_foreign_chars.py` apanha escrita CJK, hangul, kana, fullwidth, plano privado e caracteres de controlo. Um carácter destes numa spec ou em `src/` significa conteúdo colado de fora, e tem de sair.
 
@@ -56,6 +61,12 @@ Uma spec só passa ao builder quando cumpre todos os pontos:
    O `check_type_marks.py` descobre o formato de cada spec, conta os tipos declarados e as marcas, e falha se divergirem. O critério de classificação está em `specs/api/README.md`.
 
    O `check_pt_hunspell.py` confere a lista de acentos por dicionário `pt_PT`: para cada palavra que o hunspell rejeita, testa se basta inserir um acento para passar. Os candidatos que sobram revê-se a mão e registam-se em `analysis/STATE.md`.
+
+   O `DIC` é a **base sem extensão**, não o caminho do `.dic`. O `hunspell -d` procura o `.dic` e o `.aff` ao lado, e com o `.dic` no caminho ele queixa-se no erro padrão e devolve lista vazia, o que parece um projecto sem erros de ortografia. Foi o que aconteceu até 2026-10-18, e o gate deu zero sempre sem ter corrido. O script agora verifica o código de saída e o erro padrão, e um hunspell que não respondeu conta como falha.
+
+   ```bash
+   DIC=$(find /var/lib/flatpak/runtime -name pt_PT.aff | head -1 | sed 's/\.aff$//')
+   ```
 
    O `check_no_assets_committed.py` garante que nenhum ficheiro do Paint 3D foi versionado, e que `tests/golden` continua a ser um link simbólico para `~/Documentos/LinuxPaint3D/golden`. Um link pode ser substituído por uma pasta real sem aviso, e é por isso que se verifica a cada vez.
 
