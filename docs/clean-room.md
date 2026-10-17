@@ -35,13 +35,15 @@ Uma spec só passa ao builder quando cumpre todos os pontos:
 
 1. Cada afirmação tem `EV-nnnn` e etiqueta `OBSERVADO`, `INFERIDO` ou `DESCONHECIDO`.
 2. Cada EV citada sustenta a frase onde aparece. Abrir a entrada no ledger e confirmar o âmbito. Se a EV cobre outra coisa, citar outra ou mudar a frase. Uma EV que ainda não existe não conta. Isto revê-se a ler, por âmbito, e não por script: uma verificação automática por parágrafo dá falsos positivos porque as tabelas e as legendas usam as mesmas etiquetas.
-3. Os quatro comandos de gate dão o resultado esperado:
+3. Os comandos de gate dão o resultado esperado:
 
    ```bash
    python3 tools/review_specs.py .        # 0 de N specs reprovadas
    python3 tools/check_pt_accents.py .    # total de ocorrencias sem acento: 0
    python3 tools/check_type_marks.py .    # 0 specs com problema
    python3 tools/check_no_foreign_chars.py .  # caracteres fora do alfabeto latino: 0
+   python3 tools/check_no_assets_committed.py .  # assets versionados: 0
+   python3 tools/check_project_samples.py ~/Documentos/LinuxPaint3D/golden/projetos  # conferencia: tudo coincide
    python3 tools/check_pt_hunspell.py "$DIC"   # so falsos positivos, revistos a mao
    ```
 
@@ -54,6 +56,10 @@ Uma spec só passa ao builder quando cumpre todos os pontos:
    O `check_type_marks.py` descobre o formato de cada spec, conta os tipos declarados e as marcas, e falha se divergirem. O critério de classificação está em `specs/api/README.md`.
 
    O `check_pt_hunspell.py` confere a lista de acentos por dicionário `pt_PT`: para cada palavra que o hunspell rejeita, testa se basta inserir um acento para passar. Os candidatos que sobram revê-se a mão e registam-se em `analysis/STATE.md`.
+
+   O `check_no_assets_committed.py` garante que nenhum ficheiro do Paint 3D foi versionado, e que `tests/golden` continua a ser um link simbólico para `~/Documentos/LinuxPaint3D/golden`. Um link pode ser substituído por uma pasta real sem aviso, e é por isso que se verifica a cada vez.
+
+   O `check_project_samples.py` confere as 1852 amostras de projeto contra `SHA256SUMS.txt`. Não usar o `sha256sum -c` do sistema, que traduz a saída e não distingue o `FALHA` de um nome de ficheiro.
 4. Os algoritmos estão em prosa e com casos de teste.
 5. Há critérios de aceitação.
 6. O que é `DESCONHECIDO` diz o que se tentou e o que falta.
