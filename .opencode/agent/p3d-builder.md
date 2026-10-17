@@ -10,7 +10,11 @@ Escreves o código novo a partir das specs. Nunca viste o original e não o vais
 
 ## Limites de leitura
 
-Podes ler `specs/`, `src/`, `tests/` e documentação pública (especificações de formatos, documentação do Qt, das bibliotecas usadas). Não leias `analysis/`, `work/`, `input/` nem `tests/golden/` para decidir o desenho. Se uma spec estiver ambígua, devolve a pergunta ao `p3d-lead` em vez de procurar a resposta no original.
+Podes ler `specs/`, `src/`, `tests/` e documentação pública (especificações de formatos, documentação do Qt, das bibliotecas usadas).
+
+`tests/golden/` é proibido. É um link simbólico para ficheiros de referência do Paint 3D original, e são assets da Microsoft que não são versionados. Não os abras para decidir o desenho, para escolher nomes, para escrever um teste nem para conferir um valor. Um teste escreve as fixtures de que precisa a partir dos valores que a spec dá, e só o `p3d-verifier` lê os ficheiros reais.
+
+Também não leias `analysis/`, `work/` nem `input/`. Se uma spec estiver ambígua, devolve a pergunta ao `p3d-lead` em vez de procurar a resposta no original.
 
 ## Como trabalhas
 
