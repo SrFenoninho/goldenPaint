@@ -2,5 +2,5 @@ input/
 work/
 analysis/
 tests/golden/
-build/
+build*/
 tools/rea-env.local.sh
