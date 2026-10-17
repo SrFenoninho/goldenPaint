@@ -10,9 +10,16 @@ TOKEN = re.compile(r"`?Token\s*`?0x[0-9a-fA-F]{8}`?")
 ENDERECO = re.compile(r"0x[0-9a-fA-F]{9,16}\b")
 
 
+def specs_alvo(raiz):
+    specs = []
+    for pasta in ("specs/api/*.md", "specs/formats/*.md", "specs/*.md"):
+        specs.extend(Path(raiz).glob(pasta))
+    return [p for p in sorted(set(specs))
+            if p.name not in ("README.md", "PROMPT.md")]
+
+
 def main(raiz):
-    specs = [p for p in sorted(Path(raiz).glob("specs/api/*.md"))
-             if p.name != "README.md"]
+    specs = specs_alvo(raiz)
     falhas = 0
     for spec in specs:
         texto = spec.read_text(encoding="utf-8")
