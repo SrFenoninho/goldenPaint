@@ -78,8 +78,8 @@ Os valores da tabela são os mesmos nos oito. [EV-0104]
 | 92 | 4 | `uint32` | 0 | máscara de vermelho, sem uso no caminho de quatro caracteres [EV-0109] |
 | 96 | 4 | `uint32` | 0 | máscara de verde, sem uso no caminho de quatro caracteres [EV-0109] |
 | 100 | 4 | `uint32` | 0 | máscara de azul, sem uso no caminho de quatro caracteres [EV-0109] |
-| 104 | 4 | `uint32` | 0 | máscara de alfa, sem uso no caminho de quatro caracteres [EV-0109] |
-| 108 | 4 | `uint32` | 4096 | não lido no ramo clássico [EV-0109] |
+| 104 | 4 | `uint32` | 0 | `dwCaps2`, que nos oito ficheiros é zero. É lido no ramo clássico, para a validação do cubemap [EV-0109, EV-0121] |
+| 108 | 4 | `uint32` | 4096 | `dwCaps`, com `DDSCAPS_TEXTURE`, que é 0x1000. Não é lido no ramo clássico [EV-0109, EV-0121] |
 | 112 | 4 | `uint32` | 0 | lido apenas para o caso do cubemap [EV-0109] |
 | 116 | 4 | `uint32` | 0 | não lido no ramo clássico [EV-0109] |
 | 120 | 4 | `uint32` | 0 | não lido no ramo clássico [EV-0109] |
@@ -114,6 +114,9 @@ não está, o ficheiro entra no ramo clássico, com payload a partir do deslocam
 
 Os 128 bytes de qualquer um dos oito ficheiros, em hexadecimal, com os
 deslocamentos 16 em 16: [EV-0104]
+
+Note-se que o valor 4096 aparece no deslocamento 108, que é `dwCaps`, e que o
+deslocamento 104, que é `dwCaps2`, é zero. [EV-0121]
 
 ```
 0000  44 44 53 20 7c 00 00 00  07 10 08 00 00 02 00 00
