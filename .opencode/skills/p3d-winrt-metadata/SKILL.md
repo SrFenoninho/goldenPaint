@@ -18,7 +18,17 @@ Um `.winmd` é um assembly com metadados ECMA-335 e sem código. Descreve classe
 
 ## Regra de vtable
 
-Um ponteiro para interface WinRT aponta para uma vtable com seis entradas herdadas (`QueryInterface`, `AddRef`, `Release`, `GetIids`, `GetRuntimeClassName`, `GetTrustLevel`), seguidas dos métodos pela ordem de declaração nos metadados. Propriedades geram `get_` e `put_`, e eventos geram `add_` e `remove_`, na posição em que foram declarados. Confirma a regra numa interface pequena antes de a aplicar a outras, e regista o resultado como `EV`.
+Existem dois layouts, e não um. Confirma os dois antes de os aplicar, e regista um `EV` para cada um.
+
+**Interface WinRT projetada**, a que o consumidor recebe a partir do `.winmd`. Seis entradas herdadas por esta ordem: `QueryInterface`, `AddRef`, `Release`, `GetIids`, `GetRuntimeClassName`, `GetTrustLevel`. São as de `IInspectable`, que é `IUnknown` com mais três métodos. A seguir vêm os métodos pela ordem de declaração nos metadados. Propriedades geram `get_` e `put_`, e eventos geram `add_` e `remove_`, na posição em que foram declarados.
+
+**Shim de ABI do C++/CX**, `.__abi_IUnknown@@`. Três entradas herdadas: `QueryInterface`, `AddRef`, `Release`. A seguir vêm os métodos declarados pela interface que assenta no shim. Não tem `GetIids`, `GetRuntimeClassName` nem `GetTrustLevel`.
+
+Os dois coexistem na mesma classe, por herança múltipla. Uma classe tem uma vtable por base, e o deslocamento que o descritor de bases declara para cada base, o `mdisp`, é que diz qual vtable é qual, e não a ordem das bases.
+
+A contagem de entradas não denuncia qual é. Uma vtable projetada sem métodos declarados tem seis entradas, e uma vtable do shim com três métodos declarados tem seis também. O sinal que fecha a conta: no layout do shim, as entradas 0, 1 e 2 resolvem para as mesmas funções que servem as três primeiras da vtable projetada da mesma classe, porque `QueryInterface`, `AddRef` e `Release` são uma só implementação por classe. No layout projetado, as entradas 3, 4 e 5 são funções diferentes das do shim.
+
+Confirma sempre nos dois. Aplicar a regra das seis entradas a uma vtable do shim lê métodos declarados como se fossem os três de `IInspectable`, e a leitura sai errada a partir da terceira entrada.
 
 ## O que a spec de API deve dizer
 

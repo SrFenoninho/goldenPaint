@@ -111,14 +111,57 @@ valor. [EV-0026]
 INFERIDO. A posição de cada accessor na tabela de interface segue a posição onde
 foi declarado, e não o agrupamento por natureza. [EV-0026]
 
-DESCONHECIDO. A regra de vtable das fases seguintes, que põe seis entradas herdadas
-de `IInspectable` antes dos métodos, não é sustentada por nenhuma EV. O que se
-tentou: procurar RTTI nativo que identificasse as entradas iniciais de uma vtable
-concreta, e encontrou-se que seis das treze implementações de `IStateSerializable`
-têm `.__abi_IUnknown@@` na hierarquia, o que é um shim de ABI com três entradas
-herdadas e não seis. O que falta: distinguir `IInspectable` de `.__abi_IUnknown@@`
-nas entradas de uma mesma vtable, o que exige Ghidra. Até lá, a ordem dos métodos
-está confirmada e a posição das entradas herdadas não.
+OBSERVADO. Existem dois layouts de vtable no mesmo processo e na mesma classe, e
+não são intercambiáveis. [EV-0090, EV-0092]
+
+O primeiro é o da interface WinRT projetada, a que o consumidor recebe a partir do
+`.winmd`. Começa por seis entradas herdadas, nesta ordem: `QueryInterface`, `AddRef`,
+`Release`, `GetIids`, `GetRuntimeClassName` e `GetTrustLevel`. São as de
+`IInspectable`, que é `IUnknown` com mais três métodos. A seguir vêm os métodos da
+interface pela ordem de declaração nos metadados, com `get_` e `put_` para cada
+propriedade e `add_` e `remove_` para cada evento, na posição da declaração.
+[EV-0090, EV-0092]
+
+O segundo é o do shim de ABI do C++/CX, `.__abi_IUnknown@@`. Começa por três
+entradas herdadas, `QueryInterface`, `AddRef` e `Release`, e a seguir vêm os métodos
+declarados pela interface que assenta no shim. Não há `GetIids`,
+`GetRuntimeClassName` nem `GetTrustLevel` em lado nenhum deste layout. [EV-0091,
+EV-0093]
+
+OBSERVADO EM DOIS BINÁRIOS. O layout projetado e o do shim foram observados em
+`Microsoft.Xaml.Interactivity.dll`, que é componente partilhado, e em
+`PaintStudio.ViewElements.dll`, que é código do Paint 3D. No segundo caso as duas
+vtables coexistem na mesma classe, `TextInteractor`, que é uma das seis
+implementações de `IStateSerializable` com o shim na hierarquia. A vtable projetada
+dessa classe tem oito entradas, seis herdadas e duas declaradas. As duas vtables do
+shim têm cinco cada, três herdadas e duas declaradas, e as suas três primeiras
+entradas resolvem para as mesmas funções que servem as três primeiras da vtable
+projetada da mesma classe. [EV-0091, EV-0092, EV-0093]
+
+Por que a confusão é fácil. Uma vtable projetada sem métodos declarados tem
+exatamente seis entradas, e uma vtable do shim com três métodos declarados tem seis
+entradas também. A contagem não denuncia o erro. Aplicar a regra das seis entradas a
+uma vtable que assenta no shim lê os métodos declarados como se fossem `GetIids`,
+`GetRuntimeClassName` e `GetTrustLevel`, e a leitura sai errada a partir da terceira
+entrada. [EV-0091, EV-0093]
+
+Como distinguir os dois layouts. Cada entrada de vtable é um thunk que subtrai o
+deslocamento da base dentro do objecto, e o valor subtraído é igual ao `mdisp` que o
+descritor de bases declara para essa base. Uma classe com herança múltipla tem uma
+vtable por base, e é esse deslocamento, e não a ordem das bases no RTTI, que diz qual
+vtable é qual. O sinal que fecha a conta é o segundo: num layout de shim as entradas
+0, 1 e 2 resolvem para as mesmas funções que servem as entradas 0, 1 e 2 da vtable
+projetada da mesma classe, porque `QueryInterface`, `AddRef` e `Release` são uma só
+implementação por classe; num layout projetado as entradas 3, 4 e 5 resolvem para
+funções diferentes das do shim. [EV-0090, EV-0091, EV-0092, EV-0093]
+
+DESCONHECIDO. O nome dos dois métodos declarados de `IWeakReferenceSource`, que
+ocupam as entradas 3 e 4 da vtable do shim. O que se sabe é o que eles não são: não
+são `GetIids`, não são `GetRuntimeClassName` e não são `GetTrustLevel`. Recebem o
+objecto completo mais zero ou um argumento, operam sobre o bloco de controlo e
+devolvem um ponteiro de objecto. Esta interface pertence ao `vccorlib` e não aparece
+em nenhum `.winmd` do pacote, pelo que o nome não é recuperável a partir dos
+metadados do Paint 3D. [EV-0091, EV-0093]
 
 ## Tipos que atravessam a fronteira
 
@@ -4431,7 +4474,7 @@ Estende `Configuration.IManager`.
 
 ## Ordem de declaração dos métodos por interface
 
-Lista do que a regra de vtable precisa. A ordem dos métodos está confirmada em EV-0026 e EV-0024: propriedades geram leitura e escrita, eventos geram subscrição e remoção, cada uma na posição em que foi declarada. A posição das entradas herdadas não está confirmada, ver a secção de vtable mais acima.
+Lista do que a regra de vtable precisa. A ordem dos métodos está confirmada em EV-0026 e EV-0024: propriedades geram leitura e escrita, eventos geram subscrição e remoção, cada uma na posição em que foi declarada. As entradas herdadas têm dois layouts, não um, e estão descritos na secção de vtable mais acima com EV-0090 a EV-0093.
 
 - `CoreEngine.IRenderTarget`: `SetDirtyRect`, `PrepareRenderTargetView`, `EndRenderTargetView`, `Clear`, `GetLastFrameDuration`, `GetSize`
 - `CoreEngine.ISelectableTool`: `add_OnSelected`, `remove_OnSelected`, `add_OnDeselected`, `remove_OnDeselected`, `get_Selected`, `set_Selected`
