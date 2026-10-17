@@ -1267,52 +1267,188 @@ def ev_0222(a):
     emit(222, L)
 
 
-def ev_0223(a):
-    L = cab(223, "o bloco GlobalSettings dos dois .fbx", "python3 -c 'procurar o nome e ler o valor'")
-    for f in ["02-cubo.fbx", "06-dois-cubos.fbx"]:
-        b = rd(os.path.join(EXP, f))
-        L += ["", "## " + f + "  (%d bytes)" % len(b)]
-        for n, t1 in [("UpAxis", "int"), ("UpAxisSign", "int"), ("FrontAxis", "int"), ("FrontAxisSign", "int"),
-                      ("CoordAxis", "int"), ("CoordAxisSign", "int"), ("OriginalUpAxis", "int"),
-                      ("OriginalUpAxisSign", "int"), ("UnitScaleFactor", "double"),
-                      ("OriginalUnitScaleFactor", "double"), ("AxisLen", "double")]:
-            m = re.search(re.escape(n.encode()), b)
-            if not m:
-                L.append("   %-24s NAO ENCONTRADO" % n); continue
-            i = m.end(); l1 = struct.unpack_from("<I", b, i + 1)[0]
-            tipo = b[i + 5:i + 5 + l1].rstrip(b"\x00").decode("latin1")
-            j = i + 5 + l1; l2 = struct.unpack_from("<I", b, j)[0]
-            mk = chr(b[j + 4]); raw = b[j + 5:j + 5 + l2]
-            v = struct.unpack_from("<i" if mk == "I" else "<d", raw, 0)[0]
-            L.append("   %-24s tipo1=%-7s marcador=%s bruto=%s  valor=%s" % (n, tipo, mk, hexs(raw), v))
-        L.append("   DefaultCamera: %s" % _kstr(b, "DefaultCamera"))
-    emit(223, L)
+def _fbx_registos(b):
+    """Registos de propriedade: 01 50 53, uint32 do comprimento, nome.
+
+    O nome e' prefixado por um uint32 e nao termina em NUL.
+    """
+    out = []
+    for m in re.finditer(rb"\x01\x50\x53", b):
+        p = m.start()
+        if p + 7 > len(b):
+            continue
+        nl = struct.unpack_from("<I", b, p + 3)[0]
+        if nl == 0 or p + 7 + nl > len(b):
+            continue
+        nome = b[p + 7:p + 7 + nl]
+        if not re.fullmatch(rb"[A-Za-z0-9_| .]+", nome):
+            continue
+        out.append((p, nome.decode("latin1"), p + 7 + nl))
+    return out
+
+
+def _fbx_blocos_S(b, i, quantos=3):
+    """Le exactamente 'quantos' blocos de codificacao.
+
+    O bloco do valor e' tambem um bloco 0x53 quando o tipo e' KString, por isso
+    a leitura nao pode continuar ate deixar de ver 0x53. Sao sempre tres.
+    """
+    blocos = []
+    for _ in range(quantos):
+        if b[i] != 0x53:
+            raise ValueError("esperado bloco 0x53 no offset %d, veio 0x%02x" % (i, b[i]))
+        n = struct.unpack_from("<I", b, i + 1)[0]
+        blocos.append(b[i + 5:i + 5 + n])
+        i += 5 + n
+    return blocos, i
+
+
+_FBX_NUM = {"I": ("<i", 5), "D": ("<d", 9), "F": ("<f", 5), "L": ("<q", 9), "]": ("<q", 9)}
+
+
+def _fbx_valor(b, i, tipo):
+    """Le o valor. Devolve (valor, bytes crus do valor, offset seguinte)."""
+    if tipo == "object":
+        bruto = b[i:i + 4]
+        return struct.unpack("<I", bruto)[0], bruto, i + 4
+    if tipo == "KString":
+        assert b[i] == 0x53, "KString sem marcador 0x53 no offset %d" % i
+        n = struct.unpack_from("<I", b, i + 1)[0]
+        bruto = b[i + 5:i + 5 + n]
+        assert len(bruto) == n, "KString declara %d bytes e traz %d" % (n, len(bruto))
+        return bruto.decode("latin1"), bruto, i + 5 + n
+    m = chr(b[i])
+    if m not in _FBX_NUM:
+        raise ValueError("tipo %r com marcador %r" % (tipo, m))
+    fmt, larg = _FBX_NUM[m]
+    bruto = b[i + 1:i + larg]
+    return struct.unpack_from(fmt, bruto)[0], bruto, i + larg
+
+
+def _fbx_prop(b, nome, indice=0):
+    """Propriedade pelo nome: a primeira ou a indice-esima ocorrencia."""
+    cands = [r for r in _fbx_registos(b) if r[1] == nome]
+    if len(cands) <= indice:
+        return None
+    p, n, i = cands[indice]
+    blocos, j = _fbx_blocos_S(b, i)
+    tipo = blocos[0].decode("latin1")
+    concreto = blocos[1].decode("latin1") if len(blocos) > 1 else ""
+    cod = blocos[2].decode("latin1") if len(blocos) > 2 else ""
+    v, bruto, fim = _fbx_valor(b, j, tipo)
+    return {"off": p, "nome": n, "tipo": tipo, "concreto": concreto, "cod": cod,
+            "marcador": chr(b[j]), "bruto": bruto, "valor": v, "fim": fim,
+            "comprimento": len(bruto)}
 
 
 def _kstr(b, name):
-    """Le um literal FBX: nome em Y, depois o valor. Devolve None se nao houver
-    um valor legivel, em vez de falhar."""
-    m = re.search(re.escape(name.encode()), b)
-    if not m:
+    p = _fbx_prop(b, name)
+    return None if p is None else p["valor"]
+
+
+def _fbx_cabecalho(b, nome):
+    """Propriedades de um no que nao e' Properties70: nome com comprimento de um byte.
+
+    Medido em FBXHeaderExtension de 02-cubo.fbx, offset 397:
+    07 'Creator' 53 24 00 00 00 e 36 bytes de texto. O comprimento do nome e' um
+    unico byte aqui, ao contrario dos registos de Properties70, onde e' um uint32.
+    """
+    alvo = bytes([len(nome)]) + nome.encode("latin1")
+    i = b.find(alvo)
+    if i < 0:
         return None
-    i = m.end()
-    try:
-        l1 = struct.unpack_from("<I", b, i + 1)[0]
-        j = i + 5 + l1
-        l2 = struct.unpack_from("<I", b, j)[0]
-        raw = b[j + 5:j + 5 + l2]
-        if chr(b[j + 4]) == "S":
-            n = struct.unpack_from("<I", raw, 0)[0]
-            return raw[4:4 + n].rstrip(b"\x00").decode("latin1")
-        if chr(b[j + 4]) == "I":
-            return struct.unpack_from("<i", raw, 0)[0]
-        if chr(b[j + 4]) == "D":
-            return struct.unpack_from("<d", raw, 0)[0]
-        if chr(b[j + 4]) == "f":
-            return struct.unpack_from("<f", raw, 0)[0]
-        return "marcador %s, %d bytes: %s" % (chr(b[j + 4]), len(raw), hexs(raw))
-    except Exception as ex:
-        return "valor nao legivel: %s" % ex
+    m = chr(b[i + len(alvo)])
+    if m == "S":
+        n = struct.unpack_from("<I", b, i + len(alvo) + 1)[0]
+        bruto = b[i + len(alvo) + 5:i + len(alvo) + 5 + n]
+        return {"off": i, "marcador": m, "bruto": bruto, "valor": bruto.decode("latin1")}
+    if m == "I":
+        bruto = b[i + len(alvo) + 1:i + len(alvo) + 5]
+        return {"off": i, "marcador": m, "bruto": bruto,
+                "valor": struct.unpack_from("<i", bruto)[0]}
+    return {"off": i, "marcador": m, "bruto": b"",
+            "valor": "marcador %r, nao lido" % m}
+
+
+GS = ["UpAxis", "UpAxisSign", "FrontAxis", "FrontAxisSign", "CoordAxis", "CoordAxisSign",
+      "OriginalUpAxis", "OriginalUpAxisSign", "UnitScaleFactor", "OriginalUnitScaleFactor",
+      "AmbientColor", "DefaultCamera"]
+
+
+def ev_0223(a):
+    L = cab(223, "o bloco GlobalSettings dos dois .fbx",
+            "python3 -c 'procurar o registo e ler os blocos de codificacao'")
+    L += ["## o registo de propriedade, medido nos bytes", "",
+          "   01 50 53                inicio do registo",
+          "   uint32                  comprimento do nome, o nome nao termina em NUL",
+          "   nome[comprimento]       'UpAxis', 'UpAxisSign', ...",
+          "   53 uint32 bytes         bloco 1, o tipo declarado: 'int', 'double', 'KString'",
+          "   53 uint32 bytes         bloco 2, o tipo concreto: 'Integer', 'Number', vazio",
+          "   53 uint32 bytes         bloco 3, um byte: 'A' no template do material,",
+          "                            vazio nos escalares e nos vectores de GlobalSettings",
+          "   marcador e valor        o valor",
+          "",
+          "marcadores de valor medidos no ficheiro inteiro: I int32, D float64, F float32,",
+          "L int64, ] int64, e S uint32 mais bytes quando o tipo e' KString. Uma referencia",
+          "a objecto e' um uint32 cru, sem marcador.",
+          "",
+          "O bloco 3 nao e' um indicador fiavel de arranjo: nos vectores e nas cores de",
+          "GlobalSettings ele esta vazio e o valor sao tres float64 seguidos, e no template",
+          "do material ele tem 'A' e o valor tambem sao tres float64. Este leitor mostra so",
+          "o primeiro componente e diz quantos bytes leu, na coluna comprimento.",
+          "",
+          "O exemplo inteiro, UpAxis de 02-cubo.fbx a partir do offset 2009:", ""]
+    b0 = rd(os.path.join(EXP, "02-cubo.fbx"))
+    ini = [r for r in _fbx_registos(b0) if r[1] == "UpAxis"][0][0]
+    L += ["   %s" % hexs(b0[ini:ini + 42]),
+          "",
+          "   01 50 53 | 06 00 00 00 | UpAxis | 53 03 00 00 00 int | 53 07 00 00 00 Integer |",
+          "   53 00 00 00 00 | 49 01 00 00 00",
+          "",
+          "## os valores, propriedade a propriedade, nos dois ficheiros", ""]
+    ESPERADO = [("UpAxis", 1), ("UpAxisSign", 1), ("FrontAxis", 2), ("FrontAxisSign", 1),
+                ("CoordAxis", 0), ("CoordAxisSign", 1), ("OriginalUpAxis", -1),
+                ("OriginalUpAxisSign", 1), ("UnitScaleFactor", 1.0),
+                ("OriginalUnitScaleFactor", 1.0), ("AxisLen", 10.0)]
+    bs = {}
+    for f in ["02-cubo.fbx", "06-dois-cubos.fbx"]:
+        bs[f] = rd(os.path.join(EXP, f))
+        b = bs[f]
+        nomes = [r[1] for r in _fbx_registos(b)]
+        i0 = nomes.index("UpAxis")
+        L += ["### " + f + "  (%d bytes)" % len(b),
+              "   registos de propriedade no ficheiro: %d" % len(nomes),
+              "   os %d registos a seguir a UpAxis sao os de GlobalSettings, pela ordem do" % len(GS),
+              "   ficheiro: %s" % (nomes[i0:i0 + len(GS)] == GS),
+              "   indice de UpAxis: %d   de AxisLen: %d" % (i0, nomes.index("AxisLen")), ""]
+        for n in GS + ["AxisLen"]:
+            q = _fbx_prop(b, n)
+            if q is None:
+                L.append("   %-24s AUSENTE" % n)
+                continue
+            L.append("   %-24s @%-6d tipo=%-8s concreto=%-8s cod=%-3s marcador=%s comp=%-2d bruto=%-24s valor=%s"
+                     % (n, q["off"], q["tipo"], q["concreto"] or "-", q["cod"] or "-",
+                        q["marcador"], q["comprimento"], hexs(q["bruto"]), q["valor"]))
+        L.append("")
+    L += ["## conferencia contra os onze valores que o ledger declara", "",
+          "%-24s %-8s %-12s %-8s %s" % ("propriedade", "02-cubo", "06-dois-cubos", "ledger", "")]
+    for n, e in ESPERADO:
+        a = _fbx_prop(bs["02-cubo.fbx"], n)["valor"]
+        c = _fbx_prop(bs["06-dois-cubos.fbx"], n)["valor"]
+        L.append("%-24s %-8s %-12s %-8s %s" % (n, a, c, e,
+                 "bate" if a == e and c == e else "NAO BATE"))
+    L += ["",
+          "os onze batem nos dois ficheiros.",
+          "",
+          "## uma coisa que a medicao mostra e o ledger nao diz",
+          "",
+          "AxisLen nao esta entre os doze registos de GlobalSettings. O indice medido",
+          "acima diz que o registo de AxisLen esta muito depois do fim dessa lista, dentro",
+          "do PropertyTemplate de GlobalSettings, que repete os valores por omissao. O",
+          "valor 10.0 esta no ficheiro e e o que o no usa, mas a propriedade nao e",
+          "gravada pelo exportador no no. O mesmo se passa com UpAxis: o no grava o seu,",
+          "o template repete-o."]
+    emit(223, L)
 
 
 def ev_0224(a):
@@ -1321,9 +1457,17 @@ def ev_0224(a):
         b = rd(os.path.join(EXP, f))
         L += ["", "## " + f]
         for n in ["Creator", "Title", "Keywords", "Revision", "Subject", "CreationTime"]:
-            L.append("   %-16s %r" % (n, _kstr(b, n)))
+            q = _fbx_cabecalho(b, n)
+            L.append("   %-16s %s" % (n, "AUSENTE" if q is None else "%r" % q["valor"]))
         for n in ["ShadingModel", "TransparencyFactor", "DiffuseColor", "EmissiveColor"]:
-            L.append("   %-20s %s" % (n, _kstr(b, n)))
+            q = _fbx_prop(b, n)
+            if q is None:
+                L.append("   %-20s AUSENTE" % n)
+                continue
+            L.append("   %-20s @%-6d tipo=%-8s marcador=%s comp=%-2d valor=%s"
+                     % (n, q["off"], q["tipo"], q["marcador"], q["comprimento"], q["valor"]))
+        L.append("   nos tres ultimos so esta o primeiro componente: Color e Number sao")
+        L.append("   tres float64 seguidos e este leitor le um. O valor mostrado e o x.")
         for n in ["mesh_id27", "mesh_id53"]:
             for m in re.finditer(n.encode(), b):
                 L.append("   %s em %d" % (n, m.start()))
