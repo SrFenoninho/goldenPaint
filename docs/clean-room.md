@@ -41,8 +41,11 @@ Uma spec só passa ao builder quando cumpre todos os pontos:
    python3 tools/review_specs.py .        # 0 de N specs reprovadas
    python3 tools/check_pt_accents.py .    # total de ocorrencias sem acento: 0
    python3 tools/check_type_marks.py .    # 0 specs com problema
+   python3 tools/check_no_foreign_chars.py .  # caracteres fora do alfabeto latino: 0
    python3 tools/check_pt_hunspell.py "$DIC"   # so falsos positivos, revistos a mao
    ```
+
+   O `check_no_foreign_chars.py` apanha escrita CJK, hangul, kana, fullwidth, plano privado e caracteres de controlo. Um carácter destes numa spec ou em `src/` significa conteúdo colado de fora, e tem de sair.
 
    O `review_specs.py` cobre nomes de ferramenta gerados, `FUN_`, `DAT_`, `local_` e `param_`, tokens de metadados em qualquer forma de escrita, e endereços de memória do binário, que ficam no ledger. Nota: um token de metadados pode aparecer como ``Token 0x02000032`` ou como ``Token `0x02000032` ``. Os dois têm de desaparecer.
 

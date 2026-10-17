@@ -5,14 +5,14 @@
 Este ficheiro descreve o formato dos oito ficheiros `.dxt` de stickers
 predefinidos, o que a aplicação valida ao carregá-los, e o que uma implementação
 Linux precisa de ler e de escrever. Escreve-se em prosa a partir das entradas
-EV-0104 a EV-0126 de `analysis/ledger-dds.md`, que são a única fonte. Cada afirmação
+EV-0104 a EV-0127 de `analysis/ledger-dds.md`, que são a única fonte. Cada afirmação
 aponta para uma entrada e é marcada como OBSERVADO, INFERIDO ou DESCONHECIDO.
 
 Não há pseudocode, não há endereços e não há texto da Microsoft. Os endereços das
 funções de que a análise fala ficam no ledger e são citados pela entrada. Os
 nomes dos campos do cabeçalho e dos bits das flags seguem a especificação pública
 do DDS; o que o alvo fixa são os valores em cada posição, e é isso que a tabela
-dá. As entradas do ledger que sustentam este ficheiro vão de EV-0104 a EV-0126.
+dá. As entradas do ledger que sustentam este ficheiro vão de EV-0104 a EV-0127.
 
 ## Os oito ficheiros
 
@@ -345,6 +345,23 @@ do cabeçalho, ou se a largura, a altura ou a profundidade calculadas forem zero
 devolve 0x80004005. Se os bytes que restam no ficheiro forem menos do que a soma
 calculada, devolve 0x80070026. [EV-0111]
 
+OBSERVADO. O número com que a contagem calculada é comparada não vem de
+nenhum byte do cabeçalho. Vem do portador de textura que o leitor de DDS
+constrói antes de validar o payload, e a construção escreve nesse portador o
+resultado da mesma contagem, calculada a partir da mesma estrutura de
+metadados que a validação recebe. [EV-0127]
+
+OBSERVADO. A comparação é de 8 bytes, contra o primeiro campo do portador, e
+quando ela falha o salto vai para o mesmo bloco que trata a contagem zero, que
+devolve 0x80004005. A leitura aborta com o mesmo efeito das outras recusas, e a
+contagem que passou na comparação é a que multiplica por 48 para reservar as
+entradas de staging. [EV-0127]
+
+INFERIDO. O ramo existe por defeito, como verificação de coerência entre a
+contagem que serviu para reservar as entradas e a contagem recalculada na
+validação. Para o caminho DDS os dois valores saem da mesma função sobre os
+mesmos metadados, pelo que a comparação não tem caso em que falhe. [EV-0127]
+
 OBSERVADO. Não existe comparação de igualdade: bytes a mais depois do payload são
 aceites, bytes a menos não são. [EV-0111]
 
@@ -356,6 +373,12 @@ as capacidades 3 e 4 dos deslocamentos 116 e 120, nem as capacidades secundária
 deslocamento 112 fora do caso do cubemap, nem o tamanho linear do deslocamento 20,
 nem a profundidade do deslocamento 24 quando a flag não está posta, nem a parte
 reservada de 32 a 75 nem a de 124 a 127. [EV-0109, EV-0122]
+
+OBSERVADO. Nenhum dos 24 campos do cabeçalho é lido como contagem de
+subimagens. O que alimenta a contagem são o número de níveis do deslocamento
+28, com o zero a contar como um, e o número de fatias, que é um e que passa a
+seis no caso de cubemap aceite. A contagem que a validação usa é o produto dos
+dois, e não um campo com a contagem. [EV-0109, EV-0126, EV-0127]
 
 OBSERVADO. A largura e a altura aceitas não estão limitadas a 512: o leitor aceita
 qualquer largura e qualquer altura que passem as condições do cabeçalho, e o
@@ -530,43 +553,50 @@ Leitor.
 10. O tamanho do payload é calculado a partir do formato e das dimensões, dá
     262144 bytes para 512 por 512 em `DXT5`, e um ficheiro com menos bytes é
     recusado com 0x80070026. [EV-0111]
-11. Um ficheiro com bytes a mais depois do payload é aceite. [EV-0111]
-12. Ler cada um dos oito ficheiros do pacote dá uma imagem de 512 por 512 com alfa,
+11. A contagem de subimagens calculada é comparada com o primeiro campo do
+    portador de textura, que a mesma função de contagem preencheu a partir dos
+    mesmos metadados no passo anterior, pelo que num ficheiro lido pelo caminho
+    DDS a comparação é sempre verdadeira. Se a contagem for zero ou divergir do
+    portador, a validação devolve 0x80004005, com o mesmo efeito das outras
+    recusas: linha de diagnóstico, excepção para quem chamou a criação da
+    textura e diálogo do lado da interface. [EV-0127, EV-0112, EV-0115]
+12. Um ficheiro com bytes a mais depois do payload é aceite. [EV-0111]
+13. Ler cada um dos oito ficheiros do pacote dá uma imagem de 512 por 512 com alfa,
     e no primeiro bloco de `Sticker_Bark.dxt`, cujos bytes são `00 00 00 00 00 00
     00 00 4d bc 00 00 55 aa 00 00`, os dois valores de alfa lidos nos bytes 0 e 1
     são 0 e 0, os bytes 2 a 7 são seis zeros, o primeiro valor de cor lido nos
     bytes 8 e 9 é 0xbc4d, que dá 189, 138 e 107, o segundo valor de cor lido nos
     bytes 10 e 11 é 0x0000, e os bytes 12 a 15 são 0x0000aa55 lidos como 32 bits de
     índice de cor. [EV-0104, EV-0120]
-13. Um ficheiro com os 44 bytes da parte reservada a zeros é lido com o mesmo
+14. Um ficheiro com os 44 bytes da parte reservada a zeros é lido com o mesmo
     resultado que o ficheiro original, porque o leitor não consulta essa parte. [EV-0109, EV-0119]
-14. Uma carga inválida não termina o processo: o motor escreve a linha de
+15. Uma carga inválida não termina o processo: o motor escreve a linha de
     diagnóstico e lança uma excepção para quem chamou a criação da textura, e o
     caminho da interface transforma o resultado num diálogo e numa linha de
     diagnóstico com o nome do ficheiro, sem devolver erro ao utilizador. [EV-0112, EV-0115]
-15. Uma imagem de 256 por 256 em `DXT5` com 65536 bytes de payload é lida sem
+16. Uma imagem de 256 por 256 em `DXT5` com 65536 bytes de payload é lida sem
     qualquer ajuste, porque nenhuma das validações impõe 512. [EV-0109, EV-0111]
 
 Escrita.
 
-16. O escritor produz um cabeçalho de 128 bytes em que cada um dos 24 campos tem o
+17. O escritor produz um cabeçalho de 128 bytes em que cada um dos 24 campos tem o
     valor da tabela. [EV-0104]
-17. Para 512 por 512 em `DXT5` o escritor produz 16384 blocos de 16 bytes, 262144
+18. Para 512 por 512 em `DXT5` o escritor produz 16384 blocos de 16 bytes, 262144
     bytes de payload e 262272 bytes de ficheiro. [EV-0104, EV-0111, EV-0120]
-18. O escritor não escreve nada depois do payload, para bater certo com os
+19. O escritor não escreve nada depois do payload, para bater certo com os
     ficheiros do pacote. [EV-0104]
-19. O escritor escreve zeros nos 44 bytes da parte reservada, e nenhuma das
+20. O escritor escreve zeros nos 44 bytes da parte reservada, e nenhuma das
     validações observadas consulta essa parte. [EV-0109, EV-0119]
-20. O bloco escrito tem 16 bytes com os campos nas posições da tabela da secção do
+21. O bloco escrito tem 16 bytes com os campos nas posições da tabela da secção do
     bloco: os dois valores de alfa nos bytes 0 e 1, os índices de alfa de 3 bits
     por pixel nos bytes 2 a 7, o primeiro valor de cor nos bytes 8 e 9, o segundo
     nos bytes 10 e 11 e os índices de cor de 2 bits por pixel nos bytes 12 a 15,
     com 5 bits de vermelho, 6 de verde e 5 de azul nos valores de cor, e a soma dos
     campos dá 16 bytes. [EV-0120]
-21. Escrever uma imagem e voltar a lê-la devolve a mesma imagem, com igualdade
+22. Escrever uma imagem e voltar a lê-la devolve a mesma imagem, com igualdade
     exacta nos bytes dos blocos, e o ficheiro relido passa todos os critérios do
     leitor acima. [EV-0111, EV-0120]
-22. O escritor não escreve a marca `NVTT`, porque o significado dela é desconhecido
+23. O escritor não escreve a marca `NVTT`, porque o significado dela é desconhecido
     e nenhuma validação a consulta. [EV-0119]
 
 ## O que ficou por decidir
