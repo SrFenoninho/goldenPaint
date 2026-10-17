@@ -15,8 +15,9 @@ Reimplementação nativa para Linux do Paint 3D (pacote `Microsoft.MSPaint` 6.24
 | `input/` | `D.zip` original, só leitura | ignorado |
 | `work/` | extração do pacote e saídas brutas das ferramentas | ignorado |
 | `analysis/` | ledger de evidência, inventário, hashes, `STATE.md` | ignorado |
-| `specs/` | especificações em prosa, única ponte entre análise e código | versionado |
+| `specs/` | especificações em prosa, única ponte entre análise e código, com `specs/api/README.md` para o critério das marcas | versionado |
 | `src/`, `tests/` | implementação Linux e testes | versionado |
+| `tools/` | scripts de gate das specs e ambiente de análise | versionado |
 | `tests/golden/` | ficheiros de referência fornecidos à mão | ignorado |
 
 ## Perguntas obrigatórias antes de escrever código

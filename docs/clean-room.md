@@ -35,12 +35,27 @@ Uma spec só passa ao builder quando cumpre todos os pontos:
 
 1. Cada afirmação tem `EV-nnnn` e etiqueta `OBSERVADO`, `INFERIDO` ou `DESCONHECIDO`.
 2. Cada EV citada sustenta a frase onde aparece. Abrir a entrada no ledger e confirmar o âmbito. Se a EV cobre outra coisa, citar outra ou mudar a frase. Uma EV que ainda não existe não conta. Isto revê-se a ler, por âmbito, e não por script: uma verificação automática por parágrafo dá falsos positivos porque as tabelas e as legendas usam as mesmas etiquetas.
-3. O comando `python3 work/scripts/review_specs.py` dá zero em todas as specs. Cobre nomes de ferramenta gerados, `FUN_`, `DAT_`, `local_` e `param_`, tokens de metadados em qualquer forma de escrita, e endereços de memória do binário, que ficam no ledger. Nota: um token de metadados pode aparecer como ``Token 0x02000032`` ou como ``Token `0x02000032` ``. Os dois têm de desaparecer.
-4. O comando `python3 work/scripts/check_pt_accents.py .` devolve zero ocorrências sem acento. A lista de palavras está no próprio script, e `--fix` aplica as correções. O script ignora identificadores entre backticks, porque nomes de membros não se traduzem.
-5. Os algoritmos estão em prosa e com casos de teste.
-6. Há critérios de aceitação.
-7. O que é `DESCONHECIDO` diz o que se tentou e o que falta.
-8. Cada número de um cabeçalho de tipo gerado tem uma EV que cobre essa coluna. Uma contagem de métodos vem de uma EV sobre a tabela de métodos, uma contagem de campos vem de uma EV sobre a tabela de campos, e uma marca de compilação vem de uma EV sobre as flags. Citar a EV de uma coluna não autoriza a usar noutra.
+3. Os quatro comandos de gate dão o resultado esperado:
+
+   ```bash
+   python3 tools/review_specs.py .        # 0 de N specs reprovadas
+   python3 tools/check_pt_accents.py .    # total de ocorrencias sem acento: 0
+   python3 tools/check_type_marks.py .    # 0 specs com problema
+   python3 tools/check_pt_hunspell.py "$DIC"   # so falsos positivos, revistos a mao
+   ```
+
+   O `review_specs.py` cobre nomes de ferramenta gerados, `FUN_`, `DAT_`, `local_` e `param_`, tokens de metadados em qualquer forma de escrita, e endereços de memória do binário, que ficam no ledger. Nota: um token de metadados pode aparecer como ``Token 0x02000032`` ou como ``Token `0x02000032` ``. Os dois têm de desaparecer.
+
+   O `check_pt_accents.py` tem a lista de palavras e aceita `--fix` para aplicar as correções. Ignora identificadores entre backticks, porque nomes de membros não se traduzem.
+
+   O `check_type_marks.py` descobre o formato de cada spec, conta os tipos declarados e as marcas, e falha se divergirem. O critério de classificação está em `specs/api/README.md`.
+
+   O `check_pt_hunspell.py` confere a lista de acentos por dicionário `pt_PT`: para cada palavra que o hunspell rejeita, testa se basta inserir um acento para passar. Os candidatos que sobram revê-se a mão e registam-se em `analysis/STATE.md`.
+4. Os algoritmos estão em prosa e com casos de teste.
+5. Há critérios de aceitação.
+6. O que é `DESCONHECIDO` diz o que se tentou e o que falta.
+7. Cada número de um cabeçalho de tipo gerado tem uma EV que cobre essa coluna. Uma contagem de métodos vem de uma EV sobre a tabela de métodos, uma contagem de campos vem de uma EV sobre a tabela de campos, e uma marca de compilação vem de uma EV sobre as flags. Citar a EV de uma coluna não autoriza a usar noutra.
+8. Cada tipo tem marca `núcleo`, `UI` ou `fora de âmbito`, conforme o critério de `specs/api/README.md`. Uma marca ambígua escreve-se `INFERIDO` com as EVs que a sustentam, ou pede-se evidência ao analista.
 
 ## Assets e serviços
 
