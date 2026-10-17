@@ -5,14 +5,14 @@
 Este ficheiro descreve o formato dos oito ficheiros `.dxt` de stickers
 predefinidos, o que a aplicação valida ao carregá-los, e o que uma implementação
 Linux precisa de ler e de escrever. Escreve-se em prosa a partir das entradas
-EV-0104 a EV-0120 de `analysis/ledger-dds.md`, que são a única fonte. Cada afirmação
+EV-0104 a EV-0126 de `analysis/ledger-dds.md`, que são a única fonte. Cada afirmação
 aponta para uma entrada e é marcada como OBSERVADO, INFERIDO ou DESCONHECIDO.
 
 Não há pseudocode, não há endereços e não há texto da Microsoft. Os endereços das
 funções de que a análise fala ficam no ledger e são citados pela entrada. Os
 nomes dos campos do cabeçalho e dos bits das flags seguem a especificação pública
 do DDS; o que o alvo fixa são os valores em cada posição, e é isso que a tabela
-dá. As entradas do ledger que sustentam este ficheiro vão de EV-0104 a EV-0120.
+dá. As entradas do ledger que sustentam este ficheiro vão de EV-0104 a EV-0126.
 
 ## Os oito ficheiros
 
@@ -78,12 +78,18 @@ Os valores da tabela são os mesmos nos oito. [EV-0104]
 | 92 | 4 | `uint32` | 0 | máscara de vermelho, sem uso no caminho de quatro caracteres [EV-0109] |
 | 96 | 4 | `uint32` | 0 | máscara de verde, sem uso no caminho de quatro caracteres [EV-0109] |
 | 100 | 4 | `uint32` | 0 | máscara de azul, sem uso no caminho de quatro caracteres [EV-0109] |
-| 104 | 4 | `uint32` | 0 | `dwCaps2`, que nos oito ficheiros é zero. É lido no ramo clássico, para a validação do cubemap [EV-0109, EV-0121] |
-| 108 | 4 | `uint32` | 4096 | `dwCaps`, com `DDSCAPS_TEXTURE`, que é 0x1000. Não é lido no ramo clássico [EV-0109, EV-0121] |
-| 112 | 4 | `uint32` | 0 | lido apenas para o caso do cubemap [EV-0109] |
-| 116 | 4 | `uint32` | 0 | não lido no ramo clássico [EV-0109] |
-| 120 | 4 | `uint32` | 0 | não lido no ramo clássico [EV-0109] |
+| 104 | 4 | `uint32` | 0 | máscara de alfa, nunca lida pelo motor [EV-0109, EV-0122] |
+| 108 | 4 | `uint32` | 4096 | capacidades, com o valor de textura, que é `0x1000`. Nunca lida pelo motor [EV-0109, EV-0121, EV-0122] |
+| 112 | 4 | `uint32` | 0 | capacidades 2, o único dos quatro campos de capacidades que o motor lê. Lida no ramo clássico para o caso do cubemap [EV-0109, EV-0122] |
+| 116 | 4 | `uint32` | 0 | capacidades 3, nunca lida pelo motor [EV-0109, EV-0122] |
+| 120 | 4 | `uint32` | 0 | capacidades 4, nunca lida pelo motor [EV-0109, EV-0122] |
 | 124 a 127 | 4 | reservado | 4 zeros | não lido [EV-0109, EV-0119] |
+
+A atribuição dos nomes segue a especificação pública do DDS, e a medição é sobre a
+posição e não sobre o nome. O alvo lê o cabeçalho por deslocamento e o leitor de
+cabeçalho percorre os deslocamentos 8, 12, 16, 24, 28, 80, 84 e 112, mais 0 e 4 no
+ponteiro inicial e 76 depois de um ajuste. Os deslocamentos 104, 108, 116 e 120 não
+aparecem em nenhuma das 217 instruções dessa função. [EV-0122]
 
 INFERIDO. As posições 32 a 75 formam um único campo reservado de 44 bytes na
 especificação pública do DDS, e o alvo escreve nele 36 zeros, a marca e um número,
@@ -92,6 +98,11 @@ como se descreve mais abaixo. [EV-0104]
 OBSERVADO. Correção importante: o valor do deslocamento 20 é 262144 e não 512.
 Uma entrada anterior do ledger dava 512 e fica refutada neste ponto. O 512 é o
 que está nos deslocamentos 12 e 16, que são a altura e a largura. [EV-0104]
+
+OBSERVADO. Segunda correção, na mesma tabela: o valor 4096, que é `0x1000`, está no
+deslocamento 108 e não no 104, e o deslocamento 112 é que é o das capacidades 2. O
+deslocamento 104 é a máscara de alfa e vale zero, como o 112. Nos oito ficheiros os
+quatro campos de 104 a 115 são 0, 4096, 0 e 0. [EV-0104, EV-0109, EV-0121]
 
 ### As flags do cabeçalho
 
@@ -115,8 +126,9 @@ não está, o ficheiro entra no ramo clássico, com payload a partir do deslocam
 Os 128 bytes de qualquer um dos oito ficheiros, em hexadecimal, com os
 deslocamentos 16 em 16: [EV-0104]
 
-Note-se que o valor 4096 aparece no deslocamento 108, que é `dwCaps`, e que o
-deslocamento 104, que é `dwCaps2`, é zero. [EV-0121]
+Note-se que o valor 4096 aparece no deslocamento 108, que é o das capacidades, e que
+os deslocamentos 104, que é a máscara de alfa, e 112, que é o das capacidades 2, são
+ambos zero. [EV-0121]
 
 ```
 0000  44 44 53 20 7c 00 00 00  07 10 08 00 00 02 00 00
@@ -125,9 +137,13 @@ deslocamento 104, que é `dwCaps2`, é zero. [EV-0121]
 0030  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00
 0040  00 00 00 00 4e 56 54 54  08 00 02 00 20 00 00 00
 0050  04 00 00 00 44 58 54 35  00 00 00 00 00 00 00 00
-0060  00 00 00 00 00 00 00 00  00 10 00 00 00 00 00 00
+0060  00 00 00 00 00 00 00 00  00 00 00 00 00 10 00 00
 0070  00 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00
 ```
+
+OBSERVADO. A linha `0060` põe o par `00 10` nos deslocamentos 108 e 109, que é onde
+o ficheiro o tem. Uma transcrição anterior desta spec punha esse par nos deslocamentos
+104 e 105, e a diferença entre as duas transcrições é de dois bytes, o 105 e o 109. [EV-0121]
 
 ## O payload
 
@@ -261,6 +277,39 @@ OBSERVADO. Se a flag 0x800000 não estiver posta e o bit 0x200 das capacidades
 secundárias estiver posto, o leitor exige que os seis bits de cubemap estejam
 todos postos e devolve 0x80070032 caso contrário. [EV-0109]
 
+### O caso do cubemap
+
+OBSERVADO. As capacidades 2 são lidas no deslocamento 112, e é o único dos quatro
+campos de capacidades que o motor lê. [EV-0122]
+
+OBSERVADO. A validação tem duas etapas. A primeira testa o bit 9 desse valor, que é o
+gatilho, e quando o bit está a zero o leitor salta o caso todo. A segunda, só quando o
+gatilho disparou, compara o valor com uma máscara de sete bits: bits 10 a 15, os seis
+bits de face, mais o bit 9, que já se sabe posto. O imediato no código é `0xFE00` e a
+comparação é por igualdade, não por subconjunto. [EV-0126]
+
+INFERIDO. Os seis bits de face que o leitor exige são os bits 10 a 15, e a máscara
+deles sozinha é `0xFC00`. A máscara de sete bits que aparece no código e a de seis
+dão o mesmo resultado, porque o bit 9 está garantido posto pela primeira etapa. O que
+o leitor implementa, escrito por extenso, é: aceitar quando o bit 0x200 estiver posto e
+quando os bits 0x400 a 0x8000 estiverem todos eles postos. [EV-0126]
+
+OBSERVADO. Uma máscara com os bits 8 a 13 não reproduz esta comparação. Na máscara
+do código o bit 8 está a zero e os bits 14 e 15 estão a um, e o que impõe o resultado é
+a igualdade com o imediato, não um teste de subconjunto. [EV-0126]
+
+OBSERVADO. Quatro consequências medidas, com o ramo clássico e a flag 0x800000 a zero.
+Com as capacidades 2 a `0x200`, o gatilho dispara e a igualdade não fecha, e o leitor
+recusa com `0x80070032`. Com as capacidades 2 a `0x3F00`, o gatilho dispara, a igualdade
+não fecha porque os bits 14 e 15 faltam, e o leitor recusa com `0x80070032`. Com as
+capacidades 2 a `0xFC00`, o bit 9 está a zero, o caso é saltado e o leitor aceita,
+como se as capacidades 2 fossem zero. Com as capacidades 2 a `0xFE00`, o leitor aceita
+e trata o ficheiro como um cubemap de seis faces. [EV-0126]
+
+OBSERVADO. Quando o leitor aceita um cubemap, põe o número de subimagens a seis e
+marca a textura como cubemap. Quando o gatilho não dispara, o número de subimagens
+fica a um e o cálculo do tamanho do payload é o de uma imagem só. [EV-0126]
+
 OBSERVADO. O ramo `DX10` exige pelo menos 148 bytes. O deslocamento do payload é
 128 no ramo clássico e 148 no ramo `DX10`, e sobe mais 1024 quando a flag 0x8 das
 flags do cabeçalho está posta. [EV-0109]
@@ -302,10 +351,11 @@ aceites, bytes a menos não são. [EV-0111]
 ### O que não é validado
 
 OBSERVADO. O ramo clássico não lê nenhum byte entre o deslocamento 28 e o 76, nem
-as capacidades do deslocamento 108, nem as capacidades secundárias do
+a máscara de alfa do deslocamento 104, nem as capacidades do deslocamento 108, nem
+as capacidades 3 e 4 dos deslocamentos 116 e 120, nem as capacidades secundárias do
 deslocamento 112 fora do caso do cubemap, nem o tamanho linear do deslocamento 20,
 nem a profundidade do deslocamento 24 quando a flag não está posta, nem a parte
-reservada de 32 a 75 nem a de 124 a 127. [EV-0109]
+reservada de 32 a 75 nem a de 124 a 127. [EV-0109, EV-0122]
 
 OBSERVADO. A largura e a altura aceitas não estão limitadas a 512: o leitor aceita
 qualquer largura e qualquer altura que passem as condições do cabeçalho, e o
@@ -463,53 +513,60 @@ Leitor.
 4. No ramo clássico a largura vem do deslocamento 16, a altura do 12 e a
    profundidade é um; com a flag 0x800000 posta a profundidade vem do
    deslocamento 24. [EV-0109]
-5. Com o bit 0x200 das capacidades secundárias posto e sem os seis bits de cubemap,
-   a leitura é recusada com 0x80070032. [EV-0109]
-6. O ramo `DX10` exige pelo menos 148 bytes, e o deslocamento do payload é 128 no
+5. As capacidades 2 são lidas no deslocamento 112, e os deslocamentos 104, 108, 116 e
+   120 nunca são lidos. [EV-0122]
+6. A máscara dos seis bits de face de cubemap é `0xFC00`, que são os bits 10 a 15, e o
+   gatilho é o bit 9, que é `0x200`. Com o bit 0x200 posto e sem os seis bits todos
+   postos, a leitura é recusada com 0x80070032. [EV-0126]
+7. Com as capacidades 2 a `0x200` ou a `0x3F00` a leitura é recusada com 0x80070032,
+   com as capacidades 2 a `0x7E00` também é recusada porque falta o bit 15, com as
+   capacidades 2 a `0xFC00` a leitura é aceite como imagem de uma face e com as
+   capacidades 2 a `0xFE00` é aceite como cubemap de seis faces. [EV-0126]
+8. O ramo `DX10` exige pelo menos 148 bytes, e o deslocamento do payload é 128 no
    ramo clássico, 148 no ramo `DX10` e acrescido de 1024 com a flag 0x8 posta. [EV-0109]
-7. Um descritor de pixel com `DXT5` e o bit de quatro caracteres posto resolve para
+9. Um descritor de pixel com `DXT5` e o bit de quatro caracteres posto resolve para
    o formato DXGI 77, e um descritor que não case com nenhuma linha da tabela é
    recusado. [EV-0110]
-8. O tamanho do payload é calculado a partir do formato e das dimensões, dá
-   262144 bytes para 512 por 512 em `DXT5`, e um ficheiro com menos bytes é
-   recusado com 0x80070026. [EV-0111]
-9. Um ficheiro com bytes a mais depois do payload é aceite. [EV-0111]
-10. Ler cada um dos oito ficheiros do pacote dá uma imagem de 512 por 512 com alfa,
+10. O tamanho do payload é calculado a partir do formato e das dimensões, dá
+    262144 bytes para 512 por 512 em `DXT5`, e um ficheiro com menos bytes é
+    recusado com 0x80070026. [EV-0111]
+11. Um ficheiro com bytes a mais depois do payload é aceite. [EV-0111]
+12. Ler cada um dos oito ficheiros do pacote dá uma imagem de 512 por 512 com alfa,
     e no primeiro bloco de `Sticker_Bark.dxt`, cujos bytes são `00 00 00 00 00 00
     00 00 4d bc 00 00 55 aa 00 00`, os dois valores de alfa lidos nos bytes 0 e 1
     são 0 e 0, os bytes 2 a 7 são seis zeros, o primeiro valor de cor lido nos
     bytes 8 e 9 é 0xbc4d, que dá 189, 138 e 107, o segundo valor de cor lido nos
     bytes 10 e 11 é 0x0000, e os bytes 12 a 15 são 0x0000aa55 lidos como 32 bits de
     índice de cor. [EV-0104, EV-0120]
-11. Um ficheiro com os 44 bytes da parte reservada a zeros é lido com o mesmo
+13. Um ficheiro com os 44 bytes da parte reservada a zeros é lido com o mesmo
     resultado que o ficheiro original, porque o leitor não consulta essa parte. [EV-0109, EV-0119]
-12. Uma carga inválida não termina o processo: o motor escreve a linha de
+14. Uma carga inválida não termina o processo: o motor escreve a linha de
     diagnóstico e lança uma excepção para quem chamou a criação da textura, e o
     caminho da interface transforma o resultado num diálogo e numa linha de
     diagnóstico com o nome do ficheiro, sem devolver erro ao utilizador. [EV-0112, EV-0115]
-13. Uma imagem de 256 por 256 em `DXT5` com 65536 bytes de payload é lida sem
+15. Uma imagem de 256 por 256 em `DXT5` com 65536 bytes de payload é lida sem
     qualquer ajuste, porque nenhuma das validações impõe 512. [EV-0109, EV-0111]
 
 Escrita.
 
-14. O escritor produz um cabeçalho de 128 bytes em que cada um dos 24 campos tem o
+16. O escritor produz um cabeçalho de 128 bytes em que cada um dos 24 campos tem o
     valor da tabela. [EV-0104]
-15. Para 512 por 512 em `DXT5` o escritor produz 16384 blocos de 16 bytes, 262144
+17. Para 512 por 512 em `DXT5` o escritor produz 16384 blocos de 16 bytes, 262144
     bytes de payload e 262272 bytes de ficheiro. [EV-0104, EV-0111, EV-0120]
-16. O escritor não escreve nada depois do payload, para bater certo com os
+18. O escritor não escreve nada depois do payload, para bater certo com os
     ficheiros do pacote. [EV-0104]
-17. O escritor escreve zeros nos 44 bytes da parte reservada, e nenhuma das
+19. O escritor escreve zeros nos 44 bytes da parte reservada, e nenhuma das
     validações observadas consulta essa parte. [EV-0109, EV-0119]
-18. O bloco escrito tem 16 bytes com os campos nas posições da tabela da secção do
+20. O bloco escrito tem 16 bytes com os campos nas posições da tabela da secção do
     bloco: os dois valores de alfa nos bytes 0 e 1, os índices de alfa de 3 bits
     por pixel nos bytes 2 a 7, o primeiro valor de cor nos bytes 8 e 9, o segundo
     nos bytes 10 e 11 e os índices de cor de 2 bits por pixel nos bytes 12 a 15,
     com 5 bits de vermelho, 6 de verde e 5 de azul nos valores de cor, e a soma dos
     campos dá 16 bytes. [EV-0120]
-19. Escrever uma imagem e voltar a lê-la devolve a mesma imagem, com igualdade
+21. Escrever uma imagem e voltar a lê-la devolve a mesma imagem, com igualdade
     exacta nos bytes dos blocos, e o ficheiro relido passa todos os critérios do
     leitor acima. [EV-0111, EV-0120]
-20. O escritor não escreve a marca `NVTT`, porque o significado dela é desconhecido
+22. O escritor não escreve a marca `NVTT`, porque o significado dela é desconhecido
     e nenhuma validação a consulta. [EV-0119]
 
 ## O que ficou por decidir
