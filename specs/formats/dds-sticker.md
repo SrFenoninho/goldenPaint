@@ -561,13 +561,23 @@ Leitor.
     recusas: linha de diagnóstico, excepção para quem chamou a criação da
     textura e diálogo do lado da interface. [EV-0127, EV-0112, EV-0115]
 12. Um ficheiro com bytes a mais depois do payload é aceite. [EV-0111]
-13. Ler cada um dos oito ficheiros do pacote dá uma imagem de 512 por 512 com alfa,
-    e no primeiro bloco de `Sticker_Bark.dxt`, cujos bytes são `00 00 00 00 00 00
-    00 00 4d bc 00 00 55 aa 00 00`, os dois valores de alfa lidos nos bytes 0 e 1
-    são 0 e 0, os bytes 2 a 7 são seis zeros, o primeiro valor de cor lido nos
-    bytes 8 e 9 é 0xbc4d, que dá 189, 138 e 107, o segundo valor de cor lido nos
-    bytes 10 e 11 é 0x0000, e os bytes 12 a 15 são 0x0000aa55 lidos como 32 bits de
-    índice de cor. [EV-0104, EV-0120]
+13. Descodificar cada um dos oito ficheiros do pacote dá 262144 pixéis RGBA, e o
+    resultado é byte a byte o mesmo que o do ImageMagick 7.1.2-34, que é uma
+    implementação independente. As oito somas sha256 dos pixéis são
+    `4ed53d18d940eb4d7ec245fc015443890bf85cecbc5c329d15bdc136d060b7be`,
+    `9fbd7f859b3ca728720445c4c1224c6a0fece2365c59b5e23f0ab6a2e2b07568`,
+    `d2cf40d340ab3aff364cf09d03868211a6da1eb8d1532b1b0260d1ec6124ba5b`,
+    `27b85baaa417ffb77395a8bb6a344042f50c517ca5fa44a117f3504122642a0b`,
+    `012fc8beec5a6b952306cdd8a10522fd56ff51ede70f08a9e41f290cc32319a7`,
+    `90fd2a28644041a74d9865577a7d482ba40b488dfb31d1b9da06bb53e9768dbc`,
+    `89a70f9870776aeef7ebb493b489911aa849a183286979d4b910f6e809d8b3df` e
+    `fd23bcbe8ebb22f35ec0308128d9fb93c50f7e4cc97b0cb4f2813ab924f8b02c`, por
+    `Sticker_Bark`, `Concrete`, `Fur`, `Gravel`, `Hedge`, `Marble`, `Sand` e
+    `Wood`. [EV-0240]
+
+    A versão anterior deste critério comparava campos lidos do ficheiro com bytes
+    do ficheiro, o que qualquer descodificador satisfaz. Está registado em
+    `analysis/d1-d2-verificados.md` e a troca é justificada ali.
 14. Um ficheiro com os 44 bytes da parte reservada a zeros é lido com o mesmo
     resultado que o ficheiro original, porque o leitor não consulta essa parte. [EV-0109, EV-0119]
 15. Uma carga inválida não termina o processo: o motor escreve a linha de

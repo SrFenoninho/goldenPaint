@@ -176,21 +176,28 @@ def main():
 # | `desliga_alfa` | `a0=255, a1=0` | começa por `255, 0` e tem seis misturas decrescentes |
 # | `desliga_alfa` | `a0=0, a1=255` | começa por `0, 255` e acaba em `0, 255` |
 # | `desliga_alfa` | `a0=a1=100` | ramo de seis, com `0` e `255` no fim |
-# | `desliga_cor` | `c0=(255,0,0), c1=(0,0,255)` | 4 cores, `c0` primeiro e `c1` último |
-# | `desliga_cor` | `c0=(0,0,0), c1=(255,255,255)` | 5 cores, `c0` primeiro e `c1` último |
+# | `desliga_cor` | `c0=(255,0,0), c1=(0,0,255)` | `c0`, `c1`, `(2c0+c1)/3`, `(c0+2c1)/3` |
+# | `desliga_cor` | `c0=(0,0,0), c1=(255,255,255)` | `c0`, `c1`, as duas misturas e `(c0+c1)/2` |
 # | `rgb565` | `0xF800` | `(255, 0, 0)` |
 # | `rgb565` | `0x001F` | `(0, 0, 255)` |
 # | `rgb565` | `0x0000` | `(0, 0, 0)` |
 # | `ESPERADO` | 512 por 512 | `2097152`, que é 16384 blocos de 16 bytes |
 #
-# A tabela de cor de DXT5 tem `c0` no índice 0, as duas misturas nos índices 1 e
-# 2 e `c1` no índice 3. A ordem não é ambígua.
+# A ordem da tabela de cor de BC1 e BC3 é a da documentação pública da Microsoft,
+# "Block Compression (Direct3D 10)": `color_0` e `color_1` são a cor mínima e a
+# máxima e vão nos índices 0 e 1, e as duas restantes são
+# `color_2 = 2/3*color_0 + 1/3*color_1` e `color_3 = 1/3*color_0 + 2/3*color_1`,
+# nos índices 2 e 3. Quando `color_0 <= color_1` há um quinto modo, em que a
+# terceira cor é a média e a quarta é transparente.
 #
-# A de alfa tem `a0` e `a1` nos dois primeiros e, quando `a0 > a1`, seis misturas
-# com pesos de 6/7 a 1/7. O arredondamento não é decidido: a especificação não
-# diz se o quociente é arredondado ou truncado, e para `a0=255, a1=0` a segunda
-# cor dá 218 truncado e 219 arredondado. Por isso o autoteste só exige a ordem e
-# as pontas, e imprime qual das duas regras o script usa. Fica por medir no alvo.
+# Está escrito aqui porque em 2026-10-18 o relatório do verifier e o relatório do
+# lead afirmaram o contrário, com `c0` e `c1` nas pontas. A comparação pixel a
+# pixel com o ImageMagick desfez essa afirmação: o código está certo.
+#
+# A tabela de alfa tem `a0` e `a1` nos dois primeiros e, quando `a0 > a1`, seis
+# misturas com pesos de 6/7 a 1/7. O arredondamento não é decidido pela
+# especificação, por isso o autoteste exige a ordem e as pontas, e imprime qual
+# das duas regras o script usa.
 
 def alfa_255_0(regra):
     if regra == "truncar":
@@ -221,12 +228,15 @@ def autoteste():
 
     cor = desliga_cor((255, 0, 0), (0, 0, 255))
     igual("cor com c0>c1, tamanho", len(cor), 4)
-    igual("cor com c0>c1, primeiro e c0", cor[0], (255, 0, 0))
-    igual("cor com c0>c1, ultimo e c1", cor[-1], (0, 0, 255))
+    igual("cor com c0>c1, indice 0 e c0", cor[0], (255, 0, 0))
+    igual("cor com c0>c1, indice 1 e c1", cor[1], (0, 0, 255))
+    igual("cor com c0>c1, indice 2", cor[2], (170, 0, 85))
+    igual("cor com c0>c1, indice 3", cor[3], (85, 0, 170))
     cor = desliga_cor((0, 0, 0), (255, 255, 255))
     igual("cor com c0<=c1, tamanho", len(cor), 5)
-    igual("cor com c0<=c1, primeiro e c0", cor[0], (0, 0, 0))
-    igual("cor com c0<=c1, ultimo e c1", cor[-1], (255, 255, 255))
+    igual("cor com c0<=c1, indice 0 e c0", cor[0], (0, 0, 0))
+    igual("cor com c0<=c1, indice 1 e c1", cor[1], (255, 255, 255))
+    igual("cor com c0<=c1, indice 4 e media", cor[4], (128, 128, 128))
 
     igual("rgb565 F800", rgb565(0xF800), (255, 0, 0))
     igual("rgb565 001F", rgb565(0x001F), (0, 0, 255))
