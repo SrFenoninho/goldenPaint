@@ -995,8 +995,6 @@ por isso não se decide se o byte 104 é um lógico ou um índice de material. A
 | O número de mosaicos muda com o conteúdo | Não mudou em nenhuma das dez amostras, apesar do conteúdo ir de projecto vazio a texto 3D | EV-0176 |
 | `03-cubo-movido` foi um movimento | Foi uma rotação de 50.327811 graus em torno do eixo Y, com a posição byte a byte igual | EV-0181, EV-0189 |
 | `05-cubo-cor` mudou a transformação do nó | O `NodePRS` voltou ao valor da base e só o byte 104 do `Canvas3d` mudou | EV-0189 |
-| `05-cubo-cor` altera `Resources_Surfaces_8.bin` | Confirmado. É o único dos cinco ficheiros de recurso que muda, e muda de 1 316 149 para 586 301 bytes | EV-0197 |
-| `05-cubo-cor` só mexe no `Resources_Surfaces_8.bin` | Confirmado, e o `Canvas3d` muda num byte e a miniatura muda | EV-0208, EV-0209 |
 | `06-dois-cubos` só acrescenta ficheiros | Confirmado. Nenhum dos 24 ficheiros antigos muda um byte | EV-0210 |
 
 ## O que fica em aberto
@@ -1021,11 +1019,6 @@ por isso não se decide se o byte 104 é um lógico ou um índice de material. A
 | Qual dos quatro grupos de cada face é a normal | comparar as 24 trincas do cubo com o `NodeBounds` | um nó com cantos não simétricos |
 | Um `PhysicsComponent` com parâmetro | procurar física nas dez amostras | um projecto com física activa |
 | Nó com mais de duas faces e mais de dois nós | comparar as dez pastas | um projecto maior |
-| Os dois inteiros e as secções do `Mesh` | ler como inteiros e como vírgulas, procurar a secção de índices | a rotina que escreve o `Mesh` |
-| Os sete inteiros e a carga do `Surfaces` | ler como `uint32`, procurar doze assinaturas de compressão, medir divisibilidade | a rotina que escreve o `Surfaces` |
-| O elemento de 4 bytes do `SurfaceNormals` | ler como `int32` e como quatro `int8` | um ficheiro com poucos elementos |
-| A estrutura da carga do `Heirarchies` | testar tamanho de elemento constante | a rotina que escreve o `Heirarchies` |
-| A atribuição dos índices de `Surfaces` | ler os índices dos vinte ficheiros | a rotina que atribui índices |
 | A relação exacta entre n e as dimensões | comparar n com o produto das duas dimensões | a contagem que o motor grava |
 | Rotinas privadas que voltem a uma versão anterior | ler os membros das duas interfaces e procurar nomes de desfazer | as funções privadas do motor |
 | Uma entrada com `IsPreviouslySaved` a falso | ler o campo nos onze ficheiros de índice | o valor que o serializador põe |
@@ -1033,8 +1026,4 @@ por isso não se decide se o byte 104 é um lógico ou um índice de material. A
 | `SourceFilePath` com um caminho | procurar valor não vazio nos onze ficheiros de índice | um projecto importado de um `.paint` exterior |
 | A origem do número `0.21` | procurar a constante de 32 e de 64 bits, o texto, o `resources.pri` e o `AppxManifest.xml` | a rotina que escreve o `Version` do registo |
 | O que é o byte 104 do `Canvas3d` | listar as cinco combinações medidas e ver o que as distingue | as fronteiras de campo do `Canvas3d`, que a fase 3 trata |
-| O que entra no sticker dentro do `Surfaces` | comparar os dois ficheiros byte a byte e ver que o índice de recurso não muda | o formato do ficheiro de superfície e o DDS do sticker |
-| A matriz do `transform` do 3MF | dividir os doze números em matriz e translação | uma cena com rotação |
-| A translação e a escala de cada nó no FBX | três versões de leitor de nós e depois leitura por padrão de bytes | um leitor que percorra a árvore até `Lcl Translation` |
-| O que domina os 16 KB do FBX | contar arranjos e listar literais | um leitor que atribua blocos a categorias |
 

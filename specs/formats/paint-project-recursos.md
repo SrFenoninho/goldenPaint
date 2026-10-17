@@ -287,8 +287,18 @@ formato do ficheiro de superfície e o DDS do sticker, que a fase 3 trata.
 
 | Afirmação no `LEIA-ME.md` | Medição | EV |
 | --- | --- | --- |
+| `05-cubo-cor` altera `Resources_Surfaces_8.bin` | Confirmado. É o único dos cinco ficheiros de recurso que muda, e muda de 1 316 149 para 586 301 bytes | EV-0197 |
 | `07-sticker` carimba o autocolante na malha | O `Resources_Mesh` é byte a byte igual. O que muda são os dois ficheiros de superfície e o byte 104 do `Canvas3d` | EV-0212 |
+| `05-cubo-cor` só mexe no `Resources_Surfaces_8.bin` | Confirmado, e o `Canvas3d` muda num byte e a miniatura muda | EV-0208, EV-0209 |
 
 ## O que fica em aberto
 
+| Lacuna | O que se tentou | O que falta |
+| --- | --- | --- |
+| Os dois inteiros e as secções do `Mesh` | ler como inteiros e como vírgulas, procurar a secção de índices | a rotina que escreve o `Mesh` |
+| Os sete inteiros e a carga do `Surfaces` | ler como `uint32`, procurar doze assinaturas de compressão, medir divisibilidade | a rotina que escreve o `Surfaces` |
+| O elemento de 4 bytes do `SurfaceNormals` | ler como `int32` e como quatro `int8` | um ficheiro com poucos elementos |
+| A estrutura da carga do `Heirarchies` | testar tamanho de elemento constante | a rotina que escreve o `Heirarchies` |
+| A atribuição dos índices de `Surfaces` | ler os índices dos vinte ficheiros | a rotina que atribui índices |
+| O que entra no sticker dentro do `Surfaces` | comparar os dois ficheiros byte a byte e ver que o índice de recurso não muda | o formato do ficheiro de superfície e o DDS do sticker |
 

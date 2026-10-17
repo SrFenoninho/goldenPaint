@@ -231,6 +231,9 @@ blocos por categoria.
 
 | Lacuna | O que se tentou | O que falta |
 | --- | --- | --- |
+| A matriz do `transform` do 3MF | dividir os doze números em matriz e translação | uma cena com rotação |
+| A translação e a escala de cada nó no FBX | três versões de leitor de nós e depois leitura por padrão de bytes | um leitor que percorra a árvore até `Lcl Translation` |
+| O que domina os 16 KB do FBX | contar arranjos e listar literais | um leitor que atribua blocos a categorias |
 | A face ao mundo real que o Paint 3D assume | comparar a dimensão exportada com a ausência de campos numéricos | um objecto de dimensão física conhecida |
 | O que exporta a cor e o sticker | procurar exportação da `05-cubo-cor` | uma exportação da amostra `05-cubo-cor` |
 

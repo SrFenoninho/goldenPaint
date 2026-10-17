@@ -164,10 +164,10 @@ def main():
         linhas_da_seccao(b, "O que fica em aberto"))
 
     def para_recursos(celulas):
-        return bool(RECURSO.search(celulas[1]))
+        return bool(RECURSO.search(" ".join(celulas)))
 
     def para_exportacoes(celulas):
-        return bool(re.search(r"3MF|FBX|glTF|\.glb|\.fbx|\.3mf|exporta", celulas[1]))
+        return bool(re.search(r"3MF|FBX|glTF|\.glb|\.fbx|\.3mf|exporta", " ".join(celulas)))
 
     def escrever(caminho, titulo, aviso, finalidade, secs, nums_crit, escolhe):
         corpo = ["# %s" % titulo, ""]
