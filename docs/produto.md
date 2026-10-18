@@ -1,37 +1,42 @@
 # golden_paint
 
-Editor de imagem e cenas 3D de código aberto para Linux e Windows. Recria o Paint 3D com código novo: as mesmas ferramentas e o mesmo fluxo de trabalho, medidos no original por engenharia reversa e por observação do comportamento, sem copiar código, assets nem texto da Microsoft.
+Editor de imagem 2D com camadas, de código aberto, para Linux e Windows. Recria a tela 2D do Paint 3D com código novo: as mesmas ferramentas, o mesmo comportamento, o mesmo layout e as mesmas proporções, medidos no original por engenharia reversa e por observação. Depois disso, acrescenta funcionalidades que o Paint 3D não tinha.
+
+Não se copia código, ícones, fontes, stickers nem textos da Microsoft. Esses são próprios ou de licença aberta.
 
 ## O que muda face ao Paint 3D
 
-- **Camadas.** O Paint 3D não as tem. O golden_paint trata o documento como uma pilha de camadas: raster (mosaicos de 256 pixéis, como no original) e cena 3D. Cada camada tem visibilidade, opacidade, modo de mistura e ordem.
-- **O 3D mantém-se.**
+- **Camadas.** O Paint 3D não as tem. O golden_paint trata o documento como uma pilha de camadas raster, em mosaicos de 256 pixéis como no original. Cada camada tem visibilidade, opacidade, modo de mistura e ordem.
+- **Sem 3D.** Só a tela 2D.
 
 ## Fora de âmbito
 
-- Ler ou escrever projetos do Paint 3D. Pode haver leitura de estrutura mais tarde, só se for pedida.
+- O 3D: cena, malhas, GLB, 3MF, manipulador, doodle 3D, texto 3D, iluminação. Talvez no futuro, com decisão registada.
+- Ler ou escrever projetos do Paint 3D e o ficheiro `.paint`.
 - Serviços online da Microsoft, início de sessão e telemetria.
 - A marca "Paint 3D" no nome, logótipo ou textos do produto.
 
 ## Tecnologia
 
-C++20, Qt 6 (QML e Qt Quick 3D), CMake. O núcleo (`libgolden`, namespace `golden`) não depende do Qt. Linux e Windows desde o início, com compilação nos dois em integração contínua.
+C++20, Qt 6 com QML, CMake. O núcleo (`libgolden`, namespace `golden`) não depende do Qt. Linux e Windows desde o início, com compilação nos dois em integração contínua.
 
 ## Documento
 
-Formato nativo OpenRaster (`.ora`) com a cena 3D em GLB dentro do zip (confirmar a especificação). Exportação: PNG, JPG, GLB e 3MF. FBX depende de uma decisão registada.
+Formato nativo OpenRaster (`.ora`), com a especificação confirmada antes de escrever o escritor. Exportação: PNG, JPG e `.ora`.
 
 ## Engenharia reversa
 
-O produto manda. Cada funcionalidade gera uma pergunta pequena ao analista, só sobre o que é específico do Paint 3D: constantes, algoritmos e limites. O resto vem de especificações públicas e da observação do comportamento. A interface vem de capturas de ecrã feitas no Windows pela responsável do projeto.
+O produto manda. Cada funcionalidade gera uma pergunta pequena ao analista, só sobre o que é específico do Paint 3D: constantes, algoritmos, limites, ordem e agrupamento das ferramentas. O resto vem de especificações públicas e da observação do comportamento. A interface vem de capturas de ecrã feitas no Windows pela responsável do projeto.
 
 ## Marcos
 
-- **M1.** Janela, tela 2D, pincel básico, borracha, balde, conta-gotas, desfazer e refazer, abrir e guardar PNG e JPG.
-- **M2.** Camadas: criar, apagar, ordenar, visibilidade, opacidade, modos de mistura, fundir, guardar e abrir em `.ora`.
-- **M3.** Ferramentas 2D do Paint 3D: pincéis do original, seleção, Magic Select, texto, stickers 2D, efeitos. Interface ao estilo do original, com assets próprios.
-- **M4.** Cena 3D como camada: importar e exportar GLB e 3MF, câmara orbital, formas, manipulador, stickers 3D, doodle 3D, texto 3D, iluminação.
-- **M5.** Empacotamento: Flatpak e instalador Windows, licença, publicação.
+- **M1.** Janela, tela, zoom e deslocamento, pincel simples, borracha, balde, conta-gotas, desfazer e refazer, abrir e guardar PNG e JPG.
+- **M2.** Camadas: criar, apagar, ordenar, visibilidade, opacidade, modos de mistura, fundir, guardar e abrir `.ora`.
+- **M3.** Aspeto e ferramentas do Paint 3D: pincéis do original, seleção, recorte e redimensionar tela, texto, stickers 2D com assets próprios, efeitos, interface ao estilo do original.
+- **M4.** Empacotamento: Flatpak e instalador Windows, licença, publicação.
+- **Depois.** Funcionalidades novas, sem prazo.
+
+Os critérios de aceitação de cada marco estão em `docs/marcos.md`.
 
 ## Publicação
 
