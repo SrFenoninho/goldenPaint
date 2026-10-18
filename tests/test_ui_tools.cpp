@@ -1,0 +1,102 @@
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickWindow>
+#include <cassert>
+#include <iostream>
+
+#include "canvas_item.h"
+
+int main(int argc, char* argv[]) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+
+    QGuiApplication app(argc, argv);
+
+    registerGoldenPaintTypes();
+
+    QQmlApplicationEngine engine;
+    engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+
+    assert(!engine.rootObjects().isEmpty());
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    assert(window != nullptr);
+
+    window->show();
+    assert(window->isVisible());
+
+    auto* canvasItem = window->findChild<GoldenCanvasItem*>("canvasItem");
+    assert(canvasItem != nullptr);
+
+    // 1. Teste do Pincel e Undo/Redo com comparação de pixéis
+    canvasItem->setCurrentTool(GoldenCanvasItem::BrushTool);
+    canvasItem->setActiveColor(QColor(255, 0, 0, 255));
+    canvasItem->setBrushSize(2);
+
+    canvasItem->startStroke(100, 100);
+    canvasItem->continueStroke(100, 105);
+    canvasItem->endStroke();
+
+    assert(canvasItem->pixelColor(100, 100) == QColor(255, 0, 0, 255));
+    assert(canvasItem->pixelColor(100, 105) == QColor(255, 0, 0, 255));
+
+    canvasItem->undo();
+    assert(canvasItem->pixelColor(100, 100) == QColor(255, 255, 255, 255));
+
+    canvasItem->redo();
+    assert(canvasItem->pixelColor(100, 100) == QColor(255, 0, 0, 255));
+
+    // 2. Teste da Borracha e Undo/Redo com comparação de pixéis
+    canvasItem->setCurrentTool(GoldenCanvasItem::EraserTool);
+    canvasItem->setEraserSize(4);
+
+    canvasItem->startStroke(100, 100);
+    canvasItem->endStroke();
+
+    assert(canvasItem->pixelColor(100, 100) == QColor(255, 255, 255, 255));
+
+    canvasItem->undo();
+    assert(canvasItem->pixelColor(100, 100) == QColor(255, 0, 0, 255));
+
+    canvasItem->redo();
+    assert(canvasItem->pixelColor(100, 100) == QColor(255, 255, 255, 255));
+
+    // 3. Teste do Balde de preenchimento e Undo/Redo
+    canvasItem->setCurrentTool(GoldenCanvasItem::FloodFillTool);
+    canvasItem->setActiveColor(QColor(0, 0, 255, 255));
+
+    canvasItem->startStroke(50, 50);
+    canvasItem->endStroke();
+
+    assert(canvasItem->pixelColor(50, 50) == QColor(0, 0, 255, 255));
+    assert(canvasItem->pixelColor(20, 20) == QColor(0, 0, 255, 255));
+
+    canvasItem->undo();
+    assert(canvasItem->pixelColor(50, 50) == QColor(255, 255, 255, 255));
+
+    canvasItem->redo();
+    assert(canvasItem->pixelColor(50, 50) == QColor(0, 0, 255, 255));
+
+    // 4. Teste do Conta-gotas
+    // Pinta um ponto com verde
+    canvasItem->setCurrentTool(GoldenCanvasItem::BrushTool);
+    canvasItem->setActiveColor(QColor(0, 255, 0, 255));
+    canvasItem->startStroke(200, 200);
+    canvasItem->endStroke();
+    assert(canvasItem->pixelColor(200, 200) == QColor(0, 255, 0, 255));
+
+    // Muda a cor ativa temporariamente para amarelo
+    canvasItem->setActiveColor(QColor(255, 255, 0, 255));
+    assert(canvasItem->activeColor() == QColor(255, 255, 0, 255));
+
+    // Usa conta-gotas no ponto verde
+    canvasItem->setCurrentTool(GoldenCanvasItem::EyeDropperTool);
+    canvasItem->startStroke(200, 200);
+    canvasItem->endStroke();
+    assert(canvasItem->activeColor() == QColor(0, 255, 0, 255));
+
+    // 5. Teste de adição de cor à paleta
+    canvasItem->addColorToPalette(QColor(18, 52, 86, 255));
+    assert(canvasItem->paletteColors().contains(QColor(18, 52, 86, 255).name()));
+
+    std::cout << "test_ui_tools: simulacao de rato, comparacao de pixeis e undo/redo validados com sucesso\n";
+    return 0;
+}

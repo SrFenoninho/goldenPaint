@@ -12,9 +12,19 @@ GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
     : QQuickPaintedItem(parent),
       m_canvas(800, 600, {255, 255, 255, 255}),
       m_brush({0, 0, 0, 255}, 4),
+      m_eraser(10, {255, 255, 255, 255}),
       m_undoStack(m_canvas) {
     setWidth(m_canvas.width());
     setHeight(m_canvas.height());
+
+    m_palette = QVariantList{
+        QStringLiteral("#000000"),
+        QStringLiteral("#ffffff"),
+        QStringLiteral("#ff0000"),
+        QStringLiteral("#00ff00"),
+        QStringLiteral("#0000ff"),
+        QStringLiteral("#ffff00")
+    };
 }
 
 int GoldenCanvasItem::canvasWidth() const {
@@ -33,11 +43,114 @@ bool GoldenCanvasItem::canRedo() const {
     return m_undoStack.canRedo();
 }
 
+int GoldenCanvasItem::currentTool() const {
+    return m_tool;
+}
+
+void GoldenCanvasItem::setCurrentTool(int tool) {
+    if (m_tool != tool) {
+        m_tool = tool;
+        emit currentToolChanged();
+    }
+}
+
+QColor GoldenCanvasItem::activeColor() const {
+    return QColor(m_activeColor.r, m_activeColor.g, m_activeColor.b, m_activeColor.a);
+}
+
+void GoldenCanvasItem::setActiveColor(const QColor& color) {
+    const golden::Color newColor{
+        static_cast<uint8_t>(color.red()),
+        static_cast<uint8_t>(color.green()),
+        static_cast<uint8_t>(color.blue()),
+        static_cast<uint8_t>(color.alpha())
+    };
+    if (m_activeColor != newColor) {
+        m_activeColor = newColor;
+        emit activeColorChanged();
+    }
+}
+
+int GoldenCanvasItem::brushSize() const {
+    return m_brushSize;
+}
+
+void GoldenCanvasItem::setBrushSize(int size) {
+    if (m_brushSize != size && size >= 1) {
+        m_brushSize = size;
+        emit brushSizeChanged();
+    }
+}
+
+int GoldenCanvasItem::brushOpacity() const {
+    return m_brushOpacity;
+}
+
+void GoldenCanvasItem::setBrushOpacity(int opacity) {
+    if (m_brushOpacity != opacity && opacity >= 0 && opacity <= 100) {
+        m_brushOpacity = opacity;
+        emit brushOpacityChanged();
+    }
+}
+
+int GoldenCanvasItem::eraserSize() const {
+    return m_eraserSize;
+}
+
+void GoldenCanvasItem::setEraserSize(int size) {
+    if (m_eraserSize != size && size >= 1) {
+        m_eraserSize = size;
+        emit eraserSizeChanged();
+    }
+}
+
+QVariantList GoldenCanvasItem::paletteColors() const {
+    return m_palette;
+}
+
+void GoldenCanvasItem::addColorToPalette(const QColor& color) {
+    const QString hex = color.name();
+    if (!m_palette.contains(hex)) {
+        m_palette.append(hex);
+        emit paletteColorsChanged();
+    }
+}
+
 void GoldenCanvasItem::startStroke(int x, int y) {
+    if (m_tool == EyeDropperTool) {
+        const auto sampled = golden::sampleColor(m_canvas, {x, y});
+        setActiveColor(QColor(sampled.r, sampled.g, sampled.b, sampled.a));
+        return;
+    }
+
+    if (m_tool == FloodFillTool) {
+        m_strokeStartData = m_canvas.rawData();
+        const uint8_t effectiveAlpha = static_cast<uint8_t>((m_activeColor.a * m_brushOpacity) / 100);
+        const golden::Color fillCol{m_activeColor.r, m_activeColor.g, m_activeColor.b, effectiveAlpha};
+        golden::floodFill(m_canvas, {x, y}, fillCol);
+        if (m_canvas.rawData() != m_strokeStartData) {
+            m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(m_strokeStartData, m_canvas.rawData()));
+            emit canUndoChanged();
+            emit canRedoChanged();
+            update();
+        }
+        return;
+    }
+
     m_strokeStartData = m_canvas.rawData();
     m_lastPoint = {x, y};
-    m_brush.paintPoint(m_canvas, m_lastPoint);
     m_isPainting = true;
+
+    if (m_tool == BrushTool) {
+        m_brush.setSize(m_brushSize);
+        const uint8_t effectiveAlpha = static_cast<uint8_t>((m_activeColor.a * m_brushOpacity) / 100);
+        m_brush.setColor({m_activeColor.r, m_activeColor.g, m_activeColor.b, effectiveAlpha});
+        m_brush.paintPoint(m_canvas, m_lastPoint);
+    } else if (m_tool == EraserTool) {
+        m_eraser.setSize(m_eraserSize);
+        m_eraser.paintPoint(m_canvas, m_lastPoint);
+    }
+
     update();
 }
 
@@ -45,8 +158,13 @@ void GoldenCanvasItem::continueStroke(int x, int y) {
     if (!m_isPainting) {
         return;
     }
-    golden::Point current{x, y};
-    m_brush.paintLine(m_canvas, m_lastPoint, current);
+
+    const golden::Point current{x, y};
+    if (m_tool == BrushTool) {
+        m_brush.paintLine(m_canvas, m_lastPoint, current);
+    } else if (m_tool == EraserTool) {
+        m_eraser.paintLine(m_canvas, m_lastPoint, current);
+    }
     m_lastPoint = current;
     update();
 }
@@ -79,6 +197,11 @@ void GoldenCanvasItem::redo() {
         emit canUndoChanged();
         emit canRedoChanged();
     }
+}
+
+QColor GoldenCanvasItem::pixelColor(int x, int y) const {
+    const auto c = m_canvas.pixel(x, y);
+    return QColor(c.r, c.g, c.b, c.a);
 }
 
 void GoldenCanvasItem::paint(QPainter* painter) {
