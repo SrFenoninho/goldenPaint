@@ -11,6 +11,8 @@ ApplicationWindow {
     title: "golden_paint"
     color: "#363941"
 
+    property int activeTab: 0
+
     Shortcut {
         sequences: ["Ctrl+Z"]
         onActivated: canvasItem.undo()
@@ -19,6 +21,21 @@ ApplicationWindow {
     Shortcut {
         sequences: ["Ctrl+Y", "Ctrl+Shift+Z"]
         onActivated: canvasItem.redo()
+    }
+
+    Shortcut {
+        sequences: ["Ctrl++", "Ctrl+="]
+        onActivated: canvasItem.setZoomAnchored(canvasItem.zoom * 1.25, workspace.width / 2, workspace.height / 2)
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+-"]
+        onActivated: canvasItem.setZoomAnchored(canvasItem.zoom / 1.25, workspace.width / 2, workspace.height / 2)
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+0"]
+        onActivated: canvasItem.resetView(workspace.width, workspace.height)
     }
 
     ColumnLayout {
@@ -43,6 +60,24 @@ ApplicationWindow {
                     color: "#ffffff"
                     font.bold: true
                     font.pixelSize: 16
+                }
+
+                RowLayout {
+                    spacing: 4
+                    Button {
+                        id: btnTabBrushes
+                        objectName: "btnTabBrushes"
+                        text: "Pincéis"
+                        highlighted: window.activeTab === 0
+                        onClicked: window.activeTab = 0
+                    }
+                    Button {
+                        id: btnTabCanvas
+                        objectName: "btnTabCanvas"
+                        text: "Tela"
+                        highlighted: window.activeTab === 1
+                        onClicked: window.activeTab = 1
+                    }
                 }
 
                 Item { Layout.fillWidth: true }
@@ -79,69 +114,196 @@ ApplicationWindow {
                 color: "#B5B8B6"
                 clip: true
 
-                ScrollView {
+                MouseArea {
+                    id: workspacePanArea
                     anchors.fill: parent
-                    contentWidth: canvasContainer.width + 80
-                    contentHeight: canvasContainer.height + 80
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    property point lastPos: Qt.point(0, 0)
+                    property bool isPanning: false
 
-                    Item {
-                        id: canvasContainer
-                        width: canvasItem.width
-                        height: canvasItem.height
-                        anchors.centerIn: parent
-
-                        Rectangle {
-                            anchors.fill: parent
-                            color: "white"
-                            border.color: "#888888"
-                            border.width: 1
+                    onPressed: function(mouse) {
+                        if (mouse.button === Qt.MiddleButton) {
+                            isPanning = true
+                            lastPos = Qt.point(mouse.x, mouse.y)
                         }
+                    }
 
-                        GoldenCanvasItem {
-                            id: canvasItem
-                            objectName: "canvasItem"
+                    onPositionChanged: function(mouse) {
+                        if (isPanning) {
+                            var dx = mouse.x - lastPos.x
+                            var dy = mouse.y - lastPos.y
+                            lastPos = Qt.point(mouse.x, mouse.y)
+                            canvasItem.panBy(dx, dy)
+                        }
+                    }
+
+                    onReleased: function(mouse) {
+                        if (mouse.button === Qt.MiddleButton) {
+                            isPanning = false
+                        }
+                    }
+
+                    onWheel: function(wheel) {
+                        if (wheel.modifiers & Qt.ControlModifier) {
+                            var factor = wheel.angleDelta.y > 0 ? 1.25 : 0.8
+                            canvasItem.setZoomAnchored(canvasItem.zoom * factor, wheel.x, wheel.y)
+                        }
+                    }
+                }
+
+                Item {
+                    id: canvasContainer
+                    x: canvasItem.panX
+                    y: canvasItem.panY
+                    width: canvasItem.canvasWidth
+                    height: canvasItem.canvasHeight
+                    scale: canvasItem.zoom
+                    transformOrigin: Item.TopLeft
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "white"
+                        border.color: "#888888"
+                        border.width: 1
+                    }
+
+                    GoldenCanvasItem {
+                        id: canvasItem
+                        objectName: "canvasItem"
+                        anchors.fill: parent
+
+                        MouseArea {
+                            id: canvasMouseArea
+                            objectName: "canvasMouseArea"
                             anchors.fill: parent
+                            preventStealing: true
+                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
 
-                            MouseArea {
-                                id: canvasMouseArea
-                                objectName: "canvasMouseArea"
-                                anchors.fill: parent
-                                preventStealing: true
+                            cursorShape: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? Qt.CrossCursor : Qt.ArrowCursor
 
-                                cursorShape: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? Qt.CrossCursor : Qt.ArrowCursor
+                            property point lastPanPos: Qt.point(0, 0)
+                            property bool isPanning: false
 
-                                onPressed: function(mouse) {
+                            onPressed: function(mouse) {
+                                if (mouse.button === Qt.MiddleButton) {
+                                    isPanning = true
+                                    lastPanPos = canvasMouseArea.mapToItem(workspace, mouse.x, mouse.y)
+                                    return
+                                }
+                                if (mouse.button === Qt.LeftButton) {
                                     canvasItem.startStroke(Math.round(mouse.x), Math.round(mouse.y))
                                 }
+                            }
 
-                                onPositionChanged: function(mouse) {
-                                    if (mouse.buttons & Qt.LeftButton) {
-                                        canvasItem.continueStroke(Math.round(mouse.x), Math.round(mouse.y))
-                                    }
+                            onPositionChanged: function(mouse) {
+                                if (isPanning) {
+                                    var p = canvasMouseArea.mapToItem(workspace, mouse.x, mouse.y)
+                                    var dx = p.x - lastPanPos.x
+                                    var dy = p.y - lastPanPos.y
+                                    lastPanPos = p
+                                    canvasItem.panBy(dx, dy)
+                                    return
                                 }
+                                if (mouse.buttons & Qt.LeftButton) {
+                                    canvasItem.continueStroke(Math.round(mouse.x), Math.round(mouse.y))
+                                }
+                            }
 
-                                onReleased: function() {
+                            onReleased: function(mouse) {
+                                if (mouse.button === Qt.MiddleButton) {
+                                    isPanning = false
+                                    return
+                                }
+                                if (mouse.button === Qt.LeftButton) {
                                     canvasItem.endStroke()
+                                }
+                            }
+
+                            onWheel: function(wheel) {
+                                if (wheel.modifiers & Qt.ControlModifier) {
+                                    var factor = wheel.angleDelta.y > 0 ? 1.25 : 0.8
+                                    var p = canvasMouseArea.mapToItem(workspace, wheel.x, wheel.y)
+                                    canvasItem.setZoomAnchored(canvasItem.zoom * factor, p.x, p.y)
                                 }
                             }
                         }
                     }
                 }
+
+                // Controlos de visualização (zoom) no canto inferior direito
+                Rectangle {
+                    id: zoomControls
+                    objectName: "zoomControls"
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 16
+                    height: 38
+                    radius: 4
+                    color: "#E0E0E0"
+                    border.color: "#B0B0B0"
+                    border.width: 1
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        spacing: 8
+
+                        Button {
+                            id: btnZoomOut
+                            objectName: "btnZoomOut"
+                            text: "-"
+                            Layout.preferredWidth: 28
+                            Layout.fillHeight: true
+                            onClicked: canvasItem.setZoomAnchored(canvasItem.zoom / 1.25, workspace.width / 2, workspace.height / 2)
+                        }
+
+                        Slider {
+                            id: sliderZoom
+                            objectName: "sliderZoom"
+                            Layout.preferredWidth: 120
+                            from: 12.5
+                            to: 800
+                            value: canvasItem.zoom * 100
+                            onMoved: canvasItem.setZoomAnchored(value / 100, workspace.width / 2, workspace.height / 2)
+                        }
+
+                        Button {
+                            id: btnZoomIn
+                            objectName: "btnZoomIn"
+                            text: "+"
+                            Layout.preferredWidth: 28
+                            Layout.fillHeight: true
+                            onClicked: canvasItem.setZoomAnchored(canvasItem.zoom * 1.25, workspace.width / 2, workspace.height / 2)
+                        }
+
+                        Button {
+                            id: btnZoomReset
+                            objectName: "btnZoomReset"
+                            text: Math.round(canvasItem.zoom * 100) + " %"
+                            Layout.fillHeight: true
+                            onClicked: canvasItem.resetView(workspace.width, workspace.height)
+                        }
+                    }
+                }
             }
 
-            // Painel lateral direito
+            // Painel lateral direito (17,2 % da largura total, 329 px medidos)
             Rectangle {
                 id: sidePanel
-                Layout.preferredWidth: 320
+                Layout.preferredWidth: 329
                 Layout.fillHeight: true
                 color: "#F0F2F3"
                 border.color: "#d0d0d0"
                 border.width: 1
 
+                // Painel de pincéis e ferramentas de arte (Tab 0)
                 ColumnLayout {
+                    id: brushesPanelLayout
+                    objectName: "brushesPanelLayout"
                     anchors.fill: parent
                     anchors.margins: 16
                     spacing: 16
+                    visible: window.activeTab === 0
 
                     Text {
                         text: "Ferramentas de arte"
@@ -276,9 +438,13 @@ ApplicationWindow {
                             font.pixelSize: 13
                         }
 
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: 8
+                        // Matriz de 18 amostras quadradas em 3 linhas e 6 colunas (44x44 px, passo de 45 px)
+                        Grid {
+                            id: paletteGrid
+                            objectName: "paletteGrid"
+                            columns: 6
+                            columnSpacing: 1
+                            rowSpacing: 1
 
                             Repeater {
                                 id: paletteRepeater
@@ -287,9 +453,8 @@ ApplicationWindow {
 
                                 delegate: Rectangle {
                                     objectName: "paletteSwatch_" + index
-                                    width: 26
-                                    height: 26
-                                    radius: 13
+                                    width: 44
+                                    height: 44
                                     color: modelData
                                     border.color: canvasItem.activeColor === modelData ? "#0078d7" : "#aaaaaa"
                                     border.width: canvasItem.activeColor === modelData ? 3 : 1
@@ -301,14 +466,108 @@ ApplicationWindow {
                                     }
                                 }
                             }
+                        }
 
-                            Button {
-                                id: btnAddColor
-                                objectName: "btnAddColor"
-                                width: 32
-                                height: 32
-                                text: "+"
-                                onClicked: colorDialog.open(canvasItem.activeColor)
+                        Button {
+                            id: btnAddColor
+                            objectName: "btnAddColor"
+                            width: 44
+                            height: 44
+                            text: "+"
+                            onClicked: colorDialog.open(canvasItem.activeColor)
+                        }
+                    }
+
+                    Item { Layout.fillHeight: true }
+                }
+
+                // Painel de tela (Tab 1)
+                ColumnLayout {
+                    id: canvasPanelLayout
+                    objectName: "canvasPanelLayout"
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 16
+                    visible: window.activeTab === 1
+
+                    Text {
+                        text: "Propriedades da tela"
+                        font.bold: true
+                        font.pixelSize: 15
+                        color: "#333333"
+                    }
+
+                    CheckBox {
+                        id: cbTransparentCanvas
+                        objectName: "cbTransparentCanvas"
+                        text: "Tela transparente"
+                    }
+
+                    Text {
+                        text: "Redimensionar tela"
+                        font.bold: true
+                        font.pixelSize: 14
+                        color: "#333333"
+                    }
+
+                    RowLayout {
+                        spacing: 12
+
+                        ColumnLayout {
+                            spacing: 4
+                            Text { text: "Largura (px)"; font.pixelSize: 12 }
+                            TextField {
+                                id: inputCanvasWidth
+                                objectName: "inputCanvasWidth"
+                                Layout.preferredWidth: 100
+                                text: canvasItem.canvasWidth.toString()
+                                inputMethodHints: Qt.ImhDigitsOnly
+                                onEditingFinished: {
+                                    var val = parseInt(text)
+                                    if (cbLockRatio.checked && val > 0 && canvasItem.canvasWidth > 0) {
+                                        var ratio = canvasItem.canvasHeight / canvasItem.canvasWidth
+                                        inputCanvasHeight.text = Math.round(val * ratio).toString()
+                                    }
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            spacing: 4
+                            Text { text: "Altura (px)"; font.pixelSize: 12 }
+                            TextField {
+                                id: inputCanvasHeight
+                                objectName: "inputCanvasHeight"
+                                Layout.preferredWidth: 100
+                                text: canvasItem.canvasHeight.toString()
+                                inputMethodHints: Qt.ImhDigitsOnly
+                                onEditingFinished: {
+                                    var val = parseInt(text)
+                                    if (cbLockRatio.checked && val > 0 && canvasItem.canvasHeight > 0) {
+                                        var ratio = canvasItem.canvasWidth / canvasItem.canvasHeight
+                                        inputCanvasWidth.text = Math.round(val * ratio).toString()
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    CheckBox {
+                        id: cbLockRatio
+                        objectName: "cbLockRatio"
+                        text: "Bloquear proporções"
+                    }
+
+                    Button {
+                        id: btnApplyCanvasResize
+                        objectName: "btnApplyCanvasResize"
+                        text: "Redimensionar"
+                        Layout.fillWidth: true
+                        onClicked: {
+                            var w = parseInt(inputCanvasWidth.text)
+                            var h = parseInt(inputCanvasHeight.text)
+                            if (!isNaN(w) && !isNaN(h)) {
+                                canvasItem.resizeCanvas(w, h)
                             }
                         }
                     }
@@ -316,6 +575,16 @@ ApplicationWindow {
                     Item { Layout.fillHeight: true }
                 }
             }
+        }
+    }
+
+    Connections {
+        target: canvasItem
+        function onCanvasWidthChanged() {
+            inputCanvasWidth.text = canvasItem.canvasWidth.toString()
+        }
+        function onCanvasHeightChanged() {
+            inputCanvasHeight.text = canvasItem.canvasHeight.toString()
         }
     }
 

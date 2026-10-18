@@ -23,6 +23,15 @@ target_link_libraries(test_eyedropper PRIVATE libgolden)
 target_compile_options(test_eyedropper PRIVATE -Wall -Wextra)
 add_test(NAME test_eyedropper COMMAND test_eyedropper)
 
+add_executable(test_canvas_resize test_canvas_resize.cpp)
+target_link_libraries(test_canvas_resize PRIVATE libgolden)
+target_compile_options(test_canvas_resize PRIVATE -Wall -Wextra)
+add_test(NAME test_canvas_resize COMMAND test_canvas_resize)
+
+add_executable(test_viewport test_viewport.cpp)
+target_compile_options(test_viewport PRIVATE -Wall -Wextra)
+add_test(NAME test_viewport COMMAND test_viewport)
+
 if(TARGET golden_ui)
     set(CMAKE_AUTOMOC ON)
     add_executable(test_app_offscreen test_app_offscreen.cpp)

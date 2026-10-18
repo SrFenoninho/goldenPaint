@@ -66,13 +66,13 @@ int main(int argc, char* argv[]) {
     auto* repeater = window->findChild<QObject*>("paletteRepeater");
     assert(repeater != nullptr);
     QQuickItem* swatch = nullptr;
-    QMetaObject::invokeMethod(repeater, "itemAt", Q_RETURN_ARG(QQuickItem*, swatch), Q_ARG(int, 3));
+    QMetaObject::invokeMethod(repeater, "itemAt", Q_RETURN_ARG(QQuickItem*, swatch), Q_ARG(int, 5));
     assert(swatch != nullptr);
     const QPoint swatchPos = swatch->mapToScene(QPointF(swatch->width() / 2, swatch->height() / 2)).toPoint();
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, swatchPos);
     QCoreApplication::processEvents();
 
-    const QColor redColor("#ed1c24");
+    const QColor redColor("#ec1c24");
     assert(canvasItem->activeColor() == redColor);
 
     const QPoint p2Start = toWindowPoint(200, 200);
@@ -213,6 +213,98 @@ int main(int argc, char* argv[]) {
         canvasItem->setActiveColor(QColor(colorVar.toString()));
         assert(canvasItem->activeColor() == QColor(colorVar.toString()));
     }
+
+    // 8. Zoom: limites, atalhos Ctrl++, Ctrl+-, Ctrl+0
+    assert(std::abs(canvasItem->zoom() - 1.0) < 0.001);
+
+    QTest::keyClick(window, Qt::Key_Plus, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    assert(canvasItem->zoom() > 1.0);
+
+    QTest::keyClick(window, Qt::Key_Minus, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+
+    QTest::keyClick(window, Qt::Key_0, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    assert(std::abs(canvasItem->zoom() - 1.0) < 0.001);
+
+    // Limites de ampliação rigorosos: 12,5 % a 800 %
+    canvasItem->setZoom(0.01);
+    assert(std::abs(canvasItem->zoom() - 0.125) < 0.001);
+
+    canvasItem->setZoom(10.0);
+    assert(std::abs(canvasItem->zoom() - 8.0) < 0.001);
+
+    canvasItem->resetView(960, 740);
+    assert(std::abs(canvasItem->zoom() - 1.0) < 0.001);
+
+    // 9. Deslocamento com o botão central do rato
+    const qreal oldPanX = canvasItem->panX();
+    const qreal oldPanY = canvasItem->panY();
+    const QPoint panStart(300, 300);
+    const QPoint panMove(350, 340);
+
+    QTest::mousePress(window, Qt::MiddleButton, Qt::NoModifier, panStart);
+    QTest::mouseMove(window, panMove);
+    QTest::mouseRelease(window, Qt::MiddleButton, Qt::NoModifier, panMove);
+    QCoreApplication::processEvents();
+
+    assert(canvasItem->panX() != oldPanX || canvasItem->panY() != oldPanY);
+
+    // 10. Separador Tela e redimensionamento da tela com preservação de pixeis e histórico
+    auto* btnTabCanvas = window->findChild<QQuickItem*>("btnTabCanvas");
+    assert(btnTabCanvas != nullptr);
+    const QPoint tabPos = btnTabCanvas->mapToScene(QPointF(btnTabCanvas->width() / 2, btnTabCanvas->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, tabPos);
+    QCoreApplication::processEvents();
+
+    auto* canvasPanelLayout = window->findChild<QQuickItem*>("canvasPanelLayout");
+    assert(canvasPanelLayout != nullptr);
+    assert(canvasPanelLayout->isVisible());
+
+    auto* inputWidth = window->findChild<QObject*>("inputCanvasWidth");
+    auto* inputHeight = window->findChild<QObject*>("inputCanvasHeight");
+    auto* btnApplyResize = window->findChild<QQuickItem*>("btnApplyCanvasResize");
+    assert(inputWidth != nullptr && inputHeight != nullptr && btnApplyResize != nullptr);
+
+    // Rejeição de dimensões inválidas (<= 0)
+    inputWidth->setProperty("text", QStringLiteral("0"));
+    inputHeight->setProperty("text", QStringLiteral("500"));
+    const QPoint btnApplyPos = btnApplyResize->mapToScene(QPointF(btnApplyResize->width() / 2, btnApplyResize->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnApplyPos);
+    QCoreApplication::processEvents();
+    assert(canvasItem->canvasWidth() == 800);
+    assert(canvasItem->canvasHeight() == 600);
+
+    // Redimensionar para tamanho menor (600x500) com preservação de pixeis
+    const QColor colorBeforeResize = canvasItem->pixelColor(100, 100);
+    inputWidth->setProperty("text", QStringLiteral("600"));
+    inputHeight->setProperty("text", QStringLiteral("500"));
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnApplyPos);
+    QCoreApplication::processEvents();
+
+    assert(canvasItem->canvasWidth() == 600);
+    assert(canvasItem->canvasHeight() == 500);
+    assert(canvasItem->pixelColor(100, 100) == colorBeforeResize);
+
+    // Desfazer (Ctrl+Z) repõe tamanho anterior e conteúdo
+    QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    assert(canvasItem->canvasWidth() == 800);
+    assert(canvasItem->canvasHeight() == 600);
+    assert(canvasItem->pixelColor(100, 100) == colorBeforeResize);
+
+    // Refazer (Ctrl+Y) restaura novo tamanho
+    QTest::keyClick(window, Qt::Key_Y, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    assert(canvasItem->canvasWidth() == 600);
+    assert(canvasItem->canvasHeight() == 500);
+
+    // Volta ao tamanho original
+    QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    assert(canvasItem->canvasWidth() == 800);
+    assert(canvasItem->canvasHeight() == 600);
 
     std::cout << "test_ui_tools: simulacao com QTest, eventos de janela e comparacao de pixeis concluidos com sucesso\n";
     return 0;

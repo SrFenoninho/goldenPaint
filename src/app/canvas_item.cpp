@@ -18,24 +18,24 @@ GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
     setHeight(m_canvas.height());
 
     m_palette = QVariantList{
-        QStringLiteral("#000000"),
-        QStringLiteral("#7f7f7f"),
-        QStringLiteral("#880015"),
-        QStringLiteral("#ed1c24"),
-        QStringLiteral("#ff7f27"),
-        QStringLiteral("#fff200"),
-        QStringLiteral("#22b14c"),
-        QStringLiteral("#00a2e8"),
-        QStringLiteral("#3f48cc"),
         QStringLiteral("#ffffff"),
         QStringLiteral("#c3c3c3"),
-        QStringLiteral("#b97a57"),
-        QStringLiteral("#ffaec9"),
-        QStringLiteral("#ffc90e"),
-        QStringLiteral("#efe4b0"),
-        QStringLiteral("#b5e61d"),
-        QStringLiteral("#99d9ea"),
-        QStringLiteral("#7092be")
+        QStringLiteral("#585858"),
+        QStringLiteral("#000000"),
+        QStringLiteral("#88001b"),
+        QStringLiteral("#ec1c24"),
+        QStringLiteral("#ff7f27"),
+        QStringLiteral("#ffca18"),
+        QStringLiteral("#fdeca6"),
+        QStringLiteral("#fff200"),
+        QStringLiteral("#c4ff0e"),
+        QStringLiteral("#0ed145"),
+        QStringLiteral("#8cfffb"),
+        QStringLiteral("#00a8f3"),
+        QStringLiteral("#3f48cc"),
+        QStringLiteral("#b83dba"),
+        QStringLiteral("#ffaec8"),
+        QStringLiteral("#b97a56")
     };
 }
 
@@ -193,9 +193,119 @@ void GoldenCanvasItem::endStroke() {
     }
 }
 
+qreal GoldenCanvasItem::zoom() const {
+    return m_zoom;
+}
+
+void GoldenCanvasItem::setZoom(qreal z) {
+    z = std::clamp(z, 0.125, 8.0);
+    if (std::abs(z - m_zoom) > 0.0001) {
+        m_zoom = z;
+        emit zoomChanged();
+    }
+}
+
+qreal GoldenCanvasItem::panX() const {
+    return m_panX;
+}
+
+void GoldenCanvasItem::setPanX(qreal x) {
+    if (std::abs(m_panX - x) > 0.0001) {
+        m_panX = x;
+        emit panXChanged();
+    }
+}
+
+qreal GoldenCanvasItem::panY() const {
+    return m_panY;
+}
+
+void GoldenCanvasItem::setPanY(qreal y) {
+    if (std::abs(m_panY - y) > 0.0001) {
+        m_panY = y;
+        emit panYChanged();
+    }
+}
+
+void GoldenCanvasItem::setZoomAnchored(qreal newZoom, qreal anchorX, qreal anchorY) {
+    newZoom = std::clamp(newZoom, 0.125, 8.0);
+    if (std::abs(newZoom - m_zoom) < 0.0001) {
+        return;
+    }
+    const qreal canvasX = (anchorX - m_panX) / m_zoom;
+    const qreal canvasY = (anchorY - m_panY) / m_zoom;
+
+    m_zoom = newZoom;
+    m_panX = anchorX - canvasX * m_zoom;
+    m_panY = anchorY - canvasY * m_zoom;
+
+    emit zoomChanged();
+    emit panXChanged();
+    emit panYChanged();
+}
+
+void GoldenCanvasItem::panBy(qreal dx, qreal dy) {
+    m_panX += dx;
+    m_panY += dy;
+    emit panXChanged();
+    emit panYChanged();
+}
+
+void GoldenCanvasItem::resetView(qreal workspaceWidth, qreal workspaceHeight) {
+    m_zoom = 1.0;
+    if (workspaceWidth > 0 && workspaceHeight > 0) {
+        m_panX = (workspaceWidth - m_canvas.width()) / 2.0;
+        m_panY = (workspaceHeight - m_canvas.height()) / 2.0;
+    } else {
+        m_panX = 0.0;
+        m_panY = 0.0;
+    }
+    emit zoomChanged();
+    emit panXChanged();
+    emit panYChanged();
+}
+
+bool GoldenCanvasItem::resizeCanvas(int newWidth, int newHeight) {
+    if (newWidth <= 0 || newHeight <= 0) {
+        return false;
+    }
+    if (newWidth == m_canvas.width() && newHeight == m_canvas.height()) {
+        return true;
+    }
+
+    const int oldW = m_canvas.width();
+    const int oldH = m_canvas.height();
+    std::vector<uint8_t> oldPixels = m_canvas.rawData();
+
+    if (!m_canvas.resize(newWidth, newHeight, {255, 255, 255, 255})) {
+        return false;
+    }
+
+    std::vector<uint8_t> newPixels = m_canvas.rawData();
+    m_undoStack.push(std::make_unique<golden::CanvasResizeCommand>(
+        oldW, oldH, std::move(oldPixels), newWidth, newHeight, std::move(newPixels)));
+
+    setWidth(m_canvas.width());
+    setHeight(m_canvas.height());
+    emit canvasWidthChanged();
+    emit canvasHeightChanged();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    update();
+    return true;
+}
+
 void GoldenCanvasItem::undo() {
     if (m_undoStack.canUndo()) {
+        const int prevW = m_canvas.width();
+        const int prevH = m_canvas.height();
         m_undoStack.undo();
+        if (m_canvas.width() != prevW || m_canvas.height() != prevH) {
+            setWidth(m_canvas.width());
+            setHeight(m_canvas.height());
+            emit canvasWidthChanged();
+            emit canvasHeightChanged();
+        }
         update();
         emit canUndoChanged();
         emit canRedoChanged();
@@ -204,7 +314,15 @@ void GoldenCanvasItem::undo() {
 
 void GoldenCanvasItem::redo() {
     if (m_undoStack.canRedo()) {
+        const int prevW = m_canvas.width();
+        const int prevH = m_canvas.height();
         m_undoStack.redo();
+        if (m_canvas.width() != prevW || m_canvas.height() != prevH) {
+            setWidth(m_canvas.width());
+            setHeight(m_canvas.height());
+            emit canvasWidthChanged();
+            emit canvasHeightChanged();
+        }
         update();
         emit canUndoChanged();
         emit canRedoChanged();

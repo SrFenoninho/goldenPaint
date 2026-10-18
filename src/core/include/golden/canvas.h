@@ -30,6 +30,8 @@ public:
     Color pixel(int x, int y) const;
     void setPixel(int x, int y, Color color);
     void clear(Color color);
+    bool resize(int newWidth, int newHeight, Color background = {255, 255, 255, 255});
+    void restore(int width, int height, const std::vector<uint8_t>& pixels);
 
     const std::vector<uint8_t>& rawData() const;
     std::vector<uint8_t>& rawData();

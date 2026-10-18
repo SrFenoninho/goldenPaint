@@ -18,8 +18,11 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_OBJECT
     QML_ELEMENT
 
-    Q_PROPERTY(int canvasWidth READ canvasWidth CONSTANT)
-    Q_PROPERTY(int canvasHeight READ canvasHeight CONSTANT)
+    Q_PROPERTY(int canvasWidth READ canvasWidth NOTIFY canvasWidthChanged)
+    Q_PROPERTY(int canvasHeight READ canvasHeight NOTIFY canvasHeightChanged)
+    Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomChanged)
+    Q_PROPERTY(qreal panX READ panX WRITE setPanX NOTIFY panXChanged)
+    Q_PROPERTY(qreal panY READ panY WRITE setPanY NOTIFY panYChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY canUndoChanged)
     Q_PROPERTY(bool canRedo READ canRedo NOTIFY canRedoChanged)
     Q_PROPERTY(int currentTool READ currentTool WRITE setCurrentTool NOTIFY currentToolChanged)
@@ -42,6 +45,12 @@ public:
 
     int canvasWidth() const;
     int canvasHeight() const;
+    qreal zoom() const;
+    void setZoom(qreal z);
+    qreal panX() const;
+    void setPanX(qreal x);
+    qreal panY() const;
+    void setPanY(qreal y);
     bool canUndo() const;
     bool canRedo() const;
 
@@ -69,11 +78,21 @@ public:
     Q_INVOKABLE void undo();
     Q_INVOKABLE void redo();
 
+    Q_INVOKABLE void setZoomAnchored(qreal newZoom, qreal anchorX, qreal anchorY);
+    Q_INVOKABLE void panBy(qreal dx, qreal dy);
+    Q_INVOKABLE void resetView(qreal workspaceWidth, qreal workspaceHeight);
+    Q_INVOKABLE bool resizeCanvas(int newWidth, int newHeight);
+
     Q_INVOKABLE QColor pixelColor(int x, int y) const;
 
     void paint(QPainter* painter) override;
 
 signals:
+    void canvasWidthChanged();
+    void canvasHeightChanged();
+    void zoomChanged();
+    void panXChanged();
+    void panYChanged();
     void canUndoChanged();
     void canRedoChanged();
     void currentToolChanged();
@@ -88,6 +107,10 @@ private:
     golden::SimpleBrush m_brush;
     golden::Eraser m_eraser;
     golden::UndoStack m_undoStack;
+
+    qreal m_zoom{1.0};
+    qreal m_panX{80.0};
+    qreal m_panY{70.0};
 
     int m_tool{BrushTool};
     golden::Color m_activeColor{0, 0, 0, 255};

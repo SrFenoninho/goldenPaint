@@ -1,5 +1,8 @@
 #include "golden/canvas.h"
 
+#include <algorithm>
+#include <cstring>
+
 namespace golden {
 
 Canvas::Canvas(int width, int height, Color background)
@@ -40,6 +43,46 @@ void Canvas::clear(Color color) {
         m_pixels[i + 1] = color.g;
         m_pixels[i + 2] = color.b;
         m_pixels[i + 3] = color.a;
+    }
+}
+
+bool Canvas::resize(int newWidth, int newHeight, Color background) {
+    if (newWidth <= 0 || newHeight <= 0) {
+        return false;
+    }
+    if (newWidth == m_width && newHeight == m_height) {
+        return true;
+    }
+
+    std::vector<uint8_t> newPixels(static_cast<size_t>(newWidth * newHeight * 4));
+    for (size_t i = 0; i < newPixels.size(); i += 4) {
+        newPixels[i] = background.r;
+        newPixels[i + 1] = background.g;
+        newPixels[i + 2] = background.b;
+        newPixels[i + 3] = background.a;
+    }
+
+    const int copyW = std::min(m_width, newWidth);
+    const int copyH = std::min(m_height, newHeight);
+    const size_t copyRowBytes = static_cast<size_t>(copyW * 4);
+
+    for (int y = 0; y < copyH; ++y) {
+        const size_t srcOffset = static_cast<size_t>(y * m_width * 4);
+        const size_t dstOffset = static_cast<size_t>(y * newWidth * 4);
+        std::memcpy(&newPixels[dstOffset], &m_pixels[srcOffset], copyRowBytes);
+    }
+
+    m_width = newWidth;
+    m_height = newHeight;
+    m_pixels = std::move(newPixels);
+    return true;
+}
+
+void Canvas::restore(int width, int height, const std::vector<uint8_t>& pixels) {
+    if (width > 0 && height > 0 && pixels.size() == static_cast<size_t>(width * height * 4)) {
+        m_width = width;
+        m_height = height;
+        m_pixels = pixels;
     }
 }
 
