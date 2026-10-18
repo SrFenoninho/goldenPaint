@@ -22,7 +22,7 @@ def evs_registadas(raiz):
 
 def specs_alvo(raiz):
     specs = []
-    for pasta in ("specs/api/*.md", "specs/formats/*.md", "specs/*.md"):
+    for pasta in ("specs/api/*.md", "specs/formats/*.md", "specs/ui/*.md", "specs/*.md"):
         specs.extend(Path(raiz).glob(pasta))
     return [p for p in sorted(set(specs))
             if p.name not in ("README.md", "PROMPT.md")]
