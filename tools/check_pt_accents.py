@@ -206,6 +206,7 @@ def corrige(caminho):
 def main(raiz, corrigir=False):
     specs = sorted({*Path(raiz).glob("specs/api/*.md"),
                     *Path(raiz).glob("specs/formats/*.md"),
+                    *Path(raiz).glob("specs/ui/*.md"),
                     *Path(raiz).glob("specs/*.md")})
     specs = [p for p in specs if p.name not in ("README.md", "PROMPT.md")]
     if corrigir:
