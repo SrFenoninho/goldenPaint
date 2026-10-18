@@ -42,6 +42,14 @@ Rectangle {
         root.colorAccepted(Qt.rgba(root.rVal / 255.0, root.gVal / 255.0, root.bVal / 255.0, 1.0))
     }
 
+    function toHexStr(r, g, b) {
+        var toHex = function(v) {
+            var s = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+            return s.length < 2 ? "0" + s : s;
+        };
+        return "#" + toHex(r) + toHex(g) + toHex(b);
+    }
+
     function syncHsvFromRgb() {
         var col = Qt.rgba(root.rVal / 255.0, root.gVal / 255.0, root.bVal / 255.0, 1.0)
         root.hueVal = col.hsvHue >= 0 ? col.hsvHue * 360.0 : 0.0
@@ -56,15 +64,14 @@ Rectangle {
         root.rVal = Math.round(col.r * 255)
         root.gVal = Math.round(col.g * 255)
         root.bVal = Math.round(col.b * 255)
-        hexInput.text = col.name
+        hexInput.text = toHexStr(root.rVal, root.gVal, root.bVal)
         root.updatingFields = false
     }
 
     function updateFromRgb() {
         if (root.updatingFields) return
         root.updatingFields = true
-        var col = Qt.rgba(root.rVal / 255.0, root.gVal / 255.0, root.bVal / 255.0, 1.0)
-        hexInput.text = col.name
+        hexInput.text = toHexStr(root.rVal, root.gVal, root.bVal)
         syncHsvFromRgb()
         root.updatingFields = false
     }
@@ -86,7 +93,7 @@ Rectangle {
             root.updatingFields = false
         } else {
             root.updatingFields = true
-            hexInput.text = Qt.rgba(root.rVal / 255.0, root.gVal / 255.0, root.bVal / 255.0, 1.0).name
+            hexInput.text = toHexStr(root.rVal, root.gVal, root.bVal)
             root.updatingFields = false
         }
     }

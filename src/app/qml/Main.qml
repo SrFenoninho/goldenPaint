@@ -281,6 +281,8 @@ ApplicationWindow {
                             spacing: 8
 
                             Repeater {
+                                id: paletteRepeater
+                                objectName: "paletteRepeater"
                                 model: canvasItem.paletteColors
 
                                 delegate: Rectangle {
