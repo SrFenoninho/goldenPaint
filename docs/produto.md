@@ -32,7 +32,7 @@ O produto manda. Cada funcionalidade gera uma pergunta pequena ao analista, só 
 
 - **M1.** Janela, tela, zoom e deslocamento, pincel simples, borracha, balde, conta-gotas, desfazer e refazer, abrir e guardar PNG e JPG.
 - **M2.** Camadas: criar, apagar, ordenar, visibilidade, opacidade, modos de mistura, fundir, guardar e abrir `.ora`.
-- **M3.** Aspeto e ferramentas do Paint 3D: pincéis do original, seleção, recorte e redimensionar tela, texto, stickers 2D com assets próprios, efeitos, interface ao estilo do original.
+- **M3.** Aspeto e ferramentas do Paint 3D: pincéis do original (fidelidade visual inicial aproximada, a afinar), seleção, recorte e redimensionar tela, texto, stickers 2D com assets próprios, efeitos, interface ao estilo do original.
 - **M4.** Empacotamento: Flatpak e instalador Windows, licença, publicação.
 - **Depois.** Funcionalidades novas, sem prazo.
 
