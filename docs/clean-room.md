@@ -45,7 +45,7 @@ Uma spec só passa ao builder quando cumpre todos os pontos:
    python3 tools/check_no_assets_committed.py .  # assets versionados: 0
    python3 tools/check_project_samples.py "$P3D_GOLDEN_PROJETOS"  # conferencia: tudo coincide
    python3 tools/check_evidence_selftests.py .  # todo o script com saida bruta tem autoteste
-   python3 tools/check_pt_hunspell.py "$DIC"   # so falsos positivos, revistos a mao
+   python3 tools/check_pt_hunspell.py "$DIC"   # só falsos positivos, revistos à mão
    ```
 
    O `check_pt_hunspell.py` aceita caminhos de ficheiros ou pastas depois do
