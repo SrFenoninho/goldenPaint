@@ -4,11 +4,6 @@
 
 namespace golden {
 
-struct Point {
-    int x{0};
-    int y{0};
-};
-
 class SimpleBrush {
 public:
     SimpleBrush(Color color = {0, 0, 0, 255}, int size = 4);

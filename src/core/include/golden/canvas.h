@@ -14,6 +14,13 @@ struct Color {
     auto operator<=>(const Color&) const = default;
 };
 
+struct Point {
+    int x{0};
+    int y{0};
+
+    auto operator<=>(const Point&) const = default;
+};
+
 class Canvas {
 public:
     Canvas(int width, int height, Color background = {255, 255, 255, 255});

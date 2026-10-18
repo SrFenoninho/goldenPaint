@@ -8,6 +8,21 @@ target_link_libraries(test_undo PRIVATE libgolden)
 target_compile_options(test_undo PRIVATE -Wall -Wextra)
 add_test(NAME test_undo COMMAND test_undo)
 
+add_executable(test_eraser test_eraser.cpp)
+target_link_libraries(test_eraser PRIVATE libgolden)
+target_compile_options(test_eraser PRIVATE -Wall -Wextra)
+add_test(NAME test_eraser COMMAND test_eraser)
+
+add_executable(test_flood_fill test_flood_fill.cpp)
+target_link_libraries(test_flood_fill PRIVATE libgolden)
+target_compile_options(test_flood_fill PRIVATE -Wall -Wextra)
+add_test(NAME test_flood_fill COMMAND test_flood_fill)
+
+add_executable(test_eyedropper test_eyedropper.cpp)
+target_link_libraries(test_eyedropper PRIVATE libgolden)
+target_compile_options(test_eyedropper PRIVATE -Wall -Wextra)
+add_test(NAME test_eyedropper COMMAND test_eyedropper)
+
 if(TARGET golden_ui)
     set(CMAKE_AUTOMOC ON)
     add_executable(test_app_offscreen test_app_offscreen.cpp)

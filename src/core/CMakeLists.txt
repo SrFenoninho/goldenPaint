@@ -2,6 +2,9 @@ add_library(libgolden STATIC
     canvas.cpp
     brush.cpp
     undo_stack.cpp
+    eraser.cpp
+    flood_fill.cpp
+    eyedropper.cpp
 )
 
 target_include_directories(libgolden PUBLIC
