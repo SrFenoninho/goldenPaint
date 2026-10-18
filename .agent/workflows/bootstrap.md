@@ -1,7 +1,5 @@
 ---
 description: Fases 0 e 1, verifica o ambiente, extrai o pacote x64 e gera o inventário
-mode: primary
-temperature: 0.1
 ---
 
 Neste comando, só executas a preparação do ambiente e não analisas binários. Para a análise, delega ao papel analista.

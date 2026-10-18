@@ -21,7 +21,7 @@ from pathlib import Path
 import os
 
 CLONE = Path(os.environ.get("P3D_BUILDER_CLONE",
-                         Path.home() / "golden-builder-clone"))
+                         Path(__file__).resolve().parents[2] / "p3d-builder-clone"))
 BLOCO = CLONE / "src/core/dds/dds_block.cpp"
 
 # (nome, procurar, substituir)

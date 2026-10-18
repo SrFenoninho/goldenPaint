@@ -11,8 +11,8 @@ Duas janelas.
 **Janela 2, o clone do builder.** Serve só para o papel builder, porque o builder não pode ler `analysis/`, `work/` nem `input/`. Cria-o com:
 
 ```bash
-git clone . ../golden-builder-clone
-cd ../golden-builder-clone
+git clone . ../p3d-builder-clone
+cd ../p3d-builder-clone
 git checkout builder/dds
 ```
 
@@ -39,7 +39,7 @@ Os comandos `bootstrap.md`, `analisar.md`, `construir.md` e `verificar.md` são 
 
 ## Registar o servidor MCP rea
 
-No ficheiro `~/.gemini/antigravity/mcp_config.json`, acrescenta o servidor:
+No ficheiro `~/.gemini/config/mcp_config.json`, acrescenta o servidor:
 
 ```json
 {
@@ -57,6 +57,17 @@ No ficheiro `~/.gemini/antigravity/mcp_config.json`, acrescenta o servidor:
 ```
 
 Troca `<RAIZ_DO_PROJETO>` pelo caminho real, sem barras no fim. A shell dos comandos não é interactiva e `~/.bashrc` tem um guard que aborta antes de aplicar as variáveis, por isso o `source` de `tools/rea-env.sh` tem de estar dentro do `args` e não no `command`.
+
+## Variáveis locais
+
+Os caminhos da máquina ficam em `tools/env.local.sh`, fora do git. O `tools/rea-env.sh` carrega-o se existir. Os scripts de `tools/` leem quatro variáveis:
+
+```bash
+export P3D_ROOT=<RAIZ_DO_PROJETO>
+export P3D_BUILDER_CLONE=<RAIZ_DO_PROJETO>/../p3d-builder-clone
+export P3D_GOLDEN=<CAMINHO_DOS_FICHEIROS_DE_REFERENCIA>
+export P3D_GOLDEN_PROJETOS=<CAMINHO_DOS_FICHEIROS_DE_REFERENCIA>/projetos
+```
 
 ## Se o Antigravity limitar o número de ferramentas
 

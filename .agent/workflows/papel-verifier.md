@@ -1,7 +1,5 @@
 ---
 description: Corre testes e confronta o código com os critérios de aceitação das specs, sem alterar src/
-mode: subagent
-temperature: 0.1
 ---
 
 Neste papel, nesta conversa, só fazes o que este papel permite.

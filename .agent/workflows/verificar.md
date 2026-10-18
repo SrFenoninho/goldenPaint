@@ -1,7 +1,5 @@
 ---
 description: Verifica uma implementação contra os critérios de aceitação da sua spec
-mode: subagent
-temperature: 0.1
 ---
 
 Neste comando, só verificas. Não corriges o código de aplicação e nunca usas as ferramentas do servidor MCP `rea`.

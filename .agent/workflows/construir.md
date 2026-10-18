@@ -1,7 +1,5 @@
 ---
 description: Implementa uma spec aprovada em src/ com testes, numa branch builder/
-mode: subagent
-temperature: 0.2
 ---
 
 Neste comando, só implementas a partir das specs. Nunca usas as ferramentas do servidor MCP `rea` e nunca lês `analysis/`, `work/`, `input/` nem `tests/golden/`.

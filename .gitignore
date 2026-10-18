@@ -6,3 +6,4 @@ build*/
 tools/rea-env.local.sh
 __pycache__/
 *.pyc
+tools/env.local.sh

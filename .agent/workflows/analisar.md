@@ -1,7 +1,5 @@
 ---
 description: Faz uma pergunta de análise ao papel analista e produz uma spec
-mode: subagent
-temperature: 0.1
 ---
 
 Neste comando, só analisas o original e escreves evidência. Não escreves código da aplicação.

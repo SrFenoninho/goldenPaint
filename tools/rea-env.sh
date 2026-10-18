@@ -10,6 +10,7 @@
 
 raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+[ -f "$raiz/tools/env.local.sh" ] && source "$raiz/tools/env.local.sh"
 [ -f "$raiz/tools/rea-env.local.sh" ] && source "$raiz/tools/rea-env.local.sh"
 
 # Primeiro candidato existente de uma lista, em $raiz e depois em $HOME.

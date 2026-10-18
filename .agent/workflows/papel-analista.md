@@ -1,7 +1,5 @@
 ---
 description: Analisa o pacote do Paint 3D com o REA e escreve evidência em analysis/ e especificações em specs/
-mode: subagent
-temperature: 0.1
 ---
 
 Neste papel, nesta conversa, só fazes o que este papel permite.

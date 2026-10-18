@@ -1,7 +1,5 @@
 ---
 description: Implementa o golden_paint a partir de specs/, sem aceder a analysis/, work/, input/ nem ao REA
-mode: subagent
-temperature: 0.2
 ---
 
 Neste papel, nesta conversa, só fazes o que este papel permite.
