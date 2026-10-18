@@ -97,6 +97,29 @@ int main(int argc, char* argv[]) {
     canvasItem->addColorToPalette(QColor(18, 52, 86, 255));
     assert(canvasItem->paletteColors().contains(QColor(18, 52, 86, 255).name()));
 
+    
+    
+    // 6. Teste do diálogo de cor (cancelamento e hexadecimal)
+    auto* colorDialog = window->findChild<QObject*>("colorDialog");
+    assert(colorDialog != nullptr);
+
+    // Cancelamento fecha diálogo e não altera a cor ativa
+    canvasItem->setActiveColor(QColor(0, 0, 255, 255));
+    colorDialog->setProperty("visible", true);
+    colorDialog->setProperty("rVal", 255);
+    colorDialog->setProperty("gVal", 0);
+    colorDialog->setProperty("bVal", 0);
+    QMetaObject::invokeMethod(colorDialog, "close");
+    assert(!colorDialog->property("visible").toBool());
+    assert(canvasItem->activeColor() == QColor(0, 0, 255, 255));
+
+    // Atualização a partir de hexadecimal
+    colorDialog->setProperty("updatingFields", false);
+    QMetaObject::invokeMethod(colorDialog, "updateFromHex", Q_ARG(QVariant, QStringLiteral("#123456")));
+    assert(colorDialog->property("rVal").toInt() == 0x12);
+    assert(colorDialog->property("gVal").toInt() == 0x34);
+    assert(colorDialog->property("bVal").toInt() == 0x56);
+
     std::cout << "test_ui_tools: simulacao de rato, comparacao de pixeis e undo/redo validados com sucesso\n";
     return 0;
 }

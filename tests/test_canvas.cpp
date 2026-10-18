@@ -40,6 +40,18 @@ void testCanvasBounds() {
     assert(canvas.pixel(10, 10) == red);
 }
 
+
+void testSimpleBrushThickness() {
+    golden::Canvas canvas(50, 50, {255, 255, 255, 255});
+    golden::Color black{0, 0, 0, 255};
+    golden::SimpleBrush brush(black, 4);
+    brush.paintPoint(canvas, {25, 25});
+
+    assert(canvas.pixel(25, 25) == black);
+    assert(canvas.pixel(27, 25) == black);
+    assert((canvas.pixel(28, 25) == golden::Color{255, 255, 255, 255}));
+}
+
 void testSimpleBrushLine() {
     golden::Canvas canvas(50, 50, {255, 255, 255, 255});
     golden::Color black{0, 0, 0, 255};
@@ -61,6 +73,7 @@ void testSimpleBrushLine() {
 int main() {
     testCanvasInitialization();
     testCanvasBounds();
+    testSimpleBrushThickness();
     testSimpleBrushLine();
     std::cout << "test_canvas: todos os testes passaram\n";
     return 0;

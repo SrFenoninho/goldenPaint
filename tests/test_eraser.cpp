@@ -5,6 +5,14 @@
 #include <cassert>
 #include <iostream>
 
+
+void testEraserSizeOne() {
+    golden::Canvas canvas(10, 10, {255, 0, 0, 255});
+    golden::Eraser eraser(1, {0, 0, 0, 0});
+    eraser.paintPoint(canvas, {5, 5});
+    assert((canvas.pixel(5, 5) == golden::Color{0, 0, 0, 0}));
+}
+
 void testEraserBasic() {
     golden::Canvas canvas(20, 20, {255, 0, 0, 255});
     golden::Eraser eraser(2, {0, 0, 0, 0});
@@ -45,6 +53,7 @@ void testEraserUndoRedo() {
 }
 
 int main() {
+    testEraserSizeOne();
     testEraserBasic();
     testEraserBounds();
     testEraserUndoRedo();
