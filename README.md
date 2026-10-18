@@ -1,6 +1,6 @@
 # golden_paint
 
-Editor de imagem e cenas 3D de código aberto para Linux e Windows. Recria o Paint 3D com código novo, por engenharia reversa estática do pacote `Microsoft.MSPaint` 6.2405.19017.0 (x64) com o [REA](https://github.com/morluto/rea). Sem copiar código, assets nem texto da Microsoft.
+Editor de imagem 2D com camadas de código aberto para Linux e Windows. Recria a tela 2D do Paint 3D com código novo, por engenharia reversa estática do pacote `Microsoft.MSPaint` 6.2405.19017.0 (x64) com o [REA](https://github.com/morluto/rea). Sem copiar código, assets nem texto da Microsoft. O 3D fica fora de âmbito.
 
 O produto, o que fica fora de âmbito e os marcos estão em `docs/produto.md`.
 

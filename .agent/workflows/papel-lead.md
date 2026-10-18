@@ -18,11 +18,11 @@ Neste papel, nesta conversa, só fazes o que este papel permite.
 
 Os marcos são os de `docs/produto.md`, e os critérios de saída estão em `PROMPT.md`.
 
-- **M1.** Janela, tela 2D, pincel, borracha, balde, conta-gotas, desfazer e refazer, abrir e guardar PNG e JPG.
-- **M2.** Camadas: criar, apagar, ordenar, visibilidade, opacidade, modos de mistura, fundir, guardar e abrir em `.ora`.
-- **M3.** Ferramentas 2D: pincéis do original, seleção, Magic Select, texto, stickers 2D, efeitos.
-- **M4.** Cena 3D como camada: GLB e 3MF, câmara orbital, formas, manipulador, stickers 3D, doodle 3D, texto 3D, iluminação.
-- **M5.** Flatpak e instalador Windows, licença, publicação.
+- **M1.** Janela, tela, zoom e deslocamento, pincel simples, borracha, balde, conta-gotas, desfazer e refazer, abrir e guardar PNG e JPG.
+- **M2.** Camadas: criar, apagar, ordenar, visibilidade, opacidade, modos de mistura, fundir, guardar e abrir `.ora`.
+- **M3.** Aspeto e ferramentas do Paint 3D: pincéis do original, seleção, recorte e redimensionar tela, texto, stickers 2D com assets próprios, efeitos, interface ao estilo do original.
+- **M4.** Empacotamento: Flatpak e instalador Windows, licença, publicação.
+- **Depois.** Funcionalidades novas, sem prazo. O 3D fica fora de âmbito.
 
 Um marco termina quando as suas specs estão aprovadas, implementadas e com relatório do verificador sem falhas.
 

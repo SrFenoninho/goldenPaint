@@ -4,6 +4,8 @@ description: Recupera e especifica os formatos de ficheiro do Paint 3D (DDS dos 
 compatibility: opencode
 ---
 
+arquivada, só para o 3D; ver specs/arquivo/
+
 # Recuperação de formatos
 
 ## Princípio

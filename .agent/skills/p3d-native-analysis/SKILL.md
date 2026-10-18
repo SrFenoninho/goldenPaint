@@ -4,6 +4,8 @@ description: Análise estática das DLLs nativas C++/CX do Paint 3D com o REA (G
 compatibility: opencode
 ---
 
+arquivada, só para o 3D; ver specs/arquivo/
+
 # Análise nativa
 
 ## Preparação
