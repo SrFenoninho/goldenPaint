@@ -19,11 +19,23 @@ GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
 
     m_palette = QVariantList{
         QStringLiteral("#000000"),
+        QStringLiteral("#7f7f7f"),
+        QStringLiteral("#880015"),
+        QStringLiteral("#ed1c24"),
+        QStringLiteral("#ff7f27"),
+        QStringLiteral("#fff200"),
+        QStringLiteral("#22b14c"),
+        QStringLiteral("#00a2e8"),
+        QStringLiteral("#3f48cc"),
         QStringLiteral("#ffffff"),
-        QStringLiteral("#ff0000"),
-        QStringLiteral("#00ff00"),
-        QStringLiteral("#0000ff"),
-        QStringLiteral("#ffff00")
+        QStringLiteral("#c3c3c3"),
+        QStringLiteral("#b97a57"),
+        QStringLiteral("#ffaec9"),
+        QStringLiteral("#ffc90e"),
+        QStringLiteral("#efe4b0"),
+        QStringLiteral("#b5e61d"),
+        QStringLiteral("#99d9ea"),
+        QStringLiteral("#7092be")
     };
 }
 

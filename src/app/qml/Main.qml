@@ -284,14 +284,16 @@ ApplicationWindow {
                                 model: canvasItem.paletteColors
 
                                 delegate: Rectangle {
-                                    width: 32
-                                    height: 32
-                                    radius: 16
+                                    objectName: "paletteSwatch_" + index
+                                    width: 26
+                                    height: 26
+                                    radius: 13
                                     color: modelData
                                     border.color: canvasItem.activeColor === modelData ? "#0078d7" : "#aaaaaa"
                                     border.width: canvasItem.activeColor === modelData ? 3 : 1
 
                                     MouseArea {
+                                        objectName: "paletteMouseArea_" + index
                                         anchors.fill: parent
                                         onClicked: canvasItem.activeColor = modelData
                                     }

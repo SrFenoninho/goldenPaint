@@ -113,12 +113,61 @@ int main(int argc, char* argv[]) {
     assert(!colorDialog->property("visible").toBool());
     assert(canvasItem->activeColor() == QColor(0, 0, 255, 255));
 
-    // Atualização a partir de hexadecimal
-    colorDialog->setProperty("updatingFields", false);
+    // Atualização a partir de hexadecimal válido (sem a propriedade forçada pelo verifier)
     QMetaObject::invokeMethod(colorDialog, "updateFromHex", Q_ARG(QVariant, QStringLiteral("#123456")));
     assert(colorDialog->property("rVal").toInt() == 0x12);
     assert(colorDialog->property("gVal").toInt() == 0x34);
     assert(colorDialog->property("bVal").toInt() == 0x56);
+
+    // Testes de hex inválido: revertem para o último valor válido (#123456)
+    // Caso 1: "zz"
+    QMetaObject::invokeMethod(colorDialog, "updateFromHex", Q_ARG(QVariant, QStringLiteral("zz")));
+    assert(colorDialog->property("rVal").toInt() == 0x12);
+    assert(colorDialog->property("gVal").toInt() == 0x34);
+    assert(colorDialog->property("bVal").toInt() == 0x56);
+    assert(colorDialog->findChild<QObject*>("hexInput")->property("text").toString() == QStringLiteral("#123456"));
+
+    // Caso 2: vazio ""
+    QMetaObject::invokeMethod(colorDialog, "updateFromHex", Q_ARG(QVariant, QStringLiteral("")));
+    assert(colorDialog->property("rVal").toInt() == 0x12);
+    assert(colorDialog->property("gVal").toInt() == 0x34);
+    assert(colorDialog->property("bVal").toInt() == 0x56);
+    assert(colorDialog->findChild<QObject*>("hexInput")->property("text").toString() == QStringLiteral("#123456"));
+
+    // Caso 3: cinco dígitos "12345"
+    QMetaObject::invokeMethod(colorDialog, "updateFromHex", Q_ARG(QVariant, QStringLiteral("12345")));
+    assert(colorDialog->property("rVal").toInt() == 0x12);
+    assert(colorDialog->property("gVal").toInt() == 0x34);
+    assert(colorDialog->property("bVal").toInt() == 0x56);
+    assert(colorDialog->findChild<QObject*>("hexInput")->property("text").toString() == QStringLiteral("#123456"));
+
+    // Teste de cada campo numérico
+    colorDialog->setProperty("rVal", 200);
+    QMetaObject::invokeMethod(colorDialog, "updateFromRgb");
+    assert(colorDialog->property("rVal").toInt() == 200);
+
+    colorDialog->setProperty("gVal", 150);
+    QMetaObject::invokeMethod(colorDialog, "updateFromRgb");
+    assert(colorDialog->property("gVal").toInt() == 150);
+
+    colorDialog->setProperty("bVal", 100);
+    QMetaObject::invokeMethod(colorDialog, "updateFromRgb");
+    assert(colorDialog->property("bVal").toInt() == 100);
+    assert(colorDialog->findChild<QObject*>("hexInput")->property("text").toString().toLower() == QStringLiteral("#c89664"));
+
+    // Teste de OK (confirma nova cor e fecha)
+    QMetaObject::invokeMethod(colorDialog, "accept");
+    assert(!colorDialog->property("visible").toBool());
+    assert(canvasItem->activeColor() == QColor(200, 150, 100, 255));
+    assert(canvasItem->paletteColors().contains(QColor(200, 150, 100, 255).name()));
+
+    // Teste de cada amostra da paleta
+    const auto palette = canvasItem->paletteColors();
+    assert(palette.size() >= 18);
+    for (const auto& colorVar : palette) {
+        canvasItem->setActiveColor(QColor(colorVar.toString()));
+        assert(canvasItem->activeColor() == QColor(colorVar.toString()));
+    }
 
     std::cout << "test_ui_tools: simulacao de rato, comparacao de pixeis e undo/redo validados com sucesso\n";
     return 0;
