@@ -141,7 +141,7 @@ void GoldenCanvasItem::startStroke(int x, int y) {
         const golden::Color fillCol{m_activeColor.r, m_activeColor.g, m_activeColor.b, effectiveAlpha};
         golden::floodFill(m_canvas, {x, y}, fillCol);
         if (m_canvas.rawData() != m_strokeStartData) {
-            m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(m_strokeStartData, m_canvas.rawData()));
+            m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(m_canvas.width(), m_canvas.height(), m_strokeStartData, m_canvas.rawData()));
             emit canUndoChanged();
             emit canRedoChanged();
             update();
@@ -187,7 +187,7 @@ void GoldenCanvasItem::endStroke() {
     }
     m_isPainting = false;
     if (m_canvas.rawData() != m_strokeStartData) {
-        m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(m_strokeStartData, m_canvas.rawData()));
+        m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(m_canvas.width(), m_canvas.height(), m_strokeStartData, m_canvas.rawData()));
         emit canUndoChanged();
         emit canRedoChanged();
     }
