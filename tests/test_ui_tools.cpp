@@ -208,7 +208,21 @@ int main(int argc, char* argv[]) {
 
     // Paleta: confere cada amostra
     const auto palette = canvasItem->paletteColors();
+    
+    // Conferência exata das 18 cores segundo specs/ui/painel-pinceis.md
+    const QStringList expectedPalette = {
+        QStringLiteral("#ffffff"), QStringLiteral("#c3c3c3"), QStringLiteral("#585858"),
+        QStringLiteral("#000000"), QStringLiteral("#88001b"), QStringLiteral("#ec1c24"),
+        QStringLiteral("#ff7f27"), QStringLiteral("#ffca18"), QStringLiteral("#fdeca6"),
+        QStringLiteral("#fff200"), QStringLiteral("#c4ff0e"), QStringLiteral("#0ed145"),
+        QStringLiteral("#8cfffb"), QStringLiteral("#00a8f3"), QStringLiteral("#3f48cc"),
+        QStringLiteral("#b83dba"), QStringLiteral("#ffaec8"), QStringLiteral("#b97a56")
+    };
     assert(palette.size() >= 18);
+    for (int i = 0; i < 18; ++i) {
+        assert(palette[i].toString().toLower() == expectedPalette[i]);
+    }
+
     for (const auto& colorVar : palette) {
         canvasItem->setActiveColor(QColor(colorVar.toString()));
         assert(canvasItem->activeColor() == QColor(colorVar.toString()));
@@ -234,6 +248,27 @@ int main(int argc, char* argv[]) {
 
     canvasItem->setZoom(10.0);
     assert(std::abs(canvasItem->zoom() - 8.0) < 0.001);
+
+    
+    // Validação estrita de setZoomAnchored e panBy no GoldenCanvasItem
+    const qreal curPanX = canvasItem->panX();
+    const qreal curPanY = canvasItem->panY();
+    canvasItem->panBy(50.0, 30.0);
+    assert(std::abs(canvasItem->panX() - (curPanX + 50.0)) < 0.001);
+    assert(std::abs(canvasItem->panY() - (curPanY + 30.0)) < 0.001);
+
+    canvasItem->setZoomAnchored(0.001, 100, 100);
+    assert(std::abs(canvasItem->zoom() - 0.125) < 0.001);
+    canvasItem->setZoomAnchored(50.0, 100, 100);
+    assert(std::abs(canvasItem->zoom() - 8.0) < 0.001);
+
+    canvasItem->setZoom(1.0);
+    canvasItem->setPanX(0.0);
+    canvasItem->setPanY(0.0);
+    canvasItem->setZoomAnchored(2.0, 100, 100);
+    assert(std::abs(canvasItem->zoom() - 2.0) < 0.001);
+    assert(std::abs(canvasItem->panX() - (-100.0)) < 0.001);
+    assert(std::abs(canvasItem->panY() - (-100.0)) < 0.001);
 
     canvasItem->resetView(960, 740);
     assert(std::abs(canvasItem->zoom() - 1.0) < 0.001);
@@ -285,6 +320,13 @@ int main(int argc, char* argv[]) {
 
     assert(canvasItem->canvasWidth() == 600);
     assert(canvasItem->canvasHeight() == 500);
+
+    assert(canvasItem->width() == 600);
+    assert(canvasItem->height() == 500);
+    assert(!canvasItem->resizeCanvas(0, 500));
+    assert(!canvasItem->resizeCanvas(500, 0));
+    assert(!canvasItem->resizeCanvas(-10, -10));
+
     assert(canvasItem->pixelColor(100, 100) == colorBeforeResize);
 
     // Desfazer (Ctrl+Z) repõe tamanho anterior e conteúdo

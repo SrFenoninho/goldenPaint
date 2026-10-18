@@ -95,8 +95,24 @@ void testCanvasResizeUndoRedo() {
     assert(canvas.rawData() == newData);
 }
 
+
+void testResizeBackgroundColorNonZero() {
+    golden::Canvas canvas(10, 10, {255, 255, 255, 255});
+    bool ok = canvas.resize(20, 20, {255, 128, 64, 255});
+    assert(ok);
+    assert((canvas.pixel(15, 15) == golden::Color{255, 128, 64, 255}));
+}
+
+void testCanvasResizeCommandMemorySize() {
+    golden::Canvas canvas(10, 10);
+    golden::CanvasResizeCommand cmd(10, 10, canvas.rawData(), 20, 20, std::vector<uint8_t>(20 * 20 * 4));
+    assert(cmd.memorySize() >= sizeof(cmd) + 10 * 10 * 4 + 20 * 20 * 4);
+}
+
 int main() {
     testResizeLarger();
+    testResizeBackgroundColorNonZero();
+    testCanvasResizeCommandMemorySize();
     testResizeSmaller();
     testResizeInvalid();
     testCanvasOnePixel();
