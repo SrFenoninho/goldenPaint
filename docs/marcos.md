@@ -9,7 +9,7 @@ Cada critério é testável por um teste automático (T) ou por uma verificaçã
 3. (T) O zoom muda a escala de visualização sem alterar os pixéis do documento. Limites mínimo e máximo e passo: a confirmar.
 4. (M) O deslocamento move a vista com a roda, com barras e com arrasto. O documento não muda.
 5. (T) Um traço do pincel simples entre dois pontos pinta os pixéis do segmento com a cor e a espessura escolhidas, e não pinta fora da envolvente do traço.
-6. (T) A borracha põe os pixéis do traço transparentes, com alfa 0.
+6. (T) A borracha repõe os pixéis na cor de fundo da tela (a limpeza para transparente com alfa 0 transita para o M2 com as camadas).
 7. (T) O balde preenche a região conexa de cor igual à do ponto clicado, com vizinhança e tolerância a confirmar, e não passa fronteiras de outra cor.
 8. (T) O conta-gotas devolve a cor RGBA exata do pixel clicado e torna-a a cor ativa.
 9. (T) Desfazer repõe o documento, byte a byte, no estado anterior a cada operação. Refazer volta ao estado seguinte. Uma operação nova limpa o refazer. Profundidade: a confirmar.
@@ -29,6 +29,8 @@ Cada critério é testável por um teste automático (T) ou por uma verificaçã
 8. (T) Guardar e abrir `.ora` preserva número, ordem, nomes, visibilidade, opacidade, modo e pixéis de cada camada.
 9. (T) Um `.ora` gravado abre num leitor externo da especificação OpenRaster com as mesmas camadas.
 10. (T) Desfazer e refazer cobrem todas as operações de camada.
+11. (T) A borracha apaga para transparente (canal alfa 0) na camada ativa.
+12. (T) Testes de interface automatizados cobrindo fluxos de utilizador com eventos reais.
 
 ## M3. Aspeto e ferramentas do Paint 3D
 
