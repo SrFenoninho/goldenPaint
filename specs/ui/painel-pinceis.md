@@ -30,7 +30,12 @@ Referência: janela padrão de 1917 por 1030 píxeis.
    - Ocupa a faixa de y=490 a y=780 (cerca de 28,1 % da altura da janela).
    - Mostrador da cor ativa: círculo ou retângulo proeminente de 44 por 44 píxeis.
    - Botão de conta-gotas: botão quadrado de 44 por 44 píxeis contíguo à cor ativa.
-   - Grelha da paleta: matriz com duas linhas de cores predefinidas e botão de adição de cor personalizada (+).
+   - Grelha da paleta: matriz de 18 amostras de cores predefinidas dispostas em três linhas de seis colunas cada, com amostras de cerca de 44 por 44 píxeis e passo regular de 45 píxeis, ocupando x=1620 a x=1888 e y=805 a y=940.
+   - Cores medidas por linha:
+     - Linha 1: `#FFFFFF`, `#C3C3C3`, `#585858`, `#000000`, `#88001B`, `#EC1C24`.
+     - Linha 2: `#FF7F27`, `#FFCA18`, `#FDECA6`, `#FFF200`, `#C4FF0E`, `#0ED145`.
+     - Linha 3: `#8CFFFB`, `#00A8F3`, `#3F48CC`, `#B83DBA`, `#FFAEC8`, `#B97A56`.
+   - Botão para adicionar cor personalizada situado abaixo da matriz de cores.
 
 ## Componentes por ordem
 
