@@ -43,7 +43,7 @@ Uma spec só passa ao builder quando cumpre todos os pontos:
    python3 tools/check_type_marks.py .    # 0 specs com problema
    python3 tools/check_no_foreign_chars.py .  # caracteres fora do alfabeto latino: 0
    python3 tools/check_no_assets_committed.py .  # assets versionados: 0
-   python3 tools/check_project_samples.py ~/Documentos/LinuxPaint3D/golden/projetos  # conferencia: tudo coincide
+   python3 tools/check_project_samples.py "$P3D_GOLDEN_PROJETOS"  # conferencia: tudo coincide
    python3 tools/check_evidence_selftests.py .  # todo o script com saida bruta tem autoteste
    python3 tools/check_pt_hunspell.py "$DIC"   # so falsos positivos, revistos a mao
    ```
@@ -68,7 +68,7 @@ Uma spec só passa ao builder quando cumpre todos os pontos:
    DIC=$(find /var/lib/flatpak/runtime -name pt_PT.aff | head -1 | sed 's/\.aff$//')
    ```
 
-   O `check_no_assets_committed.py` garante que nenhum ficheiro do Paint 3D foi versionado, e que `tests/golden` continua a ser um link simbólico para `~/Documentos/LinuxPaint3D/golden`. Um link pode ser substituído por uma pasta real sem aviso, e é por isso que se verifica a cada vez.
+   O `check_no_assets_committed.py` garante que nenhum ficheiro do Paint 3D foi versionado, e que `tests/golden` continua a ser um link simbólico para `"$P3D_GOLDEN"`. Um link pode ser substituído por uma pasta real sem aviso, e é por isso que se verifica a cada vez.
 
    O `check_project_samples.py` confere as 1852 amostras de projeto contra `SHA256SUMS.txt`. Não usar o `sha256sum -c` do sistema, que traduz a saída e não distingue o `FALHA` de um nome de ficheiro.
 4. Os algoritmos estão em prosa e com casos de teste.

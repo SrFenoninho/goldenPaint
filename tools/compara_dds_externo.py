@@ -16,7 +16,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-GOLDEN = Path("/home/jonypeperony/Documentos/LinuxPaint3D/golden")
+import os
+
+GOLDEN = Path(os.environ.get("P3D_GOLDEN", Path.home() / "golden"))
 STICKERS = sorted(GOLDEN.glob("Sticker_*.dxt"))
 
 

@@ -2,7 +2,7 @@
 """Remedia a saida bruta das evidencias EV-0159 a EV-0227 do ledger-paintproject.
 
 Cada EV e reproduzida a partir dos ficheiros das amostras, que estao em
-~/Documentos/LinuxPaint3D/golden/projetos/. O script imprime, para cada EV, o
+a pasta de amostras em `P3D_GOLDEN_PROJETOS`. O script imprime, para cada EV, o
 alvo, o comando equivalente, os bytes medidos em hexadecimal e o resultado da
 comparacao. A saida e escrita em analysis/raw/EV-nnnn.txt.
 
@@ -22,10 +22,10 @@ import sys
 import zipfile
 import zlib
 
-GOLD = os.path.expanduser("~/Documentos/LinuxPaint3D/golden/projetos")
+GOLD = os.path.expanduser(os.environ.get("P3D_GOLDEN_PROJETOS", "~/golden/projetos"))
 PROJ = os.path.join(GOLD, "Projects")
 EXP = os.path.join(GOLD, "modelos_3d")
-OUT = os.path.expanduser("~/Documentos/LinuxPaint3D/paint3d-linux-port/analysis/raw")
+OUT = os.path.expanduser(os.environ.get("P3D_ROOT", "~") + "/analysis/raw")
 BASE = os.path.dirname(PROJ)
 DIRS = ["Checkpoint"] + ["Checkpoint (%d)" % n for n in range(2, 11)]
 NAMES = {
@@ -894,7 +894,7 @@ def ev_0199(a):
 def ev_0200(a):
     L = cab(200, "CoreEngine.winmd, tabela de membros em analysis/api/CoreEngine.json",
             "python3 -c 'extrair os membros de CoreEngine.ISession'")
-    s = open(os.path.expanduser("~/Documentos/LinuxPaint3D/paint3d-linux-port/analysis/api/CoreEngine.json")).read()
+    s = open(os.path.expanduser(os.environ.get("P3D_ROOT", "~") + "/analysis/api/CoreEngine.json")).read()
     seen = []
     for n in re.findall(r'"declaring_type":"CoreEngine\.ISession","name":"([^"]+)"', s):
         if n not in seen:
@@ -908,7 +908,7 @@ def ev_0200(a):
 def ev_0201(a):
     L = cab(201, "CoreEngine.winmd, tabela de membros em analysis/api/CoreEngine.json",
             "python3 -c 'extrair os membros de CoreEngine.IFileManager'")
-    s = open(os.path.expanduser("~/Documentos/LinuxPaint3D/paint3d-linux-port/analysis/api/CoreEngine.json")).read()
+    s = open(os.path.expanduser(os.environ.get("P3D_ROOT", "~") + "/analysis/api/CoreEngine.json")).read()
     seen = []
     for n in re.findall(r'"declaring_type":"CoreEngine\.IFileManager","name":"([^"]+)"', s):
         if n not in seen:
@@ -950,7 +950,7 @@ def ev_0202(a):
 def ev_0203(a):
     L = cab(203, "PaintStudio.ViewModel.winmd e FreshPaint.Model.CX.dll",
             "python3 -c 'procurar IsRecovered em work/extracted/ViewModel.spec.json'")
-    p = os.path.expanduser("~/Documentos/LinuxPaint3D/paint3d-linux-port/work/extracted/ViewModel.spec.json")
+    p = os.path.expanduser(os.environ.get("P3D_ROOT", "~") + "/work/extracted/ViewModel.spec.json")
     s = open(p).read()
     m = re.search(r'\{[^{}]*"papel": "getter",\s*"membro": "IsRecovered".{0,700}?\}', s, re.S)
     L += ["## a entrada medida em work/extracted/ViewModel.spec.json"]
@@ -965,7 +965,7 @@ def ev_0203(a):
 def ev_0204(a):
     L = cab(204, "FreshPaint.Model.CX.dll e o pacote Microsoft.MSPaint",
             "rea search_bytes e leitura directa do resources.pri e do AppxManifest.xml")
-    D = os.path.expanduser("~/Documentos/LinuxPaint3D/paint3d-linux-port/work/extracted/"
+    D = os.path.expanduser(os.environ.get("P3D_ROOT", "~") + "/work/extracted/"
                            "Microsoft.MSPaint_2024.2405.19017.0_neutral_._8wekyb3d8bbwe/PaintStudio.View_6.2405.19017.0_x64")
     pri = rd(os.path.join(D, "resources.pri"))
     pat = "0.21".encode("utf-16-le")

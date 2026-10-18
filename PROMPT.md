@@ -6,7 +6,9 @@ Abre o OpenCode na raiz do projeto, escolhe o agente `p3d-lead` e cola o bloco a
 
 ## Objetivo
 
-Constrói uma aplicação nativa para Linux que reproduza o comportamento do Paint 3D (pacote `Microsoft.MSPaint` 6.2405.19017.0, x64). A fonte é o pacote em `input/D.zip`, estudado por engenharia reversa estática com o REA (servidor MCP `rea`). O código novo é escrito de raiz a partir de especificações em prosa. Não copies código decompilado nem assets da Microsoft.
+Constrói o `golden_paint`, um editor de imagem e cenas 3D de código aberto para Linux e Windows que reproduza o comportamento do Paint 3D (pacote `Microsoft.MSPaint` 6.2405.19017.0, x64). A fonte é o pacote em `input/D.zip`, estudado por engenharia reversa estática com o REA (servidor MCP `rea`). O código novo é escrito de raiz a partir de especificações em prosa. Não copies código decompilado nem assets da Microsoft.
+
+O produto, o que fica fora de âmbito e os marcos estão em `docs/produto.md`. Este prompt é o ponto de entrada do processo, não a definição do produto.
 
 ## O que já se sabe
 
@@ -22,19 +24,19 @@ Lê `docs/target-inventory.md`. Em resumo: UWP em C++/CX, x64, com motor em `Fre
 
 ## Fases e critérios de saída
 
-Fase 0, preparação. `rea doctor` sem erros para o provider escolhido, pacote x64 extraído em `work/extracted/`, `analysis/inventory.md` e `analysis/hashes.txt` escritos, diferenças face a `docs/target-inventory.md` registadas.
+As fases são as do produto, que são os marcos de `docs/produto.md`. Cada marco tem de satisfazer o critério antes de passar ao seguinte.
 
-Fase 1, API. Há `specs/api/` para `CoreEngine`, `PaintStudio.ViewModel`, `PaintStudio.ViewElements` e `PaintStudio`, com cada tipo marcado `núcleo`, `UI` ou `fora de âmbito`. A regra de vtable ficou confirmada numa interface real com um `EV`.
+**M1, tela 2D.** A janela abre, a tela mostra, o pincel e a borracha pintam, o balde e o conta-gotas lêem cor, desfazer e refazer funcionam, e abrir e guardar PNG e JPG passa nos testes. Capturas de ecrã em modo offscreen, para comparar com o Windows.
 
-Fase 2, formatos. Para DDS de sticker, GLB, glTF, OBJ com MTL, STL, PLY e 3MF existe spec, leitor, escritor e teste de ida e volta que passa. Para FBX há decisão registada (biblioteca ou limitação). `BXF` e o formato de projeto têm spec completa ou um `DESCONHECIDO` com o que se tentou.
+**M2, camadas.** Criar, apagar, ordenar, visibilidade, opacidade, modos de mistura e fundir. O documento guarda e abre em `.ora` com a pilha inteira, e a ida e volta passa nos testes.
 
-Fase 3, núcleo. A aplicação, ainda sem UI final, abre um modelo suportado, orbita a câmara, aplica uma operação com desfazer e refazer, guarda e reabre. Tudo coberto por testes do núcleo.
+**M3, ferramentas 2D.** Os pincéis do original, seleção, Magic Select, texto, stickers 2D e efeitos. Uma spec, uma implementação e um relatório por ferramenta. Para Magic Select, ADR prévio sobre recuperar o algoritmo ou usar alternativa aberta.
 
-Fase 4, ferramentas. Uma spec, uma implementação e um relatório por ferramenta, nesta ordem: Unipulator, stickers, doodle 3D (plano e arredondado), texto 3D, iluminação e filtros, Magic Select. Para Magic Select, regista primeiro em ADR se o algoritmo foi recuperado ou se se usa uma alternativa aberta.
+**M4, cena 3D.** A cena é uma camada. Importar e exportar GLB e 3MF, câmara orbital, formas, manipulador, stickers 3D, doodle 3D, texto 3D e iluminação. Cada formato tem spec, leitor, escritor e teste de ida e volta.
 
-Fase 5, interface. Janela principal, menu de ficheiro, painel de ferramentas, dial e centro de saída em QML, com os fluxos descritos nas specs e capturas de ecrã em modo offscreen.
+**M5, entrega.** Flatpak e instalador Windows, licença escolhida, README e lista de assets próprios. O repositório público tem `specs/`, `src/`, `tests/`, `docs/` e `tools/`, nunca `analysis/`, `work/`, `input/` nem `tests/golden/`.
 
-Fase 6, entrega. Exportação de vídeo, empacotamento Flatpak, README do projeto, licença escolhida e lista de assets próprios.
+**Fases do processo, já feitas.** Fase 0, preparação: pacote extraído, inventário e hashes escritos. Fase 1, API: `specs/api/` com cada tipo marcado `núcleo`, `UI` ou `fora de âmbito`, e a regra de vtable confirmada numa interface real. Fase 2, formatos: o DDS de sticker está escrito e por fundir, o GLB tem spec, e o glTF e o GLB ficam para o M4.
 
 ## Regras que não se negociam
 
@@ -50,4 +52,4 @@ Pára e pergunta quando faltar uma ferramenta ou licença sem alternativa descri
 
 ## Primeiro passo
 
-Corre `/p3d-bootstrap` e responde com o estado do ambiente, as diferenças face a `docs/target-inventory.md` e o plano da fase 1.
+Lê `analysis/STATE.md` e responde com o estado, os pendentes por ordem e o próximo passo. A ambiente e o pacote já estão preparados, o bootstrap já foi feito.

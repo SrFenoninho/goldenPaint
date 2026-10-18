@@ -1,6 +1,6 @@
 """Confirma que nenhum asset do original foi versionado.
 
-Os assets de referencia vivem em `~/Documentos/LinuxPaint3D/golden/` e `tests/golden/`
+Os assets de referencia vivem em a pasta indicada em `P3D_GOLDEN` e `tests/golden/`
 e um link simbólico para essa pasta. O git nao segue o link, o que e o
 comportamento desejado, mas um link pode ser substituido por uma pasta real sem
 aviso e o asset passa a ser versionavel sem que ninguem repare.
@@ -15,6 +15,7 @@ Este script verifica as tres coisas que interessam:
 Uso: python3 tools/check_no_assets_committed.py [raiz]
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -22,7 +23,7 @@ from pathlib import Path
 EXTENSOES = {".dxt", ".dds", ".paint", ".glb", ".gltf", ".3mf", ".fbx",
              ".obj", ".stl", ".ply", ".png", ".jpg", ".jpeg", ".mp4", ".ttf",
              ".xbf", ".pri", ".p7x", ".dll", ".exe", ".winmd"}
-REFERENCIA = "Documentos/LinuxPaint3D/golden"
+REFERENCIA = os.environ.get("P3D_GOLDEN", str(Path.home() / "golden"))
 SUBMODULOS = (".", "analysis")
 
 

@@ -18,7 +18,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-CLONE = Path("/home/jonypeperony/Documentos/LinuxPaint3D/p3d-builder-clone")
+import os
+
+CLONE = Path(os.environ.get("P3D_BUILDER_CLONE",
+                         Path.home() / "golden-builder-clone"))
 BLOCO = CLONE / "src/core/dds/dds_block.cpp"
 
 # (nome, procurar, substituir)
@@ -79,7 +82,8 @@ def main():
         print("o codigo do clone nao tem a tabela de cor esperada, sem mutar")
         return 2
     if not (CLONE / "tests/golden").exists():
-        (CLONE / "tests/golden").symlink_to("/home/jonypeperony/Documentos/LinuxPaint3D/golden")
+        (CLONE / "tests/golden").symlink_to(Path(os.environ.get("P3D_GOLDEN",
+                                                             Path.home() / "golden")))
 
     print("base:")
     rc, saida = compila_e_corre(CLONE)

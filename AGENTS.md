@@ -1,6 +1,8 @@
-# Paint 3D para Linux
+# golden_paint
 
-Reimplementação nativa para Linux do Paint 3D (pacote `Microsoft.MSPaint` 6.2405.19017.0, x64), feita por engenharia reversa com o REA (servidor MCP `rea`). O código novo não deriva de código copiado. Deriva de especificações escritas em prosa a partir de evidência observada.
+Reimplementação nativa do Paint 3D (pacote `Microsoft.MSPaint` 6.2405.19017.0, x64), feita por engenharia reversa com o REA (servidor MCP `rea`). O produto é o `golden_paint`: editor de imagem e cenas 3D de código aberto para Linux e Windows. O código novo não deriva de código copiado. Deriva de especificações escritas em prosa a partir de evidência observada.
+
+O que o produto é, o que fica de fora e os marcos estão em `docs/produto.md`. Este ficheiro trata do processo, não do produto.
 
 ## Antes de qualquer pedido
 
@@ -16,8 +18,10 @@ Reimplementação nativa para Linux do Paint 3D (pacote `Microsoft.MSPaint` 6.24
 | `work/` | extração do pacote e saídas brutas das ferramentas | ignorado |
 | `analysis/` | ledger de evidência, inventário, hashes, `STATE.md` | ignorado |
 | `specs/` | especificações em prosa, única ponte entre análise e código, com `specs/api/README.md` para o critério das marcas | versionado |
-| `src/`, `tests/` | implementação Linux e testes | versionado |
+| `src/`, `tests/` | implementação do golden_paint e testes | versionado |
 | `tools/` | scripts de gate das specs e ambiente de análise | versionado |
+| `docs/` | produto, clean-room, ADR e notas de migração | versionado |
+| `.agent/` | skills e workflows para o Antigravity, cópia de `.opencode/` | versionado |
 | `tests/golden/` | ficheiros de referência fornecidos à mão | ignorado |
 
 ## Perguntas obrigatórias antes de escrever código
@@ -72,3 +76,9 @@ Comunica e documenta em português de Portugal. Escreve de forma direta: sem tra
 Comandos: `/p3d-bootstrap`, `/p3d-analyze`, `/p3d-build`, `/p3d-verify`.
 
 Skills: `p3d-package-recon`, `p3d-winrt-metadata`, `p3d-native-analysis`, `p3d-format-recovery`, `p3d-linux-architecture`, `p3d-differential-testing`.
+
+No OpenCode, os papéis são agentes e os comandos são `/p3d-*`. No Antigravity não há agentes com ferramentas por papel, por isso os papéis passaram a workflows em `.agent/workflows/`: `papel-lead.md`, `papel-analista.md`, `papel-builder.md`, `papel-verifier.md` para os papéis, e `bootstrap.md`, `analisar.md`, `construir.md`, `verificar.md` para os comandos. As skills estão copiadas para `.agent/skills/` e as de `.opencode/` ficam intactas. Como abrir, está em `docs/antigravity.md`.
+
+## Nomes do produto
+
+Produto `golden_paint`, biblioteca `libgolden`, namespace `golden`, binário `golden_paint`, `project(golden_paint)` no CMake. Estes nomes só valem em documentação. Os agentes, skills e comandos `p3d-*` e as pastas `analysis/` e `work/` mantêm-se. O código existente em `src/` ainda usa os nomes antigos, e a troca é tarefa do builder.

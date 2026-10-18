@@ -4,3 +4,5 @@ analysis/
 tests/golden/
 build*/
 tools/rea-env.local.sh
+__pycache__/
+*.pyc

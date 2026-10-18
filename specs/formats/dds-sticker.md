@@ -573,7 +573,13 @@ Leitor.
     `89a70f9870776aeef7ebb493b489911aa849a183286979d4b910f6e809d8b3df` e
     `fd23bcbe8ebb22f35ec0308128d9fb93c50f7e4cc97b0cb4f2813ab924f8b02c`, por
     `Sticker_Bark`, `Concrete`, `Fur`, `Gravel`, `Hedge`, `Marble`, `Sand` e
-    `Wood`. [EV-0240]
+    `Wood`. [EV-0240, INCOMPLETO]
+
+    **EV-0240 não existe ainda.** As oito somas foram medidas a 2026-10-18 por
+    `tools/compara_dds_externo.py` contra o ImageMagick 7.1.2-34, e a medição
+    está em `analysis/d1-d2-verificados.md`, mas ninguém a registou como EV com
+    saída bruta própria. Enquanto a EV não existir, este critério é
+    `INCOMPLETO` e a implementação não conta como verificada.
 
     A versão anterior deste critério comparava campos lidos do ficheiro com bytes
     do ficheiro, o que qualquer descodificador satisfaz. Está registado em
