@@ -27,6 +27,7 @@ int main(int argc, char* argv[]) {
 
     auto* canvasItem = window->findChild<GoldenCanvasItem*>("canvasItem");
     assert(canvasItem != nullptr);
+    assert(canvasItem->paletteColors().size() == 18);
 
     auto toWindowPoint = [&](int cx, int cy) -> QPoint {
         QPointF p = canvasItem->mapToScene(QPointF(cx, cy));
@@ -173,7 +174,11 @@ int main(int argc, char* argv[]) {
     assert(colorDialog->property("bVal").toInt() == 0x56);
 
     // Casos de hex inválido: revertem ao último valor válido (#123456)
+    auto* hexInputObj = colorDialog->findChild<QObject*>("hexInput");
+    assert(hexInputObj != nullptr);
+
     // Caso 1: "zz"
+    hexInputObj->setProperty("text", QStringLiteral("zz"));
     QMetaObject::invokeMethod(colorDialog, "updateFromHex", Q_ARG(QVariant, QStringLiteral("zz")));
     assert(colorDialog->property("rVal").toInt() == 0x12);
     assert(colorDialog->property("gVal").toInt() == 0x34);
