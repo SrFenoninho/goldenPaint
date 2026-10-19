@@ -28,6 +28,11 @@ target_link_libraries(test_canvas_resize PRIVATE libgolden)
 target_compile_options(test_canvas_resize PRIVATE -Wall -Wextra)
 add_test(NAME test_canvas_resize COMMAND test_canvas_resize)
 
+add_executable(test_layers test_layers.cpp)
+target_link_libraries(test_layers PRIVATE libgolden)
+target_compile_options(test_layers PRIVATE -Wall -Wextra)
+add_test(NAME test_layers COMMAND test_layers)
+
 if(TARGET golden_ui)
     set(CMAKE_AUTOMOC ON)
     find_package(Qt6 REQUIRED COMPONENTS Test)

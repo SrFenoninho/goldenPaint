@@ -1,0 +1,71 @@
+#pragma once
+
+#include "layer.h"
+#include <cstddef>
+#include <string>
+#include <vector>
+
+namespace golden {
+
+class LayerStack {
+public:
+    static constexpr size_t DEFAULT_MAX_MEMORY = 1073741824ULL; // 1 GiB
+    static constexpr size_t MAX_LAYERS_LIMIT = 64ULL;
+
+    explicit LayerStack(int width, int height, Color background = {255, 255, 255, 255});
+
+    int width() const;
+    int height() const;
+
+    size_t layerCount() const;
+    int activeIndex() const;
+    bool setActiveIndex(int index);
+
+    Layer& activeLayer();
+    const Layer& activeLayer() const;
+
+    Layer& layer(size_t index);
+    const Layer& layer(size_t index) const;
+
+    size_t maxMemoryBytes() const;
+    void setMaxMemoryBytes(size_t bytes);
+
+    size_t bytesPerLayer() const;
+    size_t memoryUsage() const;
+    size_t maxAllowedLayers() const;
+    bool canAddLayer() const;
+
+    bool addLayer(const std::string& name = "", Color background = {0, 0, 0, 0});
+    bool insertLayer(size_t index, Layer layer);
+
+    bool removeLayer(size_t index);
+    bool removeActiveLayer();
+
+    bool duplicateLayer(size_t index);
+    bool duplicateActiveLayer();
+
+    bool reorderLayer(size_t fromIndex, size_t toIndex);
+    bool moveLayerUp(size_t index);
+    bool moveLayerDown(size_t index);
+
+    bool mergeDown(size_t index);
+    bool mergeActiveDown();
+
+    bool resize(int newWidth, int newHeight, Color background = {0, 0, 0, 0});
+
+    void renderComposite(Canvas& target) const;
+    Canvas renderComposite() const;
+    Color compositePixel(int x, int y) const;
+
+    const std::string& lastError() const;
+
+private:
+    int m_width;
+    int m_height;
+    size_t m_maxMemoryBytes{DEFAULT_MAX_MEMORY};
+    std::vector<Layer> m_layers;
+    int m_activeIndex{0};
+    mutable std::string m_lastError;
+};
+
+} // namespace golden

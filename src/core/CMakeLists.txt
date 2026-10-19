@@ -5,6 +5,8 @@ add_library(libgolden STATIC
     eraser.cpp
     flood_fill.cpp
     eyedropper.cpp
+    layer.cpp
+    layer_stack.cpp
 )
 
 target_include_directories(libgolden PUBLIC
