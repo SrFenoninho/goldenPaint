@@ -19,7 +19,7 @@ Cada critério é testável por um teste automático (T) ou por uma verificaçã
 
 ## M2. Camadas
 
-1. (T) Criar uma camada acrescenta-a acima da ativa, transparente, com as dimensões do documento, até ao limite de 32 camadas.
+1. (T) Criar uma camada acrescenta-a acima da ativa, transparente, com as dimensões do documento, respeitando a regra de teto de 1 GiB de memória para píxeis e o limite máximo absoluto de 64 camadas.
 2. (T) Apagar remove a camada ativa. O documento tem sempre pelo menos uma camada.
 3. (T) Reordenar muda a ordem de composição e o resultado composto muda em conformidade.
 4. (T) Uma camada invisível não contribui para o resultado composto.

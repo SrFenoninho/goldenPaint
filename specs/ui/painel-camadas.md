@@ -66,10 +66,6 @@ Referência: janela padrão de 1920 por 1080 píxeis.
 - Clicar no olho oculta ou reexibe a camada na tela em tempo real.
 - Arrastar o deslizador de opacidade modula a intensidade visual da camada composta.
 
-## A confirmar
-
-- Quantidade máxima de miniaturas cacheadas em memória para listas longas.
-
 ## Critérios de aceitação
 
 1. (T) O painel de camadas lista todas as camadas existentes pela ordem correta (topo da lista corresponde ao topo da pilha de composição).

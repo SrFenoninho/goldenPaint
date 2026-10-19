@@ -6,7 +6,7 @@ Não se copia código, ícones, fontes, stickers nem textos da Microsoft. Esses 
 
 ## O que muda face ao Paint 3D
 
-- **Camadas.** O Paint 3D não as tem. O golden_paint trata o documento como uma pilha de camadas raster, em mosaicos de 256 pixéis como no original. Cada camada tem visibilidade, opacidade, modo de mistura e ordem.
+- **Camadas.** O Paint 3D não as tem. O golden_paint trata o documento como uma pilha de camadas raster em buffers contíguos (com mosaicos de 256 píxeis reservados só para se forem precisos mais tarde, em telas gigantes). Cada camada tem visibilidade, opacidade, modo de mistura e ordem.
 - **Sem 3D.** Só a tela 2D.
 
 ## Fora de âmbito
