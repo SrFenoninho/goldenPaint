@@ -75,7 +75,7 @@ void testErrorHandling(const QString& dirPath) {
     // 1. Inexistente
     QString err;
     assert(!golden_app::loadCanvasFromImage(canvas, dirPath + QStringLiteral("/inexistente.png"), &err));
-    assert(!err.isEmpty());
+    assert(err == QStringLiteral("Ficheiro inexistente"));
 
     // 2. Vazio
     const QString emptyPath = dirPath + QStringLiteral("/vazio.png");
@@ -84,6 +84,7 @@ void testErrorHandling(const QString& dirPath) {
         assert(f.open(QIODevice::WriteOnly));
     }
     assert(!golden_app::loadCanvasFromImage(canvas, emptyPath, &err));
+    assert(err == QStringLiteral("Ficheiro vazio"));
 
     // 3. Truncado
     const QString truncPath = dirPath + QStringLiteral("/truncado.png");
@@ -212,7 +213,21 @@ void testUndoRedoAfterOpenFile(const QString& dirPath) {
     assert(golden_app::saveCanvasToImage(base, path));
 
     GoldenCanvasItem item;
+    // Desenha antes para ter histórico acumulado
+    item.startStroke(10, 10);
+    item.continueStroke(20, 20);
+    item.endStroke();
+    assert(item.canUndo());
+    assert(item.canvasWidth() == 800);
+    assert(item.width() == 800);
+
+    // Abrir ficheiro tem de limpar o histórico e atualizar largura visual
     assert(item.openFile(path));
+    assert(item.canvasWidth() == 20);
+    assert(item.width() == 20);
+    assert(item.height() == 20);
+    assert(!item.canUndo());
+    assert(!item.canRedo());
     assert(item.canvasWidth() == 20);
     assert(item.canvasHeight() == 20);
     assert(!item.canUndo());
@@ -237,6 +252,30 @@ void testUndoRedoAfterOpenFile(const QString& dirPath) {
     assert(item.pixelColor(5, 6) == item.activeColor());
 }
 
+
+void testInvalidCanvasDimensionsSave(const QString& dirPath) {
+    golden::Canvas emptyCanvas(0, 0);
+    QString err;
+    assert(!golden_app::saveCanvasToImage(emptyCanvas, dirPath + "/invalido.png", 90, &err));
+    assert(err == QStringLiteral("Dimensões de tela inválidas"));
+}
+
+
+void testNewDocumentClearsHistory() {
+    GoldenCanvasItem item;
+    item.startStroke(5, 5);
+    item.endStroke();
+    assert(item.canUndo());
+
+    item.newDocument(400, 300);
+    assert(!item.canUndo());
+    assert(!item.canRedo());
+    assert(item.canvasWidth() == 400);
+    assert(item.canvasHeight() == 300);
+    assert(item.width() == 400);
+    assert(item.height() == 300);
+}
+
 int main(int argc, char* argv[]) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QCoreApplication app(argc, argv);
@@ -246,12 +285,14 @@ int main(int argc, char* argv[]) {
     const QString dirPath = tempDir.path();
 
     testPngRoundTripExact(dirPath);
+    testInvalidCanvasDimensionsSave(dirPath);
     testJpgAlphaFlattenAndTolerance(dirPath);
     testErrorHandling(dirPath);
     testNamesWithSpacesAccentsAndUppercase(dirPath);
     testOnePixelPng(dirPath);
     testSourceFormats(dirPath);
     testUndoRedoAfterOpenFile(dirPath);
+    testNewDocumentClearsHistory();
 
     std::cout << "test_image_io: todos os casos obrigatorios concluidos com sucesso\n";
     return 0;
