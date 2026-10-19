@@ -124,6 +124,24 @@ Rect PaintStrokeCommand::rect() const {
     return m_rect;
 }
 
+CanvasResizeCommand::CanvasResizeCommand(int oldWidth, int oldHeight, std::vector<uint8_t> oldPixels,
+                                         int newWidth, int newHeight, std::vector<uint8_t> newPixels)
+    : m_oldWidth(oldWidth), m_oldHeight(oldHeight), m_oldPixels(std::move(oldPixels)),
+      m_newWidth(newWidth), m_newHeight(newHeight), m_newPixels(std::move(newPixels)) {
+}
+
+void CanvasResizeCommand::undo(Canvas& canvas) {
+    canvas.restore(m_oldWidth, m_oldHeight, m_oldPixels);
+}
+
+void CanvasResizeCommand::redo(Canvas& canvas) {
+    canvas.restore(m_newWidth, m_newHeight, m_newPixels);
+}
+
+size_t CanvasResizeCommand::memorySize() const {
+    return sizeof(*this) + m_oldPixels.capacity() + m_newPixels.capacity();
+}
+
 UndoStack::UndoStack(Canvas& canvas, size_t maxMemoryBytes)
     : m_canvas(canvas), m_maxMemoryBytes(maxMemoryBytes) {
 }

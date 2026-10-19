@@ -18,8 +18,13 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_OBJECT
     QML_ELEMENT
 
-    Q_PROPERTY(int canvasWidth READ canvasWidth CONSTANT)
-    Q_PROPERTY(int canvasHeight READ canvasHeight CONSTANT)
+    Q_PROPERTY(int canvasWidth READ canvasWidth NOTIFY canvasWidthChanged)
+    Q_PROPERTY(int canvasHeight READ canvasHeight NOTIFY canvasHeightChanged)
+    Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomChanged)
+    Q_PROPERTY(qreal panX READ panX WRITE setPanX NOTIFY panXChanged)
+    Q_PROPERTY(qreal panY READ panY WRITE setPanY NOTIFY panYChanged)
+    Q_PROPERTY(QString currentFilePath READ currentFilePath WRITE setCurrentFilePath NOTIFY currentFilePathChanged)
+    Q_PROPERTY(bool isModified READ isModified WRITE setIsModified NOTIFY isModifiedChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY canUndoChanged)
     Q_PROPERTY(bool canRedo READ canRedo NOTIFY canRedoChanged)
     Q_PROPERTY(int currentTool READ currentTool WRITE setCurrentTool NOTIFY currentToolChanged)
@@ -42,6 +47,12 @@ public:
 
     int canvasWidth() const;
     int canvasHeight() const;
+    qreal zoom() const;
+    void setZoom(qreal z);
+    qreal panX() const;
+    void setPanX(qreal x);
+    qreal panY() const;
+    void setPanY(qreal y);
     bool canUndo() const;
     bool canRedo() const;
 
@@ -69,11 +80,32 @@ public:
     Q_INVOKABLE void undo();
     Q_INVOKABLE void redo();
 
+    Q_INVOKABLE void setZoomAnchored(qreal newZoom, qreal anchorX, qreal anchorY);
+    Q_INVOKABLE void panBy(qreal dx, qreal dy);
+    Q_INVOKABLE void resetView(qreal workspaceWidth, qreal workspaceHeight);
+    Q_INVOKABLE bool resizeCanvas(int newWidth, int newHeight);
+
+    QString currentFilePath() const;
+    void setCurrentFilePath(const QString& path);
+    bool isModified() const;
+    void setIsModified(bool mod);
+
+    Q_INVOKABLE bool openFile(const QString& filePath);
+    Q_INVOKABLE bool saveFile(const QString& filePath = QString());
+    Q_INVOKABLE void newDocument(int width = 800, int height = 600);
+
     Q_INVOKABLE QColor pixelColor(int x, int y) const;
 
     void paint(QPainter* painter) override;
 
 signals:
+    void canvasWidthChanged();
+    void canvasHeightChanged();
+    void zoomChanged();
+    void panXChanged();
+    void panYChanged();
+    void currentFilePathChanged();
+    void isModifiedChanged();
     void canUndoChanged();
     void canRedoChanged();
     void currentToolChanged();
@@ -89,6 +121,10 @@ private:
     golden::Eraser m_eraser;
     golden::UndoStack m_undoStack;
 
+    qreal m_zoom{1.0};
+    qreal m_panX{80.0};
+    qreal m_panY{70.0};
+
     int m_tool{BrushTool};
     golden::Color m_activeColor{0, 0, 0, 255};
     int m_brushSize{4};
@@ -99,4 +135,6 @@ private:
     std::vector<uint8_t> m_strokeStartData;
     golden::Point m_lastPoint;
     bool m_isPainting{false};
+    QString m_currentFilePath;
+    bool m_isModified{false};
 };

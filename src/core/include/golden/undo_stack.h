@@ -46,6 +46,24 @@ private:
     std::vector<uint8_t> m_after;
 };
 
+class CanvasResizeCommand : public Command {
+public:
+    CanvasResizeCommand(int oldWidth, int oldHeight, std::vector<uint8_t> oldPixels,
+                        int newWidth, int newHeight, std::vector<uint8_t> newPixels);
+
+    void undo(Canvas& canvas) override;
+    void redo(Canvas& canvas) override;
+    size_t memorySize() const override;
+
+private:
+    int m_oldWidth;
+    int m_oldHeight;
+    std::vector<uint8_t> m_oldPixels;
+    int m_newWidth;
+    int m_newHeight;
+    std::vector<uint8_t> m_newPixels;
+};
+
 class UndoStack {
 public:
     explicit UndoStack(Canvas& canvas, size_t maxMemoryBytes = 256 * 1024 * 1024);

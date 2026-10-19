@@ -1,6 +1,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
+#include <QTest>
 #include <cassert>
 #include <iostream>
 
@@ -30,21 +31,27 @@ int main(int argc, char* argv[]) {
     assert(!canvasItem->canUndo());
     assert(!canvasItem->canRedo());
 
-    canvasItem->startStroke(100, 100);
-    canvasItem->continueStroke(150, 100);
-    canvasItem->endStroke();
+    const QPoint pStart = canvasItem->mapToScene(QPointF(100, 100)).toPoint();
+    const QPoint pEnd = canvasItem->mapToScene(QPointF(150, 100)).toPoint();
+
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pStart);
+    QTest::mouseMove(window, pEnd);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pEnd);
+    QCoreApplication::processEvents();
 
     assert(canvasItem->canUndo());
     assert(!canvasItem->canRedo());
 
-    canvasItem->undo();
+    QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+    QCoreApplication::processEvents();
     assert(!canvasItem->canUndo());
     assert(canvasItem->canRedo());
 
-    canvasItem->redo();
+    QTest::keyClick(window, Qt::Key_Y, Qt::ControlModifier);
+    QCoreApplication::processEvents();
     assert(canvasItem->canUndo());
     assert(!canvasItem->canRedo());
 
-    std::cout << "test_app_offscreen: arranque e interacao com a janela concluidos com sucesso\n";
+    std::cout << "test_app_offscreen: simulacao com eventos reais de rato e teclado concluida com sucesso\n";
     return 0;
 }
