@@ -3,6 +3,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QTest>
+#include <QWheelEvent>
 #include <cassert>
 #include <iostream>
 
@@ -347,6 +348,32 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
     assert(canvasItem->canvasWidth() == 800);
     assert(canvasItem->canvasHeight() == 600);
+
+    // 11. Teste de interface com a roda do rato (com e sem Ctrl)
+    const qreal zoomBeforeWheel = canvasItem->zoom();
+    const QPoint wheelPos = toWindowPoint(200, 200);
+
+    // Roda sem Ctrl: zoom permanece inalterado
+    QWheelEvent wheelNoCtrl(QPointF(wheelPos), QPointF(wheelPos), QPoint(), QPoint(0, 120),
+                            Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(window, &wheelNoCtrl);
+    QCoreApplication::processEvents();
+    assert(std::abs(canvasItem->zoom() - zoomBeforeWheel) < 0.001);
+
+    // Roda com Ctrl para a frente: amplia
+    QWheelEvent wheelForward(QPointF(wheelPos), QPointF(wheelPos), QPoint(), QPoint(0, 120),
+                             Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(window, &wheelForward);
+    QCoreApplication::processEvents();
+    assert(canvasItem->zoom() > zoomBeforeWheel);
+
+    // Roda com Ctrl para trás: reduz
+    const qreal zoomedIn = canvasItem->zoom();
+    QWheelEvent wheelBackward(QPointF(wheelPos), QPointF(wheelPos), QPoint(), QPoint(0, -120),
+                              Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(window, &wheelBackward);
+    QCoreApplication::processEvents();
+    assert(canvasItem->zoom() < zoomedIn);
 
     std::cout << "test_ui_tools: simulacao com QTest, eventos de janela e comparacao de pixeis concluidos com sucesso\n";
     return 0;

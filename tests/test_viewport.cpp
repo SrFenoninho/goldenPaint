@@ -1,88 +1,65 @@
+#include <QGuiApplication>
 #include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <iostream>
 
-struct Viewport {
-    float zoom{1.0f};
-    float panX{0.0f};
-    float panY{0.0f};
+#include "canvas_item.h"
 
-    static constexpr float MinZoom = 0.125f;
-    static constexpr float MaxZoom = 8.0f;
+void testZoomLimits(GoldenCanvasItem& item) {
+    assert(std::abs(item.zoom() - 1.0) < 0.0001);
 
-    void setZoomAnchored(float newZoom, float mouseX, float mouseY) {
-        newZoom = std::clamp(newZoom, MinZoom, MaxZoom);
-        if (std::abs(newZoom - zoom) < 0.0001f) {
-            return;
-        }
-        const float canvasX = (mouseX - panX) / zoom;
-        const float canvasY = (mouseY - panY) / zoom;
+    item.setZoom(0.01);
+    assert(std::abs(item.zoom() - 0.125) < 0.0001);
 
-        zoom = newZoom;
-        panX = mouseX - canvasX * zoom;
-        panY = mouseY - canvasY * zoom;
-    }
+    item.setZoom(20.0);
+    assert(std::abs(item.zoom() - 8.0) < 0.0001);
 
-    void reset() {
-        zoom = 1.0f;
-        panX = 0.0f;
-        panY = 0.0f;
-    }
-};
-
-void testZoomLimits() {
-    Viewport vp;
-    assert(vp.zoom == 1.0f);
-
-    vp.setZoomAnchored(0.01f, 100, 100);
-    assert(std::abs(vp.zoom - 0.125f) < 0.0001f);
-
-    vp.setZoomAnchored(20.0f, 100, 100);
-    assert(std::abs(vp.zoom - 8.0f) < 0.0001f);
+    item.setZoom(1.0);
+    assert(std::abs(item.zoom() - 1.0) < 0.0001);
 }
 
-void testZoomAnchoring() {
-    Viewport vp;
-    vp.panX = 50.0f;
-    vp.panY = 30.0f;
-    vp.zoom = 1.0f;
+void testZoomAnchoring(GoldenCanvasItem& item) {
+    item.setPanX(50.0);
+    item.setPanY(30.0);
+    item.setZoom(1.0);
 
-    const float mouseX = 200.0f;
-    const float mouseY = 150.0f;
+    const qreal mouseX = 200.0;
+    const qreal mouseY = 150.0;
 
-    const float canvasXBefore = (mouseX - vp.panX) / vp.zoom;
-    const float canvasYBefore = (mouseY - vp.panY) / vp.zoom;
+    const qreal canvasXBefore = (mouseX - item.panX()) / item.zoom();
+    const qreal canvasYBefore = (mouseY - item.panY()) / item.zoom();
 
-    vp.setZoomAnchored(2.0f, mouseX, mouseY);
-    assert(std::abs(vp.zoom - 2.0f) < 0.0001f);
+    item.setZoomAnchored(2.0, mouseX, mouseY);
+    assert(std::abs(item.zoom() - 2.0) < 0.0001);
 
-    const float canvasXAfter = (mouseX - vp.panX) / vp.zoom;
-    const float canvasYAfter = (mouseY - vp.panY) / vp.zoom;
+    const qreal canvasXAfter = (mouseX - item.panX()) / item.zoom();
+    const qreal canvasYAfter = (mouseY - item.panY()) / item.zoom();
 
-    assert(std::abs(canvasXBefore - canvasXAfter) < 0.001f);
-    assert(std::abs(canvasYBefore - canvasYAfter) < 0.001f);
+    assert(std::abs(canvasXBefore - canvasXAfter) < 0.0001);
+    assert(std::abs(canvasYBefore - canvasYAfter) < 0.0001);
 }
 
-void testPanOutsideBounds() {
-    Viewport vp;
-    vp.panX = 100000.0f;
-    vp.panY = -100000.0f;
-    vp.setZoomAnchored(0.5f, 0, 0);
-    assert(std::abs(vp.zoom - 0.5f) < 0.0001f);
-    assert(!std::isnan(vp.panX));
-    assert(!std::isnan(vp.panY));
+void testPanAndReset(GoldenCanvasItem& item) {
+    item.panBy(5000.0, -10000.0);
+    assert(item.panX() > 1000.0);
+    assert(item.panY() < -1000.0);
 
-    vp.reset();
-    assert(vp.zoom == 1.0f);
-    assert(vp.panX == 0.0f);
-    assert(vp.panY == 0.0f);
+    item.resetView(960.0, 740.0);
+    assert(std::abs(item.zoom() - 1.0) < 0.0001);
+    assert(std::abs(item.panX() - (960.0 - item.canvasWidth()) / 2.0) < 0.0001);
+    assert(std::abs(item.panY() - (740.0 - item.canvasHeight()) / 2.0) < 0.0001);
 }
 
-int main() {
-    testZoomLimits();
-    testZoomAnchoring();
-    testPanOutsideBounds();
-    std::cout << "test_viewport: todos os testes passaram\n";
+int main(int argc, char* argv[]) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+
+    GoldenCanvasItem item;
+    testZoomLimits(item);
+    testZoomAnchoring(item);
+    testPanAndReset(item);
+
+    std::cout << "test_viewport: testes no GoldenCanvasItem concluidos com sucesso\n";
     return 0;
 }

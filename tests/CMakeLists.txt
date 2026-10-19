@@ -28,14 +28,18 @@ target_link_libraries(test_canvas_resize PRIVATE libgolden)
 target_compile_options(test_canvas_resize PRIVATE -Wall -Wextra)
 add_test(NAME test_canvas_resize COMMAND test_canvas_resize)
 
-add_executable(test_viewport test_viewport.cpp)
-target_compile_options(test_viewport PRIVATE -Wall -Wextra)
-add_test(NAME test_viewport COMMAND test_viewport)
-
 if(TARGET golden_ui)
     set(CMAKE_AUTOMOC ON)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+
+    add_executable(test_viewport test_viewport.cpp)
+    target_link_libraries(test_viewport PRIVATE golden_ui Qt6::Test)
+    target_compile_options(test_viewport PRIVATE -Wall -Wextra)
+    add_test(NAME test_viewport COMMAND test_viewport)
+    set_tests_properties(test_viewport PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     add_executable(test_app_offscreen test_app_offscreen.cpp)
-    target_link_libraries(test_app_offscreen PRIVATE golden_ui)
+    target_link_libraries(test_app_offscreen PRIVATE golden_ui Qt6::Test)
     target_compile_options(test_app_offscreen PRIVATE -Wall -Wextra)
     add_test(NAME test_app_offscreen COMMAND test_app_offscreen)
     set_tests_properties(test_app_offscreen PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
