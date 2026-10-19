@@ -431,6 +431,155 @@ void testUndoRedoTwiceForEachOperation() {
     }
 }
 
+
+void testDuplicateCopiesPixelsAndBufferIndependence() {
+    golden::LayerStack stack(10, 10, {255, 255, 255, 255});
+    stack.addLayer("Original");
+    stack.layer(1).canvas().setPixel(3, 4, {12, 34, 56, 255});
+
+    assert(stack.duplicateLayer(1));
+    assert(stack.layerCount() == 3);
+    assert(stack.layer(2).name() == "Original (Cópia)");
+    assert((stack.layer(2).canvas().pixel(3, 4) == golden::Color{12, 34, 56, 255}));
+
+    // Alterar o duplicado nao altera o original
+    stack.layer(2).canvas().setPixel(3, 4, {99, 99, 99, 255});
+    assert((stack.layer(1).canvas().pixel(3, 4) == golden::Color{12, 34, 56, 255}));
+}
+
+void testRenderCompositeLayerOrder() {
+    golden::LayerStack stack(2, 2, {255, 0, 0, 255});
+    stack.addLayer("Topo");
+    stack.layer(1).canvas().clear({0, 255, 0, 255});
+
+    golden::Canvas comp = stack.renderComposite();
+    assert((comp.pixel(0, 0) == golden::Color{0, 255, 0, 255}));
+}
+
+void testTightMemoryCeilingBytes() {
+    golden::LayerStack tightStack(10, 10);
+    const size_t bpl = tightStack.bytesPerLayer(); // 400
+    tightStack.setMaxMemoryBytes(2 * bpl - 1); // 799 bytes: so cabe 1 camada
+    assert(tightStack.maxAllowedLayers() == 1);
+    assert(!tightStack.canAddLayer());
+    assert(!tightStack.addLayer("Excesso"));
+
+    tightStack.setMaxMemoryBytes(2 * bpl); // 800 bytes: cabem exatamente 2 camadas
+    assert(tightStack.maxAllowedLayers() == 2);
+    assert(tightStack.canAddLayer());
+    assert(tightStack.addLayer("Camada2"));
+    assert(!tightStack.canAddLayer());
+    assert(!tightStack.addLayer("Camada3"));
+}
+
+void testRedoClearedOnNewPush() {
+    golden::LayerStack stack(10, 10, {255, 255, 255, 255});
+    golden::UndoStack undoStack(stack);
+
+    assert(stack.addLayer("C1"));
+    undoStack.push(std::make_unique<golden::AddLayerCommand>(1, stack.layer(1), 0));
+    assert(undoStack.canUndo());
+    assert(!undoStack.canRedo());
+
+    undoStack.undo();
+    assert(undoStack.canRedo());
+    assert(undoStack.redoCount() == 1);
+
+    // Nova operacao tem de limpar o redo
+    assert(stack.addLayer("C2"));
+    undoStack.push(std::make_unique<golden::AddLayerCommand>(1, stack.layer(1), 0));
+    assert(!undoStack.canRedo());
+    assert(undoStack.redoCount() == 0);
+}
+
+void testUndoBudgetEnforcement() {
+    golden::LayerStack stack(10, 10, {255, 255, 255, 255});
+    golden::UndoStack undoStack(stack);
+
+    // Cada AddLayerCommand ocupa sizeof(AddLayerCommand) + bytes da camada (400) + nome
+    assert(stack.addLayer("C1"));
+    auto cmd1 = std::make_unique<golden::AddLayerCommand>(1, stack.layer(1), 0);
+    const size_t singleSize = cmd1->memorySize();
+    undoStack.setMaxMemoryBytes(singleSize * 2);
+
+    undoStack.push(std::move(cmd1));
+    assert(stack.addLayer("C2"));
+    undoStack.push(std::make_unique<golden::AddLayerCommand>(2, stack.layer(2), 1));
+    assert(undoStack.undoCount() == 2);
+
+    // Terceiro comando excede o orcamento de 2 comandos e deve descartar o mais antigo
+    assert(stack.addLayer("C3"));
+    undoStack.push(std::make_unique<golden::AddLayerCommand>(3, stack.layer(3), 2));
+    assert(undoStack.undoCount() == 2);
+    assert(undoStack.memoryUsage() <= undoStack.maxMemoryBytes());
+}
+
+void testBlendModesIndependent30Cases() {
+    struct Case {
+        golden::Color dst;
+        golden::Color src;
+        float op;
+        golden::Color normal;
+        golden::Color multiply;
+        golden::Color screen;
+        golden::Color overlay;
+        golden::Color darken;
+        golden::Color lighten;
+    };
+
+    std::vector<Case> cases = {
+        // Caso 1: alfa 0 no topo
+        {{200, 150, 100, 255}, {100, 50, 25, 0}, 1.0f,
+         {200, 150, 100, 255}, {200, 150, 100, 255}, {200, 150, 100, 255},
+         {200, 150, 100, 255}, {200, 150, 100, 255}, {200, 150, 100, 255}},
+        // Caso 2: alfa 255 e cores extremas
+        {{0, 255, 0, 255}, {255, 0, 128, 255}, 1.0f,
+         {255, 0, 128, 255}, {0, 0, 0, 255}, {255, 255, 128, 255},
+         {0, 255, 0, 255}, {0, 0, 0, 255}, {255, 255, 128, 255}},
+        // Caso 3: alfa 128 no topo
+        {{200, 100, 50, 255}, {50, 150, 200, 128}, 1.0f,
+         {125, 125, 125, 255}, {119, 79, 45, 255}, {205, 146, 131, 255},
+         {183, 109, 64, 255}, {125, 100, 50, 255}, {200, 125, 125, 255}},
+        // Caso 4: opacidade 0.5 e alfa 255
+        {{200, 100, 50, 255}, {50, 150, 200, 255}, 0.5f,
+         {125, 125, 125, 255}, {120, 79, 45, 255}, {205, 146, 130, 255},
+         {183, 109, 64, 255}, {125, 100, 50, 255}, {200, 125, 125, 255}},
+        // Caso 5: semitransparente em ambos
+        {{100, 200, 50, 128}, {200, 50, 100, 128}, 0.75f,
+         {155, 118, 77, 176}, {121, 115, 55, 176}, {161, 162, 86, 176},
+         {143, 150, 61, 176}, {127, 118, 64, 176}, {155, 159, 77, 176}}
+    };
+
+    std::vector<golden::BlendMode> modes = {
+        golden::BlendMode::Normal, golden::BlendMode::Multiply, golden::BlendMode::Screen,
+        golden::BlendMode::Overlay, golden::BlendMode::Darken, golden::BlendMode::Lighten
+    };
+
+    for (const auto& c : cases) {
+        for (auto m : modes) {
+            golden::LayerStack stack(1, 1);
+            stack.layer(0).canvas().setPixel(0, 0, c.dst);
+            stack.addLayer("T");
+            stack.layer(1).canvas().setPixel(0, 0, c.src);
+            stack.layer(1).setOpacity(c.op);
+            stack.layer(1).setBlendMode(m);
+
+            golden::Color expected;
+            switch (m) {
+            case golden::BlendMode::Normal: expected = c.normal; break;
+            case golden::BlendMode::Multiply: expected = c.multiply; break;
+            case golden::BlendMode::Screen: expected = c.screen; break;
+            case golden::BlendMode::Overlay: expected = c.overlay; break;
+            case golden::BlendMode::Darken: expected = c.darken; break;
+            case golden::BlendMode::Lighten: expected = c.lighten; break;
+            }
+
+            golden::Color actual = stack.compositePixel(0, 0);
+            assert(actual == expected);
+        }
+    }
+}
+
 int main() {
     testStackInvariantAndEmpty();
     testAddAndDuplicateLayer();
@@ -444,6 +593,12 @@ int main() {
     testEmptyAndLongName();
     testToolsOnActiveLayer();
     testUndoRedoTwiceForEachOperation();
+    testDuplicateCopiesPixelsAndBufferIndependence();
+    testRenderCompositeLayerOrder();
+    testTightMemoryCeilingBytes();
+    testRedoClearedOnNewPush();
+    testUndoBudgetEnforcement();
+    testBlendModesIndependent30Cases();
     std::cout << "test_layers: todos os testes passaram com sucesso\n";
     return 0;
 }
