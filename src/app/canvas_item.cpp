@@ -1,4 +1,5 @@
 #include "canvas_item.h"
+#include "image_io.h"
 
 #include <QImage>
 #include <QtQml>
@@ -142,6 +143,8 @@ void GoldenCanvasItem::startStroke(int x, int y) {
         golden::floodFill(m_canvas, {x, y}, fillCol);
         if (m_canvas.rawData() != m_strokeStartData) {
             m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(m_canvas.width(), m_canvas.height(), m_strokeStartData, m_canvas.rawData()));
+            m_isModified = true;
+            emit isModifiedChanged();
             emit canUndoChanged();
             emit canRedoChanged();
             update();
@@ -188,6 +191,8 @@ void GoldenCanvasItem::endStroke() {
     m_isPainting = false;
     if (m_canvas.rawData() != m_strokeStartData) {
         m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(m_canvas.width(), m_canvas.height(), m_strokeStartData, m_canvas.rawData()));
+        m_isModified = true;
+        emit isModifiedChanged();
         emit canUndoChanged();
         emit canRedoChanged();
     }
@@ -285,6 +290,9 @@ bool GoldenCanvasItem::resizeCanvas(int newWidth, int newHeight) {
     m_undoStack.push(std::make_unique<golden::CanvasResizeCommand>(
         oldW, oldH, std::move(oldPixels), newWidth, newHeight, std::move(newPixels)));
 
+    m_isModified = true;
+    emit isModifiedChanged();
+
     setWidth(m_canvas.width());
     setHeight(m_canvas.height());
     emit canvasWidthChanged();
@@ -306,6 +314,8 @@ void GoldenCanvasItem::undo() {
             emit canvasWidthChanged();
             emit canvasHeightChanged();
         }
+        m_isModified = true;
+        emit isModifiedChanged();
         update();
         emit canUndoChanged();
         emit canRedoChanged();
@@ -323,10 +333,100 @@ void GoldenCanvasItem::redo() {
             emit canvasWidthChanged();
             emit canvasHeightChanged();
         }
+        m_isModified = true;
+        emit isModifiedChanged();
         update();
         emit canUndoChanged();
         emit canRedoChanged();
     }
+}
+
+QString GoldenCanvasItem::currentFilePath() const {
+    return m_currentFilePath;
+}
+
+void GoldenCanvasItem::setCurrentFilePath(const QString& path) {
+    if (m_currentFilePath != path) {
+        m_currentFilePath = path;
+        emit currentFilePathChanged();
+    }
+}
+
+bool GoldenCanvasItem::isModified() const {
+    return m_isModified;
+}
+
+void GoldenCanvasItem::setIsModified(bool mod) {
+    if (m_isModified != mod) {
+        m_isModified = mod;
+        emit isModifiedChanged();
+    }
+}
+
+bool GoldenCanvasItem::openFile(const QString& filePath) {
+    golden::Canvas loadedCanvas(1, 1);
+    QString err;
+    if (!golden_app::loadCanvasFromImage(loadedCanvas, filePath, &err)) {
+        return false;
+    }
+
+    m_canvas = std::move(loadedCanvas);
+    m_undoStack.clear();
+
+    setWidth(m_canvas.width());
+    setHeight(m_canvas.height());
+    m_currentFilePath = filePath;
+    m_isModified = false;
+
+    emit currentFilePathChanged();
+    emit isModifiedChanged();
+    emit canvasWidthChanged();
+    emit canvasHeightChanged();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::saveFile(const QString& filePath) {
+    const QString target = filePath.isEmpty() ? m_currentFilePath : filePath;
+    if (target.isEmpty()) {
+        return false;
+    }
+
+    QString err;
+    if (!golden_app::saveCanvasToImage(m_canvas, target, 90, &err)) {
+        return false;
+    }
+
+    m_currentFilePath = target;
+    m_isModified = false;
+    emit currentFilePathChanged();
+    emit isModifiedChanged();
+    return true;
+}
+
+void GoldenCanvasItem::newDocument(int width, int height) {
+    if (width <= 0 || height <= 0) {
+        width = 800;
+        height = 600;
+    }
+
+    m_canvas = golden::Canvas(width, height, {255, 255, 255, 255});
+    m_undoStack.clear();
+
+    setWidth(m_canvas.width());
+    setHeight(m_canvas.height());
+    m_currentFilePath.clear();
+    m_isModified = false;
+
+    emit currentFilePathChanged();
+    emit isModifiedChanged();
+    emit canvasWidthChanged();
+    emit canvasHeightChanged();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    update();
 }
 
 QColor GoldenCanvasItem::pixelColor(int x, int y) const {

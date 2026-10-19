@@ -6,6 +6,8 @@ set(CMAKE_AUTORCC ON)
 add_library(golden_ui STATIC
     canvas_item.h
     canvas_item.cpp
+    image_io.h
+    image_io.cpp
     qml.qrc
 )
 

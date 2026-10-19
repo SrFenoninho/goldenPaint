@@ -12,6 +12,8 @@ ApplicationWindow {
     color: "#363941"
 
     property int activeTab: 0
+    property bool menuOpen: false
+    property string pendingAction: ""
 
     Shortcut {
         sequences: ["Ctrl+Z"]
@@ -38,6 +40,68 @@ ApplicationWindow {
         onActivated: canvasItem.resetView(workspace.width, workspace.height)
     }
 
+    Shortcut {
+        sequences: ["Ctrl+N"]
+        onActivated: triggerNew()
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+O"]
+        onActivated: triggerOpen()
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+S"]
+        onActivated: triggerSave()
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+Shift+S"]
+        onActivated: triggerSaveAs()
+    }
+
+    function triggerNew() {
+        if (canvasItem.isModified) {
+            pendingAction = "new"
+            dialogConfirmUnsaved.open()
+        } else {
+            canvasItem.newDocument()
+            menuOpen = false
+        }
+    }
+
+    function triggerOpen() {
+        if (canvasItem.isModified) {
+            pendingAction = "open"
+            dialogConfirmUnsaved.open()
+        } else {
+            fileOpenModal.open()
+        }
+    }
+
+    function triggerSave() {
+        if (canvasItem.currentFilePath !== "") {
+            canvasItem.saveFile(canvasItem.currentFilePath)
+            menuOpen = false
+        } else {
+            triggerSaveAs()
+        }
+    }
+
+    function triggerSaveAs() {
+        fileSaveModal.open()
+    }
+
+    function executePendingAction() {
+        if (pendingAction === "new") {
+            canvasItem.newDocument()
+            menuOpen = false
+        } else if (pendingAction === "open") {
+            fileOpenModal.open()
+        }
+        pendingAction = ""
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -54,6 +118,15 @@ ApplicationWindow {
                 anchors.leftMargin: 16
                 anchors.rightMargin: 16
                 spacing: 12
+
+                Button {
+                    id: btnMenu
+                    objectName: "btnMenu"
+                    text: "Menu"
+                    Layout.preferredWidth: 70
+                    Layout.preferredHeight: 38
+                    onClicked: window.menuOpen = !window.menuOpen
+                }
 
                 Text {
                     text: "golden_paint"
@@ -573,6 +646,350 @@ ApplicationWindow {
                     }
 
                     Item { Layout.fillHeight: true }
+                }
+            }
+        }
+    }
+
+    // Painel de menu lateral esquerdo (20,8 % da largura da janela, 400 px)
+    Rectangle {
+        id: menuOverlay
+        objectName: "menuOverlay"
+        anchors.fill: parent
+        color: "#80000000"
+        visible: window.menuOpen
+        z: 10
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: window.menuOpen = false
+        }
+
+        Rectangle {
+            id: menuPanel
+            objectName: "menuPanel"
+            width: 400
+            height: parent.height
+            color: "#363941"
+            anchors.left: parent.left
+
+            MouseArea {
+                anchors.fill: parent
+            }
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 20
+                spacing: 16
+
+                RowLayout {
+                    Button {
+                        id: btnMenuBack
+                        objectName: "btnMenuBack"
+                        text: "← Regressar"
+                        onClicked: window.menuOpen = false
+                    }
+                    Item { Layout.fillWidth: true }
+                }
+
+                Text {
+                    text: "Menu principal"
+                    color: "#ffffff"
+                    font.bold: true
+                    font.pixelSize: 18
+                }
+
+                Button {
+                    id: btnMenuNew
+                    objectName: "btnMenuNew"
+                    text: "Novo"
+                    Layout.fillWidth: true
+                    onClicked: window.triggerNew()
+                }
+
+                Button {
+                    id: btnMenuOpen
+                    objectName: "btnMenuOpen"
+                    text: "Abrir"
+                    Layout.fillWidth: true
+                    onClicked: window.triggerOpen()
+                }
+
+                Button {
+                    id: btnMenuInsert
+                    objectName: "btnMenuInsert"
+                    text: "Inserir"
+                    Layout.fillWidth: true
+                }
+
+                Button {
+                    id: btnMenuSave
+                    objectName: "btnMenuSave"
+                    text: "Guardar"
+                    Layout.fillWidth: true
+                    onClicked: window.triggerSave()
+                }
+
+                Button {
+                    id: btnMenuSaveAs
+                    objectName: "btnMenuSaveAs"
+                    text: "Guardar como"
+                    Layout.fillWidth: true
+                    onClicked: window.triggerSaveAs()
+                }
+
+                Item { Layout.fillHeight: true }
+            }
+        }
+    }
+
+    // Diálogo de confirmação de alterações pendentes
+    Rectangle {
+        id: dialogConfirmUnsaved
+        objectName: "dialogConfirmUnsaved"
+        anchors.fill: parent
+        color: "#80000000"
+        visible: false
+        z: 20
+
+        function open() {
+            visible = true
+        }
+
+        function close() {
+            visible = false
+        }
+
+        Rectangle {
+            width: 420
+            height: 180
+            anchors.centerIn: parent
+            color: "#F0F2F3"
+            border.color: "#888888"
+            border.width: 1
+            radius: 6
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 20
+                spacing: 16
+
+                Text {
+                    text: "Pretende guardar as alterações?"
+                    font.bold: true
+                    font.pixelSize: 15
+                    color: "#333333"
+                }
+
+                Text {
+                    text: "Existem alterações por guardar no documento atual."
+                    font.pixelSize: 13
+                    color: "#666666"
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+
+                Item { Layout.fillHeight: true }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12
+
+                    Button {
+                        id: btnConfirmSave
+                        objectName: "btnConfirmSave"
+                        text: "Guardar"
+                        highlighted: true
+                        onClicked: {
+                            dialogConfirmUnsaved.close()
+                            if (canvasItem.currentFilePath !== "") {
+                                canvasItem.saveFile(canvasItem.currentFilePath)
+                                window.executePendingAction()
+                            } else {
+                                fileSaveModal.open()
+                            }
+                        }
+                    }
+
+                    Button {
+                        id: btnConfirmDiscard
+                        objectName: "btnConfirmDiscard"
+                        text: "Não guardar"
+                        onClicked: {
+                            dialogConfirmUnsaved.close()
+                            window.executePendingAction()
+                        }
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Button {
+                        id: btnConfirmCancel
+                        objectName: "btnConfirmCancel"
+                        text: "Cancelar"
+                        onClicked: {
+                            window.pendingAction = ""
+                            dialogConfirmUnsaved.close()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Modal de abertura de ficheiro
+    Rectangle {
+        id: fileOpenModal
+        objectName: "fileOpenModal"
+        anchors.fill: parent
+        color: "#80000000"
+        visible: false
+        z: 20
+
+        function open() {
+            visible = true
+        }
+
+        function close() {
+            visible = false
+        }
+
+        Rectangle {
+            width: 450
+            height: 180
+            anchors.centerIn: parent
+            color: "#F0F2F3"
+            border.color: "#888888"
+            border.width: 1
+            radius: 6
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 20
+                spacing: 12
+
+                Text {
+                    text: "Abrir ficheiro (PNG / JPG)"
+                    font.bold: true
+                    font.pixelSize: 15
+                    color: "#333333"
+                }
+
+                TextField {
+                    id: inputOpenPath
+                    objectName: "inputOpenPath"
+                    Layout.fillWidth: true
+                    placeholderText: "Caminho do ficheiro"
+                }
+
+                Item { Layout.fillHeight: true }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12
+
+                    Button {
+                        id: btnOpenCancel
+                        objectName: "btnOpenCancel"
+                        text: "Cancelar"
+                        onClicked: fileOpenModal.close()
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Button {
+                        id: btnOpenConfirm
+                        objectName: "btnOpenConfirm"
+                        text: "Abrir"
+                        highlighted: true
+                        onClicked: {
+                            if (canvasItem.openFile(inputOpenPath.text)) {
+                                fileOpenModal.close()
+                                window.menuOpen = false
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Modal de gravação de ficheiro
+    Rectangle {
+        id: fileSaveModal
+        objectName: "fileSaveModal"
+        anchors.fill: parent
+        color: "#80000000"
+        visible: false
+        z: 20
+
+        function open() {
+            inputSavePath.text = canvasItem.currentFilePath
+            visible = true
+        }
+
+        function close() {
+            visible = false
+        }
+
+        Rectangle {
+            width: 450
+            height: 180
+            anchors.centerIn: parent
+            color: "#F0F2F3"
+            border.color: "#888888"
+            border.width: 1
+            radius: 6
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 20
+                spacing: 12
+
+                Text {
+                    text: "Guardar ficheiro (PNG / JPG)"
+                    font.bold: true
+                    font.pixelSize: 15
+                    color: "#333333"
+                }
+
+                TextField {
+                    id: inputSavePath
+                    objectName: "inputSavePath"
+                    Layout.fillWidth: true
+                    placeholderText: "Caminho do ficheiro"
+                }
+
+                Item { Layout.fillHeight: true }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12
+
+                    Button {
+                        id: btnSaveCancel
+                        objectName: "btnSaveCancel"
+                        text: "Cancelar"
+                        onClicked: fileSaveModal.close()
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Button {
+                        id: btnSaveConfirm
+                        objectName: "btnSaveConfirm"
+                        text: "Guardar"
+                        highlighted: true
+                        onClicked: {
+                            if (canvasItem.saveFile(inputSavePath.text)) {
+                                fileSaveModal.close()
+                                window.menuOpen = false
+                                if (window.pendingAction !== "") {
+                                    window.executePendingAction()
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

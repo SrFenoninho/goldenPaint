@@ -375,6 +375,68 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
     assert(canvasItem->zoom() < zoomedIn);
 
+    // 12. Menu principal e diálogos de confirmação de alterações
+    auto* btnMenu = window->findChild<QQuickItem*>("btnMenu");
+    assert(btnMenu != nullptr);
+    const QPoint btnMenuPos = btnMenu->mapToScene(QPointF(btnMenu->width() / 2, btnMenu->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnMenuPos);
+    QCoreApplication::processEvents();
+
+    auto* menuPanel = window->findChild<QQuickItem*>("menuPanel");
+    assert(menuPanel != nullptr);
+    assert(window->property("menuOpen").toBool());
+    assert(menuPanel->width() == 400);
+
+    // Botão de regresso fecha o menu sem perder o trabalho
+    auto* btnMenuBack = window->findChild<QQuickItem*>("btnMenuBack");
+    assert(btnMenuBack != nullptr);
+    const QPoint btnMenuBackPos = btnMenuBack->mapToScene(QPointF(btnMenuBack->width() / 2, btnMenuBack->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnMenuBackPos);
+    QCoreApplication::processEvents();
+    assert(!window->property("menuOpen").toBool());
+
+    // Abre o menu novamente para testar comando Novo com alterações pendentes
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnMenuPos);
+    QCoreApplication::processEvents();
+
+    canvasItem->setIsModified(true);
+    assert(canvasItem->isModified());
+
+    auto* btnMenuNew = window->findChild<QQuickItem*>("btnMenuNew");
+    assert(btnMenuNew != nullptr);
+    const QPoint btnMenuNewPos = btnMenuNew->mapToScene(QPointF(btnMenuNew->width() / 2, btnMenuNew->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnMenuNewPos);
+    QCoreApplication::processEvents();
+
+    auto* dialogConfirmUnsaved = window->findChild<QQuickItem*>("dialogConfirmUnsaved");
+    assert(dialogConfirmUnsaved != nullptr);
+    assert(dialogConfirmUnsaved->isVisible());
+
+    // Cancelar diálogo de confirmação mantém o estado modificado
+    auto* btnConfirmCancel = window->findChild<QQuickItem*>("btnConfirmCancel");
+    assert(btnConfirmCancel != nullptr);
+    const QPoint btnConfirmCancelPos = btnConfirmCancel->mapToScene(QPointF(btnConfirmCancel->width() / 2, btnConfirmCancel->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnConfirmCancelPos);
+    QCoreApplication::processEvents();
+    assert(!dialogConfirmUnsaved->isVisible());
+    assert(canvasItem->isModified());
+
+    // Tenta Novo novamente e escolhe Não guardar
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnMenuNewPos);
+    QCoreApplication::processEvents();
+    assert(dialogConfirmUnsaved->isVisible());
+
+    auto* btnConfirmDiscard = window->findChild<QQuickItem*>("btnConfirmDiscard");
+    assert(btnConfirmDiscard != nullptr);
+    const QPoint btnConfirmDiscardPos = btnConfirmDiscard->mapToScene(QPointF(btnConfirmDiscard->width() / 2, btnConfirmDiscard->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnConfirmDiscardPos);
+    QCoreApplication::processEvents();
+
+    assert(!dialogConfirmUnsaved->isVisible());
+    assert(!canvasItem->isModified());
+    assert(canvasItem->canvasWidth() == 800);
+    assert(canvasItem->canvasHeight() == 600);
+
     std::cout << "test_ui_tools: simulacao com QTest, eventos de janela e comparacao de pixeis concluidos com sucesso\n";
     return 0;
 }
