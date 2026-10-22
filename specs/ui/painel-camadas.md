@@ -53,11 +53,14 @@ Referência: janela padrão de 1920 por 1080 píxeis.
    - Criar uma nova camada coloca-a diretamente acima da camada ativa no momento.
    - Fundir uma camada combina os seus píxeis com a camada logo abaixo de acordo com o seu modo de mistura e opacidade, removendo a camada superior.
    - Todas as ferramentas de desenho atuam diretamente e em exclusivo sobre a camada ativa selecionada.
+   - Se a camada ativa estiver escondida, as ferramentas não pintam, a tela exibe o cursor de proibido e a interface mostra a indicação curta "Camada oculta".
+   - A amostragem da composição pelo balde de preenchimento fica registada como funcionalidade para Depois.
 
 ## Estados visíveis
 
 - **Camada única:** botão de eliminar camada desativado visualmente.
 - **Camada oculta:** ícone de olho riscado ou atenuado, e miniatura semitransparente.
+- **Camada ativa escondida:** cursor de proibido na tela e etiqueta informativa breve.
 - **Renomeação ativa:** campo de texto de edição aberto com moldura de foco azul.
 
 ## Comportamento observado
@@ -65,6 +68,7 @@ Referência: janela padrão de 1920 por 1080 píxeis.
 - Clicar no botão (+) cria imediatamente uma camada vazia e transparente sobre a ativa.
 - Clicar no olho oculta ou reexibe a camada na tela em tempo real.
 - Arrastar o deslizador de opacidade modula a intensidade visual da camada composta.
+- Tentar desenhar numa camada com visibilidade desligada não altera píxeis e sinaliza proibição.
 
 ## Critérios de aceitação
 
