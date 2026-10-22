@@ -69,6 +69,15 @@ int main(int argc, char* argv[]) {
     CHECK(topMap["index"].toInt() == 1);
     CHECK(topMap["visualIndex"].toInt() == 0);
     CHECK(!topMap["thumbnailUrl"].toString().isEmpty());
+    const QString thumbUrl = topMap["thumbnailUrl"].toString();
+    CHECK(thumbUrl.startsWith("data:image/png;base64,"));
+    const QByteArray base64Data = thumbUrl.mid(QString("data:image/png;base64,").length()).toLatin1();
+    QImage decodedThumb;
+    CHECK(decodedThumb.loadFromData(QByteArray::fromBase64(base64Data), "PNG"));
+    CHECK(decodedThumb.width() == 48);
+    CHECK(decodedThumb.height() == 48);
+    CHECK(decodedThumb.pixelColor(0, 0) == QColor("#FFFFFF"));
+    CHECK(decodedThumb.pixelColor(6, 0) == QColor("#E4E6E8"));
 
     // 5. Desenhar na nova camada ativa e verificar atualização cirúrgica
     auto toWindowPoint = [&](int cx, int cy) -> QPoint {
@@ -121,6 +130,7 @@ int main(int argc, char* argv[]) {
     CHECK(!canvasItem->isActiveLayerHidden());
     CHECK(!bannerHidden->isVisible());
     CHECK(canvasItem->pixelColor(150, 150) == canvasItem->activeColor());
+    CHECK(canvasItem->pixelColor(180, 180) == QColor(255, 255, 255, 255));
 
     // 7. Testar deslizador de opacidade e modo de mistura
     auto* layerOpacitySlider = window->findChild<QQuickItem*>("layerOpacitySlider");
@@ -158,6 +168,14 @@ int main(int argc, char* argv[]) {
     const QPoint downPos = btnMoveLayerDown->mapToScene(QPointF(btnMoveLayerDown->width() / 2, btnMoveLayerDown->height() / 2)).toPoint();
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, downPos);
     QCoreApplication::processEvents();
+    CHECK(canvasItem->activeLayerIndex() == 1);
+
+    auto* btnMoveLayerUp = window->findChild<QQuickItem*>("btnMoveLayerUp");
+    CHECK(btnMoveLayerUp != nullptr);
+    const QPoint upPos = btnMoveLayerUp->mapToScene(QPointF(btnMoveLayerUp->width() / 2, btnMoveLayerUp->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, upPos);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->activeLayerIndex() == 2);
 
     auto* btnMergeLayerDown = window->findChild<QQuickItem*>("btnMergeLayerDown");
     CHECK(btnMergeLayerDown != nullptr);

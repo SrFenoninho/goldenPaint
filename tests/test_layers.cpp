@@ -695,6 +695,175 @@ void testVisibilityInvalidation() {
     CHECK(stack.dirtyRect() == golden::Rect(0, 0, 40, 30));
 }
 
+
+#include <random>
+
+void testPropertyComposition500() {
+    std::mt19937 rng(424242);
+    std::uniform_int_distribution<int> distByte(0, 255);
+    std::uniform_int_distribution<int> distOp(0, 11);
+    std::uniform_int_distribution<int> distMode(0, 5);
+    std::uniform_real_distribution<float> distFloat(0.0f, 1.0f);
+
+    const int W = 25;
+    const int H = 25;
+    golden::LayerStack stack(W, H, {255, 255, 255, 255});
+
+    auto verify = [&]() {
+        golden::Canvas full = stack.renderComposite();
+        CHECK(stack.composite().rawData() == full.rawData());
+    };
+
+    stack.composite();
+    verify();
+
+    for (int seq = 0; seq < 500; ++seq) {
+        int op = distOp(rng);
+        int curW = stack.width();
+        int curH = stack.height();
+
+        switch (op) {
+        case 0: { // Traço
+            if (stack.layerCount() > 0) {
+                int x1 = std::uniform_int_distribution<int>(0, curW - 1)(rng);
+                int y1 = std::uniform_int_distribution<int>(0, curH - 1)(rng);
+                int x2 = std::uniform_int_distribution<int>(0, curW - 1)(rng);
+                int y2 = std::uniform_int_distribution<int>(0, curH - 1)(rng);
+                golden::Color col{(uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng)};
+                golden::SimpleBrush brush(col, std::uniform_int_distribution<int>(1, 4)(rng));
+                golden::Rect dirty = brush.paintLine(stack.activeLayer().canvas(), {x1, y1}, {x2, y2});
+                stack.renderCompositeRegion(dirty);
+            }
+            break;
+        }
+        case 1: { // Balde
+            if (stack.layerCount() > 0) {
+                int x = std::uniform_int_distribution<int>(0, curW - 1)(rng);
+                int y = std::uniform_int_distribution<int>(0, curH - 1)(rng);
+                golden::Color col{(uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng)};
+                golden::Rect dirty = golden::floodFill(stack.activeLayer().canvas(), {x, y}, col);
+                stack.renderCompositeRegion(dirty);
+            }
+            break;
+        }
+        case 2: { // Borracha
+            if (stack.layerCount() > 0) {
+                int x = std::uniform_int_distribution<int>(0, curW - 1)(rng);
+                int y = std::uniform_int_distribution<int>(0, curH - 1)(rng);
+                golden::Eraser eraser(std::uniform_int_distribution<int>(1, 4)(rng), {0, 0, 0, 0});
+                golden::Rect dirty = eraser.paintPoint(stack.activeLayer().canvas(), {x, y});
+                stack.renderCompositeRegion(dirty);
+            }
+            break;
+        }
+        case 3: { // Visibilidade
+            if (stack.layerCount() > 0) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                bool vis = !stack.layer(idx).isVisible();
+                stack.setLayerVisibility(idx, vis);
+                stack.composite();
+            }
+            break;
+        }
+        case 4: { // Opacidade
+            if (stack.layerCount() > 0) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.setLayerOpacity(idx, distFloat(rng));
+                stack.composite();
+            }
+            break;
+        }
+        case 5: { // Modo de mistura
+            if (stack.layerCount() > 0) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.setLayerBlendMode(idx, static_cast<golden::BlendMode>(distMode(rng)));
+                stack.composite();
+            }
+            break;
+        }
+        case 6: { // Ordem
+            if (stack.layerCount() > 1) {
+                size_t from = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                size_t to = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.reorderLayer(from, to);
+                stack.composite();
+            }
+            break;
+        }
+        case 7: { // Criar camada (até 8)
+            if (stack.layerCount() < 8 && stack.canAddLayer()) {
+                stack.addLayer("Nova", {(uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng)});
+                stack.composite();
+            }
+            break;
+        }
+        case 8: { // Duplicar
+            if (stack.layerCount() < 8 && stack.canAddLayer()) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.duplicateLayer(idx);
+                stack.composite();
+            }
+            break;
+        }
+        case 9: { // Apagar
+            if (stack.layerCount() > 1) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.removeLayer(idx);
+                stack.composite();
+            }
+            break;
+        }
+        case 10: { // Fundir
+            if (stack.layerCount() > 1) {
+                size_t idx = std::uniform_int_distribution<size_t>(1, stack.layerCount() - 1)(rng);
+                stack.mergeDown(idx);
+                stack.composite();
+            }
+            break;
+        }
+        case 11: { // Região nos cantos, 1 px e fora dos limites
+            int rx = std::uniform_int_distribution<int>(-5, curW + 5)(rng);
+            int ry = std::uniform_int_distribution<int>(-5, curH + 5)(rng);
+            int rw = std::uniform_int_distribution<int>(0, 6)(rng);
+            int rh = std::uniform_int_distribution<int>(0, 6)(rng);
+            stack.renderCompositeRegion({rx, ry, rw, rh});
+            break;
+        }
+        }
+
+        verify();
+    }
+}
+
+
+void testReorderInvalidation() {
+    golden::LayerStack stack(10, 10, {255, 0, 0, 255});
+    stack.addLayer("Top", {0, 255, 0, 255});
+    stack.composite();
+    CHECK(stack.dirtyRect().isEmpty());
+    stack.reorderLayer(0, 1);
+    CHECK(!stack.dirtyRect().isEmpty());
+}
+
+
+void testResizeCacheInvalidation() {
+    golden::LayerStack stack(20, 20, {255, 255, 255, 255});
+    stack.composite();
+    CHECK(stack.dirtyRect().isEmpty());
+    stack.resize(30, 25);
+    CHECK(!stack.dirtyRect().isEmpty());
+}
+
+void testInsertLayerInvalidation() {
+    golden::LayerStack stack(20, 20);
+    stack.composite();
+    CHECK(stack.dirtyRect().isEmpty());
+    golden::Layer l(20, 20);
+    stack.insertLayer(1, std::move(l));
+    CHECK(!stack.dirtyRect().isEmpty());
+}
+
+
 int main() {
     testStackInvariantAndEmpty();
     testAddAndDuplicateLayer();
@@ -720,6 +889,10 @@ int main() {
     testRenderCompositeRegionEdgeCases();
     testPixelCountTracking();
     testVisibilityInvalidation();
+    testReorderInvalidation();
+    testResizeCacheInvalidation();
+    testInsertLayerInvalidation();
+    testPropertyComposition500();
     std::cout << "test_layers: todos os testes passaram com sucesso\n";
     return 0;
 }
