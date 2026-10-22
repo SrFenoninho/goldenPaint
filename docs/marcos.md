@@ -31,7 +31,8 @@ Cada critério é testável por um teste automático (T) ou por uma verificaçã
 10. (T) Desfazer e refazer cobrem todas as operações de camada (criar, apagar, duplicar, ordenar, visibilidade, opacidade, modo, renomear e fundir).
 11. (T) A borracha apaga para transparente (canal alfa 0) na camada ativa.
 12. (T) O balde preenche a camada ativa e o conta-gotas recolhe a cor da composição visível.
-13. (T) Testes de interface automatizados cobrindo fluxos de utilizador com eventos reais (rato, teclado e atalhos).
+13. (T) Testes automatizados com a macro CHECK e eventos reais, aprovados a 100 % nas compilações de depuração e Release.
+14. (T) A composição em cache atualiza incrementalmente por região, com resultado idêntico byte a byte à composição total da tela.
 
 ## M3. Aspeto e ferramentas do Paint 3D
 
