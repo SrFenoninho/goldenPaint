@@ -580,6 +580,121 @@ void testBlendModesIndependent30Cases() {
     }
 }
 
+void testRectOperations() {
+    golden::Rect r1{10, 10, 20, 30};
+    golden::Rect r2{20, 20, 30, 40};
+    CHECK(!r1.isEmpty());
+    CHECK(r1.contains(15, 15));
+    CHECK(!r1.contains(5, 5));
+    CHECK(!r1.contains(30, 40));
+
+    golden::Rect empty{0, 0, 0, 0};
+    CHECK(empty.isEmpty());
+
+    golden::Rect inter = r1.intersect(r2);
+    CHECK(inter == golden::Rect(20, 20, 10, 20));
+
+    golden::Rect un = r1.unite(r2);
+    CHECK(un == golden::Rect(10, 10, 40, 50));
+}
+
+void testToolInvalidationRegion() {
+    golden::Canvas canvas(100, 100, {255, 255, 255, 255});
+    golden::SimpleBrush brush({0, 0, 0, 255}, 4);
+    golden::Rect strokeRect = brush.paintLine(canvas, {20, 30}, {50, 30});
+    CHECK(strokeRect == golden::Rect(18, 28, 35, 5));
+
+    golden::Eraser eraser(6);
+    golden::Rect eraseRect = eraser.paintPoint(canvas, {10, 10});
+    CHECK(eraseRect == golden::Rect(7, 7, 7, 7));
+
+    golden::Canvas fillCanvas(20, 20, {255, 255, 255, 255});
+    brush.paintLine(fillCanvas, {5, 5}, {15, 5});
+    golden::Rect fillRect = golden::floodFill(fillCanvas, {0, 0}, {255, 0, 0, 255});
+    CHECK(!fillRect.isEmpty());
+    CHECK(fillRect.width == 20);
+    CHECK(fillRect.height == 20);
+}
+
+void testRenderCompositeRegionByteForByte() {
+    golden::LayerStack stack(60, 60, {255, 255, 255, 255});
+    stack.addLayer("Meio", {100, 150, 200, 255});
+    stack.layer(1).setOpacity(0.6f);
+    stack.layer(1).setBlendMode(golden::BlendMode::Multiply);
+
+    stack.addLayer("Topo", {255, 50, 0, 255});
+    stack.layer(2).setOpacity(0.7f);
+    stack.layer(2).setBlendMode(golden::BlendMode::Overlay);
+
+    stack.composite();
+
+    golden::SimpleBrush brush({0, 255, 0, 255}, 4);
+    golden::Rect dirty = brush.paintLine(stack.activeLayer().canvas(), {20, 20}, {35, 25});
+
+    golden::Rect recomposed = stack.renderCompositeRegion(dirty);
+    CHECK(recomposed == dirty);
+
+    golden::Canvas full = stack.renderComposite();
+    CHECK(stack.composite().rawData() == full.rawData());
+}
+
+void testRenderCompositeRegionEdgeCases() {
+    golden::LayerStack stack(20, 20, {255, 255, 255, 255});
+    stack.addLayer("L1", {200, 100, 50, 255});
+    stack.composite();
+
+    golden::Rect onePx = stack.renderCompositeRegion({5, 5, 1, 1});
+    CHECK(onePx == golden::Rect(5, 5, 1, 1));
+    CHECK(stack.lastCompositePixelCount() == 1);
+    CHECK(stack.composite().pixel(5, 5) == stack.layer(1).canvas().pixel(5, 5));
+
+    golden::Rect corner = stack.renderCompositeRegion({0, 0, 2, 2});
+    CHECK(corner == golden::Rect(0, 0, 2, 2));
+    CHECK(stack.lastCompositePixelCount() == 4);
+
+    golden::Rect margin = stack.renderCompositeRegion({18, 18, 5, 5});
+    CHECK(margin == golden::Rect(18, 18, 2, 2));
+    CHECK(stack.lastCompositePixelCount() == 4);
+
+    golden::Rect outside = stack.renderCompositeRegion({-10, -10, 5, 5});
+    CHECK(outside.isEmpty());
+    CHECK(stack.lastCompositePixelCount() == 0);
+
+    golden::Rect partiallyOutside = stack.renderCompositeRegion({-5, -5, 10, 10});
+    CHECK(partiallyOutside == golden::Rect(0, 0, 5, 5));
+    CHECK(stack.lastCompositePixelCount() == 25);
+
+    golden::Rect empty = stack.renderCompositeRegion({5, 5, 0, 10});
+    CHECK(empty.isEmpty());
+    CHECK(stack.lastCompositePixelCount() == 0);
+
+    golden::LayerStack transparentStack(10, 10, {0, 0, 0, 0});
+    transparentStack.composite();
+    golden::Rect transRegion = transparentStack.renderCompositeRegion({2, 2, 4, 4});
+    CHECK(transRegion == golden::Rect(2, 2, 4, 4));
+    for (int y = 2; y < 6; ++y) {
+        for (int x = 2; x < 6; ++x) {
+            CHECK((transparentStack.composite().pixel(x, y) == golden::Color{0, 0, 0, 0}));
+        }
+    }
+}
+
+void testPixelCountTracking() {
+    golden::LayerStack stack(50, 50);
+    stack.renderCompositeRegion({10, 10, 15, 20});
+    CHECK(stack.lastCompositePixelCount() == 300);
+}
+
+void testVisibilityInvalidation() {
+    golden::LayerStack stack(40, 30);
+    stack.addLayer();
+    stack.composite();
+    CHECK(stack.dirtyRect().isEmpty());
+
+    stack.setLayerVisibility(1, false);
+    CHECK(stack.dirtyRect() == golden::Rect(0, 0, 40, 30));
+}
+
 int main() {
     testStackInvariantAndEmpty();
     testAddAndDuplicateLayer();
@@ -599,6 +714,12 @@ int main() {
     testRedoClearedOnNewPush();
     testUndoBudgetEnforcement();
     testBlendModesIndependent30Cases();
+    testRectOperations();
+    testToolInvalidationRegion();
+    testRenderCompositeRegionByteForByte();
+    testRenderCompositeRegionEdgeCases();
+    testPixelCountTracking();
+    testVisibilityInvalidation();
     std::cout << "test_layers: todos os testes passaram com sucesso\n";
     return 0;
 }

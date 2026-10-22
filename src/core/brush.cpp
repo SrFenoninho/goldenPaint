@@ -5,6 +5,31 @@
 
 namespace golden {
 
+namespace {
+
+Rect computeStrokeBounds(int canvasWidth, int canvasHeight, Point from, Point to, int size) {
+    if (canvasWidth <= 0 || canvasHeight <= 0) {
+        return {0, 0, 0, 0};
+    }
+    const int minX = std::min(from.x, to.x);
+    const int maxX = std::max(from.x, to.x);
+    const int minY = std::min(from.y, to.y);
+    const int maxY = std::max(from.y, to.y);
+    const int r = (size <= 1) ? 0 : static_cast<int>(std::ceil(static_cast<float>(size) / 2.0f));
+
+    const int x0 = std::max(0, minX - r);
+    const int y0 = std::max(0, minY - r);
+    const int x1 = std::min(canvasWidth, maxX + r + 1);
+    const int y1 = std::min(canvasHeight, maxY + r + 1);
+
+    if (x1 <= x0 || y1 <= y0) {
+        return {0, 0, 0, 0};
+    }
+    return {x0, y0, x1 - x0, y1 - y0};
+}
+
+} // namespace
+
 SimpleBrush::SimpleBrush(Color color, int size)
     : m_color(color), m_size(std::max(1, size)) {
 }
@@ -25,10 +50,10 @@ void SimpleBrush::setSize(int size) {
     m_size = std::max(1, size);
 }
 
-void SimpleBrush::paintPoint(Canvas& canvas, Point p) const {
+Rect SimpleBrush::paintPoint(Canvas& canvas, Point p) const {
     if (m_size <= 1) {
         canvas.setPixel(p.x, p.y, m_color);
-        return;
+        return computeStrokeBounds(canvas.width(), canvas.height(), p, p, m_size);
     }
 
     const float radius = static_cast<float>(m_size) / 2.0f;
@@ -41,16 +66,16 @@ void SimpleBrush::paintPoint(Canvas& canvas, Point p) const {
             }
         }
     }
+    return computeStrokeBounds(canvas.width(), canvas.height(), p, p, m_size);
 }
 
-void SimpleBrush::paintLine(Canvas& canvas, Point from, Point to) const {
+Rect SimpleBrush::paintLine(Canvas& canvas, Point from, Point to) const {
     const float dx = static_cast<float>(to.x - from.x);
     const float dy = static_cast<float>(to.y - from.y);
     const float dist = std::hypot(dx, dy);
 
     if (dist < 1.0f) {
-        paintPoint(canvas, from);
-        return;
+        return paintPoint(canvas, from);
     }
 
     const int steps = std::max(1, static_cast<int>(std::ceil(dist * 2.0f)));
@@ -60,6 +85,7 @@ void SimpleBrush::paintLine(Canvas& canvas, Point from, Point to) const {
         const int y = static_cast<int>(std::round(static_cast<float>(from.y) + t * dy));
         paintPoint(canvas, {x, y});
     }
+    return computeStrokeBounds(canvas.width(), canvas.height(), from, to, m_size);
 }
 
 } // namespace golden

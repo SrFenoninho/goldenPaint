@@ -1,9 +1,10 @@
 #pragma once
 
 #include "canvas.h"
+#include "rect.h"
 
 namespace golden {
 
-void floodFill(Canvas& canvas, Point start, Color fillColor);
+Rect floodFill(Canvas& canvas, Point start, Color fillColor);
 
 } // namespace golden

@@ -58,8 +58,12 @@ void compositeOver(uint8_t* dst, const uint8_t* src, float layerOpacity, BlendMo
 
 LayerStack::LayerStack(int width, int height, Color background)
     : m_width(std::max(1, width)),
-      m_height(std::max(1, height)) {
+      m_height(std::max(1, height)),
+      m_compositeCache(m_width, m_height, background) {
     m_layers.emplace_back(m_width, m_height, "Fundo", background);
+    m_cacheDirty = false;
+    m_dirtyRect = {0, 0, 0, 0};
+    m_lastCompositePixelCount = static_cast<size_t>(m_width) * m_height;
 }
 
 int LayerStack::width() const {
@@ -147,6 +151,7 @@ bool LayerStack::addLayer(const std::string& name, Color background) {
     std::string layerName = name.empty() ? ("Camada " + std::to_string(m_layers.size() + 1)) : name;
     m_layers.emplace(m_layers.begin() + insertIndex, m_width, m_height, std::move(layerName), background);
     m_activeIndex = static_cast<int>(insertIndex);
+    invalidate();
     return true;
 }
 
@@ -162,6 +167,7 @@ bool LayerStack::insertLayer(size_t index, Layer layer) {
     if (m_activeIndex >= static_cast<int>(index)) {
         m_activeIndex++;
     }
+    invalidate();
     return true;
 }
 
@@ -177,6 +183,7 @@ bool LayerStack::removeLayer(size_t index) {
     if (m_activeIndex >= static_cast<int>(m_layers.size())) {
         m_activeIndex = static_cast<int>(m_layers.size()) - 1;
     }
+    invalidate();
     return true;
 }
 
@@ -197,6 +204,7 @@ bool LayerStack::duplicateLayer(size_t index) {
     const size_t insertIndex = index + 1;
     m_layers.insert(m_layers.begin() + insertIndex, std::move(clone));
     m_activeIndex = static_cast<int>(insertIndex);
+    invalidate();
     return true;
 }
 
@@ -222,6 +230,7 @@ bool LayerStack::reorderLayer(size_t fromIndex, size_t toIndex) {
     } else if (fromIndex > static_cast<size_t>(m_activeIndex) && toIndex <= static_cast<size_t>(m_activeIndex)) {
         m_activeIndex++;
     }
+    invalidate();
     return true;
 }
 
@@ -269,6 +278,7 @@ bool LayerStack::mergeDown(size_t index) {
     if (m_activeIndex >= static_cast<int>(index)) {
         m_activeIndex = static_cast<int>(index - 1);
     }
+    invalidate();
     return true;
 }
 
@@ -291,6 +301,8 @@ bool LayerStack::resize(int newWidth, int newHeight, Color background) {
     }
     m_width = newWidth;
     m_height = newHeight;
+    m_compositeCache.resize(newWidth, newHeight, {0, 0, 0, 0});
+    invalidate();
     return true;
 }
 
@@ -311,6 +323,7 @@ void LayerStack::renderComposite(Canvas& target) const {
             compositeOver(&dstData[i * 4], &srcData[i * 4], opacity, mode);
         }
     }
+    m_lastCompositePixelCount = totalPixels;
 }
 
 Canvas LayerStack::renderComposite() const {
@@ -334,6 +347,100 @@ Color LayerStack::compositePixel(int x, int y) const {
         compositeOver(pixel, &srcData[offset], layer.opacity(), layer.blendMode());
     }
     return {pixel[0], pixel[1], pixel[2], pixel[3]};
+}
+
+const Canvas& LayerStack::composite() {
+    if (m_cacheDirty) {
+        renderComposite(m_compositeCache);
+        m_cacheDirty = false;
+        m_dirtyRect = {0, 0, 0, 0};
+    }
+    return m_compositeCache;
+}
+
+const Canvas& LayerStack::composite() const {
+    if (m_cacheDirty) {
+        renderComposite(m_compositeCache);
+        m_cacheDirty = false;
+        m_dirtyRect = {0, 0, 0, 0};
+    }
+    return m_compositeCache;
+}
+
+Rect LayerStack::renderCompositeRegion(const Rect& rect) {
+    const Rect bounds{0, 0, m_width, m_height};
+    const Rect valid = rect.intersect(bounds);
+    if (valid.isEmpty()) {
+        m_lastCompositePixelCount = 0;
+        return {0, 0, 0, 0};
+    }
+
+    m_lastCompositePixelCount = static_cast<size_t>(valid.width) * valid.height;
+    auto& dstData = m_compositeCache.rawData();
+
+    for (int y = valid.y; y < valid.y + valid.height; ++y) {
+        const size_t rowOffset = static_cast<size_t>(y) * m_width * 4;
+        for (int x = valid.x; x < valid.x + valid.width; ++x) {
+            const size_t pxOffset = rowOffset + static_cast<size_t>(x) * 4;
+            dstData[pxOffset] = 0;
+            dstData[pxOffset + 1] = 0;
+            dstData[pxOffset + 2] = 0;
+            dstData[pxOffset + 3] = 0;
+
+            for (const auto& layer : m_layers) {
+                if (!layer.isVisible() || layer.opacity() <= 0.0f) {
+                    continue;
+                }
+                const auto& srcData = layer.canvas().rawData();
+                compositeOver(&dstData[pxOffset], &srcData[pxOffset], layer.opacity(), layer.blendMode());
+            }
+        }
+    }
+    return valid;
+}
+
+void LayerStack::invalidate(const Rect& rect) {
+    if (rect.isEmpty()) {
+        m_dirtyRect = {0, 0, m_width, m_height};
+    } else {
+        m_dirtyRect = m_dirtyRect.unite(rect);
+    }
+    m_cacheDirty = true;
+}
+
+const Rect& LayerStack::dirtyRect() const {
+    return m_dirtyRect;
+}
+
+size_t LayerStack::lastCompositePixelCount() const {
+    return m_lastCompositePixelCount;
+}
+
+void LayerStack::setLayerVisibility(size_t index, bool visible) {
+    if (index < m_layers.size() && m_layers[index].isVisible() != visible) {
+        m_layers[index].setVisible(visible);
+        invalidate();
+    }
+}
+
+void LayerStack::setLayerOpacity(size_t index, float opacity) {
+    if (index < m_layers.size()) {
+        m_layers[index].setOpacity(opacity);
+        invalidate();
+    }
+}
+
+void LayerStack::setLayerBlendMode(size_t index, BlendMode mode) {
+    if (index < m_layers.size() && m_layers[index].blendMode() != mode) {
+        m_layers[index].setBlendMode(mode);
+        invalidate();
+    }
+}
+
+void LayerStack::renameLayer(size_t index, const std::string& name) {
+    if (index < m_layers.size()) {
+        m_layers[index].setName(name);
+    }
 }
 
 const std::string& LayerStack::lastError() const {
