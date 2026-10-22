@@ -1,15 +1,20 @@
 #pragma once
 
+#include <QBuffer>
 #include <QColor>
+#include <QImage>
 #include <QPainter>
+#include <QPixmap>
 #include <QQuickPaintedItem>
 #include <QVariantList>
+#include <QVariantMap>
 
 #include "golden/brush.h"
 #include "golden/canvas.h"
 #include "golden/eraser.h"
 #include "golden/eyedropper.h"
 #include "golden/flood_fill.h"
+#include "golden/layer_stack.h"
 #include "golden/undo_stack.h"
 
 void registerGoldenPaintTypes();
@@ -33,6 +38,18 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(int brushOpacity READ brushOpacity WRITE setBrushOpacity NOTIFY brushOpacityChanged)
     Q_PROPERTY(int eraserSize READ eraserSize WRITE setEraserSize NOTIFY eraserSizeChanged)
     Q_PROPERTY(QVariantList paletteColors READ paletteColors NOTIFY paletteColorsChanged)
+
+    Q_PROPERTY(int layerCount READ layerCount NOTIFY layersChanged)
+    Q_PROPERTY(int activeLayerIndex READ activeLayerIndex NOTIFY activeLayerChanged)
+    Q_PROPERTY(bool activeLayerHidden READ isActiveLayerHidden NOTIFY activeLayerChanged)
+    Q_PROPERTY(QString activeLayerName READ activeLayerName NOTIFY activeLayerChanged)
+    Q_PROPERTY(int activeLayerOpacity READ activeLayerOpacity WRITE setActiveLayerOpacity NOTIFY activeLayerChanged)
+    Q_PROPERTY(int activeLayerBlendMode READ activeLayerBlendMode WRITE setActiveLayerBlendMode NOTIFY activeLayerChanged)
+    Q_PROPERTY(QVariantList layersList READ layersList NOTIFY layersChanged)
+
+    Q_PROPERTY(bool lastStrokeRecomposedFull READ lastStrokeRecomposedFull NOTIFY lastStrokeChanged)
+    Q_PROPERTY(QRect lastUpdatedRegion READ lastUpdatedRegion NOTIFY lastStrokeChanged)
+    Q_PROPERTY(int lastCompositePixelCount READ lastCompositePixelCount NOTIFY lastStrokeChanged)
 
 public:
     enum Tool {
@@ -74,6 +91,20 @@ public:
     QVariantList paletteColors() const;
     Q_INVOKABLE void addColorToPalette(const QColor& color);
 
+    int layerCount() const;
+    int activeLayerIndex() const;
+    bool isActiveLayerHidden() const;
+    QString activeLayerName() const;
+    int activeLayerOpacity() const;
+    void setActiveLayerOpacity(int opacityPercent);
+    int activeLayerBlendMode() const;
+    void setActiveLayerBlendMode(int blendMode);
+    QVariantList layersList() const;
+
+    bool lastStrokeRecomposedFull() const;
+    QRect lastUpdatedRegion() const;
+    int lastCompositePixelCount() const;
+
     Q_INVOKABLE void startStroke(int x, int y);
     Q_INVOKABLE void continueStroke(int x, int y);
     Q_INVOKABLE void endStroke();
@@ -84,6 +115,24 @@ public:
     Q_INVOKABLE void panBy(qreal dx, qreal dy);
     Q_INVOKABLE void resetView(qreal workspaceWidth, qreal workspaceHeight);
     Q_INVOKABLE bool resizeCanvas(int newWidth, int newHeight);
+
+    Q_INVOKABLE bool addLayer(const QString& name = QString());
+    Q_INVOKABLE bool removeLayer(int index);
+    Q_INVOKABLE bool removeActiveLayer();
+    Q_INVOKABLE bool duplicateLayer(int index);
+    Q_INVOKABLE bool duplicateActiveLayer();
+    Q_INVOKABLE bool moveLayerUp(int index);
+    Q_INVOKABLE bool moveActiveLayerUp();
+    Q_INVOKABLE bool moveLayerDown(int index);
+    Q_INVOKABLE bool moveActiveLayerDown();
+    Q_INVOKABLE bool mergeDown(int index);
+    Q_INVOKABLE bool mergeActiveDown();
+    Q_INVOKABLE bool renameLayer(int index, const QString& newName);
+    Q_INVOKABLE bool setLayerVisibility(int index, bool visible);
+    Q_INVOKABLE bool toggleLayerVisibility(int index);
+    Q_INVOKABLE bool setLayerOpacity(int index, int opacityPercent);
+    Q_INVOKABLE bool setLayerBlendMode(int index, int blendMode);
+    Q_INVOKABLE bool selectLayer(int index);
 
     QString currentFilePath() const;
     void setCurrentFilePath(const QString& path);
@@ -114,9 +163,15 @@ signals:
     void brushOpacityChanged();
     void eraserSizeChanged();
     void paletteColorsChanged();
+    void layersChanged();
+    void activeLayerChanged();
+    void lastStrokeChanged();
 
 private:
-    golden::Canvas m_canvas;
+    void emitLayerChanges();
+    void syncCacheFull();
+
+    golden::LayerStack m_layerStack;
     golden::SimpleBrush m_brush;
     golden::Eraser m_eraser;
     golden::UndoStack m_undoStack;
@@ -137,4 +192,9 @@ private:
     bool m_isPainting{false};
     QString m_currentFilePath;
     bool m_isModified{false};
+
+    QImage m_cachedImage;
+    bool m_lastStrokeRecomposedFull{false};
+    QRect m_lastUpdatedRegion;
+    int m_lastCompositePixelCount{0};
 };

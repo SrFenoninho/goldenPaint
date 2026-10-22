@@ -155,11 +155,15 @@ void CanvasResizeCommand::redo(Canvas& canvas) {
 }
 
 void CanvasResizeCommand::undo(LayerStack& stack) {
+    stack.resize(m_oldWidth, m_oldHeight, {255, 255, 255, 255});
     undo(stack.activeLayer().canvas());
+    stack.invalidate();
 }
 
 void CanvasResizeCommand::redo(LayerStack& stack) {
+    stack.resize(m_newWidth, m_newHeight, {255, 255, 255, 255});
     redo(stack.activeLayer().canvas());
+    stack.invalidate();
 }
 
 size_t CanvasResizeCommand::memorySize() const {
