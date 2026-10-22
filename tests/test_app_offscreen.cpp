@@ -2,7 +2,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QTest>
-#include <cassert>
+#include "check.h"
 #include <iostream>
 
 #include "canvas_item.h"
@@ -17,19 +17,19 @@ int main(int argc, char* argv[]) {
     QQmlApplicationEngine engine;
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
 
-    assert(!engine.rootObjects().isEmpty());
+    CHECK(!engine.rootObjects().isEmpty());
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
-    assert(window != nullptr);
+    CHECK(window != nullptr);
 
     window->show();
-    assert(window->isVisible());
+    CHECK(window->isVisible());
 
     auto* canvasItem = window->findChild<GoldenCanvasItem*>("canvasItem");
-    assert(canvasItem != nullptr);
-    assert(canvasItem->canvasWidth() == 800);
-    assert(canvasItem->canvasHeight() == 600);
-    assert(!canvasItem->canUndo());
-    assert(!canvasItem->canRedo());
+    CHECK(canvasItem != nullptr);
+    CHECK(canvasItem->canvasWidth() == 800);
+    CHECK(canvasItem->canvasHeight() == 600);
+    CHECK(!canvasItem->canUndo());
+    CHECK(!canvasItem->canRedo());
 
     const QPoint pStart = canvasItem->mapToScene(QPointF(100, 100)).toPoint();
     const QPoint pEnd = canvasItem->mapToScene(QPointF(150, 100)).toPoint();
@@ -39,18 +39,18 @@ int main(int argc, char* argv[]) {
     QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pEnd);
     QCoreApplication::processEvents();
 
-    assert(canvasItem->canUndo());
-    assert(!canvasItem->canRedo());
+    CHECK(canvasItem->canUndo());
+    CHECK(!canvasItem->canRedo());
 
     QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
     QCoreApplication::processEvents();
-    assert(!canvasItem->canUndo());
-    assert(canvasItem->canRedo());
+    CHECK(!canvasItem->canUndo());
+    CHECK(canvasItem->canRedo());
 
     QTest::keyClick(window, Qt::Key_Y, Qt::ControlModifier);
     QCoreApplication::processEvents();
-    assert(canvasItem->canUndo());
-    assert(!canvasItem->canRedo());
+    CHECK(canvasItem->canUndo());
+    CHECK(!canvasItem->canRedo());
 
     std::cout << "test_app_offscreen: simulacao com eventos reais de rato e teclado concluida com sucesso\n";
     return 0;

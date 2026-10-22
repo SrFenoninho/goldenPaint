@@ -1,22 +1,22 @@
 #include <QGuiApplication>
 #include <algorithm>
-#include <cassert>
+#include "check.h"
 #include <cmath>
 #include <iostream>
 
 #include "canvas_item.h"
 
 void testZoomLimits(GoldenCanvasItem& item) {
-    assert(std::abs(item.zoom() - 1.0) < 0.0001);
+    CHECK(std::abs(item.zoom() - 1.0) < 0.0001);
 
     item.setZoom(0.01);
-    assert(std::abs(item.zoom() - 0.125) < 0.0001);
+    CHECK(std::abs(item.zoom() - 0.125) < 0.0001);
 
     item.setZoom(20.0);
-    assert(std::abs(item.zoom() - 8.0) < 0.0001);
+    CHECK(std::abs(item.zoom() - 8.0) < 0.0001);
 
     item.setZoom(1.0);
-    assert(std::abs(item.zoom() - 1.0) < 0.0001);
+    CHECK(std::abs(item.zoom() - 1.0) < 0.0001);
 }
 
 void testZoomAnchoring(GoldenCanvasItem& item) {
@@ -31,24 +31,24 @@ void testZoomAnchoring(GoldenCanvasItem& item) {
     const qreal canvasYBefore = (mouseY - item.panY()) / item.zoom();
 
     item.setZoomAnchored(2.0, mouseX, mouseY);
-    assert(std::abs(item.zoom() - 2.0) < 0.0001);
+    CHECK(std::abs(item.zoom() - 2.0) < 0.0001);
 
     const qreal canvasXAfter = (mouseX - item.panX()) / item.zoom();
     const qreal canvasYAfter = (mouseY - item.panY()) / item.zoom();
 
-    assert(std::abs(canvasXBefore - canvasXAfter) < 0.0001);
-    assert(std::abs(canvasYBefore - canvasYAfter) < 0.0001);
+    CHECK(std::abs(canvasXBefore - canvasXAfter) < 0.0001);
+    CHECK(std::abs(canvasYBefore - canvasYAfter) < 0.0001);
 }
 
 void testPanAndReset(GoldenCanvasItem& item) {
     item.panBy(5000.0, -10000.0);
-    assert(item.panX() > 1000.0);
-    assert(item.panY() < -1000.0);
+    CHECK(item.panX() > 1000.0);
+    CHECK(item.panY() < -1000.0);
 
     item.resetView(960.0, 740.0);
-    assert(std::abs(item.zoom() - 1.0) < 0.0001);
-    assert(std::abs(item.panX() - (960.0 - item.canvasWidth()) / 2.0) < 0.0001);
-    assert(std::abs(item.panY() - (740.0 - item.canvasHeight()) / 2.0) < 0.0001);
+    CHECK(std::abs(item.zoom() - 1.0) < 0.0001);
+    CHECK(std::abs(item.panX() - (960.0 - item.canvasWidth()) / 2.0) < 0.0001);
+    CHECK(std::abs(item.panY() - (740.0 - item.canvasHeight()) / 2.0) < 0.0001);
 }
 
 int main(int argc, char* argv[]) {

@@ -3,7 +3,7 @@
 #include <QImage>
 #include <QTemporaryDir>
 #include <algorithm>
-#include <cassert>
+#include "check.h"
 #include <cmath>
 #include <cstring>
 #include <iostream>
@@ -25,16 +25,16 @@ void testPngRoundTripExact(const QString& dirPath) {
 
     const QString path = dirPath + QStringLiteral("/ida_volta.png");
     bool ok = golden_app::saveCanvasToImage(original, path);
-    assert(ok);
+    CHECK(ok);
 
     golden::Canvas loaded(1, 1);
     ok = golden_app::loadCanvasFromImage(loaded, path);
-    assert(ok);
+    CHECK(ok);
 
-    assert(loaded.width() == original.width());
-    assert(loaded.height() == original.height());
-    assert(loaded.rawData().size() == original.rawData().size());
-    assert(loaded.rawData() == original.rawData());
+    CHECK(loaded.width() == original.width());
+    CHECK(loaded.height() == original.height());
+    CHECK(loaded.rawData().size() == original.rawData().size());
+    CHECK(loaded.rawData() == original.rawData());
 }
 
 void testJpgAlphaFlattenAndTolerance(const QString& dirPath) {
@@ -53,20 +53,20 @@ void testJpgAlphaFlattenAndTolerance(const QString& dirPath) {
 
     const QString path = dirPath + QStringLiteral("/achatamento.jpg");
     bool ok = golden_app::saveCanvasToImage(original, path, 90);
-    assert(ok);
+    CHECK(ok);
 
     golden::Canvas loaded(1, 1);
     ok = golden_app::loadCanvasFromImage(loaded, path);
-    assert(ok);
+    CHECK(ok);
 
-    assert(loaded.width() == original.width());
-    assert(loaded.height() == original.height());
+    CHECK(loaded.width() == original.width());
+    CHECK(loaded.height() == original.height());
 
     const auto p = loaded.pixel(10, 10);
-    assert(p.a == 255);
-    assert(std::abs(static_cast<int>(p.r) - expR) <= 12);
-    assert(std::abs(static_cast<int>(p.g) - expG) <= 12);
-    assert(std::abs(static_cast<int>(p.b) - expB) <= 12);
+    CHECK(p.a == 255);
+    CHECK(std::abs(static_cast<int>(p.r) - expR) <= 12);
+    CHECK(std::abs(static_cast<int>(p.g) - expG) <= 12);
+    CHECK(std::abs(static_cast<int>(p.b) - expB) <= 12);
 }
 
 void testErrorHandling(const QString& dirPath) {
@@ -74,42 +74,42 @@ void testErrorHandling(const QString& dirPath) {
 
     // 1. Inexistente
     QString err;
-    assert(!golden_app::loadCanvasFromImage(canvas, dirPath + QStringLiteral("/inexistente.png"), &err));
-    assert(err == QStringLiteral("Ficheiro inexistente"));
+    CHECK(!golden_app::loadCanvasFromImage(canvas, dirPath + QStringLiteral("/inexistente.png"), &err));
+    CHECK(err == QStringLiteral("Ficheiro inexistente"));
 
     // 2. Vazio
     const QString emptyPath = dirPath + QStringLiteral("/vazio.png");
     {
         QFile f(emptyPath);
-        assert(f.open(QIODevice::WriteOnly));
+        CHECK(f.open(QIODevice::WriteOnly));
     }
-    assert(!golden_app::loadCanvasFromImage(canvas, emptyPath, &err));
-    assert(err == QStringLiteral("Ficheiro vazio"));
+    CHECK(!golden_app::loadCanvasFromImage(canvas, emptyPath, &err));
+    CHECK(err == QStringLiteral("Ficheiro vazio"));
 
     // 3. Truncado
     const QString truncPath = dirPath + QStringLiteral("/truncado.png");
     {
         QFile f(truncPath);
-        assert(f.open(QIODevice::WriteOnly));
+        CHECK(f.open(QIODevice::WriteOnly));
         const char header[] = "\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR";
         f.write(header, sizeof(header) - 1);
     }
-    assert(!golden_app::loadCanvasFromImage(canvas, truncPath, &err));
+    CHECK(!golden_app::loadCanvasFromImage(canvas, truncPath, &err));
 
     // 4. Extensão trocada (texto com extensão .png)
     const QString fakePath = dirPath + QStringLiteral("/falso.png");
     {
         QFile f(fakePath);
-        assert(f.open(QIODevice::WriteOnly));
+        CHECK(f.open(QIODevice::WriteOnly));
         f.write("Isto e um ficheiro de texto puro.");
     }
-    assert(!golden_app::loadCanvasFromImage(canvas, fakePath, &err));
+    CHECK(!golden_app::loadCanvasFromImage(canvas, fakePath, &err));
 
     // 5. Dimensão desmesurada (PNG que declara 20000x20000 píxeis no cabeçalho)
     const QString giantPath = dirPath + QStringLiteral("/gigante.png");
     {
         QFile f(giantPath);
-        assert(f.open(QIODevice::WriteOnly));
+        CHECK(f.open(QIODevice::WriteOnly));
         // Magic
         f.write("\x89PNG\r\n\x1a\n", 8);
         // IHDR chunk: length 13, type IHDR, width 20000, height 20000, 8-bit RGBA
@@ -122,7 +122,7 @@ void testErrorHandling(const QString& dirPath) {
             "\x00\x00\x00\x00"; // CRC fictício
         f.write(ihdrChunk, 25);
     }
-    assert(!golden_app::loadCanvasFromImage(canvas, giantPath, &err));
+    CHECK(!golden_app::loadCanvasFromImage(canvas, giantPath, &err));
 }
 
 void testNamesWithSpacesAccentsAndUppercase(const QString& dirPath) {
@@ -132,35 +132,35 @@ void testNamesWithSpacesAccentsAndUppercase(const QString& dirPath) {
     // Nome com espaços, acentos e extensão em maiúsculas
     const QString pathPng = dirPath + QStringLiteral("/desenho com espaço e âncora.PNG");
     bool ok = golden_app::saveCanvasToImage(original, pathPng);
-    assert(ok);
+    CHECK(ok);
 
     golden::Canvas loadedPng(1, 1);
     ok = golden_app::loadCanvasFromImage(loadedPng, pathPng);
-    assert(ok);
-    assert(loadedPng.rawData() == original.rawData());
+    CHECK(ok);
+    CHECK(loadedPng.rawData() == original.rawData());
 
     const QString pathJpg = dirPath + QStringLiteral("/fotografia com espaço e acentuação.JPG");
     ok = golden_app::saveCanvasToImage(original, pathJpg, 90);
-    assert(ok);
+    CHECK(ok);
 
     golden::Canvas loadedJpg(1, 1);
     ok = golden_app::loadCanvasFromImage(loadedJpg, pathJpg);
-    assert(ok);
-    assert(loadedJpg.width() == 16);
-    assert(loadedJpg.height() == 16);
+    CHECK(ok);
+    CHECK(loadedJpg.width() == 16);
+    CHECK(loadedJpg.height() == 16);
 }
 
 void testOnePixelPng(const QString& dirPath) {
     golden::Canvas one(1, 1, {12, 34, 56, 255});
     const QString path = dirPath + QStringLiteral("/um_pixel.png");
 
-    assert(golden_app::saveCanvasToImage(one, path));
+    CHECK(golden_app::saveCanvasToImage(one, path));
 
     golden::Canvas loaded(2, 2);
-    assert(golden_app::loadCanvasFromImage(loaded, path));
-    assert(loaded.width() == 1);
-    assert(loaded.height() == 1);
-    assert((loaded.pixel(0, 0) == golden::Color{12, 34, 56, 255}));
+    CHECK(golden_app::loadCanvasFromImage(loaded, path));
+    CHECK(loaded.width() == 1);
+    CHECK(loaded.height() == 1);
+    CHECK((loaded.pixel(0, 0) == golden::Color{12, 34, 56, 255}));
 }
 
 void testSourceFormats(const QString& dirPath) {
@@ -172,10 +172,10 @@ void testSourceFormats(const QString& dirPath) {
         gray.save(grayPath);
     }
     golden::Canvas loadedGray(1, 1);
-    assert(golden_app::loadCanvasFromImage(loadedGray, grayPath));
-    assert(loadedGray.width() == 8);
-    assert(loadedGray.height() == 8);
-    assert((loadedGray.pixel(0, 0) == golden::Color{128, 128, 128, 255}));
+    CHECK(golden_app::loadCanvasFromImage(loadedGray, grayPath));
+    CHECK(loadedGray.width() == 8);
+    CHECK(loadedGray.height() == 8);
+    CHECK((loadedGray.pixel(0, 0) == golden::Color{128, 128, 128, 255}));
 
     // 2. Paleta indexada (8 bits com tabela de cores)
     const QString indexedPath = dirPath + QStringLiteral("/indexada.png");
@@ -190,9 +190,9 @@ void testSourceFormats(const QString& dirPath) {
         indexed.save(indexedPath);
     }
     golden::Canvas loadedIndexed(1, 1);
-    assert(golden_app::loadCanvasFromImage(loadedIndexed, indexedPath));
-    assert((loadedIndexed.pixel(0, 0) == golden::Color{0, 255, 0, 255}));
-    assert((loadedIndexed.pixel(1, 1) == golden::Color{255, 0, 0, 255}));
+    CHECK(golden_app::loadCanvasFromImage(loadedIndexed, indexedPath));
+    CHECK((loadedIndexed.pixel(0, 0) == golden::Color{0, 255, 0, 255}));
+    CHECK((loadedIndexed.pixel(1, 1) == golden::Color{255, 0, 0, 255}));
 
     // 3. Formato 16 bits por canal (RGBA64)
     const QString rgb64Path = dirPath + QStringLiteral("/rgb64.png");
@@ -202,62 +202,62 @@ void testSourceFormats(const QString& dirPath) {
         rgb64.save(rgb64Path);
     }
     golden::Canvas loadedRgb64(1, 1);
-    assert(golden_app::loadCanvasFromImage(loadedRgb64, rgb64Path));
-    assert((loadedRgb64.pixel(0, 0) == golden::Color{64, 128, 192, 255}));
+    CHECK(golden_app::loadCanvasFromImage(loadedRgb64, rgb64Path));
+    CHECK((loadedRgb64.pixel(0, 0) == golden::Color{64, 128, 192, 255}));
 }
 
 void testUndoRedoAfterOpenFile(const QString& dirPath) {
     golden::Canvas base(20, 20, {255, 255, 255, 255});
     base.setPixel(5, 5, {0, 0, 255, 255});
     const QString path = dirPath + QStringLiteral("/documento_base.png");
-    assert(golden_app::saveCanvasToImage(base, path));
+    CHECK(golden_app::saveCanvasToImage(base, path));
 
     GoldenCanvasItem item;
     // Desenha antes para ter histórico acumulado
     item.startStroke(10, 10);
     item.continueStroke(20, 20);
     item.endStroke();
-    assert(item.canUndo());
-    assert(item.canvasWidth() == 800);
-    assert(item.width() == 800);
+    CHECK(item.canUndo());
+    CHECK(item.canvasWidth() == 800);
+    CHECK(item.width() == 800);
 
     // Abrir ficheiro tem de limpar o histórico e atualizar largura visual
-    assert(item.openFile(path));
-    assert(item.canvasWidth() == 20);
-    assert(item.width() == 20);
-    assert(item.height() == 20);
-    assert(!item.canUndo());
-    assert(!item.canRedo());
-    assert(item.canvasWidth() == 20);
-    assert(item.canvasHeight() == 20);
-    assert(!item.canUndo());
-    assert(!item.isModified());
+    CHECK(item.openFile(path));
+    CHECK(item.canvasWidth() == 20);
+    CHECK(item.width() == 20);
+    CHECK(item.height() == 20);
+    CHECK(!item.canUndo());
+    CHECK(!item.canRedo());
+    CHECK(item.canvasWidth() == 20);
+    CHECK(item.canvasHeight() == 20);
+    CHECK(!item.canUndo());
+    CHECK(!item.isModified());
 
     // Pinta um traço sobre a imagem aberta
     item.startStroke(5, 5);
     item.continueStroke(5, 6);
     item.endStroke();
 
-    assert(item.canUndo());
-    assert(item.isModified());
-    assert(item.pixelColor(5, 6) == item.activeColor());
+    CHECK(item.canUndo());
+    CHECK(item.isModified());
+    CHECK(item.pixelColor(5, 6) == item.activeColor());
 
     // Desfazer repõe o documento exatamente como foi aberto
     item.undo();
-    assert(item.pixelColor(5, 5) == QColor(0, 0, 255, 255));
-    assert(item.pixelColor(5, 6) == QColor(255, 255, 255, 255));
+    CHECK(item.pixelColor(5, 5) == QColor(0, 0, 255, 255));
+    CHECK(item.pixelColor(5, 6) == QColor(255, 255, 255, 255));
 
     // Refazer volta a aplicar o traço
     item.redo();
-    assert(item.pixelColor(5, 6) == item.activeColor());
+    CHECK(item.pixelColor(5, 6) == item.activeColor());
 }
 
 
 void testInvalidCanvasDimensionsSave(const QString& dirPath) {
     golden::Canvas emptyCanvas(0, 0);
     QString err;
-    assert(!golden_app::saveCanvasToImage(emptyCanvas, dirPath + "/invalido.png", 90, &err));
-    assert(err == QStringLiteral("Dimensões de tela inválidas"));
+    CHECK(!golden_app::saveCanvasToImage(emptyCanvas, dirPath + "/invalido.png", 90, &err));
+    CHECK(err == QStringLiteral("Dimensões de tela inválidas"));
 }
 
 
@@ -265,15 +265,15 @@ void testNewDocumentClearsHistory() {
     GoldenCanvasItem item;
     item.startStroke(5, 5);
     item.endStroke();
-    assert(item.canUndo());
+    CHECK(item.canUndo());
 
     item.newDocument(400, 300);
-    assert(!item.canUndo());
-    assert(!item.canRedo());
-    assert(item.canvasWidth() == 400);
-    assert(item.canvasHeight() == 300);
-    assert(item.width() == 400);
-    assert(item.height() == 300);
+    CHECK(!item.canUndo());
+    CHECK(!item.canRedo());
+    CHECK(item.canvasWidth() == 400);
+    CHECK(item.canvasHeight() == 300);
+    CHECK(item.width() == 400);
+    CHECK(item.height() == 300);
 }
 
 int main(int argc, char* argv[]) {
@@ -281,7 +281,7 @@ int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     QTemporaryDir tempDir;
-    assert(tempDir.isValid());
+    CHECK(tempDir.isValid());
     const QString dirPath = tempDir.path();
 
     testPngRoundTripExact(dirPath);

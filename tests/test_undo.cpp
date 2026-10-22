@@ -3,15 +3,15 @@
 #include "golden/flood_fill.h"
 #include "golden/undo_stack.h"
 
-#include <cassert>
+#include "check.h"
 #include <iostream>
 
 void testUndoRedoByteForByte() {
     golden::Canvas canvas(30, 30, {255, 255, 255, 255});
     golden::UndoStack undoStack(canvas);
 
-    assert(!undoStack.canUndo());
-    assert(!undoStack.canRedo());
+    CHECK(!undoStack.canUndo());
+    CHECK(!undoStack.canRedo());
 
     const auto stateBefore = canvas.rawData();
 
@@ -19,21 +19,21 @@ void testUndoRedoByteForByte() {
     brush.paintLine(canvas, {5, 5}, {15, 15});
 
     const auto stateAfter = canvas.rawData();
-    assert(stateBefore != stateAfter);
+    CHECK(stateBefore != stateAfter);
 
     undoStack.push(std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), stateBefore, stateAfter));
-    assert(undoStack.canUndo());
-    assert(!undoStack.canRedo());
+    CHECK(undoStack.canUndo());
+    CHECK(!undoStack.canRedo());
 
     undoStack.undo();
-    assert(canvas.rawData() == stateBefore);
-    assert(!undoStack.canUndo());
-    assert(undoStack.canRedo());
+    CHECK(canvas.rawData() == stateBefore);
+    CHECK(!undoStack.canUndo());
+    CHECK(undoStack.canRedo());
 
     undoStack.redo();
-    assert(canvas.rawData() == stateAfter);
-    assert(undoStack.canUndo());
-    assert(!undoStack.canRedo());
+    CHECK(canvas.rawData() == stateAfter);
+    CHECK(undoStack.canUndo());
+    CHECK(!undoStack.canRedo());
 }
 
 void testNewOperationClearsRedo() {
@@ -46,13 +46,13 @@ void testNewOperationClearsRedo() {
 
     undoStack.push(std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), state0, state1));
     undoStack.undo();
-    assert(undoStack.canRedo());
+    CHECK(undoStack.canRedo());
 
     canvas.setPixel(2, 2, {0, 255, 0, 255});
     const auto state2 = canvas.rawData();
     undoStack.push(std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), state0, state2));
 
-    assert(!undoStack.canRedo());
+    CHECK(!undoStack.canRedo());
 }
 
 void testSmallStrokeOnLargeCanvasMemory() {
@@ -67,16 +67,16 @@ void testSmallStrokeOnLargeCanvasMemory() {
     const auto after = canvas.rawData();
 
     auto cmd = std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), before, after);
-    assert(cmd->memorySize() < 1024 * 1024);
+    CHECK(cmd->memorySize() < 1024 * 1024);
 
     undoStack.push(std::move(cmd));
-    assert(undoStack.memoryUsage() < 1024 * 1024);
+    CHECK(undoStack.memoryUsage() < 1024 * 1024);
 
     undoStack.undo();
-    assert((canvas.pixel(15, 15) == golden::Color{255, 255, 255, 255}));
+    CHECK((canvas.pixel(15, 15) == golden::Color{255, 255, 255, 255}));
 
     undoStack.redo();
-    assert((canvas.pixel(15, 15) == golden::Color{10, 20, 30, 255}));
+    CHECK((canvas.pixel(15, 15) == golden::Color{10, 20, 30, 255}));
 }
 
 void testBudgetWithManySteps() {
@@ -89,11 +89,11 @@ void testBudgetWithManySteps() {
         canvas.setPixel(i % 100, (i * 3) % 100, {static_cast<uint8_t>(i % 256), 0, 0, 255});
         const auto after = canvas.rawData();
         undoStack.push(std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), before, after));
-        assert(undoStack.memoryUsage() <= undoStack.maxMemoryBytes());
+        CHECK(undoStack.memoryUsage() <= undoStack.maxMemoryBytes());
     }
 
-    assert(undoStack.undoCount() > 0);
-    assert(undoStack.canUndo());
+    CHECK(undoStack.undoCount() > 0);
+    CHECK(undoStack.canUndo());
 }
 
 void testSingleStepLargerThanBudgetStaysInHistory() {
@@ -107,14 +107,14 @@ void testSingleStepLargerThanBudgetStaysInHistory() {
     const auto after = canvas.rawData();
 
     auto cmd = std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), before, after);
-    assert(cmd->memorySize() > tinyBudget);
+    CHECK(cmd->memorySize() > tinyBudget);
 
     undoStack.push(std::move(cmd));
-    assert(undoStack.undoCount() == 1);
-    assert(undoStack.canUndo());
+    CHECK(undoStack.undoCount() == 1);
+    CHECK(undoStack.canUndo());
 
     undoStack.undo();
-    assert(canvas.rawData() == before);
+    CHECK(canvas.rawData() == before);
 }
 
 void testLargeFloodFillUndo() {
@@ -125,18 +125,18 @@ void testLargeFloodFillUndo() {
     golden::floodFill(canvas, {500, 500}, {123, 45, 67, 255});
     const auto after = canvas.rawData();
 
-    assert((canvas.pixel(0, 0) == golden::Color{123, 45, 67, 255}));
-    assert((canvas.pixel(999, 999) == golden::Color{123, 45, 67, 255}));
+    CHECK((canvas.pixel(0, 0) == golden::Color{123, 45, 67, 255}));
+    CHECK((canvas.pixel(999, 999) == golden::Color{123, 45, 67, 255}));
 
     undoStack.push(std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), before, after));
-    assert(undoStack.canUndo());
+    CHECK(undoStack.canUndo());
 
     undoStack.undo();
-    assert(canvas.rawData() == before);
-    assert((canvas.pixel(0, 0) == golden::Color{255, 255, 255, 255}));
+    CHECK(canvas.rawData() == before);
+    CHECK((canvas.pixel(0, 0) == golden::Color{255, 255, 255, 255}));
 
     undoStack.redo();
-    assert(canvas.rawData() == after);
+    CHECK(canvas.rawData() == after);
 }
 
 int main() {
