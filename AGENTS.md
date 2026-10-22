@@ -43,6 +43,7 @@ Por esta ordem, parando na primeira resposta que resolve o problema:
 - Comentário só para lógica de negócio complexa ou decisão de arquitetura invulgar. Exceção deste projeto: uma constante recuperada por engenharia reversa leva um comentário com apenas o identificador da evidência, por exemplo `// EV-0042`.
 - Entrega código puro e funcional. Explicações ficam fora do bloco de código, e só quando pedidas.
 - Identificadores em inglês. Mensagens ao utilizador passam por tabela de strings.
+- Os testes nunca usam `assert()` padrão (que é eliminado pelo `NDEBUG` em Release). Usam a macro `CHECK`, definida em `tests/check.h`, que avalia sempre a expressão. A suíte de testes corre e é aprovada nas compilações de depuração e Release.
 
 ## Regras de evidência
 
