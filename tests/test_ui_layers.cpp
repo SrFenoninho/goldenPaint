@@ -146,13 +146,83 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
     CHECK(canvasItem->activeLayerBlendMode() == 1);
 
-    // 8. Testar renomeação de camada
-    const QString originalName = canvasItem->activeLayerName();
-    canvasItem->renameLayer(canvasItem->activeLayerIndex(), "Trabalho");
-    CHECK(canvasItem->activeLayerName() == "Trabalho");
+    // 8. Testar renomeação de camada com eventos reais de teclado (Escape e Return)
+    auto* layersListView = window->findChild<QQuickItem*>("layersListView");
+    CHECK(layersListView != nullptr);
+    auto* contentItem = layersListView->property("contentItem").value<QQuickItem*>();
+    CHECK(contentItem != nullptr);
 
-    // Renomear com cadeia vazia mantém o nome atual
-    canvasItem->renameLayer(canvasItem->activeLayerIndex(), "   ");
+    QQuickItem* layerDelegateItem = nullptr;
+    for (auto* item : contentItem->childItems()) {
+        if (item->objectName() == "layerItem_1") {
+            layerDelegateItem = item;
+            break;
+        }
+    }
+    CHECK(layerDelegateItem != nullptr);
+    auto* layerNameInput = layerDelegateItem->findChild<QQuickItem*>("layerNameInput");
+    CHECK(layerNameInput != nullptr);
+
+    const QString nomeInicial = canvasItem->activeLayerName();
+    const bool undoInicial = canvasItem->canUndo();
+
+    // Ativa edição em linha
+    layerDelegateItem->setProperty("isEditingName", true);
+    layerNameInput->setProperty("text", "TentativaCancelada");
+    layerNameInput->forceActiveFocus();
+    QCoreApplication::processEvents();
+
+    // Premir Escape com evento real: cancela e repõe o nome anterior sem histórico
+    QTest::keyClick(window, Qt::Key_Escape);
+    QCoreApplication::processEvents();
+
+    CHECK(!layerDelegateItem->property("isEditingName").toBool());
+    CHECK(canvasItem->activeLayerName() == nomeInicial);
+    CHECK(canvasItem->canUndo() == undoInicial);
+
+    // Ativa edição e tenta nome vazio ou só com espaços: premir Return repõe nome anterior
+    layerDelegateItem->setProperty("isEditingName", true);
+    layerNameInput->setProperty("text", "   ");
+    layerNameInput->forceActiveFocus();
+    QCoreApplication::processEvents();
+
+    QTest::keyClick(window, Qt::Key_Return);
+    QCoreApplication::processEvents();
+
+    CHECK(!layerDelegateItem->property("isEditingName").toBool());
+    CHECK(canvasItem->activeLayerName() == nomeInicial);
+    CHECK(canvasItem->canUndo() == undoInicial);
+
+    // Ativa edição e confirma novo nome com Return: atualiza modelo e cria passo no histórico
+    layerDelegateItem->setProperty("isEditingName", true);
+    layerNameInput->setProperty("text", "Trabalho");
+    layerNameInput->forceActiveFocus();
+    QCoreApplication::processEvents();
+
+    QTest::keyClick(window, Qt::Key_Return);
+    QCoreApplication::processEvents();
+
+    // Com a alteração de modelo, os delegates foram recriados
+    QQuickItem* newLayerDelegate = nullptr;
+    for (auto* item : contentItem->childItems()) {
+        if (item->objectName() == "layerItem_1") {
+            newLayerDelegate = item;
+            break;
+        }
+    }
+    CHECK(newLayerDelegate != nullptr);
+    CHECK(!newLayerDelegate->property("isEditingName").toBool());
+    CHECK(canvasItem->activeLayerName() == "Trabalho");
+    CHECK(canvasItem->canUndo());
+
+    // Desfazer (Ctrl+Z) repõe o nome original
+    canvasItem->undo();
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->activeLayerName() == nomeInicial);
+
+    // Refazer volta a aplicar o nome
+    canvasItem->redo();
+    QCoreApplication::processEvents();
     CHECK(canvasItem->activeLayerName() == "Trabalho");
 
     // 9. Duplicar, subir, descer e fundir camadas

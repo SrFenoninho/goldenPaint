@@ -843,20 +843,43 @@ ApplicationWindow {
                                         verticalAlignment: TextInput.AlignVCenter
                                         text: modelData.name
                                         visible: layerDelegateItem.isEditingName
-                                        onAccepted: {
+                                        focus: layerDelegateItem.isEditingName
+
+                                        function cancelRename() {
+                                            if (!layerDelegateItem.isEditingName) return
+                                            layerNameInput.text = modelData.name
+                                            layerDelegateItem.isEditingName = false
+                                        }
+
+                                        function commitRename() {
+                                            if (!layerDelegateItem.isEditingName) return
                                             var trimmed = text.trim()
-                                            if (trimmed.length > 0) {
+                                            if (trimmed.length > 0 && trimmed !== modelData.name) {
                                                 canvasItem.renameLayer(modelData.index, trimmed)
+                                            } else {
+                                                layerNameInput.text = modelData.name
                                             }
                                             layerDelegateItem.isEditingName = false
                                         }
+
+                                        Keys.onEscapePressed: function(event) {
+                                            cancelRename()
+                                            event.accepted = true
+                                        }
+                                        Keys.onReturnPressed: function(event) {
+                                            commitRename()
+                                            event.accepted = true
+                                        }
+                                        Keys.onEnterPressed: function(event) {
+                                            commitRename()
+                                            event.accepted = true
+                                        }
+                                        onAccepted: {
+                                            commitRename()
+                                        }
                                         onActiveFocusChanged: {
                                             if (!activeFocus && layerDelegateItem.isEditingName) {
-                                                var trimmed = text.trim()
-                                                if (trimmed.length > 0) {
-                                                    canvasItem.renameLayer(modelData.index, trimmed)
-                                                }
-                                                layerDelegateItem.isEditingName = false
+                                                commitRename()
                                             }
                                         }
                                     }
