@@ -547,11 +547,7 @@ void GoldenCanvasItem::startStroke(int x, int y) {
         emit lastStrokeChanged();
         update(m_lastUpdatedRegion);
     } else if (m_tool == EraserTool) {
-        if (m_layerStack.activeIndex() == 0) {
-            m_eraser.setEraseColor({255, 255, 255, 255});
-        } else {
-            m_eraser.setEraseColor({0, 0, 0, 0});
-        }
+        m_eraser.setEraseColor({0, 0, 0, 0});
         const golden::Rect dirty = m_eraser.paintPoint(m_layerStack.activeLayer().canvas(), m_lastPoint);
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
@@ -607,11 +603,7 @@ void GoldenCanvasItem::continueStroke(int x, int y) {
         m_brush.setColor(drawColor);
         dirty = m_brush.paintLine(m_layerStack.activeLayer().canvas(), m_lastPoint, curPoint);
     } else if (m_tool == EraserTool) {
-        if (m_layerStack.activeIndex() == 0) {
-            m_eraser.setEraseColor({255, 255, 255, 255});
-        } else {
-            m_eraser.setEraseColor({0, 0, 0, 0});
-        }
+        m_eraser.setEraseColor({0, 0, 0, 0});
         dirty = m_eraser.paintLine(m_layerStack.activeLayer().canvas(), m_lastPoint, curPoint);
     } else {
         return;

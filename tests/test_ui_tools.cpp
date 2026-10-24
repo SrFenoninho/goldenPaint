@@ -133,8 +133,8 @@ int main(int argc, char* argv[]) {
     QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, p2End);
     QCoreApplication::processEvents();
 
-    CHECK((canvasItem->pixelColor(200, 200) == QColor(255, 255, 255, 255)));
-    CHECK((canvasItem->pixelColor(200, 210) == QColor(255, 255, 255, 255)));
+    CHECK((canvasItem->pixelColor(200, 200) == QColor(0, 0, 0, 0)));
+    CHECK((canvasItem->pixelColor(200, 210) == QColor(0, 0, 0, 0)));
 
     // 6. Conta-gotas: clicar numa cor desenhada passa-a a cor ativa
     auto* btnEye = window->findChild<QQuickItem*>("btnToolEyeDropper");

@@ -1,3 +1,5 @@
+#include <QTemporaryDir>
+#include <QPainter>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
@@ -259,6 +261,119 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
     CHECK(canvasItem->layerCount() == 1);
     CHECK(!btnDeleteLayer->isEnabled());
+
+    // 10b. Testes obrigatórios da borracha com eventos reais de rato
+    // 10b.1. Apagar na camada de fundo deixa alfa zero e a composição mostra o xadrez nessa zona
+    canvasItem->setCurrentTool(GoldenCanvasItem::EraserTool);
+    canvasItem->setEraserSize(6);
+
+    const QPoint pEraseBg = toWindowPoint(50, 50);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pEraseBg);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pEraseBg);
+    QCoreApplication::processEvents();
+
+    CHECK(canvasItem->pixelColor(50, 50) == QColor(0, 0, 0, 0));
+
+    // Verificação do xadrez na renderização da tela
+    {
+        QImage rendered(canvasItem->canvasWidth(), canvasItem->canvasHeight(), QImage::Format_ARGB32_Premultiplied);
+        QPainter p(&rendered);
+        canvasItem->paint(&p);
+        p.end();
+        CHECK(rendered.pixelColor(50, 50) == QColor("#FFFFFF"));
+    }
+
+    // 10b.2. Invalidação cirúrgica: um traço de borracha só invalida a sua zona e a recomposição conta só esses píxeis
+    CHECK(!canvasItem->lastStrokeRecomposedFull());
+    const int countEraser = canvasItem->lastCompositePixelCount();
+    CHECK(countEraser > 0);
+    CHECK(countEraser < canvasItem->canvasWidth() * canvasItem->canvasHeight());
+    const QRect dirtyRegion = canvasItem->lastUpdatedRegion();
+    CHECK(countEraser == dirtyRegion.width() * dirtyRegion.height());
+    CHECK(dirtyRegion.contains(50, 50));
+
+    // 10b.3. Desfazer e refazer repõem o branco original e o alfa zero, byte a byte
+    canvasItem->undo();
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(50, 50) == QColor(255, 255, 255, 255));
+
+    canvasItem->redo();
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(50, 50) == QColor(0, 0, 0, 0));
+
+    // 10b.4. Gravação de ficheiros: PNG mantém o alfa zero e JPG achata sobre branco
+    {
+        QTemporaryDir tempDir;
+        CHECK(tempDir.isValid());
+        const QString pathPng = tempDir.path() + "/teste_borracha.png";
+        const QString pathJpg = tempDir.path() + "/teste_borracha.jpg";
+
+        CHECK(canvasItem->saveFile(pathPng));
+        CHECK(canvasItem->saveFile(pathJpg));
+
+        QImage imgPng(pathPng);
+        CHECK(!imgPng.isNull());
+        CHECK(imgPng.pixelColor(50, 50).alpha() == 0);
+        CHECK(imgPng.pixelColor(50, 50) == QColor(0, 0, 0, 0));
+
+        QImage imgJpg(pathJpg);
+        CHECK(!imgJpg.isNull());
+        CHECK(imgJpg.pixelColor(50, 50).alpha() == 255);
+        CHECK(imgJpg.pixelColor(50, 50) == QColor(255, 255, 255));
+    }
+
+    // 10b.5. Apagar numa camada de cima deixa alfa zero e revela a camada de baixo
+    // Adiciona uma nova camada no topo
+    canvasItem->addLayer();
+    CHECK(canvasItem->layerCount() == 2);
+    CHECK(canvasItem->activeLayerIndex() == 1);
+
+    // Desenha com o pincel a vermelho na camada superior
+    canvasItem->setCurrentTool(GoldenCanvasItem::BrushTool);
+    canvasItem->setActiveColor(QColor(255, 0, 0, 255));
+    canvasItem->setBrushSize(6);
+    const QPoint pTop = toWindowPoint(250, 250);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pTop);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pTop);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(250, 250) == QColor(255, 0, 0, 255));
+
+    // Passa a borracha na camada superior na mesma coordenada
+    canvasItem->setCurrentTool(GoldenCanvasItem::EraserTool);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pTop);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pTop);
+    QCoreApplication::processEvents();
+
+    // Como a camada de baixo é a de fundo branca, a composição agora revela o branco da camada inferior
+    CHECK(canvasItem->pixelColor(250, 250) == QColor(255, 255, 255, 255));
+
+    // 10b.6. Reordenar: subir a camada de fundo para cima; a borracha continua a apagar para alfa zero nas duas
+    canvasItem->selectLayer(0);
+    canvasItem->moveActiveLayerUp();
+    // A antiga camada de fundo está agora no topo (índice 1) e a camada com traço em baixo (índice 0)
+    CHECK(canvasItem->activeLayerIndex() == 1);
+
+    const QPoint pReorderedTop = toWindowPoint(320, 320);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pReorderedTop);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pReorderedTop);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(320, 320) == QColor(0, 0, 0, 0));
+
+    // Seleciona a camada inferior e apaga nela também (ocultando a camada superior para inspecionar a camada 0)
+    canvasItem->selectLayer(0);
+    CHECK(canvasItem->activeLayerIndex() == 0);
+    canvasItem->toggleLayerVisibility(1);
+    QCoreApplication::processEvents();
+
+    const QPoint pReorderedBottom = toWindowPoint(340, 340);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pReorderedBottom);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pReorderedBottom);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(340, 340) == QColor(0, 0, 0, 0));
+
+    // Reativa a camada superior
+    canvasItem->toggleLayerVisibility(1);
+    QCoreApplication::processEvents();
 
     // 11. Caso limite: suportar até 64 camadas sem quebras
     for (int i = 0; i < 63; ++i) {
