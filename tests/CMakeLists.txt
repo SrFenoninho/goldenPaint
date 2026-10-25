@@ -102,3 +102,8 @@ if(TARGET golden_ui)
         set_tests_properties(test_ora_perf PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endif()
 endif()
+
+add_executable(test_brushes_verifier test_brushes_verifier.cpp)
+target_link_libraries(test_brushes_verifier PRIVATE libgolden)
+target_compile_options(test_brushes_verifier PRIVATE -Wall -Wextra)
+add_test(NAME test_brushes_verifier COMMAND test_brushes_verifier)

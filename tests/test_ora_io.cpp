@@ -7,6 +7,9 @@
 #if defined(__unix__) || defined(__APPLE__)
 #include <unistd.h>
 #endif
+#if defined(__linux__)
+#include <sys/inotify.h>
+#endif
 #include <iostream>
 #include <clocale>
 #include <zip.h>
@@ -406,6 +409,22 @@ void testAtomicSaveSafety(const QString& dirPath) {
     QFile f(oraPath);
     CHECK(f.open(QIODevice::ReadOnly));
     CHECK(f.readAll() == originalContent);
+
+    // 4. Confirma que a gravacao atomica sobre ficheiro existente nao apaga o destino antes de substituir
+#if defined(__linux__)
+    int inotifyFd = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
+    if (inotifyFd >= 0) {
+        int wd = inotify_add_watch(inotifyFd, dirPath.toUtf8().constData(), IN_DELETE);
+        if (wd >= 0) {
+            CHECK(golden_app::saveLayerStackToOra(stack, oraPath));
+            char buf[512];
+            ssize_t len = read(inotifyFd, buf, sizeof(buf));
+            CHECK(len <= 0);
+            inotify_rm_watch(inotifyFd, wd);
+        }
+        close(inotifyFd);
+    }
+#endif
 }
 
 void testIntegrationAppWorkflow(const QString& dirPath) {

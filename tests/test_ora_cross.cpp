@@ -2,6 +2,7 @@
 #include <QDir>
 #include <QFile>
 #include <QProcess>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <iostream>
 
@@ -14,8 +15,9 @@ int main(int argc, char* argv[]) {
     QCoreApplication app(argc, argv);
 
     // 1. Verifica se o interpretador python3 esta disponivel
-    const QString pythonPath = "/usr/bin/python3";
-    if (!QFile::exists(pythonPath)) {
+    QString pythonPath = QStandardPaths::findExecutable("python3");
+    if (pythonPath.isEmpty()) { pythonPath = QStandardPaths::findExecutable("python"); }
+    if (pythonPath.isEmpty() || !QFile::exists(pythonPath)) {
         std::cout << "python3 nao encontrado no sistema. Teste saltado.\n";
         return 77; // SKIP_RETURN_CODE
     }
