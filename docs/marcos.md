@@ -44,9 +44,14 @@ Critérios em falta transferidos para M3: nenhum.
 
 O marco M3 divide-se em quatro sub-marcos ordenados por valor para o utilizador:
 
-### M3a. Pincéis do original
+### M3a. Pincéis do original (Fundido sob etiqueta m3a)
 1. (T) Implementação na `libgolden` dos oito tipos de pincel adicionais (Marcador, Caneta de caligrafia, Pincel a óleo, Aguarela, Caneta de píxel, Lápis de grafite, Giz de cera e Aerógrafo) com algoritmo aproximado aos ícones e definições visíveis de espessura e opacidade.
 2. (T) Integração da grelha de 10 ferramentas de arte e parâmetros no painel QML com eventos reais.
+
+Notas de validação e estado de M3a:
+- ci-01: o YAML não foi validado (o PyYAML não estava instalado e o verifier só contou linhas), e os nomes dos pacotes e as opções do Qt no Windows não foram testados. Estado: "por verificar no GitHub".
+- Bateria de 25 mutações: executada em árvore de trabalho isolada com o resumo final `Total: 25 | Mortas: 25 | Sobreviventes: 0 | Erros: 0`.
+- Valores esperados: os testes que fixam píxeis do aerógrafo foram tirados da saída do código. Estado: a recalcular a partir da regra na tarefa m3a-fix.
 
 ### M3b. Seleção, recorte e tela
 3. (T) Transformações da tela: rotação em 90 graus (horária e anti-horária), espelhamento horizontal/vertical, fundo transparente e redimensionamento por percentagem ou píxeis com bloqueio de proporção.
