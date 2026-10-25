@@ -35,6 +35,8 @@ int main(int argc, char* argv[]) {
     auto* canvasItem = window->findChild<GoldenCanvasItem*>("canvasItem");
     CHECK(canvasItem != nullptr);
     CHECK(canvasItem->paletteColors().size() == 18);
+    // Verificacao do arranque com Marcador selecionado por omissao
+    CHECK(canvasItem->currentTool() == GoldenCanvasItem::MarkerTool);
 
     auto toWindowPoint = [&](int cx, int cy) -> QPoint {
         QPointF p = canvasItem->mapToScene(QPointF(cx, cy));
@@ -81,6 +83,15 @@ int main(int argc, char* argv[]) {
 
     const QColor redColor("#ec1c24");
     CHECK(canvasItem->activeColor() == redColor);
+    // Verificacao geometrica das 18 amostras da paleta: formato rigorosamente quadrado
+    for (int i = 0; i < 18; ++i) {
+        QQuickItem* swItem = nullptr;
+        QMetaObject::invokeMethod(repeater, "itemAt", Q_RETURN_ARG(QQuickItem*, swItem), Q_ARG(int, i));
+        CHECK(swItem != nullptr);
+        CHECK(swItem->width() == 44);
+        CHECK(swItem->height() == 44);
+        CHECK(swItem->property("radius").toInt() == 0);
+    }
 
     const QPoint p2Start = toWindowPoint(200, 200);
     const QPoint p2End = toWindowPoint(200, 210);
@@ -519,24 +530,40 @@ int main(int argc, char* argv[]) {
     CHECK(canvasItem->pixelColor(450, 450) == QColor(0, 180, 220, 255));
     CHECK(canvasItem->pixelColor(455, 455) == QColor(0, 180, 220, 255));
 
-    // Deslizadores e acabamento
+    // Deslizadores operados exclusivamente via eventos reais QTest
     auto* sliderSize = window->findChild<QQuickItem*>("sliderSize");
     CHECK(sliderSize != nullptr);
-    sliderSize->setProperty("value", 28);
-    canvasItem->setBrushSize(28);
+    const QPoint sliderSizeCenter = sliderSize->mapToScene(QPointF(sliderSize->width() / 2, sliderSize->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, sliderSizeCenter);
     QCoreApplication::processEvents();
-    CHECK(canvasItem->brushSize() == 28);
+    CHECK(canvasItem->brushSize() >= 40 && canvasItem->brushSize() <= 60);
+
+    // Arraste para o inicio (limite minimo = 1)
+    const QPoint pSizeMin = sliderSize->mapToScene(QPointF(1, sliderSize->height() / 2)).toPoint();
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, sliderSizeCenter);
+    QTest::mouseMove(window, pSizeMin);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pSizeMin);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->brushSize() == 1);
+
+    // Arraste para o fim (limite maximo = 100)
+    const QPoint pSizeMax = sliderSize->mapToScene(QPointF(sliderSize->width() - 1, sliderSize->height() / 2)).toPoint();
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pSizeMin);
+    QTest::mouseMove(window, pSizeMax);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pSizeMax);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->brushSize() == 100);
 
     auto* sliderOpacity = window->findChild<QQuickItem*>("sliderOpacity");
     CHECK(sliderOpacity != nullptr);
-    sliderOpacity->setProperty("value", 65);
-    canvasItem->setBrushOpacity(65);
+    const QPoint sliderOpacityCenter = sliderOpacity->mapToScene(QPointF(sliderOpacity->width() / 2, sliderOpacity->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, sliderOpacityCenter);
     QCoreApplication::processEvents();
-    CHECK(canvasItem->brushOpacity() == 65);
+    CHECK(canvasItem->brushOpacity() >= 40 && canvasItem->brushOpacity() <= 60);
 
+    // Confirmacao da eliminacao total do menu de acabamento
     auto* comboFinish = window->findChild<QQuickItem*>("comboFinish");
-    CHECK(comboFinish != nullptr);
-    CHECK(comboFinish->property("model").toList().size() == 4);
+    CHECK(comboFinish == nullptr);
 
     std::cout << "test_ui_tools: simulacao com QTest, eventos de janela e comparacao de pixeis concluidos com sucesso\n";
     return 0;

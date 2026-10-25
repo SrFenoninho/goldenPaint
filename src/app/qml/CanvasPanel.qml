@@ -17,11 +17,6 @@ ColumnLayout {
         color: "#333333"
     }
 
-    CheckBox {
-        id: cbTransparentCanvas
-        objectName: "cbTransparentCanvas"
-        text: "Tela transparente"
-    }
 
     Text {
         text: "Redimensionar tela"

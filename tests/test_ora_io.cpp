@@ -532,6 +532,30 @@ void testLayerOffsetsAndFallbackMerged(const QString& dirPath) {
     CHECK(loadedFallback.layer(0).canvas().pixel(0, 0) == (golden::Color{0, 120, 240, 255}));
 }
 
+void testAccentedPathAndFileName(const QString& baseDir) {
+    QDir dir(baseDir);
+    const QString subDirName = QString::fromUtf8("Transferências");
+    CHECK(dir.mkdir(subDirName));
+    const QString accentedDir = dir.filePath(subDirName);
+    const QString filePath = QDir(accentedDir).filePath(QString::fromUtf8("ação.ora"));
+
+    golden::LayerStack original(40, 30);
+    original.layer(0).canvas().clear({12, 34, 56, 255});
+    original.layer(0).setName("Camada de Ação");
+
+    QString err;
+    CHECK(golden_app::saveLayerStackToOra(original, filePath, &err));
+    CHECK(QFile::exists(filePath));
+
+    golden::LayerStack loaded(1, 1);
+    CHECK(golden_app::loadLayerStackFromOra(loaded, filePath, &err));
+    CHECK(loaded.width() == 40);
+    CHECK(loaded.height() == 30);
+    CHECK(loaded.layerCount() == 1);
+    CHECK(loaded.layer(0).name() == "Camada de Ação");
+    CHECK(loaded.layer(0).canvas().pixel(5, 5) == (golden::Color{12, 34, 56, 255}));
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -553,7 +577,8 @@ int main(int argc, char* argv[]) {
     testErrorHandlingGraceful(dirPath);
     testAtomicSaveSafety(dirPath);
     testIntegrationAppWorkflow(dirPath);
-    testLayerOffsetsAndFallbackMerged(dirPath);
+        testLayerOffsetsAndFallbackMerged(dirPath);
+    testAccentedPathAndFileName(dirPath);
 
     std::cout << "test_ora_io: todos os casos obrigatorios concluidos com sucesso\n";
     return 0;

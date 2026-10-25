@@ -498,23 +498,7 @@ ColumnLayout {
             onMoved: canvasItem.brushOpacity = Math.round(value)
         }
 
-        // Menu suspenso de Acabamento
-        Text {
-            text: "Acabamento"
-            font.pixelSize: 13
-            color: "#333333"
-            visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
-        }
 
-        ComboBox {
-            id: comboFinish
-            objectName: "comboFinish"
-            Layout.fillWidth: true
-            Layout.preferredHeight: 36
-            model: ["Mate", "Brilhante", "Metal baço", "Metal polido"]
-            currentIndex: 0
-            visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
-        }
     }
 
     // Área de cor (oculta na borracha)
@@ -584,7 +568,7 @@ ColumnLayout {
                     color: modelData
                     border.color: canvasItem.activeColor === modelData ? "#0078d7" : "#aaaaaa"
                     border.width: canvasItem.activeColor === modelData ? 3 : 1
-                    radius: 22
+                    radius: 0
 
                     MouseArea {
                         objectName: "paletteMouseArea_" + index

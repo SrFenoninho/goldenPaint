@@ -7,6 +7,24 @@ namespace golden {
 
 namespace {
 
+struct SprayTables {
+    int16_t cosTable[10000];
+    int16_t sinTable[10000];
+    uint16_t sqrtTable[10000];
+
+    SprayTables() {
+        for (int i = 0; i < 10000; ++i) {
+            const double angle = (static_cast<double>(i) / 10000.0) * 6.2831853;
+            cosTable[i] = static_cast<int16_t>(std::round(std::cos(angle) * 32768.0));
+            sinTable[i] = static_cast<int16_t>(std::round(std::sin(angle) * 32768.0));
+            sqrtTable[i] = static_cast<uint16_t>(std::round(std::sqrt(static_cast<double>(i) / 10000.0) * 32768.0));
+        }
+    }
+};
+
+const SprayTables g_sprayTables;
+
+
 uint32_t xorshift32(uint32_t& state) {
     uint32_t x = state;
     if (x == 0) {
@@ -146,7 +164,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
     }
     case BrushType::Marker: {
         const int bladeHalf = std::max(1, rCeil / 3);
-        const uint8_t a = static_cast<uint8_t>(std::clamp(std::round(static_cast<float>(effectiveAlpha) * 0.75f), 1.0f, 255.0f));
+        const uint8_t a = effectiveAlpha;
         for (int dy = -rCeil; dy <= rCeil; ++dy) {
             for (int dx = -rCeil; dx <= rCeil; ++dx) {
                 if (static_cast<float>(dx * dx + dy * dy) <= (radius * radius)) {
@@ -241,11 +259,10 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
         for (int i = 0; i < droplets; ++i) {
             const uint32_t r1 = xorshift32(m_rngState);
             const uint32_t r2 = xorshift32(m_rngState);
-            const float angle = (static_cast<float>(r1 % 10000) / 10000.0f) * 6.2831853f;
-            const float dist = radius * std::sqrt(static_cast<float>(r2 % 10000) / 10000.0f);
-            const int px = static_cast<int>(std::round(static_cast<float>(p.x) + dist * std::cos(angle)));
-            const int py = static_cast<int>(std::round(static_cast<float>(p.y) + dist * std::sin(angle)));
-            blendPixel(canvas, px, py, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+            const int64_t distFp = static_cast<int64_t>(m_size) * g_sprayTables.sqrtTable[r2 % 10000];
+            const int32_t dx = static_cast<int32_t>((distFp * g_sprayTables.cosTable[r1 % 10000] + (1LL << 30)) >> 31);
+            const int32_t dy = static_cast<int32_t>((distFp * g_sprayTables.sinTable[r1 % 10000] + (1LL << 30)) >> 31);
+            blendPixel(canvas, p.x + dx, p.y + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
         }
         break;
     }

@@ -188,7 +188,7 @@ private:
     qreal m_panX{80.0};
     qreal m_panY{70.0};
 
-    int m_tool{BrushTool};
+    int m_tool{MarkerTool};
     golden::Color m_activeColor{0, 0, 0, 255};
     int m_brushSize{4};
     int m_brushOpacity{100};
