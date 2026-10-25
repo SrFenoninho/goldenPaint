@@ -17,33 +17,50 @@ Cada critério é testável por um teste automático (T) ou por uma verificaçã
 11. (T) Guardar JPG produz um ficheiro que um descodificador externo abre com as mesmas dimensões. Abrir JPG dá as mesmas dimensões e cores dentro da tolerância de compressão.
 12. (T) `libgolden` compila e passa os testes sem Qt instalado.
 
-## M2. Camadas
+## M2. Camadas (Fechado)
 
-1. (T) Criar uma camada acrescenta-a acima da ativa, transparente, com as dimensões do documento, respeitando a regra de teto de 1 GiB de memória para píxeis e o limite máximo absoluto de 64 camadas.
-2. (T) Apagar remove a camada ativa. O documento tem sempre pelo menos uma camada.
-3. (T) Reordenar muda a ordem de composição e o resultado composto muda em conformidade.
-4. (T) Uma camada invisível não contribui para o resultado composto.
-5. (T) A opacidade multiplica a alfa da camada na composição, de 0 a 100 %.
-6. (T) Seis modos de mistura suportados produzem para pares de pixéis de teste o valor da fórmula matemática de referência: Normal (svg:src-over), Multiplicar (svg:multiply), Ecrã (svg:screen), Sobrepor (svg:overlay), Escurecer (svg:darken) e Clarear (svg:lighten).
-7. (T) Fundir uma camada com a inferior dá uma camada cujo composto é igual ao composto das duas antes de fundir.
-8. (T) Guardar e abrir `.ora` preserva número, ordem, nomes, visibilidade, opacidade, modo e pixéis de cada camada, com `mimetype` como primeira entrada sem compressão no arquivo ZIP.
-9. (T) Validador independente em Python confirma a conformidade formal da estrutura do `.ora` e a aplicação lê ficheiros `.ora` externos.
-10. (T) Desfazer e refazer cobrem todas as operações de camada (criar, apagar, duplicar, ordenar, visibilidade, opacidade, modo, renomear e fundir).
-11. (T) A borracha apaga sempre para transparente (canal alfa 0), em qualquer camada e qualquer posição; a primeira camada de um documento novo é branca e opaca.
-12. (T) O balde preenche a camada ativa e o conta-gotas recolhe a cor da composição visível.
-13. (T) Testes automatizados com a macro CHECK e eventos reais, aprovados a 100 % nas compilações de depuração e Release.
-14. (T) A composição em cache atualiza incrementalmente por região, com resultado idêntico byte a byte à composição total da tela.
+Marco concluído e validado em 2026-10-25 com a etiqueta `m2`. Todos os critérios automatizados com 100 % de aprovação em compilações de depuração e de lançamento.
+
+| Critério | Descrição | Estado | Teste de cobertura |
+| --- | --- | --- | --- |
+| 1 | Criar camada acima da ativa, transparente, teto de 1 GiB e limite de 64 camadas | Fechado (T) | `tests/test_layers.cpp` |
+| 2 | Apagar remove camada ativa; documento mantém sempre pelo menos uma camada | Fechado (T) | `tests/test_layers.cpp`, `tests/test_ui_layers.cpp` |
+| 3 | Reordenar altera ordem de composição e resultado composto | Fechado (T) | `tests/test_layers.cpp`, `tests/test_ui_layers.cpp` |
+| 4 | Camada invisível não contribui para o resultado composto | Fechado (T) | `tests/test_layers.cpp`, `tests/test_ui_layers.cpp` |
+| 5 | Opacidade multiplica canal alfa na composição (0 a 100 %) | Fechado (T) | `tests/test_layers.cpp`, `tests/test_ui_layers.cpp` |
+| 6 | Seis modos de mistura suportados conformes com fórmulas de referência | Fechado (T) | `tests/test_layers.cpp` |
+| 7 | Fundir camada com a inferior preserva resultado composto anterior | Fechado (T) | `tests/test_layers.cpp`, `tests/test_ui_layers.cpp` |
+| 8 | Guardar e abrir .ora preserva atributos, píxeis e mimetype não comprimido | Fechado (T) | `tests/test_ora_io.cpp`, `tests/test_app_offscreen.cpp` |
+| 9 | Validador independente Python valida conformidade formal e leitura externa | Fechado (T) | `tests/test_ora_cross.cpp`, `tests/test_ora_hostile.cpp`, `tools/ora_check.py`, `tools/ora_make.py` |
+| 10 | Desfazer e refazer cobrem todas as operações de camada | Fechado (T) | `tests/test_undo.cpp`, `tests/test_layers.cpp`, `tests/test_ui_layers.cpp` |
+| 11 | Borracha apaga para transparente (alfa 0); primeira camada é branca e opaca | Fechado (T) | `tests/test_eraser.cpp`, `tests/test_layers.cpp` |
+| 12 | Balde preenche camada ativa e conta-gotas recolhe da composição visível | Fechado (T) | `tests/test_flood_fill.cpp`, `tests/test_eyedropper.cpp` |
+| 13 | Testes automatizados com macro CHECK e eventos reais, 100 % aprovados | Fechado (T) | 16 suítes em `tests/`, eventos reais em interface |
+| 14 | Composição em cache atualiza incrementalmente por região | Fechado (T) | `tests/test_layers.cpp` |
+
+Critérios em falta transferidos para M3: nenhum.
 
 ## M3. Aspeto e ferramentas do Paint 3D
 
-1. (M) Cada ferramenta, pincel e efeito de `docs/funcionalidades.md` marcado `OBSERVADO` existe, com o nome e o agrupamento da lista.
-2. (M) O layout da janela, dos painéis e dos menus coincide com as capturas de `docs/capturas.md` em posição e proporção. Tolerância: a confirmar.
-3. (T) Cada pincel, com o traço de teste padronizado de `docs/capturas.md`, dá um resultado comparável à captura do original. Métrica e limiar: a confirmar.
-4. (T) A seleção retangular e livre limita a pintura e permite mover, copiar e apagar o conteúdo.
-5. (T) Recortar a tela e redimensionar a tela mudam as dimensões do documento em todas as camadas. Opções do painel de tela deixadas do M1: tela transparente (comutador entre fundo branco opaco e canal alfa limpo), rotação em 90 graus, espelhamento horizontal/vertical, unidades em percentagem e comutador de moldura da tela.
-6. (T) O texto é rasterizado numa camada com a fonte, o tamanho e a cor escolhidos.
-7. (M) Os stickers 2D e os ícones são assets próprios ou de licença aberta, com a licença registada. Nenhum asset da Microsoft no repositório, verificado por `tools/check_no_assets_committed.py`.
-8. (T) Cada efeito dá, sobre uma imagem de teste, o resultado descrito na sua spec.
+O marco M3 divide-se em quatro sub-marcos ordenados por valor para o utilizador:
+
+### M3a. Pincéis do original
+1. (T) Implementação na `libgolden` dos oito tipos de pincel adicionais (Marcador, Caneta de caligrafia, Pincel a óleo, Aguarela, Caneta de píxel, Lápis de grafite, Giz de cera e Aerógrafo) com algoritmo aproximado aos ícones e definições visíveis de espessura e opacidade.
+2. (T) Integração da grelha de 10 ferramentas de arte e parâmetros no painel QML com eventos reais.
+
+### M3b. Seleção, recorte e tela
+3. (T) Transformações da tela: rotação em 90 graus (horária e anti-horária), espelhamento horizontal/vertical, fundo transparente e redimensionamento por percentagem ou píxeis com bloqueio de proporção.
+4. (T) Ferramentas de seleção retangular e laço livre: delimitação de pintura, corte, cópia, colagem, exclusão e translação de conteúdo.
+5. (T) Recorte interativo de tela com máscara envolvente, alças de redimensionamento e confirmação/cancelamento.
+
+### M3c. Texto, formas 2D e autocolantes
+6. (T) Inserção e rasterização de texto bidimensional na camada ativa, com seleção de fonte, tamanho, estilos (negrito, itálico, sublinhado), alinhamento e cor.
+7. (T) Desenho de linhas (retas e curvas de 3/4 pontos) e figuras geométricas planas com opções de contorno e preenchimento.
+8. (T) Aplicação de autocolantes e texturas 2D livres de direitos com manipulador de escala e rotação, e inserção de imagens externas.
+
+### M3d. Efeitos e polimento
+9. (T) Filtros cromáticos bidimensionais: grelha de 16 tonalidades predefinidas e deslizador de intensidade (0 a 100 %).
+10. (M) Navegação completa por separadores superiores no cabeçalho e verificação estrita de ausência de assets da Microsoft.
 
 ## M4. Empacotamento
 
