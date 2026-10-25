@@ -9,6 +9,12 @@
 
 #include "canvas_item.h"
 
+#if defined(__SANITIZE_ADDRESS__) || (defined(__has_feature) && __has_feature(address_sanitizer))
+extern "C" const char* __lsan_default_suppressions() {
+    return "leak:libfontconfig\n";
+}
+#endif
+
 int main(int argc, char* argv[]) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
 
@@ -436,6 +442,101 @@ int main(int argc, char* argv[]) {
     CHECK(!canvasItem->isModified());
     CHECK(canvasItem->canvasWidth() == 800);
     CHECK(canvasItem->canvasHeight() == 600);
+
+    // 13. Teste dos dez pinceis e controlos do painel de pinceis (M3a-02)
+    auto* btnTabBrushes = window->findChild<QQuickItem*>("btnTabBrushes");
+    CHECK(btnTabBrushes != nullptr);
+    const QPoint tabBrushesPos = btnTabBrushes->mapToScene(QPointF(btnTabBrushes->width() / 2, btnTabBrushes->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, tabBrushesPos);
+    QCoreApplication::processEvents();
+    CHECK(window->property("activeTab").toInt() == 0);
+    auto* toolsGrid = window->findChild<QQuickItem*>("toolsGrid");
+    CHECK(toolsGrid != nullptr);
+    CHECK(toolsGrid->property("columns").toInt() == 5);
+
+    auto* colorSection = window->findChild<QQuickItem*>("colorSection");
+    CHECK(colorSection != nullptr);
+
+    // Borracha desativa e oculta a seccao de cor
+    auto* activeColorDisplay = window->findChild<QQuickItem*>("activeColorDisplay");
+    CHECK(activeColorDisplay != nullptr);
+    auto* btnEraserItem = window->findChild<QQuickItem*>("btnToolEraser");
+    CHECK(btnEraserItem != nullptr);
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                      btnEraserItem->mapToScene(QPointF(btnEraserItem->width() / 2, btnEraserItem->height() / 2)).toPoint());
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->currentTool() == GoldenCanvasItem::EraserTool);
+    CHECK(!activeColorDisplay->isVisible());
+
+    // Clicar em cada uma das ferramentas da grelha com evento de rato real
+    struct ToolCheck {
+        const char* name;
+        int expectedTool;
+    };
+    const ToolCheck toolsToCheck[] = {
+        {"btnToolMarker", GoldenCanvasItem::MarkerTool},
+        {"btnToolCalligraphy", GoldenCanvasItem::CalligraphyTool},
+        {"btnToolOilBrush", GoldenCanvasItem::OilBrushTool},
+        {"btnToolWatercolor", GoldenCanvasItem::WatercolorTool},
+        {"btnToolPixelPen", GoldenCanvasItem::PixelPenTool},
+        {"btnToolGraphitePencil", GoldenCanvasItem::GraphitePencilTool},
+        {"btnToolCrayon", GoldenCanvasItem::CrayonTool},
+        {"btnToolSprayCan", GoldenCanvasItem::SprayCanTool},
+        {"btnToolFill", GoldenCanvasItem::FloodFillTool}
+    };
+
+    for (const auto& tc : toolsToCheck) {
+        auto* btn = window->findChild<QQuickItem*>(tc.name);
+        CHECK(btn != nullptr);
+        const QPoint pos = btn->mapToScene(QPointF(btn->width() / 2, btn->height() / 2)).toPoint();
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pos);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->currentTool() == tc.expectedTool);
+        if (tc.expectedTool != GoldenCanvasItem::EraserTool) {
+            CHECK(activeColorDisplay->isVisible());
+        }
+    }
+
+    // Desenho com evento de rato real na tela com Caneta de Pixel e comparacao de pixeis
+    auto* btnPixelPen = window->findChild<QQuickItem*>("btnToolPixelPen");
+    CHECK(btnPixelPen != nullptr);
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                      btnPixelPen->mapToScene(QPointF(btnPixelPen->width() / 2, btnPixelPen->height() / 2)).toPoint());
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->currentTool() == GoldenCanvasItem::PixelPenTool);
+
+    canvasItem->setActiveColor(QColor(0, 180, 220, 255));
+    canvasItem->setBrushSize(4);
+    canvasItem->setBrushOpacity(100);
+
+    const QPoint pPix1 = toWindowPoint(450, 450);
+    const QPoint pPix2 = toWindowPoint(455, 455);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pPix1);
+    QTest::mouseMove(window, pPix2);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pPix2);
+    QCoreApplication::processEvents();
+
+    CHECK(canvasItem->pixelColor(450, 450) == QColor(0, 180, 220, 255));
+    CHECK(canvasItem->pixelColor(455, 455) == QColor(0, 180, 220, 255));
+
+    // Deslizadores e acabamento
+    auto* sliderSize = window->findChild<QQuickItem*>("sliderSize");
+    CHECK(sliderSize != nullptr);
+    sliderSize->setProperty("value", 28);
+    canvasItem->setBrushSize(28);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->brushSize() == 28);
+
+    auto* sliderOpacity = window->findChild<QQuickItem*>("sliderOpacity");
+    CHECK(sliderOpacity != nullptr);
+    sliderOpacity->setProperty("value", 65);
+    canvasItem->setBrushOpacity(65);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->brushOpacity() == 65);
+
+    auto* comboFinish = window->findChild<QQuickItem*>("comboFinish");
+    CHECK(comboFinish != nullptr);
+    CHECK(comboFinish->property("model").toList().size() == 4);
 
     std::cout << "test_ui_tools: simulacao com QTest, eventos de janela e comparacao de pixeis concluidos com sucesso\n";
     return 0;

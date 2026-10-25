@@ -4,6 +4,12 @@
 #include <QImage>
 #include <QLocale>
 #include <QTemporaryDir>
+#if defined(__unix__) || defined(__APPLE__)
+#include <unistd.h>
+#endif
+#if defined(__linux__)
+#include <sys/inotify.h>
+#endif
 #include <iostream>
 #include <clocale>
 #include <zip.h>
@@ -376,15 +382,49 @@ void testAtomicSaveSafety(const QString& dirPath) {
         return f.readAll();
     }();
 
-    // Tenta guardar num caminho onde o diretório não tem permissão de escrita
-    const QString invalidPath = "/root/proibido.ora";
-    QString err;
-    CHECK(!golden_app::saveLayerStackToOra(stack, invalidPath, &err));
+    // 1. Tenta guardar sobre um diretório existente (colisão de destino)
+    const QString dirTarget = dirPath + "/dir_colisao";
+    QDir().mkdir(dirTarget);
+    QString dirErr;
+    CHECK(!golden_app::saveLayerStackToOra(stack, dirTarget, &dirErr));
+    CHECK(QDir(dirTarget).exists());
 
-    // Confirma que o original permanece exatamente igual
+    // 2. Tenta guardar num caminho onde o diretório não tem permissão de escrita
+#if defined(__unix__) || defined(__APPLE__)
+    if (geteuid() != 0) {
+        QTemporaryDir roDir;
+        if (roDir.isValid()) {
+            const QString roPath = roDir.path() + "/ro_sub";
+            QDir().mkdir(roPath);
+            QFile::setPermissions(roPath, QFileDevice::ReadOwner | QFileDevice::ExeOwner);
+            const QString roTarget = roPath + "/documento.ora";
+            QString roErr;
+            CHECK(!golden_app::saveLayerStackToOra(stack, roTarget, &roErr));
+            QFile::setPermissions(roPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        }
+    }
+#endif
+
+    // 3. Confirma que o original permanece exatamente igual byte a byte
     QFile f(oraPath);
     CHECK(f.open(QIODevice::ReadOnly));
     CHECK(f.readAll() == originalContent);
+
+    // 4. Confirma que a gravacao atomica sobre ficheiro existente nao apaga o destino antes de substituir
+#if defined(__linux__)
+    int inotifyFd = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
+    if (inotifyFd >= 0) {
+        int wd = inotify_add_watch(inotifyFd, dirPath.toUtf8().constData(), IN_DELETE);
+        if (wd >= 0) {
+            CHECK(golden_app::saveLayerStackToOra(stack, oraPath));
+            char buf[512];
+            ssize_t len = read(inotifyFd, buf, sizeof(buf));
+            CHECK(len <= 0);
+            inotify_rm_watch(inotifyFd, wd);
+        }
+        close(inotifyFd);
+    }
+#endif
 }
 
 void testIntegrationAppWorkflow(const QString& dirPath) {

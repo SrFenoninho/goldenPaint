@@ -1,5 +1,25 @@
 #include "ora_io.h"
 #include "canvas_item.h"
+static bool isBrushTool(int tool) {
+    return tool == GoldenCanvasItem::BrushTool || tool >= GoldenCanvasItem::MarkerTool;
+}
+
+static golden::BrushType brushTypeForTool(int tool) {
+    switch (tool) {
+    case GoldenCanvasItem::MarkerTool: return golden::BrushType::Marker;
+    case GoldenCanvasItem::CalligraphyTool: return golden::BrushType::Calligraphy;
+    case GoldenCanvasItem::OilBrushTool: return golden::BrushType::OilBrush;
+    case GoldenCanvasItem::WatercolorTool: return golden::BrushType::Watercolor;
+    case GoldenCanvasItem::PixelPenTool: return golden::BrushType::PixelPen;
+    case GoldenCanvasItem::GraphitePencilTool: return golden::BrushType::GraphitePencil;
+    case GoldenCanvasItem::CrayonTool: return golden::BrushType::Crayon;
+    case GoldenCanvasItem::SprayCanTool: return golden::BrushType::SprayCan;
+    case GoldenCanvasItem::BrushTool:
+    default:
+        return golden::BrushType::SimpleBrush;
+    }
+}
+
 #include "image_io.h"
 
 #include <QBuffer>
@@ -110,6 +130,9 @@ int GoldenCanvasItem::currentTool() const {
 void GoldenCanvasItem::setCurrentTool(int tool) {
     if (m_tool != tool) {
         m_tool = tool;
+        if (isBrushTool(m_tool)) {
+            m_brush.setType(brushTypeForTool(m_tool));
+        }
         emit currentToolChanged();
     }
 }
@@ -150,7 +173,7 @@ int GoldenCanvasItem::brushOpacity() const {
 }
 
 void GoldenCanvasItem::setBrushOpacity(int opacity) {
-    const int op = std::clamp(opacity, 1, 100);
+    const int op = std::clamp(opacity, 0, 100);
     if (m_brushOpacity != op) {
         m_brushOpacity = op;
         emit brushOpacityChanged();
@@ -526,12 +549,11 @@ void GoldenCanvasItem::startStroke(int x, int y) {
     m_strokeStartData = m_layerStack.activeLayer().canvas().rawData();
     m_lastPoint = {x, y};
 
-    if (m_tool == BrushTool) {
-        golden::Color drawColor = m_activeColor;
-        if (m_brushOpacity < 100) {
-            drawColor.a = static_cast<uint8_t>(std::round(static_cast<float>(m_activeColor.a) * (static_cast<float>(m_brushOpacity) / 100.0f)));
-        }
-        m_brush.setColor(drawColor);
+    if (isBrushTool(m_tool)) {
+        m_brush.setType(brushTypeForTool(m_tool));
+        m_brush.setColor(m_activeColor);
+        m_brush.setSize(m_brushSize);
+        m_brush.setOpacity(static_cast<float>(m_brushOpacity) / 100.0f);
         const golden::Rect dirty = m_brush.paintPoint(m_layerStack.activeLayer().canvas(), m_lastPoint);
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
@@ -596,12 +618,11 @@ void GoldenCanvasItem::continueStroke(int x, int y) {
     const golden::Point curPoint{x, y};
     golden::Rect dirty;
 
-    if (m_tool == BrushTool) {
-        golden::Color drawColor = m_activeColor;
-        if (m_brushOpacity < 100) {
-            drawColor.a = static_cast<uint8_t>(std::round(static_cast<float>(m_activeColor.a) * (static_cast<float>(m_brushOpacity) / 100.0f)));
-        }
-        m_brush.setColor(drawColor);
+    if (isBrushTool(m_tool)) {
+        m_brush.setType(brushTypeForTool(m_tool));
+        m_brush.setColor(m_activeColor);
+        m_brush.setSize(m_brushSize);
+        m_brush.setOpacity(static_cast<float>(m_brushOpacity) / 100.0f);
         dirty = m_brush.paintLine(m_layerStack.activeLayer().canvas(), m_lastPoint, curPoint);
     } else if (m_tool == EraserTool) {
         m_eraser.setEraseColor({0, 0, 0, 0});

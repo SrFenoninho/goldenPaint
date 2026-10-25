@@ -1,6 +1,9 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QTemporaryDir>
 #include <iostream>
 
 #include "check.h"
@@ -10,9 +13,37 @@ int main(int argc, char* argv[]) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QCoreApplication app(argc, argv);
 
-    const QString hostilDir = "/tmp/hostil_ora";
-    if (!QDir(hostilDir).exists()) {
-        std::cerr << "Diretório de ficheiros hostis não encontrado. Executar tools/generate_hostile_ora.py primeiro.\n";
+    QString pythonExe = QStandardPaths::findExecutable("python3");
+    if (pythonExe.isEmpty()) {
+        pythonExe = QStandardPaths::findExecutable("python");
+    }
+    if (pythonExe.isEmpty()) {
+        std::cout << "SKIP: Interpretador Python não encontrado no sistema.\n";
+        return 77;
+    }
+
+    QTemporaryDir tempDir;
+    if (!tempDir.isValid()) {
+        std::cerr << "Falha ao criar diretório temporário para testes hostis.\n";
+        return 1;
+    }
+
+#ifdef REPO_SOURCE_DIR
+    const QString scriptPath = QStringLiteral(REPO_SOURCE_DIR) + QStringLiteral("/tools/generate_hostile_ora.py");
+#else
+    const QString scriptPath = QDir::currentPath() + QStringLiteral("/tools/generate_hostile_ora.py");
+#endif
+
+    if (!QFile::exists(scriptPath)) {
+        std::cerr << "Script gerador não encontrado em: " << scriptPath.toStdString() << "\n";
+        return 1;
+    }
+
+    QProcess proc;
+    proc.start(pythonExe, {scriptPath, tempDir.path()});
+    if (!proc.waitForFinished(10000) || proc.exitCode() != 0) {
+        std::cerr << "Falha ao executar gerador de ficheiros hostis: "
+                  << proc.readAllStandardError().toStdString() << "\n";
         return 1;
     }
 
@@ -31,7 +62,7 @@ int main(int argc, char* argv[]) {
         {"hostil_06_mimetype_fora_de_ordem.ora", true, "mimetype"},
         {"hostil_07_sem_stack_xml.ora", true, "stack.xml"},
         {"hostil_08_xml_invalido.ora", true, "mal formada"},
-        {"hostil_09_xml_entidades_bomba.ora", false, ""}, // QXmlStreamReader ignora/neutraliza sem expansao
+        {"hostil_09_xml_entidades_bomba.ora", false, ""},
         {"hostil_10_stack_xml_enorme.ora", true, "desmesurado"},
         {"hostil_11_src_em_falta.ora", true, "não encontrado"},
         {"hostil_12_src_ponto_ponto.ora", true, "inseguros"},
@@ -47,7 +78,7 @@ int main(int argc, char* argv[]) {
     };
 
     for (const auto& tc : cases) {
-        const QString path = hostilDir + "/" + tc.filename;
+        const QString path = tempDir.path() + "/" + tc.filename;
         golden::LayerStack stack(1, 1);
         QString errMsg;
         const bool ok = golden_app::loadLayerStackFromOra(stack, path, &errMsg);

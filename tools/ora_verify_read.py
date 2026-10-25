@@ -3,6 +3,9 @@ import sys
 import zipfile
 import xml.etree.ElementTree as ET
 
+# Validador de leitura conforme com a especificacao OpenRaster:
+# https://openraster.org/baseline/layer-stack-spec.html
+
 def verify_and_read_ora(path):
     with zipfile.ZipFile(path, 'r') as zf:
         infolist = zf.infolist()
@@ -30,11 +33,12 @@ def verify_and_read_ora(path):
             raise ValueError("stack.xml sem elemento <stack>")
 
         layers = [elem for elem in stack if elem.tag == 'layer']
-        # Segundo a especificacao OpenRaster, elementos em <stack> estao ordenados de baixo para cima (bottom-to-top).
-        # Para imprimir pela ordem do topo para baixo (top-to-bottom), invertemos a ordem dos elementos do stack.
+        # Segundo a especificacao OpenRaster (https://openraster.org/baseline/layer-stack-spec.html):
+        # As camadas em <stack> estao ordenadas do topo para o fundo (top-to-bottom):
+        # A primeira camada declarada e a superior (topo), e a ultima e a inferior (fundo).
         print(f"Total de camadas: {len(layers)}")
-        print("Camadas (topo para baixo segundo a norma OpenRaster):")
-        for i, layer in enumerate(reversed(layers)):
+        print("Camadas (topo para baixo segundo a norma https://openraster.org/baseline/layer-stack-spec.html):")
+        for i, layer in enumerate(layers):
             name = layer.get('name', '')
             src = layer.get('src', '')
             x = layer.get('x', '0')
@@ -43,10 +47,6 @@ def verify_and_read_ora(path):
             visibility = layer.get('visibility', 'visible')
             comp_op = layer.get('composite-op', 'svg:src-over')
             print(f" [{i}] nome='{name}' src='{src}' pos=({x},{y}) opacidade={opacity} visibilidade={visibility} modo={comp_op}")
-
-        print("Ordem no stack.xml original (primeiro para ultimo no XML):")
-        for i, layer in enumerate(layers):
-            print(f" XML[{i}]: nome='{layer.get('name', '')}' src='{layer.get('src', '')}'")
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:

@@ -1,21 +1,27 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QTemporaryDir>
 #include <chrono>
 #include <fstream>
 #include <iostream>
+
+#if defined(__unix__) || defined(__APPLE__)
 #include <unistd.h>
+#endif
 
 #include "check.h"
 #include "ora_io.h"
 
 static long getRssKb() {
+#if defined(__unix__) || defined(__APPLE__)
     std::ifstream statm("/proc/self/statm");
     long size = 0, resident = 0;
     if (statm >> size >> resident) {
         long pageSize = sysconf(_SC_PAGESIZE);
         return (resident * pageSize) / 1024;
     }
+#endif
     return 0;
 }
 
@@ -23,8 +29,12 @@ int main(int argc, char* argv[]) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QCoreApplication app(argc, argv);
 
-    const QString tmpDir = "/tmp/ora_perf_test";
-    QDir().mkpath(tmpDir);
+    QTemporaryDir tempDir;
+    if (!tempDir.isValid()) {
+        std::cerr << "Falha ao criar diretório temporário para teste de desempenho.\n";
+        return 1;
+    }
+    const QString tmpDir = tempDir.path();
 
     // 1. Ida e volta byte a byte com alfa 1, 128 e 254
     {
@@ -105,6 +115,5 @@ int main(int argc, char* argv[]) {
                   << "   Tamanho ficheiro .ora: " << QFile(p).size() / (1024 * 1024) << " MB\n";
     }
 
-    QDir(tmpDir).removeRecursively();
     return 0;
 }
