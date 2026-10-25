@@ -1,7 +1,7 @@
 #include "golden/canvas.h"
 #include "golden/eyedropper.h"
 
-#include <cassert>
+#include "check.h"
 #include <iostream>
 
 void testEyeDropperExactColor() {
@@ -9,7 +9,7 @@ void testEyeDropperExactColor() {
     canvas.setPixel(4, 5, {12, 34, 56, 78});
 
     const auto color = golden::sampleColor(canvas, {4, 5});
-    assert((color == golden::Color{12, 34, 56, 78}));
+    CHECK((color == golden::Color{12, 34, 56, 78}));
     (void)color;
 }
 
@@ -18,11 +18,11 @@ void testEyeDropperOutOfBounds() {
     const golden::Color fallback{99, 88, 77, 66};
 
     const auto c1 = golden::sampleColor(canvas, {-1, 5}, fallback);
-    assert(c1 == fallback);
+    CHECK(c1 == fallback);
     (void)c1;
 
     const auto c2 = golden::sampleColor(canvas, {10, 10}, fallback);
-    assert(c2 == fallback);
+    CHECK(c2 == fallback);
     (void)c2;
 }
 

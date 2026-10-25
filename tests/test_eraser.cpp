@@ -2,7 +2,7 @@
 #include "golden/eraser.h"
 #include "golden/undo_stack.h"
 
-#include <cassert>
+#include "check.h"
 #include <iostream>
 
 
@@ -10,7 +10,7 @@ void testEraserSizeOne() {
     golden::Canvas canvas(10, 10, {255, 0, 0, 255});
     golden::Eraser eraser(1, {0, 0, 0, 0});
     eraser.paintPoint(canvas, {5, 5});
-    assert((canvas.pixel(5, 5) == golden::Color{0, 0, 0, 0}));
+    CHECK((canvas.pixel(5, 5) == golden::Color{0, 0, 0, 0}));
 }
 
 void testEraserBasic() {
@@ -18,7 +18,7 @@ void testEraserBasic() {
     golden::Eraser eraser(2, {0, 0, 0, 0});
 
     eraser.paintPoint(canvas, {10, 10});
-    assert((canvas.pixel(10, 10) == golden::Color{0, 0, 0, 0}));
+    CHECK((canvas.pixel(10, 10) == golden::Color{0, 0, 0, 0}));
 }
 
 void testEraserBounds() {
@@ -26,10 +26,10 @@ void testEraserBounds() {
     golden::Eraser eraser(4, {0, 0, 0, 0});
 
     eraser.paintLine(canvas, {-5, -5}, {0, 0});
-    assert((canvas.pixel(0, 0) == golden::Color{0, 0, 0, 0}));
+    CHECK((canvas.pixel(0, 0) == golden::Color{0, 0, 0, 0}));
 
     eraser.paintLine(canvas, {19, 19}, {25, 25});
-    assert((canvas.pixel(19, 19) == golden::Color{0, 0, 0, 0}));
+    CHECK((canvas.pixel(19, 19) == golden::Color{0, 0, 0, 0}));
 }
 
 void testEraserUndoRedo() {
@@ -40,16 +40,16 @@ void testEraserUndoRedo() {
     const auto before = canvas.rawData();
     eraser.paintLine(canvas, {5, 5}, {10, 5});
     const auto after = canvas.rawData();
-    assert(before != after);
+    CHECK(before != after);
 
     undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after));
-    assert(undoStack.canUndo());
+    CHECK(undoStack.canUndo());
 
     undoStack.undo();
-    assert(canvas.rawData() == before);
+    CHECK(canvas.rawData() == before);
 
     undoStack.redo();
-    assert(canvas.rawData() == after);
+    CHECK(canvas.rawData() == after);
 }
 
 int main() {

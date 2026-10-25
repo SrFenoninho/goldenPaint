@@ -2,6 +2,7 @@
 
 #include "canvas.h"
 #include "layer.h"
+#include "rect.h"
 #include <deque>
 #include <memory>
 #include <string>
@@ -10,15 +11,6 @@
 namespace golden {
 
 class LayerStack;
-
-struct Rect {
-    int x{0};
-    int y{0};
-    int width{0};
-    int height{0};
-
-    auto operator<=>(const Rect&) const = default;
-};
 
 class Command {
 public:

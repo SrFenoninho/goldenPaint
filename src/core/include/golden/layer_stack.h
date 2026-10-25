@@ -1,6 +1,7 @@
 #pragma once
 
 #include "layer.h"
+#include "rect.h"
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -57,6 +58,18 @@ public:
     Canvas renderComposite() const;
     Color compositePixel(int x, int y) const;
 
+    const Canvas& composite();
+    const Canvas& composite() const;
+    Rect renderCompositeRegion(const Rect& rect);
+    void invalidate(const Rect& rect = {});
+    const Rect& dirtyRect() const;
+    size_t lastCompositePixelCount() const;
+
+    void setLayerVisibility(size_t index, bool visible);
+    void setLayerOpacity(size_t index, float opacity);
+    void setLayerBlendMode(size_t index, BlendMode mode);
+    void renameLayer(size_t index, const std::string& name);
+
     const std::string& lastError() const;
 
 private:
@@ -66,6 +79,11 @@ private:
     std::vector<Layer> m_layers;
     int m_activeIndex{0};
     mutable std::string m_lastError;
+
+    mutable Canvas m_compositeCache;
+    mutable bool m_cacheDirty{false};
+    mutable Rect m_dirtyRect{0, 0, 0, 0};
+    mutable size_t m_lastCompositePixelCount{0};
 };
 
 } // namespace golden

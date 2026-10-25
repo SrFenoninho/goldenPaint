@@ -7,125 +7,125 @@
 #include "golden/layer_stack.h"
 #include "golden/undo_stack.h"
 
-#include <cassert>
+#include "check.h"
 #include <iostream>
 #include <string>
 
 void testStackInvariantAndEmpty() {
     golden::LayerStack stack(10, 10, {255, 255, 255, 255});
-    assert(stack.layerCount() == 1);
-    assert(stack.activeIndex() == 0);
-    assert(stack.activeLayer().name() == "Fundo");
+    CHECK(stack.layerCount() == 1);
+    CHECK(stack.activeIndex() == 0);
+    CHECK(stack.activeLayer().name() == "Fundo");
 
-    assert(!stack.removeLayer(0));
-    assert(stack.layerCount() == 1);
-    assert(!stack.removeActiveLayer());
-    assert(stack.layerCount() == 1);
-    assert(stack.lastError() == "Não é permitido eliminar a única camada restante");
+    CHECK(!stack.removeLayer(0));
+    CHECK(stack.layerCount() == 1);
+    CHECK(!stack.removeActiveLayer());
+    CHECK(stack.layerCount() == 1);
+    CHECK(stack.lastError() == "Não é permitido eliminar a única camada restante");
 }
 
 void testAddAndDuplicateLayer() {
     golden::LayerStack stack(10, 10, {255, 255, 255, 255});
-    assert(stack.addLayer("Linhas"));
-    assert(stack.layerCount() == 2);
-    assert(stack.activeIndex() == 1);
-    assert(stack.activeLayer().name() == "Linhas");
-    assert((stack.activeLayer().canvas().pixel(5, 5) == golden::Color{0, 0, 0, 0}));
+    CHECK(stack.addLayer("Linhas"));
+    CHECK(stack.layerCount() == 2);
+    CHECK(stack.activeIndex() == 1);
+    CHECK(stack.activeLayer().name() == "Linhas");
+    CHECK((stack.activeLayer().canvas().pixel(5, 5) == golden::Color{0, 0, 0, 0}));
 
-    assert(stack.duplicateLayer(1));
-    assert(stack.layerCount() == 3);
-    assert(stack.activeIndex() == 2);
-    assert(stack.activeLayer().name() == "Linhas (Cópia)");
+    CHECK(stack.duplicateLayer(1));
+    CHECK(stack.layerCount() == 3);
+    CHECK(stack.activeIndex() == 2);
+    CHECK(stack.activeLayer().name() == "Linhas (Cópia)");
 }
 
 void testMemoryCeilingAndLimits() {
     golden::LayerStack largeStack(4000, 4000);
-    assert(largeStack.bytesPerLayer() == 64000000ULL);
-    assert(largeStack.maxAllowedLayers() == 16ULL);
+    CHECK(largeStack.bytesPerLayer() == 64000000ULL);
+    CHECK(largeStack.maxAllowedLayers() == 16ULL);
 
     golden::LayerStack stack(10, 10);
     const size_t bpl = stack.bytesPerLayer();
-    assert(bpl == 400);
+    CHECK(bpl == 400);
 
     stack.setMaxMemoryBytes(16 * bpl);
-    assert(stack.maxAllowedLayers() == 16);
+    CHECK(stack.maxAllowedLayers() == 16);
 
     for (int i = 1; i < 16; ++i) {
-        assert(stack.addLayer("C" + std::to_string(i)));
+        CHECK(stack.addLayer("C" + std::to_string(i)));
     }
-    assert(stack.layerCount() == 16);
-    assert(stack.memoryUsage() == 16 * bpl);
-    assert(!stack.canAddLayer());
+    CHECK(stack.layerCount() == 16);
+    CHECK(stack.memoryUsage() == 16 * bpl);
+    CHECK(!stack.canAddLayer());
 
-    assert(!stack.addLayer("Excesso"));
-    assert(stack.layerCount() == 16);
-    assert(stack.lastError() == "Limite de memória de camadas atingido (1 GiB)");
+    CHECK(!stack.addLayer("Excesso"));
+    CHECK(stack.layerCount() == 16);
+    CHECK(stack.lastError() == "Limite de memória de camadas atingido (1 GiB)");
 
-    assert(!stack.duplicateActiveLayer());
-    assert(stack.layerCount() == 16);
+    CHECK(!stack.duplicateActiveLayer());
+    CHECK(stack.layerCount() == 16);
 
     golden::LayerStack maxStack(4, 4);
-    assert(maxStack.maxAllowedLayers() == 64);
+    CHECK(maxStack.maxAllowedLayers() == 64);
     for (int i = 1; i < 64; ++i) {
-        assert(maxStack.addLayer());
+        CHECK(maxStack.addLayer());
     }
-    assert(maxStack.layerCount() == 64);
-    assert(!maxStack.canAddLayer());
-    assert(!maxStack.addLayer("65"));
-    assert(maxStack.layerCount() == 64);
-    assert(!maxStack.duplicateActiveLayer());
-    assert(maxStack.layerCount() == 64);
+    CHECK(maxStack.layerCount() == 64);
+    CHECK(!maxStack.canAddLayer());
+    CHECK(!maxStack.addLayer("65"));
+    CHECK(maxStack.layerCount() == 64);
+    CHECK(!maxStack.duplicateActiveLayer());
+    CHECK(maxStack.layerCount() == 64);
 
     golden::LayerStack resizeStack(10, 10);
-    assert(resizeStack.addLayer());
-    assert(resizeStack.addLayer());
-    assert(resizeStack.layerCount() == 3);
+    CHECK(resizeStack.addLayer());
+    CHECK(resizeStack.addLayer());
+    CHECK(resizeStack.layerCount() == 3);
 
     resizeStack.setMaxMemoryBytes(3 * 10 * 10 * 4);
-    assert(!resizeStack.resize(20, 20));
-    assert(resizeStack.width() == 10);
-    assert(resizeStack.height() == 10);
-    assert(resizeStack.layerCount() == 3);
+    CHECK(!resizeStack.resize(20, 20));
+    CHECK(resizeStack.width() == 10);
+    CHECK(resizeStack.height() == 10);
+    CHECK(resizeStack.layerCount() == 3);
 
-    assert(resizeStack.resize(10, 8));
-    assert(resizeStack.width() == 10);
-    assert(resizeStack.height() == 8);
+    CHECK(resizeStack.resize(10, 8));
+    CHECK(resizeStack.width() == 10);
+    CHECK(resizeStack.height() == 8);
 }
 
 void testReorderInvalidIndices() {
     golden::LayerStack stack(10, 10);
     stack.addLayer("C1");
     stack.addLayer("C2");
-    assert(stack.layerCount() == 3);
+    CHECK(stack.layerCount() == 3);
 
-    assert(!stack.reorderLayer(0, 10));
-    assert(!stack.reorderLayer(10, 0));
-    assert(!stack.reorderLayer(3, 1));
-    assert(!stack.reorderLayer(1, 3));
+    CHECK(!stack.reorderLayer(0, 10));
+    CHECK(!stack.reorderLayer(10, 0));
+    CHECK(!stack.reorderLayer(3, 1));
+    CHECK(!stack.reorderLayer(1, 3));
 
-    assert(stack.reorderLayer(0, 2));
-    assert(stack.layer(2).name() == "Fundo");
+    CHECK(stack.reorderLayer(0, 2));
+    CHECK(stack.layer(2).name() == "Fundo");
 }
 
 void testOpacityClamping() {
     golden::Layer layer(10, 10);
     layer.setOpacity(-0.5f);
-    assert(layer.opacity() == 0.0f);
-    assert(layer.opacityPercent() == 0);
+    CHECK(layer.opacity() == 0.0f);
+    CHECK(layer.opacityPercent() == 0);
 
     layer.setOpacity(1.5f);
-    assert(layer.opacity() == 1.0f);
-    assert(layer.opacityPercent() == 100);
+    CHECK(layer.opacity() == 1.0f);
+    CHECK(layer.opacityPercent() == 100);
 
     layer.setOpacityPercent(-10);
-    assert(layer.opacity() == 0.0f);
+    CHECK(layer.opacity() == 0.0f);
 
     layer.setOpacityPercent(120);
-    assert(layer.opacity() == 1.0f);
+    CHECK(layer.opacity() == 1.0f);
 
     layer.setOpacityPercent(50);
-    assert(layer.opacity() == 0.5f);
-    assert(layer.opacityPercent() == 50);
+    CHECK(layer.opacity() == 0.5f);
+    CHECK(layer.opacityPercent() == 50);
 }
 
 void testBlendModesFormulas() {
@@ -136,26 +136,26 @@ void testBlendModesFormulas() {
     stack.layer(1).canvas().setPixel(0, 0, {100, 100, 100, 255});
 
     stack.layer(1).setBlendMode(golden::BlendMode::Normal);
-    assert((stack.compositePixel(0, 0) == golden::Color{100, 100, 100, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{100, 100, 100, 255}));
 
     stack.layer(1).setBlendMode(golden::BlendMode::Multiply);
-    assert((stack.compositePixel(0, 0) == golden::Color{78, 78, 78, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{78, 78, 78, 255}));
 
     stack.layer(1).setBlendMode(golden::BlendMode::Screen);
-    assert((stack.compositePixel(0, 0) == golden::Color{222, 222, 222, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{222, 222, 222, 255}));
 
     stack.layer(1).setBlendMode(golden::BlendMode::Overlay);
-    assert((stack.compositePixel(0, 0) == golden::Color{188, 188, 188, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{188, 188, 188, 255}));
 
     stack.layer(0).canvas().setPixel(0, 0, {50, 50, 50, 255});
-    assert((stack.compositePixel(0, 0) == golden::Color{39, 39, 39, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{39, 39, 39, 255}));
 
     stack.layer(0).canvas().setPixel(0, 0, {200, 200, 200, 255});
     stack.layer(1).setBlendMode(golden::BlendMode::Darken);
-    assert((stack.compositePixel(0, 0) == golden::Color{100, 100, 100, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{100, 100, 100, 255}));
 
     stack.layer(1).setBlendMode(golden::BlendMode::Lighten);
-    assert((stack.compositePixel(0, 0) == golden::Color{200, 200, 200, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{200, 200, 200, 255}));
 }
 
 void testAlphaZeroAnd255Mixing() {
@@ -164,15 +164,15 @@ void testAlphaZeroAnd255Mixing() {
     stack.layer(0).canvas().setPixel(0, 0, {255, 0, 0, 255});
     stack.addLayer();
     stack.layer(1).canvas().setPixel(0, 0, {0, 255, 0, 0});
-    assert((stack.compositePixel(0, 0) == golden::Color{255, 0, 0, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{255, 0, 0, 255}));
 
     stack.layer(0).canvas().setPixel(0, 0, {255, 0, 0, 0});
     stack.layer(1).canvas().setPixel(0, 0, {0, 255, 0, 255});
-    assert((stack.compositePixel(0, 0) == golden::Color{0, 255, 0, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{0, 255, 0, 255}));
 
     stack.layer(0).canvas().setPixel(0, 0, {0, 0, 0, 0});
     stack.layer(1).canvas().setPixel(0, 0, {0, 0, 0, 0});
-    assert((stack.compositePixel(0, 0) == golden::Color{0, 0, 0, 0}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{0, 0, 0, 0}));
 }
 
 void testHiddenLayers() {
@@ -180,16 +180,16 @@ void testHiddenLayers() {
     stack.addLayer("C1");
     stack.layer(1).canvas().setPixel(0, 0, {255, 0, 0, 255});
 
-    assert((stack.compositePixel(0, 0) == golden::Color{255, 0, 0, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{255, 0, 0, 255}));
 
     stack.layer(1).setVisible(false);
-    assert((stack.compositePixel(0, 0) == golden::Color{255, 255, 255, 255}));
+    CHECK((stack.compositePixel(0, 0) == golden::Color{255, 255, 255, 255}));
 
     stack.layer(0).setVisible(false);
     golden::Canvas composite = stack.renderComposite();
     for (int y = 0; y < 2; ++y) {
         for (int x = 0; x < 2; ++x) {
-            assert((composite.pixel(x, y) == golden::Color{0, 0, 0, 0}));
+            CHECK((composite.pixel(x, y) == golden::Color{0, 0, 0, 0}));
         }
     }
 }
@@ -202,14 +202,14 @@ void testMergeDownWithOpacity() {
     stack.addLayer("Superior", {200, 0, 0, 255});
     stack.layer(2).setOpacity(0.5f);
 
-    assert(!stack.mergeDown(0));
+    CHECK(!stack.mergeDown(0));
 
     golden::Canvas before = stack.renderComposite();
-    assert(stack.mergeDown(2));
-    assert(stack.layerCount() == 2);
+    CHECK(stack.mergeDown(2));
+    CHECK(stack.layerCount() == 2);
     golden::Canvas after = stack.renderComposite();
 
-    assert(before.rawData() == after.rawData());
+    CHECK(before.rawData() == after.rawData());
 
     golden::LayerStack stack2(4, 4, {255, 255, 255, 255});
     stack2.addLayer("Inf", {100, 100, 100, 255});
@@ -218,25 +218,25 @@ void testMergeDownWithOpacity() {
     stack2.layer(2).setOpacity(0.8f);
 
     golden::Canvas before2 = stack2.renderComposite();
-    assert(stack2.mergeDown(2));
+    CHECK(stack2.mergeDown(2));
     golden::Canvas after2 = stack2.renderComposite();
-    assert(before2.rawData().size() == after2.rawData().size());
+    CHECK(before2.rawData().size() == after2.rawData().size());
     for (size_t i = 0; i < before2.rawData().size(); ++i) {
         const int diff = std::abs(static_cast<int>(before2.rawData()[i]) - static_cast<int>(after2.rawData()[i]));
-        assert(diff <= 1);
+        CHECK(diff <= 1);
     }
 }
 
 void testEmptyAndLongName() {
     golden::Layer layer(10, 10, "");
-    assert(layer.name() == "Camada");
+    CHECK(layer.name() == "Camada");
 
     layer.setName("");
-    assert(layer.name() == "Camada");
+    CHECK(layer.name() == "Camada");
 
     const std::string longName(5000, 'x');
     layer.setName(longName);
-    assert(layer.name().size() == 5000);
+    CHECK(layer.name().size() == 5000);
 }
 
 void testToolsOnActiveLayer() {
@@ -245,21 +245,21 @@ void testToolsOnActiveLayer() {
 
     golden::SimpleBrush brush({255, 0, 0, 255}, 2);
     brush.paintPoint(stack.activeLayer().canvas(), {5, 5});
-    assert((stack.activeLayer().canvas().pixel(5, 5) == golden::Color{255, 0, 0, 255}));
-    assert((stack.layer(0).canvas().pixel(5, 5) == golden::Color{255, 255, 255, 255}));
+    CHECK((stack.activeLayer().canvas().pixel(5, 5) == golden::Color{255, 0, 0, 255}));
+    CHECK((stack.layer(0).canvas().pixel(5, 5) == golden::Color{255, 255, 255, 255}));
 
     golden::Eraser eraser(2);
     eraser.paintPoint(stack.activeLayer().canvas(), {5, 5});
-    assert((stack.activeLayer().canvas().pixel(5, 5) == golden::Color{0, 0, 0, 0}));
+    CHECK((stack.activeLayer().canvas().pixel(5, 5) == golden::Color{0, 0, 0, 0}));
 
     eraser.paintPoint(stack.activeLayer().canvas(), {10, 10});
-    assert((stack.activeLayer().canvas().pixel(10, 10) == golden::Color{0, 0, 0, 0}));
+    CHECK((stack.activeLayer().canvas().pixel(10, 10) == golden::Color{0, 0, 0, 0}));
 
     golden::floodFill(stack.activeLayer().canvas(), {0, 0}, {0, 255, 0, 255});
-    assert((stack.activeLayer().canvas().pixel(0, 0) == golden::Color{0, 255, 0, 255}));
+    CHECK((stack.activeLayer().canvas().pixel(0, 0) == golden::Color{0, 255, 0, 255}));
 
     golden::Color picked = golden::sampleColor(stack, {0, 0});
-    assert((picked == golden::Color{0, 255, 0, 255}));
+    CHECK((picked == golden::Color{0, 255, 0, 255}));
 }
 
 void testUndoRedoTwiceForEachOperation() {
@@ -268,65 +268,65 @@ void testUndoRedoTwiceForEachOperation() {
 
     {
         undoStack.clear();
-        assert(stack.addLayer("Nova"));
+        CHECK(stack.addLayer("Nova"));
         undoStack.push(std::make_unique<golden::AddLayerCommand>(1, stack.layer(1), 0));
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
 
         undoStack.undo();
-        assert(stack.layerCount() == 1);
+        CHECK(stack.layerCount() == 1);
         undoStack.undo();
-        assert(stack.layerCount() == 1);
+        CHECK(stack.layerCount() == 1);
 
         undoStack.redo();
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
     }
 
     {
         undoStack.clear();
         golden::Layer removed = stack.layer(1);
-        assert(stack.removeLayer(1));
+        CHECK(stack.removeLayer(1));
         undoStack.push(std::make_unique<golden::RemoveLayerCommand>(1, removed, 1));
-        assert(stack.layerCount() == 1);
+        CHECK(stack.layerCount() == 1);
 
         undoStack.undo();
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
         undoStack.undo();
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
 
         undoStack.redo();
-        assert(stack.layerCount() == 1);
+        CHECK(stack.layerCount() == 1);
 
         undoStack.undo();
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
     }
 
     {
         undoStack.clear();
-        assert(stack.duplicateLayer(1));
+        CHECK(stack.duplicateLayer(1));
         undoStack.push(std::make_unique<golden::DuplicateLayerCommand>(2, stack.layer(2), 1));
-        assert(stack.layerCount() == 3);
+        CHECK(stack.layerCount() == 3);
 
         undoStack.undo();
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
         undoStack.undo();
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
 
         undoStack.redo();
-        assert(stack.layerCount() == 3);
+        CHECK(stack.layerCount() == 3);
     }
 
     {
         undoStack.clear();
-        assert(stack.reorderLayer(0, 2));
+        CHECK(stack.reorderLayer(0, 2));
         undoStack.push(std::make_unique<golden::ReorderLayerCommand>(0, 2, 2, 2));
 
         undoStack.undo();
-        assert(stack.layer(0).name() == "Fundo");
+        CHECK(stack.layer(0).name() == "Fundo");
         undoStack.undo();
-        assert(stack.layer(0).name() == "Fundo");
+        CHECK(stack.layer(0).name() == "Fundo");
 
         undoStack.redo();
-        assert(stack.layer(2).name() == "Fundo");
+        CHECK(stack.layer(2).name() == "Fundo");
         undoStack.undo();
     }
 
@@ -337,12 +337,12 @@ void testUndoRedoTwiceForEachOperation() {
         undoStack.push(std::make_unique<golden::SetLayerVisibilityCommand>(1, oldVis, false));
 
         undoStack.undo();
-        assert(stack.layer(1).isVisible());
+        CHECK(stack.layer(1).isVisible());
         undoStack.undo();
-        assert(stack.layer(1).isVisible());
+        CHECK(stack.layer(1).isVisible());
 
         undoStack.redo();
-        assert(!stack.layer(1).isVisible());
+        CHECK(!stack.layer(1).isVisible());
         undoStack.undo();
     }
 
@@ -353,12 +353,12 @@ void testUndoRedoTwiceForEachOperation() {
         undoStack.push(std::make_unique<golden::SetLayerOpacityCommand>(1, oldOp, 0.4f));
 
         undoStack.undo();
-        assert(stack.layer(1).opacity() == oldOp);
+        CHECK(stack.layer(1).opacity() == oldOp);
         undoStack.undo();
-        assert(stack.layer(1).opacity() == oldOp);
+        CHECK(stack.layer(1).opacity() == oldOp);
 
         undoStack.redo();
-        assert(stack.layer(1).opacity() == 0.4f);
+        CHECK(stack.layer(1).opacity() == 0.4f);
         undoStack.undo();
     }
 
@@ -369,12 +369,12 @@ void testUndoRedoTwiceForEachOperation() {
         undoStack.push(std::make_unique<golden::SetLayerBlendModeCommand>(1, oldMode, golden::BlendMode::Multiply));
 
         undoStack.undo();
-        assert(stack.layer(1).blendMode() == oldMode);
+        CHECK(stack.layer(1).blendMode() == oldMode);
         undoStack.undo();
-        assert(stack.layer(1).blendMode() == oldMode);
+        CHECK(stack.layer(1).blendMode() == oldMode);
 
         undoStack.redo();
-        assert(stack.layer(1).blendMode() == golden::BlendMode::Multiply);
+        CHECK(stack.layer(1).blendMode() == golden::BlendMode::Multiply);
         undoStack.undo();
     }
 
@@ -385,12 +385,12 @@ void testUndoRedoTwiceForEachOperation() {
         undoStack.push(std::make_unique<golden::RenameLayerCommand>(1, oldName, "Renomeada"));
 
         undoStack.undo();
-        assert(stack.layer(1).name() == oldName);
+        CHECK(stack.layer(1).name() == oldName);
         undoStack.undo();
-        assert(stack.layer(1).name() == oldName);
+        CHECK(stack.layer(1).name() == oldName);
 
         undoStack.redo();
-        assert(stack.layer(1).name() == "Renomeada");
+        CHECK(stack.layer(1).name() == "Renomeada");
         undoStack.undo();
     }
 
@@ -398,36 +398,36 @@ void testUndoRedoTwiceForEachOperation() {
         undoStack.clear();
         golden::Layer bot = stack.layer(1);
         golden::Layer top = stack.layer(2);
-        assert(stack.mergeDown(2));
+        CHECK(stack.mergeDown(2));
         undoStack.push(std::make_unique<golden::MergeLayerDownCommand>(2, bot, top, 2));
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
 
         undoStack.undo();
-        assert(stack.layerCount() == 3);
+        CHECK(stack.layerCount() == 3);
         undoStack.undo();
-        assert(stack.layerCount() == 3);
+        CHECK(stack.layerCount() == 3);
 
         undoStack.redo();
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
     }
 
     {
         undoStack.clear();
-        assert(stack.addLayer("Seq1"));
+        CHECK(stack.addLayer("Seq1"));
         undoStack.push(std::make_unique<golden::AddLayerCommand>(stack.layerCount() - 1, stack.activeLayer(), 1));
-        assert(stack.addLayer("Seq2"));
+        CHECK(stack.addLayer("Seq2"));
         undoStack.push(std::make_unique<golden::AddLayerCommand>(stack.layerCount() - 1, stack.activeLayer(), 2));
-        assert(stack.layerCount() == 4);
+        CHECK(stack.layerCount() == 4);
 
         undoStack.undo();
-        assert(stack.layerCount() == 3);
+        CHECK(stack.layerCount() == 3);
         undoStack.undo();
-        assert(stack.layerCount() == 2);
+        CHECK(stack.layerCount() == 2);
 
         undoStack.redo();
-        assert(stack.layerCount() == 3);
+        CHECK(stack.layerCount() == 3);
         undoStack.redo();
-        assert(stack.layerCount() == 4);
+        CHECK(stack.layerCount() == 4);
     }
 }
 
@@ -437,14 +437,14 @@ void testDuplicateCopiesPixelsAndBufferIndependence() {
     stack.addLayer("Original");
     stack.layer(1).canvas().setPixel(3, 4, {12, 34, 56, 255});
 
-    assert(stack.duplicateLayer(1));
-    assert(stack.layerCount() == 3);
-    assert(stack.layer(2).name() == "Original (Cópia)");
-    assert((stack.layer(2).canvas().pixel(3, 4) == golden::Color{12, 34, 56, 255}));
+    CHECK(stack.duplicateLayer(1));
+    CHECK(stack.layerCount() == 3);
+    CHECK(stack.layer(2).name() == "Original (Cópia)");
+    CHECK((stack.layer(2).canvas().pixel(3, 4) == golden::Color{12, 34, 56, 255}));
 
     // Alterar o duplicado nao altera o original
     stack.layer(2).canvas().setPixel(3, 4, {99, 99, 99, 255});
-    assert((stack.layer(1).canvas().pixel(3, 4) == golden::Color{12, 34, 56, 255}));
+    CHECK((stack.layer(1).canvas().pixel(3, 4) == golden::Color{12, 34, 56, 255}));
 }
 
 void testRenderCompositeLayerOrder() {
@@ -453,43 +453,43 @@ void testRenderCompositeLayerOrder() {
     stack.layer(1).canvas().clear({0, 255, 0, 255});
 
     golden::Canvas comp = stack.renderComposite();
-    assert((comp.pixel(0, 0) == golden::Color{0, 255, 0, 255}));
+    CHECK((comp.pixel(0, 0) == golden::Color{0, 255, 0, 255}));
 }
 
 void testTightMemoryCeilingBytes() {
     golden::LayerStack tightStack(10, 10);
     const size_t bpl = tightStack.bytesPerLayer(); // 400
     tightStack.setMaxMemoryBytes(2 * bpl - 1); // 799 bytes: so cabe 1 camada
-    assert(tightStack.maxAllowedLayers() == 1);
-    assert(!tightStack.canAddLayer());
-    assert(!tightStack.addLayer("Excesso"));
+    CHECK(tightStack.maxAllowedLayers() == 1);
+    CHECK(!tightStack.canAddLayer());
+    CHECK(!tightStack.addLayer("Excesso"));
 
     tightStack.setMaxMemoryBytes(2 * bpl); // 800 bytes: cabem exatamente 2 camadas
-    assert(tightStack.maxAllowedLayers() == 2);
-    assert(tightStack.canAddLayer());
-    assert(tightStack.addLayer("Camada2"));
-    assert(!tightStack.canAddLayer());
-    assert(!tightStack.addLayer("Camada3"));
+    CHECK(tightStack.maxAllowedLayers() == 2);
+    CHECK(tightStack.canAddLayer());
+    CHECK(tightStack.addLayer("Camada2"));
+    CHECK(!tightStack.canAddLayer());
+    CHECK(!tightStack.addLayer("Camada3"));
 }
 
 void testRedoClearedOnNewPush() {
     golden::LayerStack stack(10, 10, {255, 255, 255, 255});
     golden::UndoStack undoStack(stack);
 
-    assert(stack.addLayer("C1"));
+    CHECK(stack.addLayer("C1"));
     undoStack.push(std::make_unique<golden::AddLayerCommand>(1, stack.layer(1), 0));
-    assert(undoStack.canUndo());
-    assert(!undoStack.canRedo());
+    CHECK(undoStack.canUndo());
+    CHECK(!undoStack.canRedo());
 
     undoStack.undo();
-    assert(undoStack.canRedo());
-    assert(undoStack.redoCount() == 1);
+    CHECK(undoStack.canRedo());
+    CHECK(undoStack.redoCount() == 1);
 
     // Nova operacao tem de limpar o redo
-    assert(stack.addLayer("C2"));
+    CHECK(stack.addLayer("C2"));
     undoStack.push(std::make_unique<golden::AddLayerCommand>(1, stack.layer(1), 0));
-    assert(!undoStack.canRedo());
-    assert(undoStack.redoCount() == 0);
+    CHECK(!undoStack.canRedo());
+    CHECK(undoStack.redoCount() == 0);
 }
 
 void testUndoBudgetEnforcement() {
@@ -497,21 +497,21 @@ void testUndoBudgetEnforcement() {
     golden::UndoStack undoStack(stack);
 
     // Cada AddLayerCommand ocupa sizeof(AddLayerCommand) + bytes da camada (400) + nome
-    assert(stack.addLayer("C1"));
+    CHECK(stack.addLayer("C1"));
     auto cmd1 = std::make_unique<golden::AddLayerCommand>(1, stack.layer(1), 0);
     const size_t singleSize = cmd1->memorySize();
     undoStack.setMaxMemoryBytes(singleSize * 2);
 
     undoStack.push(std::move(cmd1));
-    assert(stack.addLayer("C2"));
+    CHECK(stack.addLayer("C2"));
     undoStack.push(std::make_unique<golden::AddLayerCommand>(2, stack.layer(2), 1));
-    assert(undoStack.undoCount() == 2);
+    CHECK(undoStack.undoCount() == 2);
 
     // Terceiro comando excede o orcamento de 2 comandos e deve descartar o mais antigo
-    assert(stack.addLayer("C3"));
+    CHECK(stack.addLayer("C3"));
     undoStack.push(std::make_unique<golden::AddLayerCommand>(3, stack.layer(3), 2));
-    assert(undoStack.undoCount() == 2);
-    assert(undoStack.memoryUsage() <= undoStack.maxMemoryBytes());
+    CHECK(undoStack.undoCount() == 2);
+    CHECK(undoStack.memoryUsage() <= undoStack.maxMemoryBytes());
 }
 
 void testBlendModesIndependent30Cases() {
@@ -575,10 +575,294 @@ void testBlendModesIndependent30Cases() {
             }
 
             golden::Color actual = stack.compositePixel(0, 0);
-            assert(actual == expected);
+            CHECK(actual == expected);
         }
     }
 }
+
+void testRectOperations() {
+    golden::Rect r1{10, 10, 20, 30};
+    golden::Rect r2{20, 20, 30, 40};
+    CHECK(!r1.isEmpty());
+    CHECK(r1.contains(15, 15));
+    CHECK(!r1.contains(5, 5));
+    CHECK(!r1.contains(30, 40));
+
+    golden::Rect empty{0, 0, 0, 0};
+    CHECK(empty.isEmpty());
+
+    golden::Rect inter = r1.intersect(r2);
+    CHECK(inter == golden::Rect(20, 20, 10, 20));
+
+    golden::Rect un = r1.unite(r2);
+    CHECK(un == golden::Rect(10, 10, 40, 50));
+}
+
+void testToolInvalidationRegion() {
+    golden::Canvas canvas(100, 100, {255, 255, 255, 255});
+    golden::SimpleBrush brush({0, 0, 0, 255}, 4);
+    golden::Rect strokeRect = brush.paintLine(canvas, {20, 30}, {50, 30});
+    CHECK(strokeRect == golden::Rect(18, 28, 35, 5));
+
+    golden::Eraser eraser(6);
+    golden::Rect eraseRect = eraser.paintPoint(canvas, {10, 10});
+    CHECK(eraseRect == golden::Rect(7, 7, 7, 7));
+
+    golden::Canvas fillCanvas(20, 20, {255, 255, 255, 255});
+    brush.paintLine(fillCanvas, {5, 5}, {15, 5});
+    golden::Rect fillRect = golden::floodFill(fillCanvas, {0, 0}, {255, 0, 0, 255});
+    CHECK(!fillRect.isEmpty());
+    CHECK(fillRect.width == 20);
+    CHECK(fillRect.height == 20);
+}
+
+void testRenderCompositeRegionByteForByte() {
+    golden::LayerStack stack(60, 60, {255, 255, 255, 255});
+    stack.addLayer("Meio", {100, 150, 200, 255});
+    stack.layer(1).setOpacity(0.6f);
+    stack.layer(1).setBlendMode(golden::BlendMode::Multiply);
+
+    stack.addLayer("Topo", {255, 50, 0, 255});
+    stack.layer(2).setOpacity(0.7f);
+    stack.layer(2).setBlendMode(golden::BlendMode::Overlay);
+
+    stack.composite();
+
+    golden::SimpleBrush brush({0, 255, 0, 255}, 4);
+    golden::Rect dirty = brush.paintLine(stack.activeLayer().canvas(), {20, 20}, {35, 25});
+
+    golden::Rect recomposed = stack.renderCompositeRegion(dirty);
+    CHECK(recomposed == dirty);
+
+    golden::Canvas full = stack.renderComposite();
+    CHECK(stack.composite().rawData() == full.rawData());
+}
+
+void testRenderCompositeRegionEdgeCases() {
+    golden::LayerStack stack(20, 20, {255, 255, 255, 255});
+    stack.addLayer("L1", {200, 100, 50, 255});
+    stack.composite();
+
+    golden::Rect onePx = stack.renderCompositeRegion({5, 5, 1, 1});
+    CHECK(onePx == golden::Rect(5, 5, 1, 1));
+    CHECK(stack.lastCompositePixelCount() == 1);
+    CHECK(stack.composite().pixel(5, 5) == stack.layer(1).canvas().pixel(5, 5));
+
+    golden::Rect corner = stack.renderCompositeRegion({0, 0, 2, 2});
+    CHECK(corner == golden::Rect(0, 0, 2, 2));
+    CHECK(stack.lastCompositePixelCount() == 4);
+
+    golden::Rect margin = stack.renderCompositeRegion({18, 18, 5, 5});
+    CHECK(margin == golden::Rect(18, 18, 2, 2));
+    CHECK(stack.lastCompositePixelCount() == 4);
+
+    golden::Rect outside = stack.renderCompositeRegion({-10, -10, 5, 5});
+    CHECK(outside.isEmpty());
+    CHECK(stack.lastCompositePixelCount() == 0);
+
+    golden::Rect partiallyOutside = stack.renderCompositeRegion({-5, -5, 10, 10});
+    CHECK(partiallyOutside == golden::Rect(0, 0, 5, 5));
+    CHECK(stack.lastCompositePixelCount() == 25);
+
+    golden::Rect empty = stack.renderCompositeRegion({5, 5, 0, 10});
+    CHECK(empty.isEmpty());
+    CHECK(stack.lastCompositePixelCount() == 0);
+
+    golden::LayerStack transparentStack(10, 10, {0, 0, 0, 0});
+    transparentStack.composite();
+    golden::Rect transRegion = transparentStack.renderCompositeRegion({2, 2, 4, 4});
+    CHECK(transRegion == golden::Rect(2, 2, 4, 4));
+    for (int y = 2; y < 6; ++y) {
+        for (int x = 2; x < 6; ++x) {
+            CHECK((transparentStack.composite().pixel(x, y) == golden::Color{0, 0, 0, 0}));
+        }
+    }
+}
+
+void testPixelCountTracking() {
+    golden::LayerStack stack(50, 50);
+    stack.renderCompositeRegion({10, 10, 15, 20});
+    CHECK(stack.lastCompositePixelCount() == 300);
+}
+
+void testVisibilityInvalidation() {
+    golden::LayerStack stack(40, 30);
+    stack.addLayer();
+    stack.composite();
+    CHECK(stack.dirtyRect().isEmpty());
+
+    stack.setLayerVisibility(1, false);
+    CHECK(stack.dirtyRect() == golden::Rect(0, 0, 40, 30));
+}
+
+
+#include <random>
+
+void testPropertyComposition500() {
+    std::mt19937 rng(424242);
+    std::uniform_int_distribution<int> distByte(0, 255);
+    std::uniform_int_distribution<int> distOp(0, 11);
+    std::uniform_int_distribution<int> distMode(0, 5);
+    std::uniform_real_distribution<float> distFloat(0.0f, 1.0f);
+
+    const int W = 25;
+    const int H = 25;
+    golden::LayerStack stack(W, H, {255, 255, 255, 255});
+
+    auto verify = [&]() {
+        golden::Canvas full = stack.renderComposite();
+        CHECK(stack.composite().rawData() == full.rawData());
+    };
+
+    stack.composite();
+    verify();
+
+    for (int seq = 0; seq < 500; ++seq) {
+        int op = distOp(rng);
+        int curW = stack.width();
+        int curH = stack.height();
+
+        switch (op) {
+        case 0: { // Traço
+            if (stack.layerCount() > 0) {
+                int x1 = std::uniform_int_distribution<int>(0, curW - 1)(rng);
+                int y1 = std::uniform_int_distribution<int>(0, curH - 1)(rng);
+                int x2 = std::uniform_int_distribution<int>(0, curW - 1)(rng);
+                int y2 = std::uniform_int_distribution<int>(0, curH - 1)(rng);
+                golden::Color col{(uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng)};
+                golden::SimpleBrush brush(col, std::uniform_int_distribution<int>(1, 4)(rng));
+                golden::Rect dirty = brush.paintLine(stack.activeLayer().canvas(), {x1, y1}, {x2, y2});
+                stack.renderCompositeRegion(dirty);
+            }
+            break;
+        }
+        case 1: { // Balde
+            if (stack.layerCount() > 0) {
+                int x = std::uniform_int_distribution<int>(0, curW - 1)(rng);
+                int y = std::uniform_int_distribution<int>(0, curH - 1)(rng);
+                golden::Color col{(uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng)};
+                golden::Rect dirty = golden::floodFill(stack.activeLayer().canvas(), {x, y}, col);
+                stack.renderCompositeRegion(dirty);
+            }
+            break;
+        }
+        case 2: { // Borracha
+            if (stack.layerCount() > 0) {
+                int x = std::uniform_int_distribution<int>(0, curW - 1)(rng);
+                int y = std::uniform_int_distribution<int>(0, curH - 1)(rng);
+                golden::Eraser eraser(std::uniform_int_distribution<int>(1, 4)(rng), {0, 0, 0, 0});
+                golden::Rect dirty = eraser.paintPoint(stack.activeLayer().canvas(), {x, y});
+                stack.renderCompositeRegion(dirty);
+            }
+            break;
+        }
+        case 3: { // Visibilidade
+            if (stack.layerCount() > 0) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                bool vis = !stack.layer(idx).isVisible();
+                stack.setLayerVisibility(idx, vis);
+                stack.composite();
+            }
+            break;
+        }
+        case 4: { // Opacidade
+            if (stack.layerCount() > 0) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.setLayerOpacity(idx, distFloat(rng));
+                stack.composite();
+            }
+            break;
+        }
+        case 5: { // Modo de mistura
+            if (stack.layerCount() > 0) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.setLayerBlendMode(idx, static_cast<golden::BlendMode>(distMode(rng)));
+                stack.composite();
+            }
+            break;
+        }
+        case 6: { // Ordem
+            if (stack.layerCount() > 1) {
+                size_t from = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                size_t to = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.reorderLayer(from, to);
+                stack.composite();
+            }
+            break;
+        }
+        case 7: { // Criar camada (até 8)
+            if (stack.layerCount() < 8 && stack.canAddLayer()) {
+                stack.addLayer("Nova", {(uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng), (uint8_t)distByte(rng)});
+                stack.composite();
+            }
+            break;
+        }
+        case 8: { // Duplicar
+            if (stack.layerCount() < 8 && stack.canAddLayer()) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.duplicateLayer(idx);
+                stack.composite();
+            }
+            break;
+        }
+        case 9: { // Apagar
+            if (stack.layerCount() > 1) {
+                size_t idx = std::uniform_int_distribution<size_t>(0, stack.layerCount() - 1)(rng);
+                stack.removeLayer(idx);
+                stack.composite();
+            }
+            break;
+        }
+        case 10: { // Fundir
+            if (stack.layerCount() > 1) {
+                size_t idx = std::uniform_int_distribution<size_t>(1, stack.layerCount() - 1)(rng);
+                stack.mergeDown(idx);
+                stack.composite();
+            }
+            break;
+        }
+        case 11: { // Região nos cantos, 1 px e fora dos limites
+            int rx = std::uniform_int_distribution<int>(-5, curW + 5)(rng);
+            int ry = std::uniform_int_distribution<int>(-5, curH + 5)(rng);
+            int rw = std::uniform_int_distribution<int>(0, 6)(rng);
+            int rh = std::uniform_int_distribution<int>(0, 6)(rng);
+            stack.renderCompositeRegion({rx, ry, rw, rh});
+            break;
+        }
+        }
+
+        verify();
+    }
+}
+
+
+void testReorderInvalidation() {
+    golden::LayerStack stack(10, 10, {255, 0, 0, 255});
+    stack.addLayer("Top", {0, 255, 0, 255});
+    stack.composite();
+    CHECK(stack.dirtyRect().isEmpty());
+    stack.reorderLayer(0, 1);
+    CHECK(!stack.dirtyRect().isEmpty());
+}
+
+
+void testResizeCacheInvalidation() {
+    golden::LayerStack stack(20, 20, {255, 255, 255, 255});
+    stack.composite();
+    CHECK(stack.dirtyRect().isEmpty());
+    stack.resize(30, 25);
+    CHECK(!stack.dirtyRect().isEmpty());
+}
+
+void testInsertLayerInvalidation() {
+    golden::LayerStack stack(20, 20);
+    stack.composite();
+    CHECK(stack.dirtyRect().isEmpty());
+    golden::Layer l(20, 20);
+    stack.insertLayer(1, std::move(l));
+    CHECK(!stack.dirtyRect().isEmpty());
+}
+
 
 int main() {
     testStackInvariantAndEmpty();
@@ -599,6 +883,16 @@ int main() {
     testRedoClearedOnNewPush();
     testUndoBudgetEnforcement();
     testBlendModesIndependent30Cases();
+    testRectOperations();
+    testToolInvalidationRegion();
+    testRenderCompositeRegionByteForByte();
+    testRenderCompositeRegionEdgeCases();
+    testPixelCountTracking();
+    testVisibilityInvalidation();
+    testReorderInvalidation();
+    testResizeCacheInvalidation();
+    testInsertLayerInvalidation();
+    testPropertyComposition500();
     std::cout << "test_layers: todos os testes passaram com sucesso\n";
     return 0;
 }

@@ -151,6 +151,13 @@ ApplicationWindow {
                         highlighted: window.activeTab === 1
                         onClicked: window.activeTab = 1
                     }
+                    Button {
+                        id: btnTabLayers
+                        objectName: "btnTabLayers"
+                        text: "Camadas"
+                        highlighted: window.activeTab === 2
+                        onClicked: window.activeTab = 2
+                    }
                 }
 
                 Item { Layout.fillWidth: true }
@@ -252,7 +259,11 @@ ApplicationWindow {
                             preventStealing: true
                             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
 
-                            cursorShape: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? Qt.CrossCursor : Qt.ArrowCursor
+                            cursorShape: {
+                                if (canvasItem.activeLayerHidden) return Qt.ForbiddenCursor
+                                if (canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool) return Qt.CrossCursor
+                                return Qt.ArrowCursor
+                            }
 
                             property point lastPanPos: Qt.point(0, 0)
                             property bool isPanning: false
@@ -300,6 +311,31 @@ ApplicationWindow {
                                 }
                             }
                         }
+                    }
+                }
+
+                // Indicação informativa de camada oculta
+                Rectangle {
+                    id: bannerHiddenLayer
+                    objectName: "bannerHiddenLayer"
+                    visible: canvasItem.activeLayerHidden
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    anchors.topMargin: 12
+                    color: "#D9534F"
+                    radius: 4
+                    height: 32
+                    width: labelHiddenLayer.implicitWidth + 24
+                    z: 5
+
+                    Text {
+                        id: labelHiddenLayer
+                        objectName: "labelHiddenLayer"
+                        anchors.centerIn: parent
+                        text: "Camada oculta"
+                        color: "#FFFFFF"
+                        font.bold: true
+                        font.pixelSize: 13
                     }
                 }
 
@@ -646,6 +682,300 @@ ApplicationWindow {
                     }
 
                     Item { Layout.fillHeight: true }
+                }
+
+                // Painel de camadas (Tab 2)
+                ColumnLayout {
+                    id: layersPanelLayout
+                    objectName: "layersPanelLayout"
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 10
+                    visible: window.activeTab === 2
+
+                    Text {
+                        text: "Camadas"
+                        font.bold: true
+                        font.pixelSize: 15
+                        color: "#333333"
+                    }
+
+                    // Bloco superior de propriedades da camada ativa
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Text {
+                            text: "Modo de mistura"
+                            font.pixelSize: 12
+                            color: "#555555"
+                        }
+
+                        ComboBox {
+                            id: layerBlendModeCombo
+                            objectName: "layerBlendModeCombo"
+                            Layout.fillWidth: true
+                            model: ["Normal", "Multiplicar", "Ecrã", "Sobrepor", "Escurecer", "Clarear"]
+                            currentIndex: canvasItem.activeLayerBlendMode
+                            onActivated: function(index) {
+                                canvasItem.activeLayerBlendMode = index
+                            }
+                        }
+
+                        Text {
+                            text: "Opacidade: " + Math.round(layerOpacitySlider.value) + " %"
+                            font.pixelSize: 12
+                            color: "#555555"
+                        }
+
+                        Slider {
+                            id: layerOpacitySlider
+                            objectName: "layerOpacitySlider"
+                            Layout.fillWidth: true
+                            from: 0
+                            to: 100
+                            stepSize: 1
+                            value: canvasItem.activeLayerOpacity
+                            onMoved: {
+                                canvasItem.activeLayerOpacity = Math.round(value)
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: "#D0D3D4"
+                    }
+
+                    // Lista de camadas com rolamento vertical
+                    ListView {
+                        id: layersListView
+                        objectName: "layersListView"
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        spacing: 4
+                        model: canvasItem.layersList
+
+                        delegate: Rectangle {
+                            id: layerDelegateItem
+                            objectName: "layerItem_" + modelData.index
+                            width: layersListView.width
+                            height: 60
+                            radius: 4
+                            color: modelData.isActive ? "#D8E6F3" : "#FFFFFF"
+                            border.color: modelData.isActive ? "#0078D7" : "#E0E0E0"
+                            border.width: 1
+
+                            property bool isEditingName: false
+
+                            // Barra lateral de destaque da camada ativa
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: 4
+                                radius: 2
+                                color: "#0078D7"
+                                visible: modelData.isActive
+                            }
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 8
+                                anchors.rightMargin: 8
+                                spacing: 8
+
+                                // Botão de visibilidade (olho)
+                                Button {
+                                    id: btnLayerVisibility
+                                    objectName: "btnLayerVisibility"
+                                    Layout.preferredWidth: 32
+                                    Layout.preferredHeight: 32
+                                    text: modelData.visible ? "👁" : "Ø"
+                                    font.pixelSize: 14
+                                    onClicked: {
+                                        canvasItem.toggleLayerVisibility(modelData.index)
+                                    }
+                                }
+
+                                // Miniatura de 48 por 48 com bordadura de 1 px e fundo axadrezado
+                                Rectangle {
+                                    Layout.preferredWidth: 48
+                                    Layout.preferredHeight: 48
+                                    border.color: "#D0D3D4"
+                                    border.width: 1
+                                    clip: true
+
+                                    Image {
+                                        anchors.fill: parent
+                                        source: modelData.thumbnailUrl
+                                        fillMode: Image.PreserveAspectFit
+                                        opacity: modelData.visible ? 1.0 : 0.4
+                                        cache: false
+                                    }
+                                }
+
+                                // Nome da camada com edição em linha por duplo clique
+                                Item {
+                                    Layout.fillWidth: true
+                                    Layout.fillHeight: true
+
+                                    Text {
+                                        id: layerNameLabel
+                                        objectName: "layerNameLabel"
+                                        anchors.fill: parent
+                                        verticalAlignment: Text.AlignVCenter
+                                        text: modelData.name
+                                        font.pixelSize: 13
+                                        font.bold: modelData.isActive
+                                        color: modelData.visible ? "#222222" : "#888888"
+                                        elide: Text.ElideRight
+                                        visible: !layerDelegateItem.isEditingName
+                                    }
+
+                                    TextField {
+                                        id: layerNameInput
+                                        objectName: "layerNameInput"
+                                        anchors.fill: parent
+                                        anchors.margins: 4
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        text: modelData.name
+                                        visible: layerDelegateItem.isEditingName
+                                        focus: layerDelegateItem.isEditingName
+
+                                        function cancelRename() {
+                                            if (!layerDelegateItem.isEditingName) return
+                                            layerNameInput.text = modelData.name
+                                            layerDelegateItem.isEditingName = false
+                                        }
+
+                                        function commitRename() {
+                                            if (!layerDelegateItem.isEditingName) return
+                                            var trimmed = text.trim()
+                                            if (trimmed.length > 0 && trimmed !== modelData.name) {
+                                                canvasItem.renameLayer(modelData.index, trimmed)
+                                            } else {
+                                                layerNameInput.text = modelData.name
+                                            }
+                                            layerDelegateItem.isEditingName = false
+                                        }
+
+                                        Keys.onEscapePressed: function(event) {
+                                            cancelRename()
+                                            event.accepted = true
+                                        }
+                                        Keys.onReturnPressed: function(event) {
+                                            commitRename()
+                                            event.accepted = true
+                                        }
+                                        Keys.onEnterPressed: function(event) {
+                                            commitRename()
+                                            event.accepted = true
+                                        }
+                                        onAccepted: {
+                                            commitRename()
+                                        }
+                                        onActiveFocusChanged: {
+                                            if (!activeFocus && layerDelegateItem.isEditingName) {
+                                                commitRename()
+                                            }
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        enabled: !layerDelegateItem.isEditingName
+                                        onClicked: {
+                                            canvasItem.selectLayer(modelData.index)
+                                        }
+                                        onDoubleClicked: {
+                                            layerDelegateItem.isEditingName = true
+                                            layerNameInput.text = modelData.name
+                                            layerNameInput.forceActiveFocus()
+                                            layerNameInput.selectAll()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: "#D0D3D4"
+                    }
+
+                    // Barra inferior de ferramentas de camada (50 px)
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 50
+                        spacing: 6
+
+                        Button {
+                            id: btnAddLayer
+                            objectName: "btnAddLayer"
+                            Layout.preferredWidth: 38
+                            Layout.preferredHeight: 36
+                            text: "+"
+                            font.bold: true
+                            font.pixelSize: 16
+                            onClicked: canvasItem.addLayer()
+                        }
+
+                        Button {
+                            id: btnMoveLayerUp
+                            objectName: "btnMoveLayerUp"
+                            Layout.preferredWidth: 38
+                            Layout.preferredHeight: 36
+                            text: "▲"
+                            font.pixelSize: 12
+                            onClicked: canvasItem.moveActiveLayerUp()
+                        }
+
+                        Button {
+                            id: btnMoveLayerDown
+                            objectName: "btnMoveLayerDown"
+                            Layout.preferredWidth: 38
+                            Layout.preferredHeight: 36
+                            text: "▼"
+                            font.pixelSize: 12
+                            onClicked: canvasItem.moveActiveLayerDown()
+                        }
+
+                        Button {
+                            id: btnDuplicateLayer
+                            objectName: "btnDuplicateLayer"
+                            Layout.preferredWidth: 38
+                            Layout.preferredHeight: 36
+                            text: "⧉"
+                            font.pixelSize: 14
+                            onClicked: canvasItem.duplicateActiveLayer()
+                        }
+
+                        Button {
+                            id: btnMergeLayerDown
+                            objectName: "btnMergeLayerDown"
+                            Layout.preferredWidth: 38
+                            Layout.preferredHeight: 36
+                            text: "⤓"
+                            font.pixelSize: 14
+                            onClicked: canvasItem.mergeActiveDown()
+                        }
+
+                        Button {
+                            id: btnDeleteLayer
+                            objectName: "btnDeleteLayer"
+                            Layout.preferredWidth: 38
+                            Layout.preferredHeight: 36
+                            text: "🗑"
+                            font.pixelSize: 14
+                            enabled: canvasItem.layerCount > 1
+                            onClicked: canvasItem.removeActiveLayer()
+                        }
+                    }
                 }
             }
         }

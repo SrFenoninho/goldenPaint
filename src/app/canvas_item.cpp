@@ -1,8 +1,16 @@
 #include "canvas_item.h"
 #include "image_io.h"
 
-#include <QImage>
-#include <QtQml>
+#include <QBuffer>
+#include <QCursor>
+#include <QDateTime>
+#include <QDir>
+#include <QFileInfo>
+#include <QPainter>
+#include <QUrl>
+#include <algorithm>
+#include <cmath>
+#include <cstring>
 
 void registerGoldenPaintTypes() {
     Q_INIT_RESOURCE(qml);
@@ -11,12 +19,11 @@ void registerGoldenPaintTypes() {
 
 GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
     : QQuickPaintedItem(parent),
-      m_canvas(800, 600, {255, 255, 255, 255}),
-      m_brush({0, 0, 0, 255}, 4),
-      m_eraser(10, {255, 255, 255, 255}),
-      m_undoStack(m_canvas) {
-    setWidth(m_canvas.width());
-    setHeight(m_canvas.height());
+      m_layerStack(800, 600, {255, 255, 255, 255}),
+      m_undoStack(m_layerStack),
+      m_cachedImage(800, 600, QImage::Format_RGBA8888) {
+    setWidth(m_layerStack.width());
+    setHeight(m_layerStack.height());
 
     m_palette = QVariantList{
         QStringLiteral("#ffffff"),
@@ -38,14 +45,53 @@ GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
         QStringLiteral("#ffaec8"),
         QStringLiteral("#b97a56")
     };
+
+    syncCacheFull();
 }
 
 int GoldenCanvasItem::canvasWidth() const {
-    return m_canvas.width();
+    return m_layerStack.width();
 }
 
 int GoldenCanvasItem::canvasHeight() const {
-    return m_canvas.height();
+    return m_layerStack.height();
+}
+
+qreal GoldenCanvasItem::zoom() const {
+    return m_zoom;
+}
+
+void GoldenCanvasItem::setZoom(qreal z) {
+    const qreal clamped = std::clamp(z, 0.125, 8.0);
+    if (!qFuzzyCompare(m_zoom, clamped)) {
+        m_zoom = clamped;
+        emit zoomChanged();
+        update();
+    }
+}
+
+qreal GoldenCanvasItem::panX() const {
+    return m_panX;
+}
+
+void GoldenCanvasItem::setPanX(qreal x) {
+    if (!qFuzzyCompare(m_panX, x)) {
+        m_panX = x;
+        emit panXChanged();
+        update();
+    }
+}
+
+qreal GoldenCanvasItem::panY() const {
+    return m_panY;
+}
+
+void GoldenCanvasItem::setPanY(qreal y) {
+    if (!qFuzzyCompare(m_panY, y)) {
+        m_panY = y;
+        emit panYChanged();
+        update();
+    }
 }
 
 bool GoldenCanvasItem::canUndo() const {
@@ -72,14 +118,15 @@ QColor GoldenCanvasItem::activeColor() const {
 }
 
 void GoldenCanvasItem::setActiveColor(const QColor& color) {
-    const golden::Color newColor{
+    const golden::Color c{
         static_cast<uint8_t>(color.red()),
         static_cast<uint8_t>(color.green()),
         static_cast<uint8_t>(color.blue()),
         static_cast<uint8_t>(color.alpha())
     };
-    if (m_activeColor != newColor) {
-        m_activeColor = newColor;
+    if (m_activeColor != c) {
+        m_activeColor = c;
+        m_brush.setColor(m_activeColor);
         emit activeColorChanged();
     }
 }
@@ -89,8 +136,10 @@ int GoldenCanvasItem::brushSize() const {
 }
 
 void GoldenCanvasItem::setBrushSize(int size) {
-    if (m_brushSize != size && size >= 1) {
-        m_brushSize = size;
+    const int s = std::max(1, size);
+    if (m_brushSize != s) {
+        m_brushSize = s;
+        m_brush.setSize(m_brushSize);
         emit brushSizeChanged();
     }
 }
@@ -100,8 +149,9 @@ int GoldenCanvasItem::brushOpacity() const {
 }
 
 void GoldenCanvasItem::setBrushOpacity(int opacity) {
-    if (m_brushOpacity != opacity && opacity >= 0 && opacity <= 100) {
-        m_brushOpacity = opacity;
+    const int op = std::clamp(opacity, 1, 100);
+    if (m_brushOpacity != op) {
+        m_brushOpacity = op;
         emit brushOpacityChanged();
     }
 }
@@ -111,8 +161,10 @@ int GoldenCanvasItem::eraserSize() const {
 }
 
 void GoldenCanvasItem::setEraserSize(int size) {
-    if (m_eraserSize != size && size >= 1) {
-        m_eraserSize = size;
+    const int s = std::max(1, size);
+    if (m_eraserSize != s) {
+        m_eraserSize = s;
+        m_eraser.setSize(m_eraserSize);
         emit eraserSizeChanged();
     }
 }
@@ -122,66 +174,456 @@ QVariantList GoldenCanvasItem::paletteColors() const {
 }
 
 void GoldenCanvasItem::addColorToPalette(const QColor& color) {
-    const QString hex = color.name();
-    if (!m_palette.contains(hex)) {
-        m_palette.append(hex);
-        emit paletteColorsChanged();
+    m_palette.append(color);
+    emit paletteColorsChanged();
+}
+
+int GoldenCanvasItem::layerCount() const {
+    return static_cast<int>(m_layerStack.layerCount());
+}
+
+int GoldenCanvasItem::activeLayerIndex() const {
+    return m_layerStack.activeIndex();
+}
+
+bool GoldenCanvasItem::isActiveLayerHidden() const {
+    if (m_layerStack.layerCount() == 0) return false;
+    return !m_layerStack.activeLayer().isVisible();
+}
+
+QString GoldenCanvasItem::activeLayerName() const {
+    if (m_layerStack.layerCount() == 0) return QString();
+    return QString::fromStdString(m_layerStack.activeLayer().name());
+}
+
+int GoldenCanvasItem::activeLayerOpacity() const {
+    if (m_layerStack.layerCount() == 0) return 100;
+    return m_layerStack.activeLayer().opacityPercent();
+}
+
+void GoldenCanvasItem::setActiveLayerOpacity(int opacityPercent) {
+    setLayerOpacity(m_layerStack.activeIndex(), opacityPercent);
+}
+
+int GoldenCanvasItem::activeLayerBlendMode() const {
+    if (m_layerStack.layerCount() == 0) return 0;
+    return static_cast<int>(m_layerStack.activeLayer().blendMode());
+}
+
+void GoldenCanvasItem::setActiveLayerBlendMode(int blendMode) {
+    setLayerBlendMode(m_layerStack.activeIndex(), blendMode);
+}
+
+QVariantList GoldenCanvasItem::layersList() const {
+    QVariantList list;
+    const int count = static_cast<int>(m_layerStack.layerCount());
+
+    for (int i = count - 1; i >= 0; --i) {
+        const auto& layer = m_layerStack.layer(static_cast<size_t>(i));
+        QVariantMap map;
+        map["index"] = i;
+        map["visualIndex"] = count - 1 - i;
+        map["name"] = QString::fromStdString(layer.name());
+        map["visible"] = layer.isVisible();
+        map["opacity"] = layer.opacityPercent();
+        map["blendMode"] = static_cast<int>(layer.blendMode());
+
+        const char* modeStr = "Normal";
+        switch (layer.blendMode()) {
+        case golden::BlendMode::Normal: modeStr = "Normal"; break;
+        case golden::BlendMode::Multiply: modeStr = "Multiplicar"; break;
+        case golden::BlendMode::Screen: modeStr = "Ecrã"; break;
+        case golden::BlendMode::Overlay: modeStr = "Sobrepor"; break;
+        case golden::BlendMode::Darken: modeStr = "Escurecer"; break;
+        case golden::BlendMode::Lighten: modeStr = "Clarear"; break;
+        }
+        map["blendModeName"] = QString::fromUtf8(modeStr);
+        map["isActive"] = (i == m_layerStack.activeIndex());
+
+        QImage thumbImg(48, 48, QImage::Format_RGBA8888);
+        for (int ty = 0; ty < 48; ++ty) {
+            for (int tx = 0; tx < 48; ++tx) {
+                bool c = ((tx / 6) + (ty / 6)) % 2 == 0;
+                thumbImg.setPixelColor(tx, ty, c ? QColor("#FFFFFF") : QColor("#E4E6E8"));
+            }
+        }
+
+        const auto& lraw = layer.canvas().rawData();
+        QImage layerImg(lraw.data(), layer.canvas().width(), layer.canvas().height(), layer.canvas().width() * 4, QImage::Format_RGBA8888);
+        QPainter tp(&thumbImg);
+        tp.setOpacity(layer.opacity());
+        tp.drawImage(QRect(0, 0, 48, 48), layerImg);
+        tp.end();
+
+        QByteArray ba;
+        QBuffer buffer(&ba);
+        buffer.open(QIODevice::WriteOnly);
+        thumbImg.save(&buffer, "PNG");
+        map["thumbnailUrl"] = "data:image/png;base64," + QString::fromLatin1(ba.toBase64());
+
+        list.append(map);
     }
+    return list;
+}
+
+bool GoldenCanvasItem::lastStrokeRecomposedFull() const {
+    return m_lastStrokeRecomposedFull;
+}
+
+QRect GoldenCanvasItem::lastUpdatedRegion() const {
+    return m_lastUpdatedRegion;
+}
+
+int GoldenCanvasItem::lastCompositePixelCount() const {
+    return m_lastCompositePixelCount;
+}
+
+void GoldenCanvasItem::emitLayerChanges() {
+    emit layersChanged();
+    emit activeLayerChanged();
+    emit isModifiedChanged();
+    emit canUndoChanged();
+    emit canRedoChanged();
+}
+
+void GoldenCanvasItem::syncCacheFull() {
+    const int w = m_layerStack.width();
+    const int h = m_layerStack.height();
+    if (m_cachedImage.size() != QSize(w, h)) {
+        m_cachedImage = QImage(w, h, QImage::Format_RGBA8888);
+    }
+    const auto& comp = m_layerStack.composite();
+    std::memcpy(m_cachedImage.bits(), comp.rawData().data(), comp.rawData().size());
+}
+
+bool GoldenCanvasItem::addLayer(const QString& name) {
+    const int oldActive = m_layerStack.activeIndex();
+    const std::string sName = name.isEmpty() ? ("Camada " + std::to_string(m_layerStack.layerCount() + 1)) : name.toStdString();
+    if (!m_layerStack.addLayer(sName)) {
+        return false;
+    }
+    const size_t newIdx = static_cast<size_t>(m_layerStack.activeIndex());
+    m_undoStack.push(std::make_unique<golden::AddLayerCommand>(newIdx, m_layerStack.layer(newIdx), oldActive));
+
+    m_isModified = true;
+    syncCacheFull();
+    emitLayerChanges();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::removeLayer(int index) {
+    if (m_layerStack.layerCount() <= 1 || index < 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    const int oldActive = m_layerStack.activeIndex();
+    golden::Layer removed = m_layerStack.layer(static_cast<size_t>(index));
+    if (!m_layerStack.removeLayer(static_cast<size_t>(index))) {
+        return false;
+    }
+    m_undoStack.push(std::make_unique<golden::RemoveLayerCommand>(static_cast<size_t>(index), std::move(removed), oldActive));
+
+    m_isModified = true;
+    syncCacheFull();
+    emitLayerChanges();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::removeActiveLayer() {
+    return removeLayer(m_layerStack.activeIndex());
+}
+
+bool GoldenCanvasItem::duplicateLayer(int index) {
+    if (index < 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    const int oldActive = m_layerStack.activeIndex();
+    if (!m_layerStack.duplicateLayer(static_cast<size_t>(index))) {
+        return false;
+    }
+    const size_t newIdx = static_cast<size_t>(index + 1);
+    m_undoStack.push(std::make_unique<golden::DuplicateLayerCommand>(newIdx, m_layerStack.layer(newIdx), oldActive));
+
+    m_isModified = true;
+    syncCacheFull();
+    emitLayerChanges();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::duplicateActiveLayer() {
+    return duplicateLayer(m_layerStack.activeIndex());
+}
+
+bool GoldenCanvasItem::moveLayerUp(int index) {
+    if (index + 1 >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    const int oldActive = m_layerStack.activeIndex();
+    if (!m_layerStack.moveLayerUp(static_cast<size_t>(index))) {
+        return false;
+    }
+    const int newActive = m_layerStack.activeIndex();
+    m_undoStack.push(std::make_unique<golden::ReorderLayerCommand>(static_cast<size_t>(index), static_cast<size_t>(index + 1), oldActive, newActive));
+
+    m_isModified = true;
+    syncCacheFull();
+    emitLayerChanges();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::moveActiveLayerUp() {
+    return moveLayerUp(m_layerStack.activeIndex());
+}
+
+bool GoldenCanvasItem::moveLayerDown(int index) {
+    if (index <= 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    const int oldActive = m_layerStack.activeIndex();
+    if (!m_layerStack.moveLayerDown(static_cast<size_t>(index))) {
+        return false;
+    }
+    const int newActive = m_layerStack.activeIndex();
+    m_undoStack.push(std::make_unique<golden::ReorderLayerCommand>(static_cast<size_t>(index), static_cast<size_t>(index - 1), oldActive, newActive));
+
+    m_isModified = true;
+    syncCacheFull();
+    emitLayerChanges();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::moveActiveLayerDown() {
+    return moveLayerDown(m_layerStack.activeIndex());
+}
+
+bool GoldenCanvasItem::mergeDown(int index) {
+    if (index <= 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    const int oldActive = m_layerStack.activeIndex();
+    golden::Layer bot = m_layerStack.layer(static_cast<size_t>(index - 1));
+    golden::Layer top = m_layerStack.layer(static_cast<size_t>(index));
+    if (!m_layerStack.mergeDown(static_cast<size_t>(index))) {
+        return false;
+    }
+    m_undoStack.push(std::make_unique<golden::MergeLayerDownCommand>(static_cast<size_t>(index), std::move(bot), std::move(top), oldActive));
+
+    m_isModified = true;
+    syncCacheFull();
+    emitLayerChanges();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::mergeActiveDown() {
+    return mergeDown(m_layerStack.activeIndex());
+}
+
+bool GoldenCanvasItem::renameLayer(int index, const QString& newName) {
+    if (index < 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    if (newName.trimmed().isEmpty()) {
+        return false;
+    }
+    const std::string oldName = m_layerStack.layer(static_cast<size_t>(index)).name();
+    const std::string sNew = newName.toStdString();
+    if (oldName == sNew) {
+        return true;
+    }
+    m_layerStack.renameLayer(static_cast<size_t>(index), sNew);
+    m_undoStack.push(std::make_unique<golden::RenameLayerCommand>(static_cast<size_t>(index), oldName, sNew));
+
+    m_isModified = true;
+    emitLayerChanges();
+    return true;
+}
+
+bool GoldenCanvasItem::setLayerVisibility(int index, bool visible) {
+    if (index < 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    const bool oldVis = m_layerStack.layer(static_cast<size_t>(index)).isVisible();
+    if (oldVis == visible) {
+        return true;
+    }
+    m_layerStack.setLayerVisibility(static_cast<size_t>(index), visible);
+    m_undoStack.push(std::make_unique<golden::SetLayerVisibilityCommand>(static_cast<size_t>(index), oldVis, visible));
+
+    m_isModified = true;
+    syncCacheFull();
+    emitLayerChanges();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::toggleLayerVisibility(int index) {
+    if (index < 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    const bool current = m_layerStack.layer(static_cast<size_t>(index)).isVisible();
+    return setLayerVisibility(index, !current);
+}
+
+bool GoldenCanvasItem::setLayerOpacity(int index, int opacityPercent) {
+    if (index < 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    const float oldOp = m_layerStack.layer(static_cast<size_t>(index)).opacity();
+    const float newOp = std::clamp(static_cast<float>(opacityPercent) / 100.0f, 0.0f, 1.0f);
+    if (qFuzzyCompare(oldOp, newOp)) {
+        return true;
+    }
+    m_layerStack.setLayerOpacity(static_cast<size_t>(index), newOp);
+    m_undoStack.push(std::make_unique<golden::SetLayerOpacityCommand>(static_cast<size_t>(index), oldOp, newOp));
+
+    m_isModified = true;
+    syncCacheFull();
+    emitLayerChanges();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::setLayerBlendMode(int index, int blendMode) {
+    if (index < 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    const golden::BlendMode oldMode = m_layerStack.layer(static_cast<size_t>(index)).blendMode();
+    const golden::BlendMode newMode = static_cast<golden::BlendMode>(std::clamp(blendMode, 0, 5));
+    if (oldMode == newMode) {
+        return true;
+    }
+    m_layerStack.setLayerBlendMode(static_cast<size_t>(index), newMode);
+    m_undoStack.push(std::make_unique<golden::SetLayerBlendModeCommand>(static_cast<size_t>(index), oldMode, newMode));
+
+    m_isModified = true;
+    syncCacheFull();
+    emitLayerChanges();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::selectLayer(int index) {
+    if (m_layerStack.setActiveIndex(index)) {
+        emit activeLayerChanged();
+        emit layersChanged();
+        return true;
+    }
+    return false;
 }
 
 void GoldenCanvasItem::startStroke(int x, int y) {
-    if (m_tool == EyeDropperTool) {
-        const auto sampled = golden::sampleColor(m_canvas, {x, y});
-        setActiveColor(QColor(sampled.r, sampled.g, sampled.b, sampled.a));
+    if (isActiveLayerHidden()) {
         return;
     }
 
-    if (m_tool == FloodFillTool) {
-        m_strokeStartData = m_canvas.rawData();
-        const uint8_t effectiveAlpha = static_cast<uint8_t>((m_activeColor.a * m_brushOpacity) / 100);
-        const golden::Color fillCol{m_activeColor.r, m_activeColor.g, m_activeColor.b, effectiveAlpha};
-        golden::floodFill(m_canvas, {x, y}, fillCol);
-        if (m_canvas.rawData() != m_strokeStartData) {
-            m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(m_canvas.width(), m_canvas.height(), m_strokeStartData, m_canvas.rawData()));
-            m_isModified = true;
-            emit isModifiedChanged();
-            emit canUndoChanged();
-            emit canRedoChanged();
-            update();
-        }
-        return;
-    }
-
-    m_strokeStartData = m_canvas.rawData();
-    m_lastPoint = {x, y};
     m_isPainting = true;
+    m_strokeStartData = m_layerStack.activeLayer().canvas().rawData();
+    m_lastPoint = {x, y};
 
     if (m_tool == BrushTool) {
-        m_brush.setSize(m_brushSize);
-        const uint8_t effectiveAlpha = static_cast<uint8_t>((m_activeColor.a * m_brushOpacity) / 100);
-        m_brush.setColor({m_activeColor.r, m_activeColor.g, m_activeColor.b, effectiveAlpha});
-        m_brush.paintPoint(m_canvas, m_lastPoint);
-    } else if (m_tool == EraserTool) {
-        m_eraser.setSize(m_eraserSize);
-        m_eraser.paintPoint(m_canvas, m_lastPoint);
-    }
+        golden::Color drawColor = m_activeColor;
+        if (m_brushOpacity < 100) {
+            drawColor.a = static_cast<uint8_t>(std::round(static_cast<float>(m_activeColor.a) * (static_cast<float>(m_brushOpacity) / 100.0f)));
+        }
+        m_brush.setColor(drawColor);
+        const golden::Rect dirty = m_brush.paintPoint(m_layerStack.activeLayer().canvas(), m_lastPoint);
+        const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
-    update();
+        const int w = m_layerStack.width();
+        const auto& compRaw = m_layerStack.composite().rawData();
+        for (int row = valid.y; row < valid.y + valid.height; ++row) {
+            const size_t offset = (static_cast<size_t>(row) * w + valid.x) * 4;
+            std::memcpy(m_cachedImage.scanLine(row) + valid.x * 4, compRaw.data() + offset, valid.width * 4);
+        }
+
+        m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == static_cast<size_t>(w * m_layerStack.height()));
+        m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+        m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+        emit lastStrokeChanged();
+        update(m_lastUpdatedRegion);
+    } else if (m_tool == EraserTool) {
+        m_eraser.setEraseColor({0, 0, 0, 0});
+        const golden::Rect dirty = m_eraser.paintPoint(m_layerStack.activeLayer().canvas(), m_lastPoint);
+        const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
+
+        const int w = m_layerStack.width();
+        const auto& compRaw = m_layerStack.composite().rawData();
+        for (int row = valid.y; row < valid.y + valid.height; ++row) {
+            const size_t offset = (static_cast<size_t>(row) * w + valid.x) * 4;
+            std::memcpy(m_cachedImage.scanLine(row) + valid.x * 4, compRaw.data() + offset, valid.width * 4);
+        }
+
+        m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == static_cast<size_t>(w * m_layerStack.height()));
+        m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+        m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+        emit lastStrokeChanged();
+        update(m_lastUpdatedRegion);
+    } else if (m_tool == FloodFillTool) {
+        const golden::Rect dirty = golden::floodFill(m_layerStack.activeLayer().canvas(), m_lastPoint, m_activeColor);
+        if (!dirty.isEmpty()) {
+            const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
+            const int w = m_layerStack.width();
+            const auto& compRaw = m_layerStack.composite().rawData();
+            for (int row = valid.y; row < valid.y + valid.height; ++row) {
+                const size_t offset = (static_cast<size_t>(row) * w + valid.x) * 4;
+                std::memcpy(m_cachedImage.scanLine(row) + valid.x * 4, compRaw.data() + offset, valid.width * 4);
+            }
+            m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == static_cast<size_t>(w * m_layerStack.height()));
+            m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+            m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+            emit lastStrokeChanged();
+            update(m_lastUpdatedRegion);
+        }
+        endStroke();
+    } else if (m_tool == EyeDropperTool) {
+        const golden::Color c = golden::sampleColor(m_layerStack, m_lastPoint);
+        setActiveColor(QColor(c.r, c.g, c.b, c.a));
+        m_isPainting = false;
+    }
 }
 
 void GoldenCanvasItem::continueStroke(int x, int y) {
-    if (!m_isPainting) {
+    if (!m_isPainting || isActiveLayerHidden()) {
         return;
     }
 
-    const golden::Point current{x, y};
+    const golden::Point curPoint{x, y};
+    golden::Rect dirty;
+
     if (m_tool == BrushTool) {
-        m_brush.paintLine(m_canvas, m_lastPoint, current);
+        golden::Color drawColor = m_activeColor;
+        if (m_brushOpacity < 100) {
+            drawColor.a = static_cast<uint8_t>(std::round(static_cast<float>(m_activeColor.a) * (static_cast<float>(m_brushOpacity) / 100.0f)));
+        }
+        m_brush.setColor(drawColor);
+        dirty = m_brush.paintLine(m_layerStack.activeLayer().canvas(), m_lastPoint, curPoint);
     } else if (m_tool == EraserTool) {
-        m_eraser.paintLine(m_canvas, m_lastPoint, current);
+        m_eraser.setEraseColor({0, 0, 0, 0});
+        dirty = m_eraser.paintLine(m_layerStack.activeLayer().canvas(), m_lastPoint, curPoint);
+    } else {
+        return;
     }
-    m_lastPoint = current;
-    update();
+
+    m_lastPoint = curPoint;
+    const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
+
+    const int w = m_layerStack.width();
+    const auto& compRaw = m_layerStack.composite().rawData();
+    for (int row = valid.y; row < valid.y + valid.height; ++row) {
+        const size_t offset = (static_cast<size_t>(row) * w + valid.x) * 4;
+        std::memcpy(m_cachedImage.scanLine(row) + valid.x * 4, compRaw.data() + offset, valid.width * 4);
+    }
+
+    m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == static_cast<size_t>(w * m_layerStack.height()));
+    m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+    m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+    emit lastStrokeChanged();
+    update(m_lastUpdatedRegion);
 }
 
 void GoldenCanvasItem::endStroke() {
@@ -189,155 +631,128 @@ void GoldenCanvasItem::endStroke() {
         return;
     }
     m_isPainting = false;
-    if (m_canvas.rawData() != m_strokeStartData) {
-        m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(m_canvas.width(), m_canvas.height(), m_strokeStartData, m_canvas.rawData()));
+
+    const auto strokeEndData = m_layerStack.activeLayer().canvas().rawData();
+    if (strokeEndData != m_strokeStartData) {
+        m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
+            m_layerStack.width(), m_layerStack.height(), m_strokeStartData, strokeEndData, static_cast<size_t>(m_layerStack.activeIndex())));
         m_isModified = true;
         emit isModifiedChanged();
         emit canUndoChanged();
         emit canRedoChanged();
-    }
-}
-
-qreal GoldenCanvasItem::zoom() const {
-    return m_zoom;
-}
-
-void GoldenCanvasItem::setZoom(qreal z) {
-    z = std::clamp(z, 0.125, 8.0);
-    if (std::abs(z - m_zoom) > 0.0001) {
-        m_zoom = z;
-        emit zoomChanged();
-    }
-}
-
-qreal GoldenCanvasItem::panX() const {
-    return m_panX;
-}
-
-void GoldenCanvasItem::setPanX(qreal x) {
-    if (std::abs(m_panX - x) > 0.0001) {
-        m_panX = x;
-        emit panXChanged();
-    }
-}
-
-qreal GoldenCanvasItem::panY() const {
-    return m_panY;
-}
-
-void GoldenCanvasItem::setPanY(qreal y) {
-    if (std::abs(m_panY - y) > 0.0001) {
-        m_panY = y;
-        emit panYChanged();
+        emit layersChanged();
     }
 }
 
 void GoldenCanvasItem::setZoomAnchored(qreal newZoom, qreal anchorX, qreal anchorY) {
-    newZoom = std::clamp(newZoom, 0.125, 8.0);
-    if (std::abs(newZoom - m_zoom) < 0.0001) {
+    const qreal clampedZoom = std::clamp(newZoom, 0.125, 8.0);
+    if (qFuzzyCompare(m_zoom, clampedZoom)) {
         return;
     }
-    const qreal canvasX = (anchorX - m_panX) / m_zoom;
-    const qreal canvasY = (anchorY - m_panY) / m_zoom;
 
-    m_zoom = newZoom;
-    m_panX = anchorX - canvasX * m_zoom;
-    m_panY = anchorY - canvasY * m_zoom;
+    const qreal oldZoom = m_zoom;
+    const qreal docX = (anchorX - m_panX) / oldZoom;
+    const qreal docY = (anchorY - m_panY) / oldZoom;
+
+    m_zoom = clampedZoom;
+    m_panX = anchorX - docX * m_zoom;
+    m_panY = anchorY - docY * m_zoom;
 
     emit zoomChanged();
     emit panXChanged();
     emit panYChanged();
+    update();
 }
 
 void GoldenCanvasItem::panBy(qreal dx, qreal dy) {
+    if (dx == 0.0 && dy == 0.0) {
+        return;
+    }
     m_panX += dx;
     m_panY += dy;
     emit panXChanged();
     emit panYChanged();
+    update();
 }
 
 void GoldenCanvasItem::resetView(qreal workspaceWidth, qreal workspaceHeight) {
     m_zoom = 1.0;
-    if (workspaceWidth > 0 && workspaceHeight > 0) {
-        m_panX = (workspaceWidth - m_canvas.width()) / 2.0;
-        m_panY = (workspaceHeight - m_canvas.height()) / 2.0;
-    } else {
-        m_panX = 0.0;
-        m_panY = 0.0;
-    }
+    m_panX = (workspaceWidth - m_layerStack.width()) / 2.0;
+    m_panY = (workspaceHeight - m_layerStack.height()) / 2.0;
+
     emit zoomChanged();
     emit panXChanged();
     emit panYChanged();
+    update();
 }
 
 bool GoldenCanvasItem::resizeCanvas(int newWidth, int newHeight) {
     if (newWidth <= 0 || newHeight <= 0) {
         return false;
     }
-    if (newWidth == m_canvas.width() && newHeight == m_canvas.height()) {
+    if (newWidth == m_layerStack.width() && newHeight == m_layerStack.height()) {
         return true;
     }
 
-    const int oldW = m_canvas.width();
-    const int oldH = m_canvas.height();
-    std::vector<uint8_t> oldPixels = m_canvas.rawData();
+    const int oldW = m_layerStack.width();
+    const int oldH = m_layerStack.height();
+    const auto oldPixels = m_layerStack.activeLayer().canvas().rawData();
 
-    if (!m_canvas.resize(newWidth, newHeight, {255, 255, 255, 255})) {
+    if (!m_layerStack.resize(newWidth, newHeight, {255, 255, 255, 255})) {
         return false;
     }
 
-    std::vector<uint8_t> newPixels = m_canvas.rawData();
     m_undoStack.push(std::make_unique<golden::CanvasResizeCommand>(
-        oldW, oldH, std::move(oldPixels), newWidth, newHeight, std::move(newPixels)));
+        oldW, oldH, oldPixels, newWidth, newHeight, m_layerStack.activeLayer().canvas().rawData()));
 
+    setWidth(m_layerStack.width());
+    setHeight(m_layerStack.height());
     m_isModified = true;
-    emit isModifiedChanged();
 
-    setWidth(m_canvas.width());
-    setHeight(m_canvas.height());
+    syncCacheFull();
     emit canvasWidthChanged();
     emit canvasHeightChanged();
+    emit isModifiedChanged();
     emit canUndoChanged();
     emit canRedoChanged();
+    emit layersChanged();
     update();
     return true;
 }
 
 void GoldenCanvasItem::undo() {
     if (m_undoStack.canUndo()) {
-        const int prevW = m_canvas.width();
-        const int prevH = m_canvas.height();
+        const int prevW = m_layerStack.width();
+        const int prevH = m_layerStack.height();
         m_undoStack.undo();
-        if (m_canvas.width() != prevW || m_canvas.height() != prevH) {
-            setWidth(m_canvas.width());
-            setHeight(m_canvas.height());
+        if (m_layerStack.width() != prevW || m_layerStack.height() != prevH) {
+            setWidth(m_layerStack.width());
+            setHeight(m_layerStack.height());
             emit canvasWidthChanged();
             emit canvasHeightChanged();
         }
         m_isModified = true;
-        emit isModifiedChanged();
+        syncCacheFull();
+        emitLayerChanges();
         update();
-        emit canUndoChanged();
-        emit canRedoChanged();
     }
 }
 
 void GoldenCanvasItem::redo() {
     if (m_undoStack.canRedo()) {
-        const int prevW = m_canvas.width();
-        const int prevH = m_canvas.height();
+        const int prevW = m_layerStack.width();
+        const int prevH = m_layerStack.height();
         m_undoStack.redo();
-        if (m_canvas.width() != prevW || m_canvas.height() != prevH) {
-            setWidth(m_canvas.width());
-            setHeight(m_canvas.height());
+        if (m_layerStack.width() != prevW || m_layerStack.height() != prevH) {
+            setWidth(m_layerStack.width());
+            setHeight(m_layerStack.height());
             emit canvasWidthChanged();
             emit canvasHeightChanged();
         }
         m_isModified = true;
-        emit isModifiedChanged();
+        syncCacheFull();
+        emitLayerChanges();
         update();
-        emit canUndoChanged();
-        emit canRedoChanged();
     }
 }
 
@@ -370,20 +785,23 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
         return false;
     }
 
-    m_canvas = std::move(loadedCanvas);
+    m_layerStack = golden::LayerStack(loadedCanvas.width(), loadedCanvas.height(), {0, 0, 0, 0});
+    m_layerStack.layer(0).canvas().restore(loadedCanvas.width(), loadedCanvas.height(), loadedCanvas.rawData());
     m_undoStack.clear();
 
-    setWidth(m_canvas.width());
-    setHeight(m_canvas.height());
+    setWidth(m_layerStack.width());
+    setHeight(m_layerStack.height());
     m_currentFilePath = filePath;
     m_isModified = false;
 
+    syncCacheFull();
     emit currentFilePathChanged();
     emit isModifiedChanged();
     emit canvasWidthChanged();
     emit canvasHeightChanged();
     emit canUndoChanged();
     emit canRedoChanged();
+    emitLayerChanges();
     update();
     return true;
 }
@@ -395,7 +813,7 @@ bool GoldenCanvasItem::saveFile(const QString& filePath) {
     }
 
     QString err;
-    if (!golden_app::saveCanvasToImage(m_canvas, target, 90, &err)) {
+    if (!golden_app::saveCanvasToImage(m_layerStack.composite(), target, 90, &err)) {
         return false;
     }
 
@@ -412,30 +830,48 @@ void GoldenCanvasItem::newDocument(int width, int height) {
         height = 600;
     }
 
-    m_canvas = golden::Canvas(width, height, {255, 255, 255, 255});
+    m_layerStack = golden::LayerStack(width, height, {255, 255, 255, 255});
     m_undoStack.clear();
 
-    setWidth(m_canvas.width());
-    setHeight(m_canvas.height());
+    setWidth(m_layerStack.width());
+    setHeight(m_layerStack.height());
     m_currentFilePath.clear();
     m_isModified = false;
 
+    syncCacheFull();
     emit currentFilePathChanged();
     emit isModifiedChanged();
     emit canvasWidthChanged();
     emit canvasHeightChanged();
     emit canUndoChanged();
     emit canRedoChanged();
+    emitLayerChanges();
     update();
 }
 
 QColor GoldenCanvasItem::pixelColor(int x, int y) const {
-    const auto c = m_canvas.pixel(x, y);
+    const auto c = m_layerStack.compositePixel(x, y);
     return QColor(c.r, c.g, c.b, c.a);
 }
 
 void GoldenCanvasItem::paint(QPainter* painter) {
-    const auto& raw = m_canvas.rawData();
-    QImage image(raw.data(), m_canvas.width(), m_canvas.height(), m_canvas.width() * 4, QImage::Format_RGBA8888);
-    painter->drawImage(0, 0, image);
+    const int w = m_layerStack.width();
+    const int h = m_layerStack.height();
+
+    static QPixmap checkerPixmap;
+    if (checkerPixmap.isNull()) {
+        checkerPixmap = QPixmap(32, 32);
+        QPainter cp(&checkerPixmap);
+        cp.fillRect(0, 0, 16, 16, QColor("#FFFFFF"));
+        cp.fillRect(16, 0, 16, 16, QColor("#E4E6E8"));
+        cp.fillRect(0, 16, 16, 16, QColor("#E4E6E8"));
+        cp.fillRect(16, 16, 16, 16, QColor("#FFFFFF"));
+    }
+    painter->drawTiledPixmap(0, 0, w, h, checkerPixmap);
+
+    if (m_cachedImage.size() != QSize(w, h)) {
+        syncCacheFull();
+    }
+
+    painter->drawImage(0, 0, m_cachedImage);
 }

@@ -2,7 +2,7 @@
 #include "golden/flood_fill.h"
 #include "golden/undo_stack.h"
 
-#include <cassert>
+#include "check.h"
 #include <iostream>
 
 void testFloodFillOutOfBounds() {
@@ -10,14 +10,14 @@ void testFloodFillOutOfBounds() {
     const auto before = canvas.rawData();
     golden::floodFill(canvas, {-1, 0}, {255, 0, 0, 255});
     golden::floodFill(canvas, {10, 5}, {255, 0, 0, 255});
-    assert(canvas.rawData() == before);
+    CHECK(canvas.rawData() == before);
 }
 
 void testFloodFillSameColor() {
     golden::Canvas canvas(10, 10, {255, 255, 255, 255});
     const auto before = canvas.rawData();
     golden::floodFill(canvas, {5, 5}, {255, 255, 255, 255});
-    assert(canvas.rawData() == before);
+    CHECK(canvas.rawData() == before);
 }
 
 void testFloodFillSinglePixel() {
@@ -25,11 +25,11 @@ void testFloodFillSinglePixel() {
     canvas.setPixel(1, 1, {255, 255, 255, 255});
 
     golden::floodFill(canvas, {1, 1}, {255, 0, 0, 255});
-    assert((canvas.pixel(1, 1) == golden::Color{255, 0, 0, 255}));
-    assert((canvas.pixel(0, 1) == golden::Color{0, 0, 0, 255}));
-    assert((canvas.pixel(2, 1) == golden::Color{0, 0, 0, 255}));
-    assert((canvas.pixel(1, 0) == golden::Color{0, 0, 0, 255}));
-    assert((canvas.pixel(1, 2) == golden::Color{0, 0, 0, 255}));
+    CHECK((canvas.pixel(1, 1) == golden::Color{255, 0, 0, 255}));
+    CHECK((canvas.pixel(0, 1) == golden::Color{0, 0, 0, 255}));
+    CHECK((canvas.pixel(2, 1) == golden::Color{0, 0, 0, 255}));
+    CHECK((canvas.pixel(1, 0) == golden::Color{0, 0, 0, 255}));
+    CHECK((canvas.pixel(1, 2) == golden::Color{0, 0, 0, 255}));
 }
 
 void testFloodFillEmptyCanvas() {
@@ -39,7 +39,7 @@ void testFloodFillEmptyCanvas() {
     const golden::Color green{0, 255, 0, 255};
     for (int y = 0; y < 20; ++y) {
         for (int x = 0; x < 20; ++x) {
-            assert(canvas.pixel(x, y) == green);
+            CHECK(canvas.pixel(x, y) == green);
             (void)green;
         }
     }
@@ -59,18 +59,18 @@ void testFloodFillEnclosedRegion() {
 
     golden::floodFill(canvas, {4, 4}, red);
 
-    assert(canvas.pixel(4, 4) == red);
-    assert(canvas.pixel(3, 3) == red);
-    assert(canvas.pixel(2, 2) == black);
-    assert((canvas.pixel(0, 0) == golden::Color{255, 255, 255, 255}));
-    assert((canvas.pixel(8, 8) == golden::Color{255, 255, 255, 255}));
+    CHECK(canvas.pixel(4, 4) == red);
+    CHECK(canvas.pixel(3, 3) == red);
+    CHECK(canvas.pixel(2, 2) == black);
+    CHECK((canvas.pixel(0, 0) == golden::Color{255, 255, 255, 255}));
+    CHECK((canvas.pixel(8, 8) == golden::Color{255, 255, 255, 255}));
 }
 
 void testFloodFillLargeCanvasNonRecursive() {
     golden::Canvas canvas(4000, 4000, {255, 255, 255, 255});
     golden::floodFill(canvas, {2000, 2000}, {100, 150, 200, 255});
-    assert((canvas.pixel(0, 0) == golden::Color{100, 150, 200, 255}));
-    assert((canvas.pixel(3999, 3999) == golden::Color{100, 150, 200, 255}));
+    CHECK((canvas.pixel(0, 0) == golden::Color{100, 150, 200, 255}));
+    CHECK((canvas.pixel(3999, 3999) == golden::Color{100, 150, 200, 255}));
 }
 
 void testFloodFillUndoRedo() {
@@ -80,16 +80,16 @@ void testFloodFillUndoRedo() {
     const auto before = canvas.rawData();
     golden::floodFill(canvas, {0, 0}, {255, 0, 0, 255});
     const auto after = canvas.rawData();
-    assert(before != after);
+    CHECK(before != after);
 
     undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after));
-    assert(undoStack.canUndo());
+    CHECK(undoStack.canUndo());
 
     undoStack.undo();
-    assert(canvas.rawData() == before);
+    CHECK(canvas.rawData() == before);
 
     undoStack.redo();
-    assert(canvas.rawData() == after);
+    CHECK(canvas.rawData() == after);
 }
 
 int main() {

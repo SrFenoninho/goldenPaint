@@ -1,5 +1,7 @@
 #include "golden/flood_fill.h"
 
+#include <algorithm>
+#include <climits>
 #include <vector>
 
 namespace golden {
@@ -12,20 +14,24 @@ struct FillRange {
 };
 }
 
-void floodFill(Canvas& canvas, Point start, Color fillColor) {
+Rect floodFill(Canvas& canvas, Point start, Color fillColor) {
     const int width = canvas.width();
     const int height = canvas.height();
 
     if (start.x < 0 || start.x >= width || start.y < 0 || start.y >= height) {
-        return;
+        return {0, 0, 0, 0};
     }
 
     const Color targetColor = canvas.pixel(start.x, start.y);
     if (targetColor == fillColor) {
-        return;
+        return {0, 0, 0, 0};
     }
 
     std::vector<uint8_t>& raw = canvas.rawData();
+    int minX = INT_MAX;
+    int minY = INT_MAX;
+    int maxX = -1;
+    int maxY = -1;
 
     auto matchesTarget = [&](int x, int y) -> bool {
         const size_t offset = static_cast<size_t>((y * width + x) * 4);
@@ -41,6 +47,11 @@ void floodFill(Canvas& canvas, Point start, Color fillColor) {
         raw[offset + 1] = fillColor.g;
         raw[offset + 2] = fillColor.b;
         raw[offset + 3] = fillColor.a;
+
+        minX = std::min(minX, x);
+        minY = std::min(minY, y);
+        maxX = std::max(maxX, x);
+        maxY = std::max(maxY, y);
     };
 
     int initLeft = start.x;
@@ -90,6 +101,11 @@ void floodFill(Canvas& canvas, Point start, Color fillColor) {
             }
         }
     }
+
+    if (maxX < 0) {
+        return {0, 0, 0, 0};
+    }
+    return {minX, minY, maxX - minX + 1, maxY - minY + 1};
 }
 
 } // namespace golden

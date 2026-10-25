@@ -1,6 +1,7 @@
 #pragma once
 
 #include "canvas.h"
+#include "rect.h"
 
 namespace golden {
 
@@ -14,8 +15,8 @@ public:
     Color eraseColor() const;
     void setEraseColor(Color color);
 
-    void paintPoint(Canvas& canvas, Point p) const;
-    void paintLine(Canvas& canvas, Point from, Point to) const;
+    Rect paintPoint(Canvas& canvas, Point p) const;
+    Rect paintLine(Canvas& canvas, Point from, Point to) const;
 
 private:
     int m_size;
