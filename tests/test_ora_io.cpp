@@ -4,6 +4,9 @@
 #include <QImage>
 #include <QLocale>
 #include <QTemporaryDir>
+#if defined(__unix__) || defined(__APPLE__)
+#include <unistd.h>
+#endif
 #include <iostream>
 #include <clocale>
 #include <zip.h>
@@ -376,12 +379,30 @@ void testAtomicSaveSafety(const QString& dirPath) {
         return f.readAll();
     }();
 
-    // Tenta guardar num caminho onde o diretório não tem permissão de escrita
-    const QString invalidPath = "/root/proibido.ora";
-    QString err;
-    CHECK(!golden_app::saveLayerStackToOra(stack, invalidPath, &err));
+    // 1. Tenta guardar sobre um diretório existente (colisão de destino)
+    const QString dirTarget = dirPath + "/dir_colisao";
+    QDir().mkdir(dirTarget);
+    QString dirErr;
+    CHECK(!golden_app::saveLayerStackToOra(stack, dirTarget, &dirErr));
+    CHECK(QDir(dirTarget).exists());
 
-    // Confirma que o original permanece exatamente igual
+    // 2. Tenta guardar num caminho onde o diretório não tem permissão de escrita
+#if defined(__unix__) || defined(__APPLE__)
+    if (geteuid() != 0) {
+        QTemporaryDir roDir;
+        if (roDir.isValid()) {
+            const QString roPath = roDir.path() + "/ro_sub";
+            QDir().mkdir(roPath);
+            QFile::setPermissions(roPath, QFileDevice::ReadOwner | QFileDevice::ExeOwner);
+            const QString roTarget = roPath + "/documento.ora";
+            QString roErr;
+            CHECK(!golden_app::saveLayerStackToOra(stack, roTarget, &roErr));
+            QFile::setPermissions(roPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        }
+    }
+#endif
+
+    // 3. Confirma que o original permanece exatamente igual byte a byte
     QFile f(oraPath);
     CHECK(f.open(QIODevice::ReadOnly));
     CHECK(f.readAll() == originalContent);

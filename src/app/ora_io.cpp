@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstring>
 #include <vector>
+#include <filesystem>
 
 namespace golden_app {
 
@@ -63,6 +64,12 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
     }
 
     const QFileInfo targetFi(filePath);
+    if (targetFi.exists() && targetFi.isDir()) {
+        if (errorMessage) {
+            *errorMessage = QStringLiteral("O caminho de destino é um diretório");
+        }
+        return false;
+    }
     const QString targetDir = targetFi.absolutePath();
     const QString tempPath = targetDir + QStringLiteral("/.tmp_ora_") +
                              QString::number(QCoreApplication::applicationPid()) + QStringLiteral("_") +
@@ -206,23 +213,22 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
     }
 
     if (zip_close(zip) < 0) {
+        zip_discard(zip);
         QFile::remove(tempPath);
         if (errorMessage) *errorMessage = QStringLiteral("Falha ao finalizar escrita do arquivo ZIP");
         return false;
     }
 
-    // Gravação atómica: renomear ficheiro temporário para o destino final
-    if (QFile::exists(filePath)) {
-        if (!QFile::remove(filePath)) {
-            QFile::remove(tempPath);
-            if (errorMessage) *errorMessage = QStringLiteral("Sem permissão para substituir o ficheiro existente");
-            return false;
-        }
-    }
-
-    if (!QFile::rename(tempPath, filePath)) {
+    // Gravação atómica: renomear ficheiro temporário para o destino final sem apagar previamente
+    std::error_code ec;
+    std::filesystem::rename(std::filesystem::path(tempPath.toStdString()),
+                            std::filesystem::path(filePath.toStdString()), ec);
+    if (ec) {
         QFile::remove(tempPath);
-        if (errorMessage) *errorMessage = QStringLiteral("Erro ao mover ficheiro temporário para destino final");
+        if (errorMessage) {
+            *errorMessage = QStringLiteral("Erro ao mover ficheiro temporário para destino final: ") +
+                            QString::fromStdString(ec.message());
+        }
         return false;
     }
 
