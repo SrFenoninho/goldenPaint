@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  ubuntu:
+    name: Ubuntu (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter codigo-fonte
+        uses: actions/checkout@v4
+
+      - name: Instalar dependencias do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ libzip-dev             qt6-base-dev qt6-declarative-dev qt6-quickcontrols2-5-dev             qml6-module-qtquick qml6-module-qtquick-controls             qml6-module-qtquick-layouts qml6-module-qtquick-templates             qml6-module-qtqml-workerscript
+
+      - name: Configurar CMake em modo Release
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar
+        run: cmake --build build -j2
+
+      - name: Executar testes automatizados
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    steps:
+      - name: Obter codigo-fonte
+        uses: actions/checkout@v4
+
+      - name: Instalar Qt 6
+        uses: jurplel/install-qt-action@v3
+        with:
+          version: '6.5.3'
+          arch: 'win64_msvc2019_64'
+          modules: 'qtdeclarative'
+
+      - name: Instalar libzip via vcpkg
+        run: vcpkg install libzip:x64-windows
+
+      - name: Configurar CMake em modo Release
+        run: >
+          cmake -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_TOOLCHAIN_FILE=":VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DCMAKE_PREFIX_PATH=":Qt6_DIR"
+
+      - name: Compilar
+        run: cmake --build build --config Release
+
+      - name: Executar testes automatizados
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build -C Release --output-on-failure

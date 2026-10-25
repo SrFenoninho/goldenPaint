@@ -1,5 +1,13 @@
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(LIBZIP REQUIRED IMPORTED_TARGET libzip)
+find_package(libzip CONFIG QUIET)
+if(TARGET libzip::zip)
+    set(LIBZIP_TARGET libzip::zip)
+elseif(TARGET libzip::libzip)
+    set(LIBZIP_TARGET libzip::libzip)
+else()
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(LIBZIP REQUIRED IMPORTED_TARGET libzip)
+    set(LIBZIP_TARGET ${LIBZIP_TARGET})
+endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick QuickControls2)
 
@@ -22,7 +30,7 @@ target_include_directories(golden_ui PUBLIC
 
 target_link_libraries(golden_ui PUBLIC
     libgolden
-    PkgConfig::LIBZIP
+    ${LIBZIP_TARGET}
     Qt6::Core
     Qt6::Gui
     Qt6::Quick
