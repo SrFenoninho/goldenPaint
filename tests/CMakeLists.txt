@@ -1,3 +1,8 @@
+add_executable(test_brushes test_brushes.cpp)
+target_link_libraries(test_brushes PRIVATE libgolden)
+target_compile_options(test_brushes PRIVATE -Wall -Wextra)
+add_test(NAME test_brushes COMMAND test_brushes)
+
 add_executable(test_canvas test_canvas.cpp)
 target_link_libraries(test_canvas PRIVATE libgolden)
 target_compile_options(test_canvas PRIVATE -Wall -Wextra)

@@ -5,9 +5,24 @@
 
 namespace golden {
 
-class SimpleBrush {
+enum class BrushType {
+    SimpleBrush,
+    Marker,
+    Calligraphy,
+    OilBrush,
+    Watercolor,
+    PixelPen,
+    GraphitePencil,
+    Crayon,
+    SprayCan
+};
+
+class Brush {
 public:
-    SimpleBrush(Color color = {0, 0, 0, 255}, int size = 4);
+    Brush(BrushType type = BrushType::SimpleBrush, Color color = {0, 0, 0, 255}, int size = 4, float opacity = 1.0f);
+
+    BrushType type() const;
+    void setType(BrushType type);
 
     Color color() const;
     void setColor(Color color);
@@ -15,12 +30,27 @@ public:
     int size() const;
     void setSize(int size);
 
+    float opacity() const;
+    void setOpacity(float opacity);
+
+    void resetRng(uint32_t seed = 0x12345678) const;
+
+    Rect stroke_to(Canvas& target, int x0, int y0, int x1, int y1) const;
     Rect paintPoint(Canvas& canvas, Point p) const;
     Rect paintLine(Canvas& canvas, Point from, Point to) const;
 
 private:
-    Color m_color;
-    int m_size;
+    BrushType m_type{BrushType::SimpleBrush};
+    Color m_color{0, 0, 0, 255};
+    int m_size{4};
+    float m_opacity{1.0f};
+    mutable uint32_t m_rngState{0x12345678};
+};
+
+class SimpleBrush : public Brush {
+public:
+    SimpleBrush(Color color = {0, 0, 0, 255}, int size = 4)
+        : Brush(BrushType::SimpleBrush, color, size, 1.0f) {}
 };
 
 } // namespace golden
