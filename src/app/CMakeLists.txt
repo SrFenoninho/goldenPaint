@@ -1,3 +1,6 @@
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBZIP REQUIRED IMPORTED_TARGET libzip)
+
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick QuickControls2)
 
 set(CMAKE_AUTOMOC ON)
@@ -8,6 +11,8 @@ add_library(golden_ui STATIC
     canvas_item.cpp
     image_io.h
     image_io.cpp
+    ora_io.h
+    ora_io.cpp
     qml.qrc
 )
 
@@ -17,6 +22,7 @@ target_include_directories(golden_ui PUBLIC
 
 target_link_libraries(golden_ui PUBLIC
     libgolden
+    PkgConfig::LIBZIP
     Qt6::Core
     Qt6::Gui
     Qt6::Quick

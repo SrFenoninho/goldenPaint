@@ -103,8 +103,25 @@ int main(int argc, char* argv[]) {
     CHECK(bannerHidden != nullptr);
     CHECK(!bannerHidden->isVisible());
 
-    // Oculta a camada ativa
-    canvasItem->toggleLayerVisibility(canvasItem->activeLayerIndex());
+    auto* layersListViewInit = window->findChild<QQuickItem*>("layersListView");
+    CHECK(layersListViewInit != nullptr);
+    auto* contentItemInit = layersListViewInit->property("contentItem").value<QQuickItem*>();
+    CHECK(contentItemInit != nullptr);
+
+    QQuickItem* layerDelegateInit = nullptr;
+    for (auto* item : contentItemInit->childItems()) {
+        if (item->objectName() == "layerItem_1") {
+            layerDelegateInit = item;
+            break;
+        }
+    }
+    CHECK(layerDelegateInit != nullptr);
+    auto* btnLayerVis = layerDelegateInit->findChild<QQuickItem*>("btnLayerVisibility");
+    CHECK(btnLayerVis != nullptr);
+
+    // Oculta a camada ativa com clique real no botão de visibilidade
+    const QPoint visBtnPos = btnLayerVis->mapToScene(QPointF(btnLayerVis->width() / 2, btnLayerVis->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, visBtnPos);
     QCoreApplication::processEvents();
     CHECK(canvasItem->isActiveLayerHidden());
     CHECK(bannerHidden->isVisible());
@@ -126,8 +143,8 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
     CHECK(canvasItem->pixelColor(180, 180) == QColor(255, 255, 255, 255));
 
-    // Reativa a visibilidade da camada
-    canvasItem->toggleLayerVisibility(canvasItem->activeLayerIndex());
+    // Reativa a visibilidade da camada com clique real no botão de visibilidade
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, visBtnPos);
     QCoreApplication::processEvents();
     CHECK(!canvasItem->isActiveLayerHidden());
     CHECK(!bannerHidden->isVisible());
@@ -168,10 +185,16 @@ int main(int argc, char* argv[]) {
     const QString nomeInicial = canvasItem->activeLayerName();
     const bool undoInicial = canvasItem->canUndo();
 
-    // Ativa edição em linha
-    layerDelegateItem->setProperty("isEditingName", true);
+    auto* layerNameLabel = layerDelegateItem->findChild<QQuickItem*>("layerNameLabel");
+    CHECK(layerNameLabel != nullptr);
+    const QPoint labelCenter = layerNameLabel->mapToScene(QPointF(layerNameLabel->width() / 2, layerNameLabel->height() / 2)).toPoint();
+
+    // Ativa edição em linha com duplo clique real na etiqueta
+    QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, labelCenter);
+    QCoreApplication::processEvents();
+    CHECK(layerDelegateItem->property("isEditingName").toBool());
+
     layerNameInput->setProperty("text", "TentativaCancelada");
-    layerNameInput->forceActiveFocus();
     QCoreApplication::processEvents();
 
     // Premir Escape com evento real: cancela e repõe o nome anterior sem histórico
@@ -185,10 +208,12 @@ int main(int argc, char* argv[]) {
     CHECK(!canvasItem->renameLayer(canvasItem->activeLayerIndex(), ""));
     CHECK(!canvasItem->renameLayer(canvasItem->activeLayerIndex(), "   "));
 
-    // Ativa edição e tenta nome vazio ou só com espaços: premir Return repõe nome anterior
-    layerDelegateItem->setProperty("isEditingName", true);
+    // Ativa edição com duplo clique real e tenta nome vazio ou só com espaços: premir Return repõe nome anterior
+    QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, labelCenter);
+    QCoreApplication::processEvents();
+    CHECK(layerDelegateItem->property("isEditingName").toBool());
+
     layerNameInput->setProperty("text", "   ");
-    layerNameInput->forceActiveFocus();
     QCoreApplication::processEvents();
 
     QTest::keyClick(window, Qt::Key_Return);
@@ -198,10 +223,12 @@ int main(int argc, char* argv[]) {
     CHECK(canvasItem->activeLayerName() == nomeInicial);
     CHECK(canvasItem->canUndo() == undoInicial);
 
-    // Ativa edição e confirma novo nome com Return: atualiza modelo e cria passo no histórico
-    layerDelegateItem->setProperty("isEditingName", true);
+    // Ativa edição com duplo clique real e confirma novo nome com Return: atualiza modelo e cria passo no histórico
+    QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, labelCenter);
+    QCoreApplication::processEvents();
+    CHECK(layerDelegateItem->property("isEditingName").toBool());
+
     layerNameInput->setProperty("text", "Trabalho");
-    layerNameInput->forceActiveFocus();
     QCoreApplication::processEvents();
 
     QTest::keyClick(window, Qt::Key_Return);

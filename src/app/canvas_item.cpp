@@ -1,3 +1,4 @@
+#include "ora_io.h"
 #include "canvas_item.h"
 #include "image_io.h"
 
@@ -779,14 +780,22 @@ void GoldenCanvasItem::setIsModified(bool mod) {
 }
 
 bool GoldenCanvasItem::openFile(const QString& filePath) {
-    golden::Canvas loadedCanvas(1, 1);
     QString err;
-    if (!golden_app::loadCanvasFromImage(loadedCanvas, filePath, &err)) {
-        return false;
+    if (filePath.endsWith(QStringLiteral(".ora"), Qt::CaseInsensitive)) {
+        golden::LayerStack loadedStack(1, 1);
+        if (!golden_app::loadLayerStackFromOra(loadedStack, filePath, &err)) {
+            return false;
+        }
+        m_layerStack = std::move(loadedStack);
+    } else {
+        golden::Canvas loadedCanvas(1, 1);
+        if (!golden_app::loadCanvasFromImage(loadedCanvas, filePath, &err)) {
+            return false;
+        }
+        m_layerStack = golden::LayerStack(loadedCanvas.width(), loadedCanvas.height(), {0, 0, 0, 0});
+        m_layerStack.layer(0).canvas().restore(loadedCanvas.width(), loadedCanvas.height(), loadedCanvas.rawData());
     }
 
-    m_layerStack = golden::LayerStack(loadedCanvas.width(), loadedCanvas.height(), {0, 0, 0, 0});
-    m_layerStack.layer(0).canvas().restore(loadedCanvas.width(), loadedCanvas.height(), loadedCanvas.rawData());
     m_undoStack.clear();
 
     setWidth(m_layerStack.width());
@@ -813,14 +822,30 @@ bool GoldenCanvasItem::saveFile(const QString& filePath) {
     }
 
     QString err;
+    const bool isOra = target.endsWith(QStringLiteral(".ora"), Qt::CaseInsensitive);
+
+    if (isOra) {
+        if (!golden_app::saveLayerStackToOra(m_layerStack, target, &err)) {
+            return false;
+        }
+        m_currentFilePath = target;
+        m_isModified = false;
+        emit currentFilePathChanged();
+        emit isModifiedChanged();
+        return true;
+    }
+
     if (!golden_app::saveCanvasToImage(m_layerStack.composite(), target, 90, &err)) {
         return false;
     }
 
-    m_currentFilePath = target;
-    m_isModified = false;
-    emit currentFilePathChanged();
-    emit isModifiedChanged();
+    if (m_layerStack.layerCount() <= 1) {
+        m_currentFilePath = target;
+        m_isModified = false;
+        emit currentFilePathChanged();
+        emit isModifiedChanged();
+    }
+
     return true;
 }
 

@@ -1,0 +1,58 @@
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+
+Rectangle {
+    id: zoomControls
+    objectName: "zoomControls"
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    anchors.margins: 16
+    height: 38
+    radius: 4
+    color: "#E0E0E0"
+    border.color: "#B0B0B0"
+    border.width: 1
+
+    RowLayout {
+        anchors.fill: parent
+        anchors.margins: 4
+        spacing: 8
+
+        Button {
+            id: btnZoomOut
+            objectName: "btnZoomOut"
+            text: "-"
+            Layout.preferredWidth: 28
+            Layout.fillHeight: true
+            onClicked: canvasItem.setZoomAnchored(canvasItem.zoom / 1.25, workspace.width / 2, workspace.height / 2)
+        }
+
+        Slider {
+            id: sliderZoom
+            objectName: "sliderZoom"
+            Layout.preferredWidth: 120
+            from: 12.5
+            to: 800
+            value: canvasItem.zoom * 100
+            onMoved: canvasItem.setZoomAnchored(value / 100, workspace.width / 2, workspace.height / 2)
+        }
+
+        Button {
+            id: btnZoomIn
+            objectName: "btnZoomIn"
+            text: "+"
+            Layout.preferredWidth: 28
+            Layout.fillHeight: true
+            onClicked: canvasItem.setZoomAnchored(canvasItem.zoom * 1.25, workspace.width / 2, workspace.height / 2)
+        }
+
+        Button {
+            id: btnZoomReset
+            objectName: "btnZoomReset"
+            text: Math.round(canvasItem.zoom * 100) + " %"
+            Layout.fillHeight: true
+            onClicked: canvasItem.resetView(workspace.width, workspace.height)
+        }
+    }
+}

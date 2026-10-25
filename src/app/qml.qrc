@@ -2,5 +2,15 @@
     <qresource prefix="/">
         <file>qml/Main.qml</file>
         <file>qml/ColorDialogModal.qml</file>
+        <file>qml/HiddenLayerBanner.qml</file>
+        <file>qml/ZoomControls.qml</file>
+        <file>qml/BrushesPanel.qml</file>
+        <file>qml/CanvasPanel.qml</file>
+        <file>qml/LayersPanel.qml</file>
+        <file>qml/MainMenuOverlay.qml</file>
+        <file>qml/ConfirmUnsavedModal.qml</file>
+        <file>qml/FileOpenModal.qml</file>
+        <file>qml/FileSaveModal.qml</file>
+        <file>qml/ConfirmFlattenModal.qml</file>
     </qresource>
 </RCC>
