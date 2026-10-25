@@ -56,7 +56,15 @@ public:
         BrushTool = 0,
         EraserTool = 1,
         FloodFillTool = 2,
-        EyeDropperTool = 3
+        EyeDropperTool = 3,
+        MarkerTool = 4,
+        CalligraphyTool = 5,
+        OilBrushTool = 6,
+        WatercolorTool = 7,
+        PixelPenTool = 8,
+        GraphitePencilTool = 9,
+        CrayonTool = 10,
+        SprayCanTool = 11
     };
     Q_ENUM(Tool)
 
@@ -172,7 +180,7 @@ private:
     void syncCacheFull();
 
     golden::LayerStack m_layerStack;
-    golden::SimpleBrush m_brush;
+    golden::Brush m_brush;
     golden::Eraser m_eraser;
     golden::UndoStack m_undoStack;
 
