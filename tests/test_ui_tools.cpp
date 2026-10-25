@@ -605,5 +605,60 @@ int main(int argc, char* argv[]) {
     CHECK(comboFinish == nullptr);
 
     std::cout << "test_ui_tools: simulacao com QTest, eventos de janela e comparacao de pixeis concluidos com sucesso\n";
+    // 14. Ferramenta de selecao retangular com eventos reais de interface (M3b-02)
+    auto* btnToolSelect = window->findChild<QQuickItem*>("btnToolSelect");
+    CHECK(btnToolSelect != nullptr);
+    const QPoint pSelectBtn = btnToolSelect->mapToScene(QPointF(btnToolSelect->width() / 2, btnToolSelect->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pSelectBtn);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+
+    // Arrastar na tela para selecionar regiao de (50, 50) a (150, 100)
+    const QPoint selP1 = toWindowPoint(50, 50);
+    const QPoint selP2 = toWindowPoint(150, 100);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, selP1);
+    QTest::mouseMove(window, selP2);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, selP2);
+    QCoreApplication::processEvents();
+
+    CHECK(canvasItem->hasSelection());
+    // Calculo manual: x = min(50, 150) = 50, y = min(50, 100) = 50, w = abs(150 - 50) + 1 = 101, h = abs(100 - 50) + 1 = 51
+    CHECK(canvasItem->selectionRect() == QRect(50, 50, 101, 51));
+
+    // Mover a selecao arrastando no interior de (70, 70) para (90, 80)
+    const QPoint moveFrom = toWindowPoint(70, 70);
+    const QPoint moveTo = toWindowPoint(90, 80);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, moveFrom);
+    QTest::mouseMove(window, moveTo);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, moveTo);
+    QCoreApplication::processEvents();
+    // Calculo manual do deslocamento: dx = 90 - 70 = 20, dy = 80 - 70 = 10 -> novo retangulo em (70, 60)
+    CHECK(canvasItem->selectionRect().x() == 70 && canvasItem->selectionRect().y() == 60);
+
+    // Teste de Ctrl+C (copiar) e Ctrl+V (colar)
+    QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    QTest::keyClick(window, Qt::Key_V, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    // Colar duas vezes seguidas
+    QTest::keyClick(window, Qt::Key_V, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+
+    // Teste de Ctrl+X (cortar)
+    QTest::keyClick(window, Qt::Key_X, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    CHECK(!canvasItem->hasSelection());
+
+    // Nova selecao e teste de Delete (apagar)
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, toWindowPoint(20, 20));
+    QTest::mouseMove(window, toWindowPoint(40, 40));
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, toWindowPoint(40, 40));
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->hasSelection());
+
+    QTest::keyClick(window, Qt::Key_Delete);
+    QCoreApplication::processEvents();
+    CHECK(!canvasItem->hasSelection());
+
     return 0;
 }

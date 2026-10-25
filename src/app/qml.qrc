@@ -7,6 +7,7 @@
         <file>qml/BrushesPanel.qml</file>
         <file>qml/CanvasPanel.qml</file>
         <file>qml/LayersPanel.qml</file>
+        <file>qml/SelectionPanel.qml</file>
         <file>qml/MainMenuOverlay.qml</file>
         <file>qml/ConfirmUnsavedModal.qml</file>
         <file>qml/FileOpenModal.qml</file>

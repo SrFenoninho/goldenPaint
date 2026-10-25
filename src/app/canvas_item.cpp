@@ -23,6 +23,7 @@ static golden::BrushType brushTypeForTool(int tool) {
 #include "image_io.h"
 
 #include <QBuffer>
+#include <QClipboard>
 #include <QCursor>
 #include <QDateTime>
 #include <QDir>
@@ -545,6 +546,20 @@ void GoldenCanvasItem::startStroke(int x, int y) {
         return;
     }
 
+    if (m_tool == SelectTool) {
+        m_lastPoint = {x, y};
+        if (m_hasSelection && m_selectionRect.contains(x, y)) {
+            m_isMovingSelection = true;
+            m_moveStartPos = QPoint(x, y);
+            m_initialMoveRect = m_selectionRect;
+        } else {
+            m_isSelecting = true;
+            m_selectionStartPos = QPoint(x, y);
+            clearSelection();
+        }
+        return;
+    }
+
     m_isPainting = true;
     m_strokeStartData = m_layerStack.activeLayer().canvas().rawData();
     m_lastPoint = {x, y};
@@ -611,6 +626,21 @@ void GoldenCanvasItem::startStroke(int x, int y) {
 }
 
 void GoldenCanvasItem::continueStroke(int x, int y) {
+    if (m_tool == SelectTool) {
+        m_lastPoint = {x, y};
+        if (m_isMovingSelection) {
+            // Em movimento ativo
+        } else if (m_isSelecting) {
+            const golden::Rect r = golden::normalizeRect(
+                m_selectionStartPos.x(), m_selectionStartPos.y(), x, y);
+            m_selectionRect = QRect(r.x, r.y, r.width, r.height);
+            m_hasSelection = true;
+            emit selectionChanged();
+            update();
+        }
+        return;
+    }
+
     if (!m_isPainting || isActiveLayerHidden()) {
         return;
     }
@@ -649,6 +679,25 @@ void GoldenCanvasItem::continueStroke(int x, int y) {
 }
 
 void GoldenCanvasItem::endStroke() {
+    if (m_tool == SelectTool) {
+        if (m_isMovingSelection) {
+            m_isMovingSelection = false;
+            const int dx = m_lastPoint.x - m_moveStartPos.x();
+            const int dy = m_lastPoint.y - m_moveStartPos.y();
+            if (dx != 0 || dy != 0) {
+                m_selectionRect = m_initialMoveRect;
+                moveSelection(dx, dy);
+            }
+        } else if (m_isSelecting) {
+            m_isSelecting = false;
+            if (m_selectionRect.width() > 0 && m_selectionRect.height() > 0) {
+                emit selectionChanged();
+            }
+            update();
+        }
+        return;
+    }
+
     if (!m_isPainting) {
         return;
     }
@@ -797,6 +846,211 @@ void GoldenCanvasItem::flipCanvas(bool horizontal) {
     m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
         cmdType, w, h, std::move(before), w, h, std::move(after)));
 
+    syncCacheFull();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    setIsModified(true);
+    update();
+}
+
+bool GoldenCanvasItem::hasSelection() const {
+    return m_hasSelection;
+}
+
+QRect GoldenCanvasItem::selectionRect() const {
+    return m_selectionRect;
+}
+
+void GoldenCanvasItem::setSelection(int x, int y, int width, int height) {
+    if (width <= 0 || height <= 0) {
+        clearSelection();
+        return;
+    }
+    m_selectionRect = QRect(x, y, width, height);
+    m_hasSelection = true;
+    emit selectionChanged();
+    update();
+}
+
+void GoldenCanvasItem::selectAll() {
+    setSelection(0, 0, m_layerStack.width(), m_layerStack.height());
+}
+
+void GoldenCanvasItem::clearSelection() {
+    if (m_hasSelection) {
+        m_hasSelection = false;
+        m_selectionRect = QRect();
+        emit selectionChanged();
+        update();
+    }
+}
+
+void GoldenCanvasItem::copySelection() {
+    if (!m_hasSelection || m_selectionRect.isEmpty()) {
+        return;
+    }
+    const int activeIdx = m_layerStack.activeIndex();
+    if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
+        return;
+    }
+    const auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
+    if (!layer.isVisible()) {
+        return;
+    }
+
+    const golden::Rect gRect{m_selectionRect.x(), m_selectionRect.y(),
+                            m_selectionRect.width(), m_selectionRect.height()};
+    m_internalClipboard = golden::extractBlock(layer.canvas(), gRect);
+    m_clipboardW = m_selectionRect.width();
+    m_clipboardH = m_selectionRect.height();
+
+    if (auto* cb = QGuiApplication::clipboard()) {
+        QImage img(m_internalClipboard.data(), m_clipboardW, m_clipboardH,
+                   m_clipboardW * 4, QImage::Format_RGBA8888);
+        cb->setImage(img.copy());
+    }
+}
+
+void GoldenCanvasItem::cutSelection() {
+    if (!m_hasSelection || m_selectionRect.isEmpty()) {
+        return;
+    }
+    const int activeIdx = m_layerStack.activeIndex();
+    if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
+        return;
+    }
+    auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
+    if (!layer.isVisible()) {
+        return;
+    }
+
+    copySelection();
+
+    const auto before = layer.canvas().rawData();
+    const golden::Rect gRect{m_selectionRect.x(), m_selectionRect.y(),
+                            m_selectionRect.width(), m_selectionRect.height()};
+    golden::clearBlock(layer.canvas(), gRect, {0, 0, 0, 0});
+    const auto after = layer.canvas().rawData();
+
+    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
+
+    clearSelection();
+    syncCacheFull();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    setIsModified(true);
+    update();
+}
+
+void GoldenCanvasItem::pasteSelection() {
+    const int activeIdx = m_layerStack.activeIndex();
+    if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
+        return;
+    }
+    auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
+    if (!layer.isVisible()) {
+        return;
+    }
+
+    std::vector<uint8_t> pastePixels;
+    int pasteW = 0;
+    int pasteH = 0;
+
+    if (auto* cb = QGuiApplication::clipboard()) {
+        const QImage cbImg = cb->image();
+        if (!cbImg.isNull()) {
+            const QImage conv = cbImg.convertToFormat(QImage::Format_RGBA8888);
+            pasteW = conv.width();
+            pasteH = conv.height();
+            pastePixels.resize(static_cast<size_t>(pasteW * pasteH * 4));
+            std::memcpy(pastePixels.data(), conv.constBits(), pastePixels.size());
+        }
+    }
+
+    if (pastePixels.empty()) {
+        if (m_internalClipboard.empty() || m_clipboardW <= 0 || m_clipboardH <= 0) {
+            return;
+        }
+        pastePixels = m_internalClipboard;
+        pasteW = m_clipboardW;
+        pasteH = m_clipboardH;
+    }
+
+    int dstX = 0;
+    int dstY = 0;
+    if (m_hasSelection && m_selectionRect.isValid()) {
+        dstX = m_selectionRect.x();
+        dstY = m_selectionRect.y();
+    }
+
+    const auto before = layer.canvas().rawData();
+    golden::pasteBlock(layer.canvas(), dstX, dstY, pasteW, pasteH, pastePixels, false);
+    const auto after = layer.canvas().rawData();
+
+    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
+
+    setSelection(dstX, dstY, pasteW, pasteH);
+    syncCacheFull();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    setIsModified(true);
+    update();
+}
+
+void GoldenCanvasItem::deleteSelection() {
+    if (!m_hasSelection || m_selectionRect.isEmpty()) {
+        return;
+    }
+    const int activeIdx = m_layerStack.activeIndex();
+    if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
+        return;
+    }
+    auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
+    if (!layer.isVisible()) {
+        return;
+    }
+
+    const auto before = layer.canvas().rawData();
+    const golden::Rect gRect{m_selectionRect.x(), m_selectionRect.y(),
+                            m_selectionRect.width(), m_selectionRect.height()};
+    golden::clearBlock(layer.canvas(), gRect, {0, 0, 0, 0});
+    const auto after = layer.canvas().rawData();
+
+    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
+
+    clearSelection();
+    syncCacheFull();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    setIsModified(true);
+    update();
+}
+
+void GoldenCanvasItem::moveSelection(int dx, int dy) {
+    if (!m_hasSelection || m_selectionRect.isEmpty() || (dx == 0 && dy == 0)) {
+        return;
+    }
+    const int activeIdx = m_layerStack.activeIndex();
+    if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
+        return;
+    }
+    auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
+    if (!layer.isVisible()) {
+        return;
+    }
+
+    const auto before = layer.canvas().rawData();
+    const golden::Rect srcRect{m_selectionRect.x(), m_selectionRect.y(),
+                              m_selectionRect.width(), m_selectionRect.height()};
+    const int dstX = m_selectionRect.x() + dx;
+    const int dstY = m_selectionRect.y() + dy;
+
+    golden::moveBlock(layer.canvas(), srcRect, dstX, dstY);
+    const auto after = layer.canvas().rawData();
+
+    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
+
+    setSelection(dstX, dstY, m_selectionRect.width(), m_selectionRect.height());
     syncCacheFull();
     emit canUndoChanged();
     emit canRedoChanged();
@@ -982,4 +1236,15 @@ void GoldenCanvasItem::paint(QPainter* painter) {
     }
 
     painter->drawImage(0, 0, m_cachedImage);
+
+    if (m_hasSelection && m_selectionRect.isValid()) {
+        painter->save();
+        QPen pen(Qt::DashLine);
+        pen.setColor(QColor(0, 120, 215));
+        pen.setWidth(1);
+        painter->setPen(pen);
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRect(m_selectionRect);
+        painter->restore();
+    }
 }

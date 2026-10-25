@@ -7,6 +7,7 @@ add_library(libgolden STATIC
     eyedropper.cpp
     layer.cpp
     layer_stack.cpp
+    selection.cpp
 )
 
 target_include_directories(libgolden PUBLIC

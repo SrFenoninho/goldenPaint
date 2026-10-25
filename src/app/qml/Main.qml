@@ -26,6 +26,28 @@ ApplicationWindow {
     }
 
     Shortcut {
+        sequences: ["Ctrl+C"]
+        onActivated: canvasItem.copySelection()
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+X"]
+        onActivated: canvasItem.cutSelection()
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+V"]
+        onActivated: canvasItem.pasteSelection()
+    }
+
+    Shortcut {
+        sequences: ["Delete", "Backspace"]
+        onActivated: canvasItem.deleteSelection()
+    }
+
+
+
+    Shortcut {
         sequences: ["Ctrl++", "Ctrl+="]
         onActivated: canvasItem.setZoomAnchored(canvasItem.zoom * 1.25, workspace.width / 2, workspace.height / 2)
     }
@@ -157,6 +179,13 @@ ApplicationWindow {
                         text: "Camadas"
                         highlighted: window.activeTab === 2
                         onClicked: window.activeTab = 2
+                    }
+                    Button {
+                        id: btnToolSelect
+                        objectName: "btnToolSelect"
+                        text: "Selecionar"
+                        highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
+                        onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
                     }
                 }
 
@@ -334,6 +363,7 @@ ApplicationWindow {
                 BrushesPanel {}
                 CanvasPanel {}
                 LayersPanel {}
+                SelectionPanel {}
             }
         }
     }

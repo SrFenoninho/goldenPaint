@@ -33,6 +33,11 @@ target_link_libraries(test_canvas_resize PRIVATE libgolden)
 target_compile_options(test_canvas_resize PRIVATE -Wall -Wextra)
 add_test(NAME test_canvas_resize COMMAND test_canvas_resize)
 
+add_executable(test_selection test_selection.cpp)
+target_link_libraries(test_selection PRIVATE libgolden)
+target_compile_options(test_selection PRIVATE -Wall -Wextra)
+add_test(NAME test_selection COMMAND test_selection)
+
 add_executable(test_canvas_transform test_canvas_transform.cpp)
 target_link_libraries(test_canvas_transform PRIVATE libgolden)
 target_compile_options(test_canvas_transform PRIVATE -Wall -Wextra)
