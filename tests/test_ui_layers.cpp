@@ -181,6 +181,9 @@ int main(int argc, char* argv[]) {
     CHECK(!layerDelegateItem->property("isEditingName").toBool());
     CHECK(canvasItem->activeLayerName() == nomeInicial);
     CHECK(canvasItem->canUndo() == undoInicial);
+    CHECK(layerNameInput->property("text").toString() == nomeInicial);
+    CHECK(!canvasItem->renameLayer(canvasItem->activeLayerIndex(), ""));
+    CHECK(!canvasItem->renameLayer(canvasItem->activeLayerIndex(), "   "));
 
     // Ativa edição e tenta nome vazio ou só com espaços: premir Return repõe nome anterior
     layerDelegateItem->setProperty("isEditingName", true);
