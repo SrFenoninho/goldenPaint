@@ -742,6 +742,68 @@ bool GoldenCanvasItem::resizeCanvas(int newWidth, int newHeight) {
     return true;
 }
 
+void GoldenCanvasItem::rotateCanvas90(bool clockwise) {
+    const int oldW = m_layerStack.width();
+    const int oldH = m_layerStack.height();
+    std::vector<std::vector<uint8_t>> before(m_layerStack.layerCount());
+    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
+        before[i] = m_layerStack.layer(i).canvas().rawData();
+    }
+
+    m_layerStack.rotate90(clockwise);
+
+    const int newW = m_layerStack.width();
+    const int newH = m_layerStack.height();
+    std::vector<std::vector<uint8_t>> after(m_layerStack.layerCount());
+    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
+        after[i] = m_layerStack.layer(i).canvas().rawData();
+    }
+
+    auto cmdType = clockwise ? golden::CanvasTransformCommand::Type::Rotate90CW
+                             : golden::CanvasTransformCommand::Type::Rotate90CCW;
+    m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
+        cmdType, oldW, oldH, std::move(before), newW, newH, std::move(after)));
+
+    setWidth(newW);
+    setHeight(newH);
+    m_cachedImage = QImage(newW, newH, QImage::Format_RGBA8888);
+    syncCacheFull();
+
+    emit canvasWidthChanged();
+    emit canvasHeightChanged();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    setIsModified(true);
+    update();
+}
+
+void GoldenCanvasItem::flipCanvas(bool horizontal) {
+    const int w = m_layerStack.width();
+    const int h = m_layerStack.height();
+    std::vector<std::vector<uint8_t>> before(m_layerStack.layerCount());
+    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
+        before[i] = m_layerStack.layer(i).canvas().rawData();
+    }
+
+    m_layerStack.flip(horizontal);
+
+    std::vector<std::vector<uint8_t>> after(m_layerStack.layerCount());
+    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
+        after[i] = m_layerStack.layer(i).canvas().rawData();
+    }
+
+    auto cmdType = horizontal ? golden::CanvasTransformCommand::Type::FlipHorizontal
+                              : golden::CanvasTransformCommand::Type::FlipVertical;
+    m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
+        cmdType, w, h, std::move(before), w, h, std::move(after)));
+
+    syncCacheFull();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    setIsModified(true);
+    update();
+}
+
 void GoldenCanvasItem::undo() {
     if (m_undoStack.canUndo()) {
         const int prevW = m_layerStack.width();

@@ -53,6 +53,8 @@ public:
     bool mergeActiveDown();
 
     bool resize(int newWidth, int newHeight, Color background = {0, 0, 0, 0});
+    void rotate90(bool clockwise);
+    void flip(bool horizontal);
 
     void renderComposite(Canvas& target) const;
     Canvas renderComposite() const;

@@ -123,6 +123,8 @@ public:
     Q_INVOKABLE void panBy(qreal dx, qreal dy);
     Q_INVOKABLE void resetView(qreal workspaceWidth, qreal workspaceHeight);
     Q_INVOKABLE bool resizeCanvas(int newWidth, int newHeight);
+    Q_INVOKABLE void rotateCanvas90(bool clockwise);
+    Q_INVOKABLE void flipCanvas(bool horizontal);
 
     Q_INVOKABLE bool addLayer(const QString& name = QString());
     Q_INVOKABLE bool removeLayer(int index);

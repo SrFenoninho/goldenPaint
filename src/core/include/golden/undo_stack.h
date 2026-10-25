@@ -188,6 +188,36 @@ private:
     int m_oldActiveIndex;
 };
 
+class CanvasTransformCommand : public Command {
+public:
+    enum class Type {
+        Rotate90CW,
+        Rotate90CCW,
+        FlipHorizontal,
+        FlipVertical
+    };
+
+    CanvasTransformCommand(Type type, int oldWidth, int oldHeight,
+                           std::vector<std::vector<uint8_t>> oldPixels,
+                           int newWidth, int newHeight,
+                           std::vector<std::vector<uint8_t>> newPixels);
+
+    void undo(Canvas& canvas) override;
+    void redo(Canvas& canvas) override;
+    void undo(LayerStack& stack) override;
+    void redo(LayerStack& stack) override;
+    size_t memorySize() const override;
+
+private:
+    Type m_type;
+    int m_oldWidth;
+    int m_oldHeight;
+    std::vector<std::vector<uint8_t>> m_oldPixels;
+    int m_newWidth;
+    int m_newHeight;
+    std::vector<std::vector<uint8_t>> m_newPixels;
+};
+
 class UndoStack {
 public:
     explicit UndoStack(Canvas& canvas, size_t maxMemoryBytes = 256 * 1024 * 1024);

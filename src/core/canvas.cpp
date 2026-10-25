@@ -78,6 +78,54 @@ bool Canvas::resize(int newWidth, int newHeight, Color background) {
     return true;
 }
 
+void Canvas::rotate90(bool clockwise) {
+    if (m_width <= 0 || m_height <= 0 || m_pixels.empty()) {
+        return;
+    }
+    const int newWidth = m_height;
+    const int newHeight = m_width;
+    std::vector<uint8_t> newPixels(static_cast<size_t>(newWidth * newHeight * 4));
+
+    for (int y = 0; y < m_height; ++y) {
+        for (int x = 0; x < m_width; ++x) {
+            const int newX = clockwise ? (m_height - 1 - y) : y;
+            const int newY = clockwise ? x : (m_width - 1 - x);
+            const size_t srcIdx = static_cast<size_t>((y * m_width + x) * 4);
+            const size_t dstIdx = static_cast<size_t>((newY * newWidth + newX) * 4);
+            newPixels[dstIdx] = m_pixels[srcIdx];
+            newPixels[dstIdx + 1] = m_pixels[srcIdx + 1];
+            newPixels[dstIdx + 2] = m_pixels[srcIdx + 2];
+            newPixels[dstIdx + 3] = m_pixels[srcIdx + 3];
+        }
+    }
+
+    m_width = newWidth;
+    m_height = newHeight;
+    m_pixels = std::move(newPixels);
+}
+
+void Canvas::flip(bool horizontal) {
+    if (m_width <= 0 || m_height <= 0 || m_pixels.empty()) {
+        return;
+    }
+    std::vector<uint8_t> newPixels(m_pixels.size());
+
+    for (int y = 0; y < m_height; ++y) {
+        for (int x = 0; x < m_width; ++x) {
+            const int newX = horizontal ? (m_width - 1 - x) : x;
+            const int newY = horizontal ? y : (m_height - 1 - y);
+            const size_t srcIdx = static_cast<size_t>((y * m_width + x) * 4);
+            const size_t dstIdx = static_cast<size_t>((newY * m_width + newX) * 4);
+            newPixels[dstIdx] = m_pixels[srcIdx];
+            newPixels[dstIdx + 1] = m_pixels[srcIdx + 1];
+            newPixels[dstIdx + 2] = m_pixels[srcIdx + 2];
+            newPixels[dstIdx + 3] = m_pixels[srcIdx + 3];
+        }
+    }
+
+    m_pixels = std::move(newPixels);
+}
+
 void Canvas::restore(int width, int height, const std::vector<uint8_t>& pixels) {
     if (width > 0 && height > 0 && pixels.size() == static_cast<size_t>(width * height * 4)) {
         m_width = width;

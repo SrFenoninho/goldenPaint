@@ -306,6 +306,28 @@ bool LayerStack::resize(int newWidth, int newHeight, Color background) {
     return true;
 }
 
+void LayerStack::rotate90(bool clockwise) {
+    if (m_width <= 0 || m_height <= 0 || m_layers.empty()) {
+        return;
+    }
+    for (auto& layer : m_layers) {
+        layer.canvas().rotate90(clockwise);
+    }
+    std::swap(m_width, m_height);
+    m_compositeCache.resize(m_width, m_height, {0, 0, 0, 0});
+    invalidate();
+}
+
+void LayerStack::flip(bool horizontal) {
+    if (m_width <= 0 || m_height <= 0 || m_layers.empty()) {
+        return;
+    }
+    for (auto& layer : m_layers) {
+        layer.canvas().flip(horizontal);
+    }
+    invalidate();
+}
+
 void LayerStack::renderComposite(Canvas& target) const {
     target.clear({0, 0, 0, 0});
     auto& dstData = target.rawData();

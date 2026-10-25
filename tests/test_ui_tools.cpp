@@ -366,6 +366,45 @@ int main(int argc, char* argv[]) {
     CHECK(canvasItem->canvasWidth() == 800);
     CHECK(canvasItem->canvasHeight() == 600);
 
+    // 10b. Botoes de rotacao e inversao no painel de tela (M3b-01)
+    auto* btnRotateLeft = window->findChild<QQuickItem*>("btnRotateLeft");
+    auto* btnRotateRight = window->findChild<QQuickItem*>("btnRotateRight");
+    auto* btnFlipHorizontal = window->findChild<QQuickItem*>("btnFlipHorizontal");
+    auto* btnFlipVertical = window->findChild<QQuickItem*>("btnFlipVertical");
+    CHECK(btnRotateLeft != nullptr);
+    CHECK(btnRotateRight != nullptr);
+    CHECK(btnFlipHorizontal != nullptr);
+    CHECK(btnFlipVertical != nullptr);
+
+    // Dimensoes quadradas de 40x40 e alinhamento com tolerancia de 2 px
+    CHECK(btnRotateLeft->width() == 40 && btnRotateLeft->height() == 40);
+    CHECK(btnRotateRight->width() == 40 && btnRotateRight->height() == 40);
+    CHECK(btnFlipHorizontal->width() == 40 && btnFlipHorizontal->height() == 40);
+    CHECK(btnFlipVertical->width() == 40 && btnFlipVertical->height() == 40);
+
+    const qreal y0 = btnRotateLeft->mapToScene(QPointF(0, 0)).y();
+    CHECK(std::abs(btnRotateRight->mapToScene(QPointF(0, 0)).y() - y0) <= 2.0);
+    CHECK(std::abs(btnFlipHorizontal->mapToScene(QPointF(0, 0)).y() - y0) <= 2.0);
+    CHECK(std::abs(btnFlipVertical->mapToScene(QPointF(0, 0)).y() - y0) <= 2.0);
+
+    // Clicar em rodar a direita via evento real de rato
+    CHECK(canvasItem->canvasWidth() == 800 && canvasItem->canvasHeight() == 600);
+    const QPoint pRotR = btnRotateRight->mapToScene(QPointF(btnRotateRight->width() / 2, btnRotateRight->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pRotR);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->canvasWidth() == 600 && canvasItem->canvasHeight() == 800);
+
+    // Desfazer repoe dimensoes
+    QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->canvasWidth() == 800 && canvasItem->canvasHeight() == 600);
+
+    // Inversao horizontal via evento de rato
+    const QPoint pFlipH = btnFlipHorizontal->mapToScene(QPointF(btnFlipHorizontal->width() / 2, btnFlipHorizontal->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pFlipH);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->canvasWidth() == 800 && canvasItem->canvasHeight() == 600);
+
     // 11. Teste de interface com a roda do rato (com e sem Ctrl)
     const qreal zoomBeforeWheel = canvasItem->zoom();
     const QPoint wheelPos = toWindowPoint(200, 200);

@@ -31,6 +31,8 @@ public:
     void setPixel(int x, int y, Color color);
     void clear(Color color);
     bool resize(int newWidth, int newHeight, Color background = {255, 255, 255, 255});
+    void rotate90(bool clockwise);
+    void flip(bool horizontal);
     void restore(int width, int height, const std::vector<uint8_t>& pixels);
 
     const std::vector<uint8_t>& rawData() const;

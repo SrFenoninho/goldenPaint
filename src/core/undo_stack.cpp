@@ -341,6 +341,54 @@ size_t MergeLayerDownCommand::memorySize() const {
     return sizeof(MergeLayerDownCommand) + m_savedBottom.canvas().rawData().size() + m_savedTop.canvas().rawData().size();
 }
 
+CanvasTransformCommand::CanvasTransformCommand(Type type, int oldWidth, int oldHeight,
+                                               std::vector<std::vector<uint8_t>> oldPixels,
+                                               int newWidth, int newHeight,
+                                               std::vector<std::vector<uint8_t>> newPixels)
+    : m_type(type), m_oldWidth(oldWidth), m_oldHeight(oldHeight),
+      m_oldPixels(std::move(oldPixels)), m_newWidth(newWidth), m_newHeight(newHeight),
+      m_newPixels(std::move(newPixels)) {
+}
+
+void CanvasTransformCommand::undo(Canvas& canvas) {
+    if (!m_oldPixels.empty()) {
+        canvas.restore(m_oldWidth, m_oldHeight, m_oldPixels[0]);
+    }
+}
+
+void CanvasTransformCommand::redo(Canvas& canvas) {
+    if (!m_newPixels.empty()) {
+        canvas.restore(m_newWidth, m_newHeight, m_newPixels[0]);
+    }
+}
+
+void CanvasTransformCommand::undo(LayerStack& stack) {
+    if (m_oldWidth != stack.width() || m_oldHeight != stack.height()) {
+        stack.rotate90(m_type == Type::Rotate90CW ? false : true);
+    }
+    for (size_t i = 0; i < stack.layerCount() && i < m_oldPixels.size(); ++i) {
+        stack.layer(i).canvas().restore(m_oldWidth, m_oldHeight, m_oldPixels[i]);
+    }
+    stack.invalidate();
+}
+
+void CanvasTransformCommand::redo(LayerStack& stack) {
+    if (m_newWidth != stack.width() || m_newHeight != stack.height()) {
+        stack.rotate90(m_type == Type::Rotate90CW ? true : false);
+    }
+    for (size_t i = 0; i < stack.layerCount() && i < m_newPixels.size(); ++i) {
+        stack.layer(i).canvas().restore(m_newWidth, m_newHeight, m_newPixels[i]);
+    }
+    stack.invalidate();
+}
+
+size_t CanvasTransformCommand::memorySize() const {
+    size_t total = sizeof(*this);
+    for (const auto& vec : m_oldPixels) total += vec.size();
+    for (const auto& vec : m_newPixels) total += vec.size();
+    return total;
+}
+
 UndoStack::UndoStack(Canvas& canvas, size_t maxMemoryBytes)
     : m_canvas(&canvas), m_maxMemoryBytes(maxMemoryBytes) {
 }
