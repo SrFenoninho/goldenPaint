@@ -3,7 +3,8 @@ import subprocess
 import sys
 import os
 
-wt_dir = "/home/jonypeperony/Documentos/LinuxPaint3D/p3d-verifier-wt"
+repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+wt_dir = os.environ.get("P3D_WORKTREE", repo_root)
 build_dir = f"{wt_dir}/build"
 
 mutations = [
