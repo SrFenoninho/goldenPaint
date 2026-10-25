@@ -53,6 +53,7 @@ Por esta ordem, parando na primeira resposta que resolve o problema:
 - Uma EV citada sustenta a frase onde aparece. Se sustenta outra coisa, cita-se outra EV ou a afirmação muda.
 - Saída de decompilador é evidência, não código-fonte. Nomes como `FUN_xxxx` ou `local_xx` não entram em `specs/` nem em `src/`.
 - Nomes de ferramentas REA descobrem-se na lista de tools do MCP. Não se inventam.
+- Um oráculo independente de um formato externo cita a secção da especificação pública que usa (URL e frase) e nunca se escreve de memória.
 
 ## Limites
 

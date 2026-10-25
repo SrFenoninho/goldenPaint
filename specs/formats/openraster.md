@@ -32,8 +32,8 @@ Estrutura formal em XML:
 <?xml version="1.0" encoding="UTF-8"?>
 <image w="800" h="600" version="0.0.1">
   <stack>
-    <layer name="Fundo" src="data/layer0.png" opacity="1.0" visibility="visible" composite-op="svg:src-over" x="0" y="0"/>
     <layer name="Desenho" src="data/layer1.png" opacity="0.85" visibility="visible" composite-op="svg:multiply" x="0" y="0"/>
+    <layer name="Fundo" src="data/layer0.png" opacity="1.0" visibility="visible" composite-op="svg:src-over" x="0" y="0"/>
   </stack>
 </image>
 ```
@@ -61,14 +61,14 @@ Estrutura formal em XML:
 
 1. **Gravação pelo golden_paint:**
    - Gera sempre `mimetype` como primeiro ficheiro descompactado.
-   - Grava `stack.xml` com a pilha de camadas disposta da inferior para a superior (a primeira camada no XML é a base).
+   - Grava `stack.xml` com a pilha de camadas disposta da superior para a inferior: o primeiro elemento de `<stack>` é o topo da pilha ("The first element in a stack is the uppermost.", conforme a especificação oficial em https://openraster.org/baseline/layer-stack-spec.html).
    - Exporta cada camada como ficheiro PNG RGBA em `data/layer{N}.png`.
    - Gera `mergedimage.png` com a composição exata visível.
    - Gera `Thumbnails/thumbnail.png` redimensionado a um máximo de 256x256 píxeis.
 2. **Leitura pelo golden_paint:**
    - Valida a presença de `stack.xml`. Se não existir `stack.xml` mas existir `mergedimage.png`, carrega o documento com uma única camada contendo essa imagem.
    - Extrai as dimensões `w` e `h` do documento.
-   - Itera pelos elementos `<layer>` e carrega os píxeis do caminho indicado em `src`.
+   - Itera pelos elementos `<layer>` segundo a norma oficial em https://openraster.org/baseline/layer-stack-spec.html ("The first element in a stack is the uppermost."), onde o primeiro elemento lido é a camada de topo, e carrega os píxeis do caminho indicado em `src`.
    - Interpreta deslocamentos `x` e `y`: no modelo de buffer contíguo, o golden_paint copia os píxeis da camada importada para a sua posição correspondente dentro dos limites da tela.
 3. **Tratamento de elementos desconhecidos ou não suportados:**
    - **Modos de mistura não reconhecidos:** caso o atributo `composite-op` refira um modo desconhecido, o golden_paint assume `svg:src-over` (modo normal), garantindo a exibição dos píxeis sem perda de dados.
