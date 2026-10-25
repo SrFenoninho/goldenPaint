@@ -252,6 +252,7 @@ void testMergedImageAndThumbnailPresence(const QString& dirPath) {
     CHECK(mergedImg.loadFromData(mergedData, "PNG"));
     CHECK(mergedImg.width() == 100);
     CHECK(mergedImg.height() == 50);
+    CHECK(mergedImg.pixelColor(10, 10) == QColor(0, 255, 0, 255));
 
     // Verifica Thumbnails/thumbnail.png
     zip_file_t* zfThumb = zip_fopen(zip, "Thumbnails/thumbnail.png", 0);
@@ -423,6 +424,74 @@ void testIntegrationAppWorkflow(const QString& dirPath) {
     CHECK(itemPng.currentFilePath() == pngExport);
 }
 
+
+void testLayerOffsetsAndFallbackMerged(const QString& dirPath) {
+    // 1. Testa carregamento com offsets x e y
+    const QString oraOffsetPath = dirPath + "/teste_offset.ora";
+    {
+        int err = 0;
+        zip_t* z = zip_open(oraOffsetPath.toUtf8().constData(), ZIP_CREATE | ZIP_TRUNCATE, &err);
+        CHECK(z != nullptr);
+        const char m[] = "image/openraster";
+        zip_source_t* sm = zip_source_buffer(z, m, 16, 0);
+        zip_int64_t idx = zip_file_add(z, "mimetype", sm, ZIP_FL_OVERWRITE);
+        zip_set_file_compression(z, idx, ZIP_CM_STORE, 0);
+
+        const char xml[] = R"(<?xml version="1.0" encoding="UTF-8"?><image w="20" h="20"><stack><layer name="Deslocada" src="data/l0.png" x="5" y="8"/></stack></image>)";
+        zip_source_t* sx = zip_source_buffer(z, xml, sizeof(xml) - 1, 0);
+        zip_file_add(z, "stack.xml", sx, ZIP_FL_OVERWRITE);
+
+        QImage tiny(10, 10, QImage::Format_RGBA8888);
+        tiny.fill(QColor(255, 0, 0, 255));
+        QByteArray pngB;
+        QBuffer buf(&pngB);
+        buf.open(QIODevice::WriteOnly);
+        tiny.save(&buf, "PNG");
+        zip_source_t* sp = zip_source_buffer(z, pngB.constData(), pngB.size(), 0);
+        zip_file_add(z, "data/l0.png", sp, ZIP_FL_OVERWRITE);
+        zip_close(z);
+    }
+
+    golden::LayerStack loadedOffset(1, 1);
+    CHECK(golden_app::loadLayerStackFromOra(loadedOffset, oraOffsetPath));
+    const auto& co = loadedOffset.layer(0).canvas();
+    CHECK(co.pixel(0, 0) == (golden::Color{0, 0, 0, 0}));
+    CHECK(co.pixel(4, 7) == (golden::Color{0, 0, 0, 0}));
+    CHECK(co.pixel(5, 8) == (golden::Color{255, 0, 0, 255}));
+    CHECK(co.pixel(14, 17) == (golden::Color{255, 0, 0, 255}));
+    CHECK(co.pixel(15, 18) == (golden::Color{0, 0, 0, 0}));
+
+    // 2. Testa fallback de tolerancia: sem stack.xml mas com mergedimage.png
+    const QString oraFallbackPath = dirPath + "/teste_fallback_merged.ora";
+    {
+        int err = 0;
+        zip_t* z = zip_open(oraFallbackPath.toUtf8().constData(), ZIP_CREATE | ZIP_TRUNCATE, &err);
+        CHECK(z != nullptr);
+        const char m[] = "image/openraster";
+        zip_source_t* sm = zip_source_buffer(z, m, 16, 0);
+        zip_int64_t idx = zip_file_add(z, "mimetype", sm, ZIP_FL_OVERWRITE);
+        zip_set_file_compression(z, idx, ZIP_CM_STORE, 0);
+
+        QImage merged(30, 25, QImage::Format_RGBA8888);
+        merged.fill(QColor(0, 120, 240, 255));
+        QByteArray pngB;
+        QBuffer buf(&pngB);
+        buf.open(QIODevice::WriteOnly);
+        merged.save(&buf, "PNG");
+        zip_source_t* sp = zip_source_buffer(z, pngB.constData(), pngB.size(), 0);
+        zip_file_add(z, "mergedimage.png", sp, ZIP_FL_OVERWRITE);
+        zip_close(z);
+    }
+
+    golden::LayerStack loadedFallback(1, 1);
+    CHECK(golden_app::loadLayerStackFromOra(loadedFallback, oraFallbackPath));
+    CHECK(loadedFallback.layerCount() == 1);
+    CHECK(loadedFallback.width() == 30);
+    CHECK(loadedFallback.height() == 25);
+    CHECK(loadedFallback.layer(0).name() == "Composição");
+    CHECK(loadedFallback.layer(0).canvas().pixel(0, 0) == (golden::Color{0, 120, 240, 255}));
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -444,6 +513,7 @@ int main(int argc, char* argv[]) {
     testErrorHandlingGraceful(dirPath);
     testAtomicSaveSafety(dirPath);
     testIntegrationAppWorkflow(dirPath);
+    testLayerOffsetsAndFallbackMerged(dirPath);
 
     std::cout << "test_ora_io: todos os casos obrigatorios concluidos com sucesso\n";
     return 0;
