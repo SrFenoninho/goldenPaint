@@ -66,7 +66,7 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    const QString outPath = "/home/jonypeperony/Documentos/LinuxPaint3D/p3d-verifier-wt/folha_contacto_pinceis.png";
+    const QString outPath = (argc > 1) ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("folha_contacto_pinceis.png");
     QImage img(canvas.rawData().data(), canvas.width(), canvas.height(), canvas.width() * 4, QImage::Format_RGBA8888);
     if (!img.save(outPath, "PNG")) {
         std::cerr << "Erro ao gravar folha de contacto.\n";

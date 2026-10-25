@@ -3,8 +3,8 @@ import subprocess
 import sys
 import os
 
-wt_dir = "/home/jonypeperony/Documentos/LinuxPaint3D/p3d-verifier-wt"
-build_dir = f"{wt_dir}/build"
+wt_dir = os.environ.get("P3D_WORKTREE", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+build_dir = os.path.join(wt_dir, "build")
 
 mutations = [
     # 1. Caixa do segmento sem raio
