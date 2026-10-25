@@ -80,6 +80,12 @@ Skills: `p3d-package-recon`, `p3d-winrt-metadata`, `p3d-native-analysis`, `p3d-f
 
 No OpenCode, os papéis são agentes e os comandos são `/p3d-*`. No Antigravity não há agentes com ferramentas por papel, por isso os papéis passaram a workflows em `.agent/workflows/`: `papel-lead.md`, `papel-analista.md`, `papel-builder.md`, `papel-verifier.md` para os papéis, e `bootstrap.md`, `analisar.md`, `construir.md`, `verificar.md` para os comandos. As skills estão copiadas para `.agent/skills/` e as de `.opencode/` ficam intactas. Como abrir, está em `docs/antigravity.md`.
 
+Regras de operação do lead:
+- O lead trabalha só na janela do principal.
+- Commits só no principal.
+- Para trazer código do clone usa `git fetch ../p3d-builder-clone` e nunca `git push` do clone nem `cp` entre repositórios.
+- Nunca `git checkout .` sem mostrar antes o `git status`.
+
 ## Nomes do produto
 
 Produto `golden_paint`, biblioteca `libgolden`, namespace `golden`, binário `golden_paint`, `project(golden_paint)` no CMake. Estes nomes só valem em documentação. Os agentes, skills e comandos `p3d-*` e as pastas `analysis/` e `work/` mantêm-se. O código existente em `src/` ainda usa os nomes antigos, e a troca é tarefa do builder.
