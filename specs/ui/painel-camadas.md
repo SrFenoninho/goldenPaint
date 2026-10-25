@@ -54,6 +54,7 @@ Referência: janela padrão de 1920 por 1080 píxeis.
    - Fundir uma camada combina os seus píxeis com a camada logo abaixo de acordo com o seu modo de mistura e opacidade, removendo a camada superior.
    - Todas as ferramentas de desenho atuam diretamente e em exclusivo sobre a camada ativa selecionada.
    - Se a camada ativa estiver escondida, as ferramentas não pintam, a tela exibe o cursor de proibido e a interface mostra a indicação curta "Camada oculta".
+   - A primeira camada de um documento novo é branca e opaca. A borracha apaga sempre para transparente (canal alfa 0), em qualquer camada e qualquer posição.
    - A amostragem da composição pelo balde de preenchimento fica registada como funcionalidade para Depois.
 
 ## Estados visíveis

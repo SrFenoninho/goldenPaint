@@ -29,7 +29,7 @@ Cada critério é testável por um teste automático (T) ou por uma verificaçã
 8. (T) Guardar e abrir `.ora` preserva número, ordem, nomes, visibilidade, opacidade, modo e pixéis de cada camada, com `mimetype` como primeira entrada sem compressão no arquivo ZIP.
 9. (T) Validador independente em Python confirma a conformidade formal da estrutura do `.ora` e a aplicação lê ficheiros `.ora` externos.
 10. (T) Desfazer e refazer cobrem todas as operações de camada (criar, apagar, duplicar, ordenar, visibilidade, opacidade, modo, renomear e fundir).
-11. (T) A borracha apaga para transparente (canal alfa 0) na camada ativa.
+11. (T) A borracha apaga sempre para transparente (canal alfa 0), em qualquer camada e qualquer posição; a primeira camada de um documento novo é branca e opaca.
 12. (T) O balde preenche a camada ativa e o conta-gotas recolhe a cor da composição visível.
 13. (T) Testes automatizados com a macro CHECK e eventos reais, aprovados a 100 % nas compilações de depuração e Release.
 14. (T) A composição em cache atualiza incrementalmente por região, com resultado idêntico byte a byte à composição total da tela.
@@ -40,7 +40,7 @@ Cada critério é testável por um teste automático (T) ou por uma verificaçã
 2. (M) O layout da janela, dos painéis e dos menus coincide com as capturas de `docs/capturas.md` em posição e proporção. Tolerância: a confirmar.
 3. (T) Cada pincel, com o traço de teste padronizado de `docs/capturas.md`, dá um resultado comparável à captura do original. Métrica e limiar: a confirmar.
 4. (T) A seleção retangular e livre limita a pintura e permite mover, copiar e apagar o conteúdo.
-5. (T) Recortar a tela e redimensionar a tela mudam as dimensões do documento em todas as camadas. Opções do painel de tela deixadas do M1: rotação em 90 graus, espelhamento horizontal/vertical, unidades em percentagem e comutador de moldura da tela.
+5. (T) Recortar a tela e redimensionar a tela mudam as dimensões do documento em todas as camadas. Opções do painel de tela deixadas do M1: tela transparente (comutador entre fundo branco opaco e canal alfa limpo), rotação em 90 graus, espelhamento horizontal/vertical, unidades em percentagem e comutador de moldura da tela.
 6. (T) O texto é rasterizado numa camada com a fonte, o tamanho e a cor escolhidos.
 7. (M) Os stickers 2D e os ícones são assets próprios ou de licença aberta, com a licença registada. Nenhum asset da Microsoft no repositório, verificado por `tools/check_no_assets_committed.py`.
 8. (T) Cada efeito dá, sobre uma imagem de teste, o resultado descrito na sua spec.
