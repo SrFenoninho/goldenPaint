@@ -10,6 +10,9 @@
 namespace golden_app {
 
 ImageFormat detectFormat(const QString& filePath) {
+    if (filePath.endsWith(QStringLiteral(".ora"), Qt::CaseInsensitive)) {
+        return ImageFormat::Ora;
+    }
     if (filePath.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive)) {
         return ImageFormat::Png;
     }

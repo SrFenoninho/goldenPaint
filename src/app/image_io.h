@@ -8,6 +8,7 @@ namespace golden_app {
 enum class ImageFormat {
     Png,
     Jpeg,
+    Ora,
     Unknown
 };
 

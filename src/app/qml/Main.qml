@@ -1254,7 +1254,7 @@ ApplicationWindow {
         z: 20
 
         function open() {
-            inputSavePath.text = canvasItem.currentFilePath
+            inputSavePath.text = canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath : "projeto.ora"
             visible = true
         }
 
@@ -1277,7 +1277,7 @@ ApplicationWindow {
                 spacing: 12
 
                 Text {
-                    text: "Guardar ficheiro (PNG / JPG)"
+                    text: "Guardar ficheiro (*.ora, *.png, *.jpg)"
                     font.bold: true
                     font.pixelSize: 15
                     color: "#333333"
@@ -1287,7 +1287,7 @@ ApplicationWindow {
                     id: inputSavePath
                     objectName: "inputSavePath"
                     Layout.fillWidth: true
-                    placeholderText: "Caminho do ficheiro"
+                    placeholderText: "Caminho do ficheiro (*.ora)"
                 }
 
                 Item { Layout.fillHeight: true }
@@ -1311,7 +1311,101 @@ ApplicationWindow {
                         text: "Guardar"
                         highlighted: true
                         onClicked: {
-                            if (canvasItem.saveFile(inputSavePath.text)) {
+                            var p = inputSavePath.text.trim()
+                            if (p === "") return
+                            if (p.indexOf(".") === -1) {
+                                p += ".ora"
+                            }
+                            if (canvasItem.layerCount > 1 && !p.toLowerCase().endsWith(".ora")) {
+                                dialogConfirmFlatten.targetPath = p
+                                dialogConfirmFlatten.open()
+                            } else {
+                                if (canvasItem.saveFile(p)) {
+                                    fileSaveModal.close()
+                                    window.menuOpen = false
+                                    if (window.pendingAction !== "") {
+                                        window.executePendingAction()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Diálogo de confirmação de achatamento ao gravar PNG/JPG com várias camadas
+    Rectangle {
+        id: dialogConfirmFlatten
+        objectName: "dialogConfirmFlatten"
+        anchors.fill: parent
+        color: "#80000000"
+        visible: false
+        z: 25
+
+        property string targetPath: ""
+
+        function open() {
+            visible = true
+        }
+
+        function close() {
+            visible = false
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 440
+            height: 180
+            color: "#FFFFFF"
+            radius: 6
+            border.color: "#CCCCCC"
+            border.width: 1
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 20
+                spacing: 14
+
+                Text {
+                    text: "Aviso de achatamento"
+                    font.pixelSize: 16
+                    font.bold: true
+                    color: "#222222"
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    text: "Guardar em formato PNG/JPG achata todas as camadas numa imagem simples. O ficheiro de trabalho não será alterado."
+                    font.pixelSize: 13
+                    color: "#555555"
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 12
+
+                    Button {
+                        id: btnCancelFlatten
+                        objectName: "btnCancelFlatten"
+                        text: "Cancelar"
+                        onClicked: {
+                            dialogConfirmFlatten.close()
+                        }
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Button {
+                        id: btnConfirmFlatten
+                        objectName: "btnConfirmFlatten"
+                        text: "Achatar e guardar"
+                        highlighted: true
+                        onClicked: {
+                            dialogConfirmFlatten.close()
+                            if (canvasItem.saveFile(dialogConfirmFlatten.targetPath)) {
                                 fileSaveModal.close()
                                 window.menuOpen = false
                                 if (window.pendingAction !== "") {
