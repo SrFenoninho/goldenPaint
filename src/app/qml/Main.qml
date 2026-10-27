@@ -58,8 +58,13 @@ ApplicationWindow {
     }
 
     Shortcut {
-        sequences: ["Ctrl+0"]
+        sequences: ["Ctrl+0", "Ctrl+1"]
         onActivated: canvasItem.resetView(workspace.width, workspace.height)
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+9"]
+        onActivated: canvasItem.fitToWindow(workspace.width, workspace.height)
     }
 
     Shortcut {
@@ -267,6 +272,8 @@ ApplicationWindow {
                     width: canvasItem.canvasWidth
                     height: canvasItem.canvasHeight
                     scale: canvasItem.zoom
+                    smooth: false
+                    antialiasing: false
                     transformOrigin: Item.TopLeft
 
                     Rectangle {
@@ -280,6 +287,8 @@ ApplicationWindow {
                         id: canvasItem
                         objectName: "canvasItem"
                         anchors.fill: parent
+                        smooth: false
+                        antialiasing: false
 
                         MouseArea {
                             id: canvasMouseArea
@@ -304,7 +313,7 @@ ApplicationWindow {
                                     return
                                 }
                                 if (mouse.button === Qt.LeftButton) {
-                                    canvasItem.startStroke(Math.round(mouse.x), Math.round(mouse.y))
+                                    canvasItem.startStroke(Math.floor(mouse.x), Math.floor(mouse.y))
                                 }
                             }
 
@@ -318,7 +327,7 @@ ApplicationWindow {
                                     return
                                 }
                                 if (mouse.buttons & Qt.LeftButton) {
-                                    canvasItem.continueStroke(Math.round(mouse.x), Math.round(mouse.y))
+                                    canvasItem.continueStroke(Math.floor(mouse.x), Math.floor(mouse.y))
                                 }
                             }
 
