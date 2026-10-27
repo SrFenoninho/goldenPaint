@@ -17,11 +17,6 @@ ColumnLayout {
         color: "#333333"
     }
 
-    CheckBox {
-        id: cbTransparentCanvas
-        objectName: "cbTransparentCanvas"
-        text: "Tela transparente"
-    }
 
     Text {
         text: "Redimensionar tela"
@@ -89,6 +84,56 @@ ColumnLayout {
             if (!isNaN(w) && !isNaN(h)) {
                 canvasItem.resizeCanvas(w, h)
             }
+        }
+    }
+
+
+    Text {
+        text: "Rodar e inverter"
+        font.bold: true
+        font.pixelSize: 14
+        color: "#333333"
+    }
+
+    RowLayout {
+        id: groupRotateFlip
+        objectName: "groupRotateFlip"
+        spacing: 8
+
+        Button {
+            id: btnRotateLeft
+            objectName: "btnRotateLeft"
+            Layout.preferredWidth: 40
+            Layout.preferredHeight: 40
+            text: "↺"
+            onClicked: canvasItem.rotateCanvas90(false)
+        }
+
+        Button {
+            id: btnRotateRight
+            objectName: "btnRotateRight"
+            Layout.preferredWidth: 40
+            Layout.preferredHeight: 40
+            text: "↻"
+            onClicked: canvasItem.rotateCanvas90(true)
+        }
+
+        Button {
+            id: btnFlipHorizontal
+            objectName: "btnFlipHorizontal"
+            Layout.preferredWidth: 40
+            Layout.preferredHeight: 40
+            text: "⇄"
+            onClicked: canvasItem.flipCanvas(true)
+        }
+
+        Button {
+            id: btnFlipVertical
+            objectName: "btnFlipVertical"
+            Layout.preferredWidth: 40
+            Layout.preferredHeight: 40
+            text: "⇅"
+            onClicked: canvasItem.flipCanvas(false)
         }
     }
 

@@ -35,6 +35,8 @@ int main(int argc, char* argv[]) {
     auto* canvasItem = window->findChild<GoldenCanvasItem*>("canvasItem");
     CHECK(canvasItem != nullptr);
     CHECK(canvasItem->paletteColors().size() == 18);
+    // Verificacao do arranque com Marcador selecionado por omissao
+    CHECK(canvasItem->currentTool() == GoldenCanvasItem::MarkerTool);
 
     auto toWindowPoint = [&](int cx, int cy) -> QPoint {
         QPointF p = canvasItem->mapToScene(QPointF(cx, cy));
@@ -81,6 +83,15 @@ int main(int argc, char* argv[]) {
 
     const QColor redColor("#ec1c24");
     CHECK(canvasItem->activeColor() == redColor);
+    // Verificacao geometrica das 18 amostras da paleta: formato rigorosamente quadrado
+    for (int i = 0; i < 18; ++i) {
+        QQuickItem* swItem = nullptr;
+        QMetaObject::invokeMethod(repeater, "itemAt", Q_RETURN_ARG(QQuickItem*, swItem), Q_ARG(int, i));
+        CHECK(swItem != nullptr);
+        CHECK(swItem->width() == 44);
+        CHECK(swItem->height() == 44);
+        CHECK(swItem->property("radius").toInt() == 0);
+    }
 
     const QPoint p2Start = toWindowPoint(200, 200);
     const QPoint p2End = toWindowPoint(200, 210);
@@ -355,6 +366,45 @@ int main(int argc, char* argv[]) {
     CHECK(canvasItem->canvasWidth() == 800);
     CHECK(canvasItem->canvasHeight() == 600);
 
+    // 10b. Botoes de rotacao e inversao no painel de tela (M3b-01)
+    auto* btnRotateLeft = window->findChild<QQuickItem*>("btnRotateLeft");
+    auto* btnRotateRight = window->findChild<QQuickItem*>("btnRotateRight");
+    auto* btnFlipHorizontal = window->findChild<QQuickItem*>("btnFlipHorizontal");
+    auto* btnFlipVertical = window->findChild<QQuickItem*>("btnFlipVertical");
+    CHECK(btnRotateLeft != nullptr);
+    CHECK(btnRotateRight != nullptr);
+    CHECK(btnFlipHorizontal != nullptr);
+    CHECK(btnFlipVertical != nullptr);
+
+    // Dimensoes quadradas de 40x40 e alinhamento com tolerancia de 2 px
+    CHECK(btnRotateLeft->width() == 40 && btnRotateLeft->height() == 40);
+    CHECK(btnRotateRight->width() == 40 && btnRotateRight->height() == 40);
+    CHECK(btnFlipHorizontal->width() == 40 && btnFlipHorizontal->height() == 40);
+    CHECK(btnFlipVertical->width() == 40 && btnFlipVertical->height() == 40);
+
+    const qreal y0 = btnRotateLeft->mapToScene(QPointF(0, 0)).y();
+    CHECK(std::abs(btnRotateRight->mapToScene(QPointF(0, 0)).y() - y0) <= 2.0);
+    CHECK(std::abs(btnFlipHorizontal->mapToScene(QPointF(0, 0)).y() - y0) <= 2.0);
+    CHECK(std::abs(btnFlipVertical->mapToScene(QPointF(0, 0)).y() - y0) <= 2.0);
+
+    // Clicar em rodar a direita via evento real de rato
+    CHECK(canvasItem->canvasWidth() == 800 && canvasItem->canvasHeight() == 600);
+    const QPoint pRotR = btnRotateRight->mapToScene(QPointF(btnRotateRight->width() / 2, btnRotateRight->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pRotR);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->canvasWidth() == 600 && canvasItem->canvasHeight() == 800);
+
+    // Desfazer repoe dimensoes
+    QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->canvasWidth() == 800 && canvasItem->canvasHeight() == 600);
+
+    // Inversao horizontal via evento de rato
+    const QPoint pFlipH = btnFlipHorizontal->mapToScene(QPointF(btnFlipHorizontal->width() / 2, btnFlipHorizontal->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pFlipH);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->canvasWidth() == 800 && canvasItem->canvasHeight() == 600);
+
     // 11. Teste de interface com a roda do rato (com e sem Ctrl)
     const qreal zoomBeforeWheel = canvasItem->zoom();
     const QPoint wheelPos = toWindowPoint(200, 200);
@@ -519,25 +569,96 @@ int main(int argc, char* argv[]) {
     CHECK(canvasItem->pixelColor(450, 450) == QColor(0, 180, 220, 255));
     CHECK(canvasItem->pixelColor(455, 455) == QColor(0, 180, 220, 255));
 
-    // Deslizadores e acabamento
+    // Deslizadores operados exclusivamente via eventos reais QTest
     auto* sliderSize = window->findChild<QQuickItem*>("sliderSize");
     CHECK(sliderSize != nullptr);
-    sliderSize->setProperty("value", 28);
-    canvasItem->setBrushSize(28);
+    const QPoint sliderSizeCenter = sliderSize->mapToScene(QPointF(sliderSize->width() / 2, sliderSize->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, sliderSizeCenter);
     QCoreApplication::processEvents();
-    CHECK(canvasItem->brushSize() == 28);
+    CHECK(canvasItem->brushSize() >= 40 && canvasItem->brushSize() <= 60);
+
+    // Arraste para o inicio (limite minimo = 1)
+    const QPoint pSizeMin = sliderSize->mapToScene(QPointF(1, sliderSize->height() / 2)).toPoint();
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, sliderSizeCenter);
+    QTest::mouseMove(window, pSizeMin);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pSizeMin);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->brushSize() == 1);
+
+    // Arraste para o fim (limite maximo = 100)
+    const QPoint pSizeMax = sliderSize->mapToScene(QPointF(sliderSize->width() - 1, sliderSize->height() / 2)).toPoint();
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pSizeMin);
+    QTest::mouseMove(window, pSizeMax);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pSizeMax);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->brushSize() == 100);
 
     auto* sliderOpacity = window->findChild<QQuickItem*>("sliderOpacity");
     CHECK(sliderOpacity != nullptr);
-    sliderOpacity->setProperty("value", 65);
-    canvasItem->setBrushOpacity(65);
+    const QPoint sliderOpacityCenter = sliderOpacity->mapToScene(QPointF(sliderOpacity->width() / 2, sliderOpacity->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, sliderOpacityCenter);
     QCoreApplication::processEvents();
-    CHECK(canvasItem->brushOpacity() == 65);
+    CHECK(canvasItem->brushOpacity() >= 40 && canvasItem->brushOpacity() <= 60);
 
+    // Confirmacao da eliminacao total do menu de acabamento
     auto* comboFinish = window->findChild<QQuickItem*>("comboFinish");
-    CHECK(comboFinish != nullptr);
-    CHECK(comboFinish->property("model").toList().size() == 4);
+    CHECK(comboFinish == nullptr);
 
     std::cout << "test_ui_tools: simulacao com QTest, eventos de janela e comparacao de pixeis concluidos com sucesso\n";
+    // 14. Ferramenta de selecao retangular com eventos reais de interface (M3b-02)
+    auto* btnToolSelect = window->findChild<QQuickItem*>("btnToolSelect");
+    CHECK(btnToolSelect != nullptr);
+    const QPoint pSelectBtn = btnToolSelect->mapToScene(QPointF(btnToolSelect->width() / 2, btnToolSelect->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pSelectBtn);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+
+    // Arrastar na tela para selecionar regiao de (50, 50) a (150, 100)
+    const QPoint selP1 = toWindowPoint(50, 50);
+    const QPoint selP2 = toWindowPoint(150, 100);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, selP1);
+    QTest::mouseMove(window, selP2);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, selP2);
+    QCoreApplication::processEvents();
+
+    CHECK(canvasItem->hasSelection());
+    // Calculo manual: x = min(50, 150) = 50, y = min(50, 100) = 50, w = abs(150 - 50) + 1 = 101, h = abs(100 - 50) + 1 = 51
+    CHECK(canvasItem->selectionRect() == QRect(50, 50, 101, 51));
+
+    // Mover a selecao arrastando no interior de (70, 70) para (90, 80)
+    const QPoint moveFrom = toWindowPoint(70, 70);
+    const QPoint moveTo = toWindowPoint(90, 80);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, moveFrom);
+    QTest::mouseMove(window, moveTo);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, moveTo);
+    QCoreApplication::processEvents();
+    // Calculo manual do deslocamento: dx = 90 - 70 = 20, dy = 80 - 70 = 10 -> novo retangulo em (70, 60)
+    CHECK(canvasItem->selectionRect().x() == 70 && canvasItem->selectionRect().y() == 60);
+
+    // Teste de Ctrl+C (copiar) e Ctrl+V (colar)
+    QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    QTest::keyClick(window, Qt::Key_V, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    // Colar duas vezes seguidas
+    QTest::keyClick(window, Qt::Key_V, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+
+    // Teste de Ctrl+X (cortar)
+    QTest::keyClick(window, Qt::Key_X, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    CHECK(!canvasItem->hasSelection());
+
+    // Nova selecao e teste de Delete (apagar)
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, toWindowPoint(20, 20));
+    QTest::mouseMove(window, toWindowPoint(40, 40));
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, toWindowPoint(40, 40));
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->hasSelection());
+
+    QTest::keyClick(window, Qt::Key_Delete);
+    QCoreApplication::processEvents();
+    CHECK(!canvasItem->hasSelection());
+
     return 0;
 }

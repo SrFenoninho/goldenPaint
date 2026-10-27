@@ -16,6 +16,7 @@
 #include "golden/flood_fill.h"
 #include "golden/layer_stack.h"
 #include "golden/undo_stack.h"
+#include "golden/selection.h"
 
 void registerGoldenPaintTypes();
 
@@ -38,6 +39,8 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(int brushOpacity READ brushOpacity WRITE setBrushOpacity NOTIFY brushOpacityChanged)
     Q_PROPERTY(int eraserSize READ eraserSize WRITE setEraserSize NOTIFY eraserSizeChanged)
     Q_PROPERTY(QVariantList paletteColors READ paletteColors NOTIFY paletteColorsChanged)
+    Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
+    Q_PROPERTY(QRect selectionRect READ selectionRect NOTIFY selectionChanged)
 
     Q_PROPERTY(int layerCount READ layerCount NOTIFY layersChanged)
     Q_PROPERTY(int activeLayerIndex READ activeLayerIndex NOTIFY activeLayerChanged)
@@ -64,7 +67,8 @@ public:
         PixelPenTool = 8,
         GraphitePencilTool = 9,
         CrayonTool = 10,
-        SprayCanTool = 11
+        SprayCanTool = 11,
+        SelectTool = 12
     };
     Q_ENUM(Tool)
 
@@ -123,6 +127,19 @@ public:
     Q_INVOKABLE void panBy(qreal dx, qreal dy);
     Q_INVOKABLE void resetView(qreal workspaceWidth, qreal workspaceHeight);
     Q_INVOKABLE bool resizeCanvas(int newWidth, int newHeight);
+    Q_INVOKABLE void rotateCanvas90(bool clockwise);
+    Q_INVOKABLE void flipCanvas(bool horizontal);
+
+    bool hasSelection() const;
+    QRect selectionRect() const;
+    Q_INVOKABLE void selectAll();
+    Q_INVOKABLE void clearSelection();
+    Q_INVOKABLE void cutSelection();
+    Q_INVOKABLE void copySelection();
+    Q_INVOKABLE void pasteSelection();
+    Q_INVOKABLE void deleteSelection();
+    Q_INVOKABLE void moveSelection(int dx, int dy);
+    Q_INVOKABLE void setSelection(int x, int y, int width, int height);
 
     Q_INVOKABLE bool addLayer(const QString& name = QString());
     Q_INVOKABLE bool removeLayer(int index);
@@ -174,6 +191,7 @@ signals:
     void layersChanged();
     void activeLayerChanged();
     void lastStrokeChanged();
+    void selectionChanged();
 
 private:
     void emitLayerChanges();
@@ -188,7 +206,7 @@ private:
     qreal m_panX{80.0};
     qreal m_panY{70.0};
 
-    int m_tool{BrushTool};
+    int m_tool{MarkerTool};
     golden::Color m_activeColor{0, 0, 0, 255};
     int m_brushSize{4};
     int m_brushOpacity{100};
@@ -205,4 +223,15 @@ private:
     bool m_lastStrokeRecomposedFull{false};
     QRect m_lastUpdatedRegion;
     int m_lastCompositePixelCount{0};
+
+    bool m_hasSelection{false};
+    QRect m_selectionRect;
+    std::vector<uint8_t> m_internalClipboard;
+    int m_clipboardW{0};
+    int m_clipboardH{0};
+    bool m_isSelecting{false};
+    bool m_isMovingSelection{false};
+    QPoint m_selectionStartPos;
+    QPoint m_moveStartPos;
+    QRect m_initialMoveRect;
 };

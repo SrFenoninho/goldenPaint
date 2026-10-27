@@ -221,8 +221,8 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
 
     // Gravação atómica: renomear ficheiro temporário para o destino final sem apagar previamente
     std::error_code ec;
-    std::filesystem::rename(std::filesystem::path(tempPath.toStdString()),
-                            std::filesystem::path(filePath.toStdString()), ec);
+    std::filesystem::rename(std::filesystem::path(tempPath.toStdWString()),
+                            std::filesystem::path(filePath.toStdWString()), ec);
     if (ec) {
         QFile::remove(tempPath);
         if (errorMessage) {

@@ -228,6 +228,18 @@ void testDedicatedBrushRules() {
         const golden::Color pEdge = c.pixel(20, 20 + 8);
         CHECK(pEdge.r < pCenter.r);
     }
+
+    // 5. SprayCan: dispersao inteira deterministica com coordenadas deduzidas manualmente
+    // Calculo manual: semente 0x12345678, r1=8837, r2=4691, tamanho=16, centro=(20, 20)
+    // distFp = 16 * 22443 = 359088, dx = (359088 * 24284 + (1 << 30)) >> 31 = 4, dy = (359088 * -21999 + (1 << 30)) >> 31 = -4
+    // Ponto esperado deduzido a mao: (20 + 4, 20 - 4) = (24, 16)
+    {
+        golden::Canvas c(40, 40, {255, 255, 255, 255});
+        golden::Brush b(golden::BrushType::SprayCan, {0, 0, 0, 255}, 16, 1.0f);
+        b.resetRng(0x12345678);
+        b.paintPoint(c, {20, 20});
+        CHECK(c.pixel(24, 16) != golden::Color(255, 255, 255, 255));
+    }
 }
 
 void testUndoRedoWithMemoryBudget() {
