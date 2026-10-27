@@ -536,7 +536,11 @@ ColumnLayout {
                 objectName: "btnToolEyeDropper"
                 width: 44
                 height: 44
-                text: "Pipeta"
+                text: ""
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                ToolTip.visible: hovered
+                ToolTip.text: "Conta-gotas"
                 highlighted: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool
                 onClicked: canvasItem.currentTool = GoldenCanvasItem.EyeDropperTool
             }
@@ -584,7 +588,11 @@ ColumnLayout {
             objectName: "btnAddColor"
             width: 44
             height: 44
-            text: "+"
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 18
+            ToolTip.visible: hovered
+            ToolTip.text: "Adicionar cor personalizavel"
             onClicked: colorDialog.open(canvasItem.activeColor)
         }
     }

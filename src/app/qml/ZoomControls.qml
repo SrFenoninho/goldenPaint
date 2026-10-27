@@ -22,7 +22,11 @@ Rectangle {
         Button {
             id: btnZoomOut
             objectName: "btnZoomOut"
-            text: "-"
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 16
+            ToolTip.visible: hovered
+            ToolTip.text: "Reduzir zoom"
             Layout.preferredWidth: 28
             Layout.fillHeight: true
             onClicked: canvasItem.setZoomAnchored(canvasItem.zoom / 1.25, workspace.width / 2, workspace.height / 2)
@@ -41,7 +45,11 @@ Rectangle {
         Button {
             id: btnZoomIn
             objectName: "btnZoomIn"
-            text: "+"
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 16
+            ToolTip.visible: hovered
+            ToolTip.text: "Aumentar zoom"
             Layout.preferredWidth: 28
             Layout.fillHeight: true
             onClicked: canvasItem.setZoomAnchored(canvasItem.zoom * 1.25, workspace.width / 2, workspace.height / 2)

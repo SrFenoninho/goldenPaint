@@ -1,0 +1,9 @@
+# Componentes e Assets de Terceiros
+
+## Phosphor Icons
+- **Asset**: Phosphor.ttf (fonte TrueType de iconografia)
+- **Autor**: Phosphor Icons (Helena Zhang e Tobias Fried)
+- **Versão**: 2.1.2
+- **Licença**: MIT
+- **Origem**: https://github.com/phosphor-icons/core / https://phosphoricons.com/
+- **Ficheiro de Licença**: src/app/assets/LICENSE
