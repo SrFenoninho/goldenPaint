@@ -53,10 +53,17 @@ Notas de validação e estado de M3a:
 - Bateria de 25 mutações: executada em árvore de trabalho isolada com o resumo final `Total: 25 | Mortas: 25 | Sobreviventes: 0 | Erros: 0`.
 - Valores esperados: os testes que fixam píxeis do aerógrafo foram tirados da saída do código. Estado: a recalcular a partir da regra na tarefa m3a-fix.
 
-### M3b. Seleção, recorte e tela
-3. (T) Transformações da tela: rotação em 90 graus (horária e anti-horária), espelhamento horizontal/vertical, fundo transparente e redimensionamento por percentagem ou píxeis com bloqueio de proporção.
-4. (T) Ferramentas de seleção retangular e laço livre: delimitação de pintura, corte, cópia, colagem, exclusão e translação de conteúdo.
-5. (T) Recorte interativo de tela com máscara envolvente, alças de redimensionamento e confirmação/cancelamento.
+### M3b. Seleção, recorte e tela (Fundido sob etiqueta m3b)
+3. (T) Transformações da tela: rotação em 90 graus (horária e anti-horária), espelhamento horizontal/vertical e fundo transparente da tela (`m3b-01`), com histórico reversível.
+4. (T) Ferramenta de seleção retangular: recorte, cópia, colagem, exclusão e translação de blocos de píxeis na camada ativa (`m3b-02`), com comandos granulares de anulação. (Laço livre diferido para fase posterior).
+5. (T) Recorte interativo de tela com máscara envolvente e alças (`m3b-03`, reservado para depois da v0.1).
+
+### Decisões de âmbito para a versão v0.1
+A versão de lançamento v0.1 concentra o núcleo funcional essencial do editor 2D antes do empacotamento M4:
+- Tarefas incluídas na v0.1: `m3a-fix`, `m3b-01`, `m3b-02`, zoom (`zoom-01`), ícones (`icones-01`), motor de pincéis (`pinceis-01`) e texto (`m3c-01`).
+- Após a conclusão da v0.1 transita-se de imediato para o M4 (empacotamento em Flatpak e instalador Windows).
+- Motor de pincéis: adoção da biblioteca `libmypaint` (licença ISC) com predefinições livres `mypaint-brushes` (licença CC0). A engenharia reversa e reconstituição fiel dos shaders de depósito do Paint 3D fica diferida para afinação futura.
+- Ícones de interface: adoção da biblioteca Phosphor Icons (licença MIT) integrada como fonte TrueType (TTF). Os ícones Fluent da Microsoft ficam permanentemente excluídos para assegurar independência limpa.
 
 ### M3c. Texto, formas 2D e autocolantes
 6. (T) Inserção e rasterização de texto bidimensional na camada ativa, com seleção de fonte, tamanho, estilos (negrito, itálico, sublinhado), alinhamento e cor.
