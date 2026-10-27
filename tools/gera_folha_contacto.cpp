@@ -42,7 +42,7 @@ int main(int argc, char* argv[]) {
             const int size = thicknesses[t];
 
             golden::Brush brush(brushes[b], strokeColor, size, 1.0f);
-            brush.resetRng(0xCAFEBABE + b * 10 + t);
+            brush.setUseMyPaint(true);
 
             // 1. Linha reta horizontal: de (baseX + 20, baseY + 30) a (baseX + 260, baseY + 30)
             brush.paintLine(canvas, {baseX + 20, baseY + 30}, {baseX + 260, baseY + 30});

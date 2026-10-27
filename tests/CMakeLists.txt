@@ -1,3 +1,9 @@
+add_executable(test_mypaint_brushes test_mypaint_brushes.cpp)
+target_link_libraries(test_mypaint_brushes PRIVATE libgolden)
+target_compile_options(test_mypaint_brushes PRIVATE -Wall -Wextra)
+target_compile_definitions(test_mypaint_brushes PRIVATE REPO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+add_test(NAME test_mypaint_brushes COMMAND test_mypaint_brushes)
+
 add_executable(test_brushes test_brushes.cpp)
 target_link_libraries(test_brushes PRIVATE libgolden)
 target_compile_options(test_brushes PRIVATE -Wall -Wextra)

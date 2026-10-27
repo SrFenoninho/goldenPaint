@@ -599,6 +599,7 @@ int main(int argc, char* argv[]) {
 
     auto* sliderOpacity = window->findChild<QQuickItem*>("sliderOpacity");
     CHECK(sliderOpacity != nullptr);
+    QCoreApplication::processEvents();
     const QPoint sliderOpacityCenter = sliderOpacity->mapToScene(QPointF(sliderOpacity->width() / 2, sliderOpacity->height() / 2)).toPoint();
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, sliderOpacityCenter);
     QCoreApplication::processEvents();

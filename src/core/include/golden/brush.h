@@ -33,6 +33,9 @@ public:
     float opacity() const;
     void setOpacity(float opacity);
 
+    bool useMyPaint() const { return m_useMyPaint; }
+    void setUseMyPaint(bool u) { m_useMyPaint = u; }
+
     void resetRng(uint32_t seed = 0x12345678) const;
 
     Rect stroke_to(Canvas& target, int x0, int y0, int x1, int y1) const;
@@ -45,6 +48,7 @@ private:
     int m_size{4};
     float m_opacity{1.0f};
     mutable uint32_t m_rngState{0x12345678};
+    bool m_useMyPaint{false};
 };
 
 class SimpleBrush : public Brush {

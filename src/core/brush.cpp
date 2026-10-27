@@ -1,4 +1,5 @@
 #include "golden/brush.h"
+#include "mypaint_engine.h"
 
 #include <algorithm>
 #include <cmath>
@@ -134,6 +135,9 @@ Rect Brush::stroke_to(Canvas& target, int x0, int y0, int x1, int y1) const {
 }
 
 Rect Brush::paintPoint(Canvas& canvas, Point p) const {
+    if (m_useMyPaint) {
+        return MyPaintEngine::instance().strokePoint(canvas, m_type, p, m_size, m_opacity, m_color);
+    }
     const uint8_t effectiveAlpha = static_cast<uint8_t>(std::clamp(std::round(static_cast<float>(m_color.a) * m_opacity), 0.0f, 255.0f));
     if (effectiveAlpha == 0) {
         return computeStrokeBounds(canvas.width(), canvas.height(), p, p, m_size);
@@ -272,6 +276,9 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
 }
 
 Rect Brush::paintLine(Canvas& canvas, Point from, Point to) const {
+    if (m_useMyPaint) {
+        return MyPaintEngine::instance().strokeLine(canvas, m_type, from, to, m_size, m_opacity, m_color);
+    }
     if (m_type == BrushType::PixelPen) {
         const int dx = std::abs(to.x - from.x);
         const int dy = -std::abs(to.y - from.y);

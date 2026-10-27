@@ -7,3 +7,19 @@
 - **Licença**: MIT
 - **Origem**: https://github.com/phosphor-icons/core / https://phosphoricons.com/
 - **Ficheiro de Licença**: src/app/assets/LICENSE
+
+## libmypaint
+- **Componente**: libmypaint (motor desacoplado de dinâmica de traço e pincéis)
+- **Autor**: Martin Renold e contribuidores do MyPaint
+- **Versão**: 1.6.1
+- **Licença**: ISC
+- **Origem**: https://github.com/mypaint/libmypaint
+- **Ficheiro de Licença**: src/core/libmypaint/COPYING
+
+## mypaint-brushes
+- **Componente**: Predefinições de pincel artísticas (.myb)
+- **Autores**: David Revoy, Ramón Miranda e comunidade MyPaint
+- **Versão**: 2.0.2 / master
+- **Licença**: Creative Commons Zero 1.0 Universal (CC0 1.0)
+- **Origem**: https://github.com/mypaint/mypaint-brushes
+- **Ficheiro de Licença**: src/core/brushes/LICENSE
