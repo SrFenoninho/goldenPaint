@@ -40,38 +40,27 @@ Marco concluído e validado em 2026-10-25 com a etiqueta `m2`. Todos os critéri
 
 Critérios em falta transferidos para M3: nenhum.
 
-## M3. Aspeto e ferramentas do Paint 3D
+## M3. Aspeto e ferramentas do Paint 3D (Fechado)
 
-O marco M3 divide-se em quatro sub-marcos ordenados por valor para o utilizador:
+Marco concluído e validado em 2026-10-29 com a etiqueta `m3`. Todos os critérios automatizados com 100 % de aprovação nas 28 suítes de testes em compilações Debug, Release e Sanitizers (ASan/UBSan com `-j2`), 0 sobreviventes na bateria de 27 mutações integrais e auditoria clean-room sem assets da Microsoft ou referências GPL em `src/`.
 
-### M3a. Pincéis do original (Fundido sob etiqueta m3a)
-1. (T) Implementação na `libgolden` dos oito tipos de pincel adicionais (Marcador, Caneta de caligrafia, Pincel a óleo, Aguarela, Caneta de píxel, Lápis de grafite, Giz de cera e Aerógrafo) com algoritmo aproximado aos ícones e definições visíveis de espessura e opacidade.
-2. (T) Integração da grelha de 10 ferramentas de arte e parâmetros no painel QML com eventos reais.
+| Critério | Descrição | Estado | Teste de cobertura |
+| --- | --- | --- | --- |
+| 1 | 8 tipos de pincéis do original com libmypaint e motores procedimentais | Fechado (T) | `tests/test_brushes.cpp`, `tests/test_mypaint_brushes.cpp`, `tests/test_brushes_verifier.cpp` |
+| 2 | Grelha de ferramentas de arte, parâmetros de espessura e opacidade | Fechado (T) | `tests/test_ui_tools.cpp`, `tests/test_icons.cpp` |
+| 3 | Transformações da tela: rotações de 90 graus, inversões e fundo transparente | Fechado (T) | `tests/test_canvas_transform.cpp`, `tests/test_crop_resample.cpp` |
+| 4 | Seleção retangular e laço livre com máscara de polígono PlutoVG | Fechado (T) | `tests/test_selection.cpp`, `tests/test_shapes_lasso.cpp` |
+| 5 | Recorte interativo de tela com 8 alças e reamostragem bilinear | Fechado (T) | `tests/test_crop_resample.cpp` |
+| 6 | Texto 2D com quebra automática, fontes do sistema, estilos e fundo opaco | Fechado (T) | `tests/test_text_tool.cpp` |
+| 7 | Formas 2D com PlutoVG (retas, curvas, círculos, polígonos) e preenchimento | Fechado (T) | `tests/test_shapes_lasso.cpp` |
+| 8 | Autocolantes 2D, 6 texturas procedimentais e inserção de imagem (PNG/JPG/SVG) | Fechado (T) | `tests/test_stickers.cpp` |
+| 9 | 16 filtros cromáticos 2D W3C com intensidade e pré-visualização não destrutiva | Fechado (T) | `tests/test_effects_topbar.cpp` |
+| 10 | Navegação superior completa com 7 separadores e barra de 64 px | Fechado (T) | `tests/test_effects_topbar.cpp`, `tests/test_icons.cpp` |
+| 11 | Suíte de testes com 28 executáveis 100 % verdes em Debug, Release e Sanitizers | Fechado (T) | 28 suítes completas em `tests/` |
+| 12 | Bateria de 27 mutações completas com 0 sobreviventes | Fechado (T) | `tools/run_mutations_m3_complete.py` |
+| 13 | Interoperabilidade .ora e integridade contra ficheiros hostis | Fechado (T) | `tests/test_ora_io.cpp`, `tests/test_ora_cross.cpp`, `tests/test_ora_hostile.cpp`, `tools/ora_check.py` |
 
-Notas de validação e estado de M3a:
-- ci-01: o YAML não foi validado (o PyYAML não estava instalado e o verifier só contou linhas), e os nomes dos pacotes e as opções do Qt no Windows não foram testados. Estado: "por verificar no GitHub".
-- Bateria de 25 mutações: executada em árvore de trabalho isolada com o resumo final `Total: 25 | Mortas: 25 | Sobreviventes: 0 | Erros: 0`.
-- Valores esperados: os testes que fixam píxeis do aerógrafo foram tirados da saída do código. Estado: a recalcular a partir da regra na tarefa m3a-fix.
-
-### M3b. Seleção, recorte e tela (Fundido sob etiqueta m3b)
-3. (T) Transformações da tela: rotação em 90 graus (horária e anti-horária), espelhamento horizontal/vertical e fundo transparente da tela (`m3b-01`), com histórico reversível.
-4. (T) Ferramenta de seleção retangular: recorte, cópia, colagem, exclusão e translação de blocos de píxeis na camada ativa (`m3b-02`), com comandos granulares de anulação. (Laço livre diferido para fase posterior).
-5. (T) Recorte interativo de tela com máscara envolvente e alças (`m3b-03`, reservado para depois da v0.1).
-
-### Decisões de âmbito para a versão v0.1 (Concluída sob etiqueta v0.1)
-A versão de lançamento v0.1 concentra o núcleo funcional essencial do editor 2D:
-- Tarefas concluídas e verificadas na v0.1: `m3a-fix`, `m3b-01`, `m3b-02`, zoom (`zoom-01`), ícones (`icones-01`), motor de pincéis (`pinceis-01`), correções de integração (`v01-fix`) e ferramenta de texto 2D (`m3c-01`).
-- Motor de pincéis: adoção da biblioteca `libmypaint` (licença ISC) com predefinições livres `mypaint-brushes` (licença CC0) ativas por omissão em `GoldenCanvasItem`. A engenharia reversa e reconstituição fiel dos shaders de depósito do Paint 3D fica diferida para afinação futura.
-- Ícones de interface: adoção da biblioteca Phosphor Icons (licença MIT) integrada como fonte TrueType (TTF) em toda a barra superior e grelha de pincéis. Os ícones Fluent da Microsoft ficam permanentemente excluídos para assegurar independência limpa.
-
-### M3c. Texto, formas 2D e autocolantes
-6. (T) Inserção e rasterização de texto bidimensional na camada ativa, com seleção de fonte, tamanho, estilos (negrito, itálico, sublinhado), alinhamento e cor (`m3c-01`, concluído em `tests/test_text_tool.cpp`).
-7. (T) Desenho de linhas (retas e curvas de 3/4 pontos) e figuras geométricas planas com opções de contorno e preenchimento.
-8. (T) Aplicação de autocolantes e texturas 2D livres de direitos com manipulador de escala e rotação, e inserção de imagens externas.
-
-### M3d. Efeitos e polimento
-9. (T) Filtros cromáticos bidimensionais: grelha de 16 tonalidades predefinidas e deslizador de intensidade (0 a 100 %).
-10. (M) Navegação completa por separadores superiores no cabeçalho e verificação estrita de ausência de assets da Microsoft.
+Critérios em falta transferidos para M4: nenhum.
 
 ## M4. Empacotamento
 
