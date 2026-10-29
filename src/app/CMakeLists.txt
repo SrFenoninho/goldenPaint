@@ -10,6 +10,7 @@ else()
 endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick QuickControls2)
+find_package(Qt6 QUIET COMPONENTS Svg)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -36,6 +37,11 @@ target_link_libraries(golden_ui PUBLIC
     Qt6::Quick
     Qt6::QuickControls2
 )
+
+if(Qt6Svg_FOUND)
+    target_link_libraries(golden_ui PUBLIC Qt6::Svg)
+    target_compile_definitions(golden_ui PUBLIC GOLDEN_HAS_QTSVG=1)
+endif()
 
 add_executable(golden_paint
     main.cpp

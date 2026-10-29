@@ -70,6 +70,7 @@ Rectangle {
                 objectName: "btnMenuInsert"
                 text: "Inserir"
                 Layout.fillWidth: true
+                onClicked: fileInsertModal.openFor("insert")
             }
 
             Button {

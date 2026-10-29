@@ -32,7 +32,11 @@ static golden::BrushType brushTypeForTool(int tool) {
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QImageReader>
 #include <QPainter>
+#ifdef GOLDEN_HAS_QTSVG
+#include <QSvgRenderer>
+#endif
 #include <QPalette>
 #include <QTextDocument>
 #include <QTextOption>
@@ -156,6 +160,9 @@ void GoldenCanvasItem::setCurrentTool(int tool) {
         }
         if (m_tool == ShapeTool && m_shapeBoxActive && tool != ShapeTool && tool != EyeDropperTool) {
             commitActiveShape();
+        }
+        if (m_tool == StickerTool && m_stickerBoxActive && tool != StickerTool && tool != EyeDropperTool) {
+            commitActiveSticker();
         }
         if (m_tool == CropTool && m_cropActive && tool != CropTool) {
             m_cropActive = false;
@@ -618,6 +625,13 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
         m_shapeBoxActive = true;
         emit shapeBoxChanged();
         update();
+        return;
+    }
+
+    if (m_tool == StickerTool) {
+        if (m_stickerBoxActive && !m_stickerBoxRect.contains(ix, iy)) {
+            commitActiveSticker();
+        }
         return;
     }
 
@@ -1434,6 +1448,7 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
 
     cancelTextBox();
     cancelActiveShape();
+    cancelActiveSticker();
     cancelCrop();
     clearSelection();
     m_undoStack.clear();
@@ -1497,6 +1512,7 @@ void GoldenCanvasItem::newDocument(int width, int height) {
 
     cancelTextBox();
     cancelActiveShape();
+    cancelActiveSticker();
     cancelCrop();
     clearSelection();
     m_showCanvas = true;
@@ -1573,6 +1589,38 @@ void GoldenCanvasItem::paint(QPainter* painter) {
                 QImage pvImg(pvRgba.data(), pvRect.width, pvRect.height, pvRect.width * 4, QImage::Format_RGBA8888);
                 painter->drawImage(pvRect.x, pvRect.y, pvImg);
             }
+        }
+    }
+
+    if (m_stickerBoxActive && !isActiveLayerHidden() && m_stickerBoxRect.isValid() && m_stickerOpacity > 0) {
+        const float sw = static_cast<float>(std::max(1, m_stickerBoxRect.width()));
+        const float sh = static_cast<float>(std::max(1, m_stickerBoxRect.height()));
+        const float halfDiag = 0.5f * std::hypot(sw, sh) + 4.0f;
+        const float cx = static_cast<float>(m_stickerBoxRect.x()) + sw * 0.5f;
+        const float cy = static_cast<float>(m_stickerBoxRect.y()) + sh * 0.5f;
+        const int x0 = static_cast<int>(std::floor(cx - halfDiag));
+        const int y0 = static_cast<int>(std::floor(cy - halfDiag));
+        const int x1 = static_cast<int>(std::ceil(cx + halfDiag));
+        const int y1 = static_cast<int>(std::ceil(cy + halfDiag));
+        const golden::Rect pvRect = golden::intersectWithCanvas(
+            {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)}, w, h);
+        if (!pvRect.isEmpty()) {
+            golden::Canvas pvCanvas(pvRect.width, pvRect.height, {0, 0, 0, 0});
+            golden::stampTransformedBuffer(
+                pvCanvas,
+                m_activeStickerCanvas.rawData().data(),
+                m_activeStickerCanvas.width(),
+                m_activeStickerCanvas.height(),
+                static_cast<float>(m_stickerBoxRect.x() - pvRect.x),
+                static_cast<float>(m_stickerBoxRect.y() - pvRect.y),
+                sw,
+                sh,
+                static_cast<float>(m_stickerRotation),
+                m_stickerFlipH,
+                m_stickerFlipV,
+                static_cast<float>(m_stickerOpacity) / 100.0f);
+            QImage pvImg(pvCanvas.rawData().data(), pvRect.width, pvRect.height, pvRect.width * 4, QImage::Format_RGBA8888);
+            painter->drawImage(pvRect.x, pvRect.y, pvImg);
         }
     }
 
@@ -1772,6 +1820,12 @@ void GoldenCanvasItem::refreshTextBoxHeight() {
 bool GoldenCanvasItem::beginTextBox(int x, int y) {
     if (isActiveLayerHidden()) {
         return false;
+    }
+    if (m_shapeBoxActive) {
+        commitActiveShape();
+    }
+    if (m_stickerBoxActive) {
+        commitActiveSticker();
     }
     const int cw = m_layerStack.width();
     const int ch = m_layerStack.height();
@@ -1994,6 +2048,9 @@ void GoldenCanvasItem::beginCrop() {
     }
     if (m_shapeBoxActive) {
         commitActiveShape();
+    }
+    if (m_stickerBoxActive) {
+        commitActiveSticker();
     }
     const int cw = m_layerStack.width();
     const int ch = m_layerStack.height();
@@ -2295,6 +2352,9 @@ bool GoldenCanvasItem::beginShapeBox(int x, int y, int width, int height) {
     if (m_textBoxActive) {
         commitTextBox();
     }
+    if (m_stickerBoxActive) {
+        commitActiveSticker();
+    }
     const int cw = m_layerStack.width();
     const int ch = m_layerStack.height();
     const int w = std::max(4, width);
@@ -2390,5 +2450,464 @@ void GoldenCanvasItem::cancelActiveShape() {
     m_isCreatingShape = false;
     m_shapeRotation = 0.0;
     emit shapeBoxChanged();
+    update();
+}
+
+namespace {
+
+QString makeThumbnailDataUrl(const golden::Canvas& src, bool fullBleed) {
+    QImage thumb(64, 64, QImage::Format_RGBA8888);
+    for (int y = 0; y < 64; ++y) {
+        for (int x = 0; x < 64; ++x) {
+            const bool even = (((x / 8) + (y / 8)) & 1) == 0;
+            thumb.setPixelColor(x, y, even ? QColor("#F8F9FA") : QColor("#EAECEF"));
+        }
+    }
+    QImage srcImg(src.rawData().data(), src.width(), src.height(), src.width() * 4, QImage::Format_RGBA8888);
+    QPainter p(&thumb);
+    p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    if (fullBleed) {
+        p.drawImage(QRect(0, 0, 64, 64), srcImg);
+    } else {
+        const QSize scaled = srcImg.size().scaled(QSize(54, 54), Qt::KeepAspectRatio);
+        const int ox = (64 - scaled.width()) / 2;
+        const int oy = (64 - scaled.height()) / 2;
+        p.drawImage(QRect(ox, oy, scaled.width(), scaled.height()), srcImg);
+    }
+    p.end();
+
+    QByteArray ba;
+    QBuffer buf(&ba);
+    buf.open(QIODevice::WriteOnly);
+    thumb.save(&buf, "PNG");
+    return QStringLiteral("data:image/png;base64,") + QString::fromLatin1(ba.toBase64());
+}
+
+bool loadStickerOrExternalCanvas(const QString& rawPath, golden::Canvas& outCanvas) {
+    QString path = rawPath.trimmed();
+    if (path.startsWith(QStringLiteral("file://"))) {
+        path = QUrl(path).toLocalFile();
+    }
+    if (path.isEmpty()) {
+        return false;
+    }
+
+    const bool isResource = path.startsWith(QStringLiteral(":/"));
+    if (!isResource) {
+        const QFileInfo fi(path);
+        if (!fi.exists() || fi.size() <= 0) {
+            return false;
+        }
+    }
+
+    if (path.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive)) {
+#ifdef GOLDEN_HAS_QTSVG
+        QSvgRenderer renderer(path);
+        if (!renderer.isValid()) {
+            return false;
+        }
+        QSize sz = renderer.defaultSize();
+        if (!sz.isValid() || sz.width() <= 0 || sz.height() <= 0) {
+            sz = QSize(128, 128);
+        }
+        if (sz.width() > 2048 || sz.height() > 2048) {
+            sz.scale(QSize(2048, 2048), Qt::KeepAspectRatio);
+        }
+        QImage rendered(std::max(1, sz.width()), std::max(1, sz.height()), QImage::Format_RGBA8888_Premultiplied);
+        rendered.fill(Qt::transparent);
+        QPainter painter(&rendered);
+        renderer.render(&painter);
+        painter.end();
+
+        const QImage rgba = rendered.convertToFormat(QImage::Format_RGBA8888);
+        if (rgba.isNull()) {
+            return false;
+        }
+        golden::Canvas c(rgba.width(), rgba.height(), {0, 0, 0, 0});
+        for (int y = 0; y < rgba.height(); ++y) {
+            std::memcpy(c.rawData().data() + static_cast<size_t>(y) * static_cast<size_t>(rgba.width()) * 4ULL,
+                        rgba.constScanLine(y),
+                        static_cast<size_t>(rgba.width()) * 4ULL);
+        }
+        outCanvas = std::move(c);
+        return true;
+#else
+        QImageReader reader(path);
+        if (!reader.canRead()) {
+            return false;
+        }
+        if (!reader.size().isValid()) {
+            reader.setScaledSize(QSize(128, 128));
+        }
+        const QImage img = reader.read().convertToFormat(QImage::Format_RGBA8888);
+        if (img.isNull()) {
+            return false;
+        }
+        golden::Canvas c(img.width(), img.height(), {0, 0, 0, 0});
+        for (int y = 0; y < img.height(); ++y) {
+            std::memcpy(c.rawData().data() + static_cast<size_t>(y) * static_cast<size_t>(img.width()) * 4ULL,
+                        img.constScanLine(y),
+                        static_cast<size_t>(img.width()) * 4ULL);
+        }
+        outCanvas = std::move(c);
+        return true;
+#endif
+    }
+
+    if (isResource) {
+        const QImage img = QImage(path).convertToFormat(QImage::Format_RGBA8888);
+        if (img.isNull()) {
+            return false;
+        }
+        golden::Canvas c(img.width(), img.height(), {0, 0, 0, 0});
+        for (int y = 0; y < img.height(); ++y) {
+            std::memcpy(c.rawData().data() + static_cast<size_t>(y) * static_cast<size_t>(img.width()) * 4ULL,
+                        img.constScanLine(y),
+                        static_cast<size_t>(img.width()) * 4ULL);
+        }
+        outCanvas = std::move(c);
+        return true;
+    }
+
+    return golden_app::loadCanvasFromImage(outCanvas, path);
+}
+
+} // namespace
+
+void GoldenCanvasItem::ensureStickerCatalogLoaded() const {
+    if (m_stickerCatalogInitialized) {
+        return;
+    }
+    m_stickerCatalogInitialized = true;
+
+    struct BuiltinSvg {
+        const char* name;
+        const char* resPath;
+    };
+    static constexpr BuiltinSvg kBuiltins[12] = {
+        {"Estrela", ":/assets/stickers/emoji_u2b50.svg"},
+        {"Coração", ":/assets/stickers/emoji_u2764.svg"},
+        {"Sol", ":/assets/stickers/emoji_u2600.svg"},
+        {"Nuvem", ":/assets/stickers/emoji_u2601.svg"},
+        {"Arco-íris", ":/assets/stickers/emoji_u1f308.svg"},
+        {"Flor", ":/assets/stickers/emoji_u1f338.svg"},
+        {"Chama", ":/assets/stickers/emoji_u1f525.svg"},
+        {"Foguetão", ":/assets/stickers/emoji_u1f680.svg"},
+        {"Ideia", ":/assets/stickers/emoji_u1f4a1.svg"},
+        {"Música", ":/assets/stickers/emoji_u1f3b5.svg"},
+        {"Sorriso", ":/assets/stickers/emoji_u1f600.svg"},
+        {"Óculos de sol", ":/assets/stickers/emoji_u1f60e.svg"}
+    };
+
+    m_figurativeStickers.reserve(12);
+    for (const auto& item : kBuiltins) {
+        golden::Canvas c(128, 128, {0, 0, 0, 0});
+        if (loadStickerOrExternalCanvas(QString::fromUtf8(item.resPath), c)) {
+            StickerEntry entry;
+            entry.name = QString::fromUtf8(item.name);
+            entry.thumbnailUrl = makeThumbnailDataUrl(c, false);
+            entry.image = std::move(c);
+            m_figurativeStickers.push_back(std::move(entry));
+        }
+    }
+
+    struct BuiltinTex {
+        const char* name;
+        golden::ProceduralTexture type;
+    };
+    static constexpr BuiltinTex kTextures[6] = {
+        {"Madeira", golden::ProceduralTexture::Wood},
+        {"Pedra", golden::ProceduralTexture::Stone},
+        {"Tecido", golden::ProceduralTexture::Fabric},
+        {"Papel", golden::ProceduralTexture::Paper},
+        {"Grelha", golden::ProceduralTexture::Grid},
+        {"Pontilhado", golden::ProceduralTexture::Dots}
+    };
+
+    m_textureStickers.reserve(6);
+    for (const auto& tex : kTextures) {
+        golden::Canvas c = golden::generateProceduralTexture(tex.type, 128, 128);
+        StickerEntry entry;
+        entry.name = QString::fromUtf8(tex.name);
+        entry.thumbnailUrl = makeThumbnailDataUrl(c, true);
+        entry.image = std::move(c);
+        m_textureStickers.push_back(std::move(entry));
+    }
+}
+
+int GoldenCanvasItem::stickerCategory() const {
+    return m_stickerCategory;
+}
+
+void GoldenCanvasItem::setStickerCategory(int category) {
+    const int clamped = std::clamp(category, 0, 2);
+    if (m_stickerCategory != clamped) {
+        m_stickerCategory = clamped;
+        emit stickerCatalogChanged();
+    }
+}
+
+QVariantList GoldenCanvasItem::stickerCatalog() const {
+    ensureStickerCatalogLoaded();
+    const std::vector<StickerEntry>* src = &m_figurativeStickers;
+    if (m_stickerCategory == 1) {
+        src = &m_textureStickers;
+    } else if (m_stickerCategory == 2) {
+        src = &m_customStickers;
+    }
+
+    QVariantList out;
+    for (size_t i = 0; i < src->size(); ++i) {
+        QVariantMap m;
+        m[QStringLiteral("index")] = static_cast<int>(i);
+        m[QStringLiteral("name")] = (*src)[i].name;
+        m[QStringLiteral("thumbnailUrl")] = (*src)[i].thumbnailUrl;
+        out.append(m);
+    }
+    return out;
+}
+
+bool GoldenCanvasItem::stickerBoxActive() const {
+    return m_stickerBoxActive;
+}
+
+QRect GoldenCanvasItem::stickerBoxRect() const {
+    return m_stickerBoxRect;
+}
+
+qreal GoldenCanvasItem::stickerRotation() const {
+    return m_stickerRotation;
+}
+
+void GoldenCanvasItem::setStickerRotation(qreal degrees) {
+    qreal norm = std::fmod(degrees, 360.0);
+    if (norm > 180.0) norm -= 360.0;
+    if (norm < -180.0) norm += 360.0;
+    if (!qFuzzyCompare(m_stickerRotation + 1.0, norm + 1.0)) {
+        m_stickerRotation = norm;
+        emit stickerBoxChanged();
+        if (m_stickerBoxActive) {
+            update();
+        }
+    }
+}
+
+int GoldenCanvasItem::stickerOpacity() const {
+    return m_stickerOpacity;
+}
+
+void GoldenCanvasItem::setStickerOpacity(int opacity) {
+    const int clamped = std::clamp(opacity, 0, 100);
+    if (m_stickerOpacity != clamped) {
+        m_stickerOpacity = clamped;
+        emit stickerBoxChanged();
+        if (m_stickerBoxActive) {
+            update();
+        }
+    }
+}
+
+bool GoldenCanvasItem::stickerFlipH() const {
+    return m_stickerFlipH;
+}
+
+void GoldenCanvasItem::setStickerFlipH(bool flip) {
+    if (m_stickerFlipH != flip) {
+        m_stickerFlipH = flip;
+        emit stickerBoxChanged();
+        if (m_stickerBoxActive) {
+            update();
+        }
+    }
+}
+
+bool GoldenCanvasItem::stickerFlipV() const {
+    return m_stickerFlipV;
+}
+
+void GoldenCanvasItem::setStickerFlipV(bool flip) {
+    if (m_stickerFlipV != flip) {
+        m_stickerFlipV = flip;
+        emit stickerBoxChanged();
+        if (m_stickerBoxActive) {
+            update();
+        }
+    }
+}
+
+bool GoldenCanvasItem::activateStickerCanvas(const golden::Canvas& src) {
+    if (isActiveLayerHidden() || src.width() <= 0 || src.height() <= 0) {
+        return false;
+    }
+    if (m_textBoxActive) {
+        commitTextBox();
+    }
+    if (m_shapeBoxActive) {
+        commitActiveShape();
+    }
+    if (m_stickerBoxActive) {
+        commitActiveSticker();
+    }
+
+    m_activeStickerCanvas = src;
+    const int cw = std::max(1, m_layerStack.width());
+    const int ch = std::max(1, m_layerStack.height());
+
+    int boxW = src.width();
+    int boxH = src.height();
+    const int maxW = std::max(4, (cw * 3) / 4);
+    const int maxH = std::max(4, (ch * 3) / 4);
+    if (boxW > maxW || boxH > maxH) {
+        const QSize fitted = QSize(boxW, boxH).scaled(QSize(maxW, maxH), Qt::KeepAspectRatio);
+        boxW = std::max(4, fitted.width());
+        boxH = std::max(4, fitted.height());
+    }
+    boxW = std::min(cw, std::max(1, boxW));
+    boxH = std::min(ch, std::max(1, boxH));
+
+    const int bx = (cw - boxW) / 2;
+    const int by = (ch - boxH) / 2;
+
+    m_stickerBoxRect = QRect(bx, by, boxW, boxH);
+    m_stickerRotation = 0.0;
+    m_stickerOpacity = 100;
+    m_stickerFlipH = false;
+    m_stickerFlipV = false;
+    m_stickerBoxActive = true;
+    if (m_tool != StickerTool) {
+        m_tool = StickerTool;
+        emit currentToolChanged();
+    }
+    emit stickerBoxChanged();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::selectCatalogSticker(int index) {
+    ensureStickerCatalogLoaded();
+    const std::vector<StickerEntry>* src = &m_figurativeStickers;
+    if (m_stickerCategory == 1) {
+        src = &m_textureStickers;
+    } else if (m_stickerCategory == 2) {
+        src = &m_customStickers;
+    }
+    if (index < 0 || index >= static_cast<int>(src->size())) {
+        return false;
+    }
+    return activateStickerCanvas((*src)[static_cast<size_t>(index)].image);
+}
+
+bool GoldenCanvasItem::addCustomSticker(const QString& filePath) {
+    golden::Canvas loaded(1, 1);
+    if (!loadStickerOrExternalCanvas(filePath, loaded)) {
+        return false;
+    }
+    StickerEntry entry;
+    entry.name = QFileInfo(filePath).completeBaseName();
+    if (entry.name.isEmpty()) {
+        entry.name = QStringLiteral("Personalizado");
+    }
+    entry.thumbnailUrl = makeThumbnailDataUrl(loaded, false);
+    entry.image = loaded;
+    m_customStickers.push_back(std::move(entry));
+    m_stickerCategory = 2;
+    emit stickerCatalogChanged();
+    return activateStickerCanvas(loaded);
+}
+
+bool GoldenCanvasItem::insertExternalImage(const QString& filePath) {
+    golden::Canvas loaded(1, 1);
+    if (!loadStickerOrExternalCanvas(filePath, loaded)) {
+        return false;
+    }
+    return activateStickerCanvas(loaded);
+}
+
+void GoldenCanvasItem::setStickerBoxRect(int x, int y, int width, int height) {
+    if (!m_stickerBoxActive) {
+        return;
+    }
+    const int w = std::max(1, width);
+    const int h = std::max(1, height);
+    const QRect next(x, y, w, h);
+    if (m_stickerBoxRect != next) {
+        m_stickerBoxRect = next;
+        emit stickerBoxChanged();
+        update();
+    }
+}
+
+bool GoldenCanvasItem::stampActiveSticker() {
+    if (!m_stickerBoxActive || isActiveLayerHidden() || m_stickerOpacity <= 0) {
+        return false;
+    }
+    auto& activeCanvas = m_layerStack.activeLayer().canvas();
+    const auto beforeFull = activeCanvas.rawData();
+    const golden::Rect dirty = golden::stampTransformedBuffer(
+        activeCanvas,
+        m_activeStickerCanvas.rawData().data(),
+        m_activeStickerCanvas.width(),
+        m_activeStickerCanvas.height(),
+        static_cast<float>(m_stickerBoxRect.x()),
+        static_cast<float>(m_stickerBoxRect.y()),
+        static_cast<float>(std::max(1, m_stickerBoxRect.width())),
+        static_cast<float>(std::max(1, m_stickerBoxRect.height())),
+        static_cast<float>(m_stickerRotation),
+        m_stickerFlipH,
+        m_stickerFlipV,
+        static_cast<float>(m_stickerOpacity) / 100.0f);
+    if (dirty.isEmpty()) {
+        return false;
+    }
+    const auto afterFull = activeCanvas.rawData();
+    if (beforeFull == afterFull) {
+        return false;
+    }
+
+    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
+        activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
+        static_cast<size_t>(m_layerStack.activeIndex())));
+
+    const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
+    const int w = m_layerStack.width();
+    const auto& compRaw = m_layerStack.composite().rawData();
+    for (int row = valid.y; row < valid.y + valid.height; ++row) {
+        const size_t offset = (static_cast<size_t>(row) * w + valid.x) * 4;
+        std::memcpy(m_cachedImage.scanLine(row) + valid.x * 4, compRaw.data() + offset, valid.width * 4);
+    }
+
+    m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == static_cast<size_t>(w * m_layerStack.height()));
+    m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+    m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+    m_isModified = true;
+
+    emit lastStrokeChanged();
+    emit isModifiedChanged();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    emit layersChanged();
+    update();
+    return true;
+}
+
+bool GoldenCanvasItem::commitActiveSticker() {
+    if (!m_stickerBoxActive) {
+        return false;
+    }
+    const bool stamped = stampActiveSticker();
+    m_stickerBoxActive = false;
+    m_stickerRotation = 0.0;
+    emit stickerBoxChanged();
+    update();
+    return stamped;
+}
+
+void GoldenCanvasItem::cancelActiveSticker() {
+    if (!m_stickerBoxActive) {
+        return;
+    }
+    m_stickerBoxActive = false;
+    m_stickerRotation = 0.0;
+    emit stickerBoxChanged();
     update();
 }

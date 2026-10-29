@@ -134,6 +134,13 @@ if(TARGET golden_ui)
     add_test(NAME test_shapes_lasso COMMAND test_shapes_lasso)
     set_tests_properties(test_shapes_lasso PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    add_executable(test_stickers test_stickers.cpp)
+    target_link_libraries(test_stickers PRIVATE golden_ui Qt6::Test)
+    target_compile_options(test_stickers PRIVATE -Wall -Wextra)
+    target_compile_definitions(test_stickers PRIVATE REPO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    add_test(NAME test_stickers COMMAND test_stickers)
+    set_tests_properties(test_stickers PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     option(GOLDEN_PERF_TESTS "Ativar testes de desempenho do formato OpenRaster" OFF)
     if(GOLDEN_PERF_TESTS)
         add_executable(test_ora_perf test_ora_perf.cpp)

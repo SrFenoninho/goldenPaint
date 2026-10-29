@@ -79,6 +79,7 @@ add_library(libgolden STATIC
     layer_stack.cpp
     selection.cpp
     shapes.cpp
+    stickers.cpp
     mypaint_engine.cpp
 )
 

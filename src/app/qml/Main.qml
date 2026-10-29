@@ -53,12 +53,14 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Escape"]
-        enabled: canvasItem.textBoxActive || canvasItem.cropActive || canvasItem.shapeBoxActive
+        enabled: canvasItem.textBoxActive || canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive
         onActivated: {
             if (canvasItem.textBoxActive) {
                 canvasItem.cancelTextBox()
             } else if (canvasItem.shapeBoxActive) {
                 canvasItem.cancelActiveShape()
+            } else if (canvasItem.stickerBoxActive) {
+                canvasItem.cancelActiveSticker()
             } else if (canvasItem.cropActive) {
                 canvasItem.cancelCrop()
             }
@@ -67,10 +69,12 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Return", "Enter"]
-        enabled: canvasItem.cropActive || canvasItem.shapeBoxActive
+        enabled: canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive
         onActivated: {
             if (canvasItem.shapeBoxActive) {
                 canvasItem.commitActiveShape()
+            } else if (canvasItem.stickerBoxActive) {
+                canvasItem.commitActiveSticker()
             } else if (canvasItem.cropActive) {
                 canvasItem.applyCrop()
             }
@@ -204,8 +208,9 @@ ApplicationWindow {
                         onClicked: {
                             if (canvasItem.textBoxActive) canvasItem.commitTextBox()
                             if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
+                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
                             window.activeTab = 0
-                            if (canvasItem.currentTool === GoldenCanvasItem.TextTool || canvasItem.currentTool === GoldenCanvasItem.ShapeTool) {
+                            if (canvasItem.currentTool === GoldenCanvasItem.TextTool || canvasItem.currentTool === GoldenCanvasItem.ShapeTool || canvasItem.currentTool === GoldenCanvasItem.StickerTool) {
                                 canvasItem.currentTool = GoldenCanvasItem.MarkerTool
                             }
                         }
@@ -217,8 +222,21 @@ ApplicationWindow {
                         highlighted: window.activeTab === 4
                         onClicked: {
                             if (canvasItem.textBoxActive) canvasItem.commitTextBox()
+                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
                             window.activeTab = 4
                             canvasItem.currentTool = GoldenCanvasItem.ShapeTool
+                        }
+                    }
+                    Button {
+                        id: btnTabStickers
+                        objectName: "btnTabStickers"
+                        text: "Autocolantes"
+                        highlighted: window.activeTab === 5
+                        onClicked: {
+                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
+                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
+                            window.activeTab = 5
+                            canvasItem.currentTool = GoldenCanvasItem.StickerTool
                         }
                     }
                     Button {
@@ -228,6 +246,7 @@ ApplicationWindow {
                         highlighted: window.activeTab === 3
                         onClicked: {
                             if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
+                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
                             window.activeTab = 3
                             canvasItem.currentTool = GoldenCanvasItem.TextTool
                         }
@@ -240,6 +259,7 @@ ApplicationWindow {
                         onClicked: {
                             if (canvasItem.textBoxActive) canvasItem.commitTextBox()
                             if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
+                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
                             window.activeTab = 1
                         }
                     }
@@ -251,6 +271,7 @@ ApplicationWindow {
                         onClicked: {
                             if (canvasItem.textBoxActive) canvasItem.commitTextBox()
                             if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
+                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
                             window.activeTab = 2
                         }
                     }
@@ -937,6 +958,192 @@ ApplicationWindow {
                             }
                         }
                     }
+
+                    Item {
+                        id: stickerBoxOverlay
+                        objectName: "stickerBoxOverlay"
+                        visible: canvasItem.stickerBoxActive
+                        x: canvasItem.stickerBoxRect.x
+                        y: canvasItem.stickerBoxRect.y
+                        width: canvasItem.stickerBoxRect.width
+                        height: canvasItem.stickerBoxRect.height
+                        rotation: canvasItem.stickerRotation
+                        transformOrigin: Item.Center
+                        z: 6
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: "transparent"
+                            border.color: "#0078D7"
+                            border.width: 1
+                        }
+
+                        MouseArea {
+                            id: stickerMoveArea
+                            objectName: "stickerMoveArea"
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            preventStealing: true
+                            cursorShape: Qt.SizeAllCursor
+                            property real startMouseX: 0
+                            property real startMouseY: 0
+                            property rect startRect: Qt.rect(0, 0, 1, 1)
+
+                            onPressed: function(mouse) {
+                                var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                startMouseX = p.x
+                                startMouseY = p.y
+                                startRect = canvasItem.stickerBoxRect
+                            }
+
+                            onPositionChanged: function(mouse) {
+                                if (pressed) {
+                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var dx = Math.round(p.x - startMouseX)
+                                    var dy = Math.round(p.y - startMouseY)
+                                    canvasItem.setStickerBoxRect(startRect.x + dx, startRect.y + dy, startRect.width, startRect.height)
+                                }
+                            }
+                        }
+
+                        component StickerCornerHandle : Rectangle {
+                            property int modeX: 1
+                            property int modeY: 1
+                            width: 10
+                            height: 10
+                            color: "#FFFFFF"
+                            border.color: "#0078D7"
+                            border.width: 2
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                preventStealing: true
+                                property rect startRect: Qt.rect(0, 0, 1, 1)
+
+                                onPressed: function(mouse) {
+                                    startRect = canvasItem.stickerBoxRect
+                                }
+
+                                onPositionChanged: function(mouse) {
+                                    if (!pressed) return
+                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var px = Math.round(p.x)
+                                    var py = Math.round(p.y)
+                                    var nx = startRect.x
+                                    var ny = startRect.y
+                                    var nw = startRect.width
+                                    var nh = startRect.height
+
+                                    if (parent.modeX === -1) {
+                                        var rightEdge = startRect.x + startRect.width
+                                        nx = Math.min(rightEdge - 4, px)
+                                        nw = rightEdge - nx
+                                    } else {
+                                        nw = Math.max(4, px - startRect.x)
+                                    }
+
+                                    if (parent.modeY === -1) {
+                                        var bottomEdge = startRect.y + startRect.height
+                                        ny = Math.min(bottomEdge - 4, py)
+                                        nh = bottomEdge - ny
+                                    } else {
+                                        nh = Math.max(4, py - startRect.y)
+                                    }
+
+                                    if (mouse.modifiers & Qt.ShiftModifier) {
+                                        var ratio = startRect.height > 0 ? (startRect.width / startRect.height) : 1.0
+                                        nh = Math.max(4, Math.round(nw / ratio))
+                                        if (parent.modeY === -1) {
+                                            ny = (startRect.y + startRect.height) - nh
+                                        }
+                                    }
+
+                                    canvasItem.setStickerBoxRect(nx, ny, nw, nh)
+                                }
+                            }
+                        }
+
+                        StickerCornerHandle { objectName: "stickerHandleTL"; modeX: -1; modeY: -1; anchors.left: parent.left; anchors.leftMargin: -5; anchors.top: parent.top; anchors.topMargin: -5 }
+                        StickerCornerHandle { objectName: "stickerHandleTR"; modeX: 1; modeY: -1; anchors.right: parent.right; anchors.rightMargin: -5; anchors.top: parent.top; anchors.topMargin: -5 }
+                        StickerCornerHandle { objectName: "stickerHandleBR"; modeX: 1; modeY: 1; anchors.right: parent.right; anchors.rightMargin: -5; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
+                        StickerCornerHandle { objectName: "stickerHandleBL"; modeX: -1; modeY: 1; anchors.left: parent.left; anchors.leftMargin: -5; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
+
+                        Rectangle {
+                            width: 2
+                            height: 18
+                            color: "#0078D7"
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.top
+                        }
+
+                        Rectangle {
+                            id: stickerRotateHandle
+                            objectName: "stickerRotateHandle"
+                            width: 16
+                            height: 16
+                            radius: 8
+                            color: "#0078D7"
+                            border.color: "#FFFFFF"
+                            border.width: 2
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.top
+                            anchors.bottomMargin: 16
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -6
+                                preventStealing: true
+                                cursorShape: Qt.CrossCursor
+
+                                onPositionChanged: function(mouse) {
+                                    if (!pressed) return
+                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var cx = canvasItem.stickerBoxRect.x + canvasItem.stickerBoxRect.width * 0.5
+                                    var cy = canvasItem.stickerBoxRect.y + canvasItem.stickerBoxRect.height * 0.5
+                                    var deg = Math.atan2(p.y - cy, p.x - cx) * 180.0 / Math.PI + 90.0
+                                    if (mouse.modifiers & Qt.ShiftModifier) {
+                                        deg = Math.round(deg / 15.0) * 15.0
+                                    }
+                                    canvasItem.stickerRotation = deg
+                                }
+                            }
+                        }
+
+                        Row {
+                            spacing: 4
+                            anchors.left: parent.right
+                            anchors.leftMargin: 8
+                            anchors.top: parent.top
+
+                            Button {
+                                id: btnStickerStamp
+                                objectName: "btnStickerStamp"
+                                text: "\uea48"
+                                font.family: phosphorFont.name
+                                font.pixelSize: 16
+                                width: 32
+                                height: 32
+                                ToolTip.visible: hovered
+                                ToolTip.text: "Carimbo"
+                                onClicked: canvasItem.stampActiveSticker()
+                            }
+
+                            Button {
+                                id: btnStickerCommit
+                                objectName: "btnStickerCommit"
+                                text: "\ue182"
+                                font.family: phosphorFont.name
+                                font.pixelSize: 16
+                                width: 32
+                                height: 32
+                                highlighted: true
+                                ToolTip.visible: hovered
+                                ToolTip.text: "Confirmar"
+                                onClicked: canvasItem.commitActiveSticker()
+                            }
+                        }
+                    }
                 }
 
                 // Indicador informativo de camada oculta modular
@@ -958,6 +1165,7 @@ ApplicationWindow {
                 // Painel de pincéis e ferramentas de arte (Tab 0)
                 BrushesPanel {}
                 ShapesPanel {}
+                StickersPanel {}
                 TextPanel {}
                 CanvasPanel {}
                 LayersPanel {}
@@ -976,6 +1184,10 @@ ApplicationWindow {
 
     FileOpenModal {
         id: fileOpenModal
+    }
+
+    FileInsertModal {
+        id: fileInsertModal
     }
 
     FileSaveModal {

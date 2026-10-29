@@ -31,3 +31,11 @@
 - **Licença**: MIT
 - **Origem**: https://github.com/sammycage/plutovg
 - **Ficheiro de Licença**: src/core/plutovg/LICENSE
+
+## Google Noto Emoji (2D SVG)
+- **Asset**: 12 ícones vetoriais SVG para o catálogo de autocolantes 2D
+- **Autor**: Google LLC e contribuidores do Noto Emoji
+- **Versão**: 2.042
+- **Licença**: Apache License 2.0
+- **Origem**: https://github.com/googlefonts/noto-emoji
+- **Ficheiro de Licença**: src/app/assets/stickers/LICENSE

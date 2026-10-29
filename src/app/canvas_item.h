@@ -19,6 +19,7 @@
 #include "golden/undo_stack.h"
 #include "golden/selection.h"
 #include "golden/shapes.h"
+#include "golden/stickers.h"
 
 void registerGoldenPaintTypes();
 
@@ -85,6 +86,15 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(bool shapeBoxActive READ shapeBoxActive NOTIFY shapeBoxChanged)
     Q_PROPERTY(QRect shapeBoxRect READ shapeBoxRect NOTIFY shapeBoxChanged)
 
+    Q_PROPERTY(int stickerCategory READ stickerCategory WRITE setStickerCategory NOTIFY stickerCatalogChanged)
+    Q_PROPERTY(QVariantList stickerCatalog READ stickerCatalog NOTIFY stickerCatalogChanged)
+    Q_PROPERTY(bool stickerBoxActive READ stickerBoxActive NOTIFY stickerBoxChanged)
+    Q_PROPERTY(QRect stickerBoxRect READ stickerBoxRect NOTIFY stickerBoxChanged)
+    Q_PROPERTY(qreal stickerRotation READ stickerRotation WRITE setStickerRotation NOTIFY stickerBoxChanged)
+    Q_PROPERTY(int stickerOpacity READ stickerOpacity WRITE setStickerOpacity NOTIFY stickerBoxChanged)
+    Q_PROPERTY(bool stickerFlipH READ stickerFlipH WRITE setStickerFlipH NOTIFY stickerBoxChanged)
+    Q_PROPERTY(bool stickerFlipV READ stickerFlipV WRITE setStickerFlipV NOTIFY stickerBoxChanged)
+
 public:
     enum Tool {
         BrushTool = 0,
@@ -103,7 +113,8 @@ public:
         TextTool = 13,
         CropTool = 14,
         ShapeTool = 15,
-        LassoTool = 16
+        LassoTool = 16,
+        StickerTool = 17
     };
     Q_ENUM(Tool)
 
@@ -274,6 +285,28 @@ public:
     Q_INVOKABLE bool commitActiveShape();
     Q_INVOKABLE void cancelActiveShape();
 
+    int stickerCategory() const;
+    void setStickerCategory(int category);
+    QVariantList stickerCatalog() const;
+    bool stickerBoxActive() const;
+    QRect stickerBoxRect() const;
+    qreal stickerRotation() const;
+    void setStickerRotation(qreal degrees);
+    int stickerOpacity() const;
+    void setStickerOpacity(int opacity);
+    bool stickerFlipH() const;
+    void setStickerFlipH(bool flip);
+    bool stickerFlipV() const;
+    void setStickerFlipV(bool flip);
+
+    Q_INVOKABLE bool selectCatalogSticker(int index);
+    Q_INVOKABLE bool addCustomSticker(const QString& filePath);
+    Q_INVOKABLE bool insertExternalImage(const QString& filePath);
+    Q_INVOKABLE void setStickerBoxRect(int x, int y, int width, int height);
+    Q_INVOKABLE bool stampActiveSticker();
+    Q_INVOKABLE bool commitActiveSticker();
+    Q_INVOKABLE void cancelActiveSticker();
+
     void paint(QPainter* painter) override;
 
 signals:
@@ -303,11 +336,21 @@ signals:
     void textBoxChanged();
     void shapeOptionsChanged();
     void shapeBoxChanged();
+    void stickerCatalogChanged();
+    void stickerBoxChanged();
 
 private:
+    struct StickerEntry {
+        QString name;
+        golden::Canvas image{1, 1};
+        QString thumbnailUrl;
+    };
+
     void emitLayerChanges();
     void syncCacheFull();
     void refreshTextBoxHeight();
+    void ensureStickerCatalogLoaded() const;
+    bool activateStickerCanvas(const golden::Canvas& src);
     golden::ShapeParams currentShapeParams() const;
 
     golden::LayerStack m_layerStack;
@@ -383,4 +426,17 @@ private:
     QRect m_shapeBoxRect;
     bool m_isCreatingShape{false};
     QPoint m_shapeDragStart;
+
+    int m_stickerCategory{0};
+    mutable bool m_stickerCatalogInitialized{false};
+    mutable std::vector<StickerEntry> m_figurativeStickers;
+    mutable std::vector<StickerEntry> m_textureStickers;
+    std::vector<StickerEntry> m_customStickers;
+    golden::Canvas m_activeStickerCanvas{1, 1};
+    bool m_stickerBoxActive{false};
+    QRect m_stickerBoxRect;
+    qreal m_stickerRotation{0.0};
+    int m_stickerOpacity{100};
+    bool m_stickerFlipH{false};
+    bool m_stickerFlipV{false};
 };
