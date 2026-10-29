@@ -42,27 +42,27 @@ int main(int argc, char* argv[]) {
             const int size = thicknesses[t];
 
             golden::Brush brush(brushes[b], strokeColor, size, 1.0f);
-            brush.setUseMyPaint(true);
 
-            // 1. Linha reta horizontal: de (baseX + 20, baseY + 30) a (baseX + 260, baseY + 30)
-            brush.paintLine(canvas, {baseX + 20, baseY + 30}, {baseX + 260, baseY + 30});
+            brush.beginStroke(canvas, {baseX + 20, baseY + 30});
+            for (int step = 1; step <= 24; ++step) {
+                const int lx = baseX + 20 + (240 * step) / 24;
+                brush.continueStroke(canvas, {lx, baseY + 30}, 0.016);
+            }
+            brush.endStroke(canvas);
 
-            // 2. Curva em 'S': desenhada com sequencia de segmentos interpolados
             const int sStartX = baseX + 40;
             const int sEndX = baseX + 240;
             const int sMidY = baseY + 75;
             const int sAmp = 25;
 
-            golden::Point prevPt{sStartX, sMidY};
+            brush.beginStroke(canvas, {sStartX, sMidY});
             for (int step = 1; step <= 40; ++step) {
                 const float u = static_cast<float>(step) / 40.0f;
                 const int curX = sStartX + static_cast<int>(u * (sEndX - sStartX));
-                // Funcao em S: seno com um periodo completo
                 const int curY = sMidY - static_cast<int>(std::sin(u * 2.0f * M_PI) * sAmp);
-                golden::Point curPt{curX, curY};
-                brush.paintLine(canvas, prevPt, curPt);
-                prevPt = curPt;
+                brush.continueStroke(canvas, {curX, curY}, 0.012);
             }
+            brush.endStroke(canvas);
         }
     }
 

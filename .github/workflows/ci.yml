@@ -44,15 +44,15 @@ jobs:
           arch: 'win64_msvc2019_64'
           modules: 'qtdeclarative'
 
-      - name: Instalar libzip via vcpkg
-        run: vcpkg install libzip:x64-windows glib:x64-windows json-c:x64-windows
+      - name: Instalar dependencias via vcpkg
+        run: vcpkg install libzip:x64-windows glib:x64-windows json-c:x64-windows pkgconf:x64-windows
 
       - name: Configurar CMake em modo Release
         run: >
           cmake -B build
           -DCMAKE_BUILD_TYPE=Release
-          -DCMAKE_TOOLCHAIN_FILE=":VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
-          -DCMAKE_PREFIX_PATH=":Qt6_DIR"
+          -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DCMAKE_PREFIX_PATH="$env:Qt6_DIR"
 
       - name: Compilar
         run: cmake --build build --config Release

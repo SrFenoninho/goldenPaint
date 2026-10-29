@@ -80,6 +80,31 @@ int main(int argc, char* argv[]) {
     checkButtonIcon("btnToolSelect", QString::fromUtf8("\xEE\x9A\x9A"));
     checkButtonIcon("btnToolEyeDropper", QString::fromUtf8("\xEE\x95\xA8"));
 
+    // 10 ferramentas da grelha de BrushesPanel.qml (Phosphor Icons)
+    checkButtonIcon("btnToolMarker", QString(QChar(0xEC76)));
+    checkButtonIcon("btnToolCalligraphy", QString(QChar(0xE3AC)));
+    checkButtonIcon("btnToolOilBrush", QString(QChar(0xE6F0)));
+    checkButtonIcon("btnToolWatercolor", QString(QChar(0xE210)));
+    checkButtonIcon("btnToolPixelPen", QString(QChar(0xE3B2)));
+    checkButtonIcon("btnToolGraphitePencil", QString(QChar(0xE3AE)));
+    checkButtonIcon("btnToolEraser", QString(QChar(0xE21E)));
+    checkButtonIcon("btnToolCrayon", QString(QChar(0xE590)));
+    checkButtonIcon("btnToolSprayCan", QString(QChar(0xE7E4)));
+    checkButtonIcon("btnToolFill", QString(QChar(0xE392)));
+
+    // Confirmar ausencia de desenhos manuais Canvas nos 10 botoes
+    const char* brushGridNames[] = {
+        "btnToolMarker", "btnToolCalligraphy", "btnToolOilBrush", "btnToolWatercolor", "btnToolPixelPen",
+        "btnToolGraphitePencil", "btnToolEraser", "btnToolCrayon", "btnToolSprayCan", "btnToolFill"
+    };
+    for (const char* bName : brushGridNames) {
+        auto* btnObj = window->findChild<QQuickItem*>(bName);
+        CHECK(btnObj != nullptr);
+        for (auto* child : btnObj->childItems()) {
+            CHECK(!child->inherits("QQuickCanvasItem"));
+        }
+    }
+
     // 4. Teste recursivo que percorre a hierarquia de botoes
     const auto items = window->findChildren<QQuickItem*>();
     int buttonCount = 0;

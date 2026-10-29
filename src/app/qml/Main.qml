@@ -193,7 +193,7 @@ ApplicationWindow {
                     Button {
                         id: btnToolSelect
                         objectName: "btnToolSelect"
-                        text: ""
+                        text: "\ue69a"
                         font.family: phosphorFont.name
                         font.pixelSize: 18
                         ToolTip.visible: hovered
@@ -208,7 +208,7 @@ ApplicationWindow {
                 Button {
                     id: btnUndo
                     objectName: "btnUndo"
-                    text: ""
+                    text: "\ue038"
                     font.family: phosphorFont.name
                     font.pixelSize: 18
                     ToolTip.visible: hovered
@@ -220,7 +220,7 @@ ApplicationWindow {
                 Button {
                     id: btnRedo
                     objectName: "btnRedo"
-                    text: ""
+                    text: "\ue036"
                     font.family: phosphorFont.name
                     font.pixelSize: 18
                     ToolTip.visible: hovered

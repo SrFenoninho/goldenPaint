@@ -48,6 +48,7 @@ void testBoundingBoxContainment() {
     for (auto bt : ALL_BRUSHES) {
         golden::Canvas canvas(W, H, bg);
         golden::Brush brush(bt, {255, 0, 0, 255}, 12, 1.0f);
+        brush.setUseMyPaint(false);
         brush.resetRng(0x55AA55AA);
 
         const golden::Point from{30, 30};
@@ -89,10 +90,12 @@ void testDeterministicSeededPrng() {
         golden::Canvas c2(80, 80, {255, 255, 255, 255});
 
         golden::Brush b1(bt, {0, 0, 0, 255}, 16, 1.0f);
+        b1.setUseMyPaint(false);
         b1.resetRng(0x13579BDF);
         b1.stroke_to(c1, 20, 20, 60, 60);
 
         golden::Brush b2(bt, {0, 0, 0, 255}, 16, 1.0f);
+        b2.setUseMyPaint(false);
         b2.resetRng(0x13579BDF);
         b2.stroke_to(c2, 20, 20, 60, 60);
 
@@ -105,11 +108,13 @@ void testThicknessExtremes() {
 
     for (auto bt : ALL_BRUSHES) {
         golden::Brush b1(bt, {0, 0, 255, 255}, 1, 1.0f);
+        b1.setUseMyPaint(false);
         const golden::Rect r1 = b1.stroke_to(canvas, 10, 10, 10, 10);
         CHECK(!r1.isEmpty());
         CHECK(r1.width <= 2 && r1.height <= 2);
 
         golden::Brush b100(bt, {255, 0, 0, 255}, 100, 1.0f);
+        b100.setUseMyPaint(false);
         const golden::Rect r100 = b100.stroke_to(canvas, 75, 75, 75, 75);
         CHECK(!r100.isEmpty());
         CHECK(r100.x >= 0 && r100.y >= 0);
@@ -122,6 +127,7 @@ void testIsolatedPointAndOffCanvas() {
 
     for (auto bt : ALL_BRUSHES) {
         golden::Brush brush(bt, {0, 0, 0, 255}, 8, 1.0f);
+        brush.setUseMyPaint(false);
 
         // Ponto isolado dentro da tela
         const golden::Rect rPoint = brush.stroke_to(canvas, 30, 30, 30, 30);
@@ -146,6 +152,7 @@ void testOpacityExtremes() {
 
         // Opacidade 0: nenhum pixel pode ser alterado
         golden::Brush b0(bt, {0, 0, 0, 255}, 10, 0.0f);
+        b0.setUseMyPaint(false);
         b0.paintLine(canvas, {10, 10}, {40, 40});
         for (int y = 0; y < 50; ++y) {
             for (int x = 0; x < 50; ++x) {
@@ -155,6 +162,7 @@ void testOpacityExtremes() {
 
         // Opacidade 100: traço deposita píxeis visíveis
         golden::Brush b100(bt, {0, 0, 0, 255}, 10, 1.0f);
+        b100.setUseMyPaint(false);
         b100.paintLine(canvas, {10, 10}, {40, 40});
         bool altered = false;
         for (int y = 0; y < 50; ++y) {
@@ -173,6 +181,7 @@ void testOpacityExtremes() {
 void testPixelPenGridAlignment() {
     golden::Canvas canvas(40, 40, {0, 0, 0, 0});
     golden::Brush pixelPen(golden::BrushType::PixelPen, {100, 150, 200, 255}, 3, 1.0f);
+    pixelPen.setUseMyPaint(false);
 
     pixelPen.paintLine(canvas, {5, 5}, {25, 25});
 
@@ -194,6 +203,7 @@ void testDedicatedBrushRules() {
     {
         golden::Canvas c(30, 30, {255, 255, 255, 255});
         golden::Brush b(golden::BrushType::SimpleBrush, {0, 0, 0, 255}, 10, 1.0f);
+        b.setUseMyPaint(false);
         b.paintPoint(c, {15, 15});
         CHECK(c.pixel(15, 15) == golden::Color(0, 0, 0, 255));
         CHECK(c.pixel(15, 15 + 4) == golden::Color(0, 0, 0, 255));
@@ -204,6 +214,7 @@ void testDedicatedBrushRules() {
     {
         golden::Canvas c(30, 30, {255, 255, 255, 255});
         golden::Brush b(golden::BrushType::Marker, {0, 0, 0, 255}, 12, 1.0f);
+        b.setUseMyPaint(false);
         b.paintPoint(c, {15, 15});
         CHECK(c.pixel(15 + 3, 15 - 3) != golden::Color(255, 255, 255, 255));
         CHECK(c.pixel(15 + 5, 15 + 5) == golden::Color(255, 255, 255, 255));
@@ -213,6 +224,7 @@ void testDedicatedBrushRules() {
     {
         golden::Canvas c(30, 30, {255, 255, 255, 255});
         golden::Brush b(golden::BrushType::OilBrush, {0, 0, 0, 255}, 10, 1.0f);
+        b.setUseMyPaint(false);
         b.paintPoint(c, {15, 15});
         const golden::Color p0 = c.pixel(15, 15);
         const golden::Color p1 = c.pixel(15, 16);
@@ -223,6 +235,7 @@ void testDedicatedBrushRules() {
     {
         golden::Canvas c(40, 40, {255, 255, 255, 255});
         golden::Brush b(golden::BrushType::Watercolor, {0, 0, 0, 255}, 20, 1.0f);
+        b.setUseMyPaint(false);
         b.paintPoint(c, {20, 20});
         const golden::Color pCenter = c.pixel(20, 20);
         const golden::Color pEdge = c.pixel(20, 20 + 8);
@@ -236,6 +249,7 @@ void testDedicatedBrushRules() {
     {
         golden::Canvas c(40, 40, {255, 255, 255, 255});
         golden::Brush b(golden::BrushType::SprayCan, {0, 0, 0, 255}, 16, 1.0f);
+        b.setUseMyPaint(false);
         b.resetRng(0x12345678);
         b.paintPoint(c, {20, 20});
         CHECK(c.pixel(24, 16) != golden::Color(255, 255, 255, 255));
@@ -251,6 +265,7 @@ void testUndoRedoWithMemoryBudget() {
         const std::vector<uint8_t> initial = canvas.rawData();
 
         golden::Brush brush(bt, {120, 60, 30, 255}, 8, 1.0f);
+        brush.setUseMyPaint(false);
         brush.paintLine(canvas, {10, 10}, {40, 40});
 
         const std::vector<uint8_t> painted = canvas.rawData();
@@ -278,6 +293,7 @@ void testDirtyRectCompositionMatchesFull() {
         stack.setActiveIndex(1);
 
         golden::Brush brush(bt, {180, 50, 90, 255}, 12, 0.8f);
+        brush.setUseMyPaint(false);
         brush.resetRng(0x98765432);
 
         auto& layer = stack.activeLayer();

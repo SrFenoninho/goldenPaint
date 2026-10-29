@@ -605,6 +605,7 @@ void testToolInvalidationRegion() {
     CHECK(strokeRect == golden::Rect(18, 28, 35, 5));
 
     golden::Eraser eraser(6);
+    eraser.setUseMyPaint(false);
     golden::Rect eraseRect = eraser.paintPoint(canvas, {10, 10});
     CHECK(eraseRect == golden::Rect(7, 7, 7, 7));
 

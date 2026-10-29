@@ -1,6 +1,26 @@
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(GLIB REQUIRED glib-2.0 gobject-2.0)
-pkg_check_modules(JSON_C REQUIRED json-c)
+find_package(PkgConfig QUIET)
+
+if(PKG_CONFIG_FOUND)
+    pkg_check_modules(GLIB QUIET glib-2.0 gobject-2.0)
+endif()
+if(NOT GLIB_FOUND)
+    find_path(GLIB_INCLUDE_DIR glib.h PATH_SUFFIXES glib-2.0 REQUIRED)
+    find_path(GLIBCONFIG_INCLUDE_DIR glibconfig.h PATH_SUFFIXES glib-2.0/include lib/glib-2.0/include REQUIRED)
+    find_library(GLIB_LIBRARY NAMES glib-2.0 REQUIRED)
+    find_library(GOBJECT_LIBRARY NAMES gobject-2.0 REQUIRED)
+    set(GLIB_INCLUDE_DIRS ${GLIB_INCLUDE_DIR} ${GLIBCONFIG_INCLUDE_DIR})
+    set(GLIB_LIBRARIES ${GLIB_LIBRARY} ${GOBJECT_LIBRARY})
+endif()
+
+find_package(json-c CONFIG QUIET)
+if(TARGET json-c::json-c)
+    set(JSON_C_TARGET json-c::json-c)
+    set(JSON_C_INCLUDE_DIRS "")
+else()
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(JSON_C REQUIRED json-c)
+    set(JSON_C_TARGET ${JSON_C_LIBRARIES})
+endif()
 
 file(GLOB MYPAINT_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/libmypaint/*.c
@@ -17,10 +37,12 @@ target_include_directories(mypaint PUBLIC
 )
 target_link_libraries(mypaint PUBLIC
     ${GLIB_LIBRARIES}
-    ${JSON_C_LIBRARIES}
-    m
+    ${JSON_C_TARGET}
+    $<$<NOT:$<BOOL:${WIN32}>>:m>
 )
-target_compile_options(mypaint PRIVATE -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -Wno-unknown-pragmas)
+if(NOT MSVC)
+    target_compile_options(mypaint PRIVATE -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -Wno-unknown-pragmas)
+endif()
 
 add_library(libgolden STATIC
     canvas.cpp
@@ -37,9 +59,12 @@ add_library(libgolden STATIC
 
 target_include_directories(libgolden PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libmypaint>
     $<INSTALL_INTERFACE:include>
 )
 
 target_link_libraries(libgolden PUBLIC mypaint)
-target_compile_options(libgolden PRIVATE -Wall -Wextra)
+if(NOT MSVC)
+    target_compile_options(libgolden PRIVATE -Wall -Wextra)
+endif()

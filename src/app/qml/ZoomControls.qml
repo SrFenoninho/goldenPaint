@@ -22,7 +22,7 @@ Rectangle {
         Button {
             id: btnZoomOut
             objectName: "btnZoomOut"
-            text: ""
+            text: "\ue30e"
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered
@@ -45,7 +45,7 @@ Rectangle {
         Button {
             id: btnZoomIn
             objectName: "btnZoomIn"
-            text: ""
+            text: "\ue310"
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered

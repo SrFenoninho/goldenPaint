@@ -329,4 +329,31 @@ Rect Brush::paintLine(Canvas& canvas, Point from, Point to) const {
     return computeStrokeBounds(canvas.width(), canvas.height(), from, to, m_size);
 }
 
+Rect Brush::beginStroke(Canvas& canvas, Point p) const {
+    m_lastStrokePoint = p;
+    if (m_useMyPaint) {
+        return MyPaintEngine::instance().beginStroke(
+            canvas, m_type, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, m_size, m_opacity, m_color);
+    }
+    return paintPoint(canvas, p);
+}
+
+Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
+    if (m_useMyPaint) {
+        m_lastStrokePoint = p;
+        return MyPaintEngine::instance().strokeTo(
+            canvas, m_type, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, dtime);
+    }
+    const Point prev = m_lastStrokePoint;
+    m_lastStrokePoint = p;
+    return paintLine(canvas, prev, p);
+}
+
+Rect Brush::endStroke(Canvas& canvas) const {
+    if (m_useMyPaint) {
+        return MyPaintEngine::instance().endStroke(canvas, m_type);
+    }
+    return {0, 0, 0, 0};
+}
+
 } // namespace golden

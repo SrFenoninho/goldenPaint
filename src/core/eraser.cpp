@@ -95,4 +95,31 @@ Rect Eraser::paintLine(Canvas& canvas, Point from, Point to) const {
     return computeStrokeBounds(canvas.width(), canvas.height(), from, to, m_size);
 }
 
+Rect Eraser::beginStroke(Canvas& canvas, Point p) const {
+    m_lastStrokePoint = p;
+    if (m_useMyPaint) {
+        return MyPaintEngine::instance().beginEraseStroke(
+            canvas, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, m_size);
+    }
+    return paintPoint(canvas, p);
+}
+
+Rect Eraser::continueStroke(Canvas& canvas, Point p, double dtime) const {
+    if (m_useMyPaint) {
+        m_lastStrokePoint = p;
+        return MyPaintEngine::instance().eraseStrokeTo(
+            canvas, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, dtime);
+    }
+    const Point prev = m_lastStrokePoint;
+    m_lastStrokePoint = p;
+    return paintLine(canvas, prev, p);
+}
+
+Rect Eraser::endStroke(Canvas& canvas) const {
+    if (m_useMyPaint) {
+        return MyPaintEngine::instance().endEraseStroke(canvas);
+    }
+    return {0, 0, 0, 0};
+}
+
 } // namespace golden

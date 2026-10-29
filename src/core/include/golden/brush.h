@@ -42,19 +42,26 @@ public:
     Rect paintPoint(Canvas& canvas, Point p) const;
     Rect paintLine(Canvas& canvas, Point from, Point to) const;
 
+    Rect beginStroke(Canvas& canvas, Point p) const;
+    Rect continueStroke(Canvas& canvas, Point p, double dtime) const;
+    Rect endStroke(Canvas& canvas) const;
+
 private:
     BrushType m_type{BrushType::SimpleBrush};
     Color m_color{0, 0, 0, 255};
     int m_size{4};
     float m_opacity{1.0f};
     mutable uint32_t m_rngState{0x12345678};
-    bool m_useMyPaint{false};
+    mutable Point m_lastStrokePoint{0, 0};
+    bool m_useMyPaint{true};
 };
 
 class SimpleBrush : public Brush {
 public:
     SimpleBrush(Color color = {0, 0, 0, 255}, int size = 4)
-        : Brush(BrushType::SimpleBrush, color, size, 1.0f) {}
+        : Brush(BrushType::SimpleBrush, color, size, 1.0f) {
+        setUseMyPaint(false);
+    }
 };
 
 } // namespace golden

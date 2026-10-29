@@ -110,7 +110,7 @@ ColumnLayout {
                     objectName: "btnLayerVisibility"
                     Layout.preferredWidth: 32
                     Layout.preferredHeight: 32
-                    text: modelData.visible ? "" : ""
+                    text: modelData.visible ? "\ue220" : "\ue224"
                     font.family: phosphorFont.name
                     font.pixelSize: 16
                     ToolTip.visible: hovered
@@ -239,7 +239,7 @@ ColumnLayout {
             objectName: "btnAddLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: ""
+            text: "\ue310"
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered
@@ -252,7 +252,7 @@ ColumnLayout {
             objectName: "btnMoveLayerUp"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: ""
+            text: "\ue13c"
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered
@@ -265,7 +265,7 @@ ColumnLayout {
             objectName: "btnMoveLayerDown"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: ""
+            text: "\ue136"
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered
@@ -278,7 +278,7 @@ ColumnLayout {
             objectName: "btnDuplicateLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: ""
+            text: "\ue1ca"
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered
@@ -291,7 +291,7 @@ ColumnLayout {
             objectName: "btnMergeLayerDown"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: ""
+            text: "\ue05c"
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered
@@ -304,7 +304,7 @@ ColumnLayout {
             objectName: "btnDeleteLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: ""
+            text: "\ue4a6"
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered

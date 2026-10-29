@@ -105,7 +105,7 @@ ColumnLayout {
             objectName: "btnRotateLeft"
             Layout.preferredWidth: 40
             Layout.preferredHeight: 40
-            text: ""
+            text: "\ue038"
             font.family: phosphorFont.name
             font.pixelSize: 18
             ToolTip.visible: hovered
@@ -118,7 +118,7 @@ ColumnLayout {
             objectName: "btnRotateRight"
             Layout.preferredWidth: 40
             Layout.preferredHeight: 40
-            text: ""
+            text: "\ue036"
             font.family: phosphorFont.name
             font.pixelSize: 18
             ToolTip.visible: hovered
@@ -131,7 +131,7 @@ ColumnLayout {
             objectName: "btnFlipHorizontal"
             Layout.preferredWidth: 40
             Layout.preferredHeight: 40
-            text: ""
+            text: "\ueb06"
             font.family: phosphorFont.name
             font.pixelSize: 18
             ToolTip.visible: hovered
@@ -144,7 +144,7 @@ ColumnLayout {
             objectName: "btnFlipVertical"
             Layout.preferredWidth: 40
             Layout.preferredHeight: 40
-            text: ""
+            text: "\ueb04"
             font.family: phosphorFont.name
             font.pixelSize: 18
             ToolTip.visible: hovered

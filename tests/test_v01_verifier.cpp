@@ -4,6 +4,7 @@
 #include <QQuickItem>
 #include <QPainter>
 #include <QFile>
+#include <QTest>
 #include <iostream>
 #include <vector>
 #include <cmath>
@@ -336,6 +337,58 @@ int main(int argc, char* argv[]) {
     testIconsHierarchyAndLicenses(engine);
     testBrushesMetricsMatrix();
     testBrushesDeterminism();
+
+    // 7. Comprovacao em GoldenCanvasItem de traco real com libmypaint ativa por omissao
+    {
+        auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+        CHECK(window != nullptr);
+        auto* canvasItem = window->findChild<GoldenCanvasItem*>("canvasItem");
+        CHECK(canvasItem != nullptr);
+
+        canvasItem->newDocument(100, 100);
+        canvasItem->resetView(400, 400);
+        canvasItem->setCurrentTool(GoldenCanvasItem::CalligraphyTool);
+        canvasItem->setBrushSize(16);
+        canvasItem->setBrushOpacity(100);
+        canvasItem->setActiveColor(QColor(20, 60, 180, 255));
+
+        auto* mouseArea = window->findChild<QQuickItem*>("canvasMouseArea");
+        CHECK(mouseArea != nullptr);
+        const QPoint pStart = mouseArea->mapToScene(QPointF(20.5, 50.5)).toPoint();
+        const QPoint pMid = mouseArea->mapToScene(QPointF(50.5, 50.5)).toPoint();
+        const QPoint pEnd = mouseArea->mapToScene(QPointF(80.5, 50.5)).toPoint();
+
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pStart);
+        QTest::mouseMove(window, pMid, 16);
+        QTest::mouseMove(window, pEnd, 16);
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pEnd);
+        QCoreApplication::processEvents();
+
+        // Conta: Motor legado em Calligraphy deposita apenas alfa 255 opaco ({20,60,180,255}) ou branco puro ({255,255,255,255}).
+        // A libmypaint com calligraphy.myb (hardness=0.74, elliptical_dab_ratio=5.46) produz bordos suaves anti-aliased
+        // com canais intermedios e diverge comprovadamente do motor geometrico legado.
+        golden::Canvas cLegacy(100, 100, {255, 255, 255, 255});
+        golden::Brush bLegacy(golden::BrushType::Calligraphy, {20, 60, 180, 255}, 16, 1.0f);
+        bLegacy.setUseMyPaint(false);
+        bLegacy.paintPoint(cLegacy, {20, 50});
+        bLegacy.paintLine(cLegacy, {20, 50}, {50, 50});
+        bLegacy.paintLine(cLegacy, {50, 50}, {80, 50});
+
+        bool paintedCenter = (canvasItem->pixelColor(50, 50) != QColor(255, 255, 255, 255));
+        bool differsFromLegacy = false;
+        for (int y = 35; y <= 65 && !differsFromLegacy; ++y) {
+            for (int x = 15; x <= 85; ++x) {
+                const QColor uiPx = canvasItem->pixelColor(x, y);
+                const golden::Color legPx = cLegacy.pixel(x, y);
+                if (uiPx.red() != legPx.r || uiPx.green() != legPx.g || uiPx.blue() != legPx.b) {
+                    differsFromLegacy = true;
+                    break;
+                }
+            }
+        }
+        CHECK(paintedCenter);
+        CHECK(differsFromLegacy);
+    }
 
     std::cout << "test_v01_verifier: todas as verificacoes de zoom, icones e pinceis passaram com sucesso\n";
     return 0;

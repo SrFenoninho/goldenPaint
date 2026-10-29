@@ -2,6 +2,7 @@
 
 #include <QBuffer>
 #include <QColor>
+#include <QElapsedTimer>
 #include <QImage>
 #include <QPainter>
 #include <QPixmap>
@@ -218,6 +219,7 @@ private:
 
     std::vector<uint8_t> m_strokeStartData;
     golden::Point m_lastPoint;
+    QElapsedTimer m_strokeTimer;
     bool m_isPainting{false};
     QString m_currentFilePath;
     bool m_isModified{false};

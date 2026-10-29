@@ -31,6 +31,7 @@ int main() {
         {
             golden::Canvas c(100, 100, bg);
             golden::Brush b(bt, strokeCol, size, 1.0f);
+            b.setUseMyPaint(false);
             b.resetRng(0x12345678);
 
             const int x0 = 25, y0 = 30, x1 = 70, y1 = 65;
@@ -61,6 +62,8 @@ int main() {
             golden::Canvas c2(60, 60, bg);
             golden::Brush b1(bt, strokeCol, size, 0.8f);
             golden::Brush b2(bt, strokeCol, size, 0.8f);
+            b1.setUseMyPaint(false);
+            b2.setUseMyPaint(false);
             b1.resetRng(0xABCDEF01);
             b2.resetRng(0xABCDEF01);
 
@@ -74,11 +77,13 @@ int main() {
         {
             golden::Canvas c0(50, 50, bg);
             golden::Brush b0(bt, strokeCol, size, 0.0f);
+            b0.setUseMyPaint(false);
             b0.stroke_to(c0, 15, 15, 35, 35);
             CHECK(c0.rawData() == std::vector<uint8_t>(50 * 50 * 4, 255));
 
             golden::Canvas c100(50, 50, bg);
             golden::Brush b100(bt, strokeCol, size, 1.0f);
+            b100.setUseMyPaint(false);
             b100.stroke_to(c100, 15, 15, 35, 35);
             CHECK(c100.rawData() != c0.rawData());
         }
@@ -88,6 +93,7 @@ int main() {
             golden::Canvas c(50, 50, bg);
             const std::vector<uint8_t> initial = c.rawData();
             golden::Brush b(bt, strokeCol, size, 0.9f);
+            b.setUseMyPaint(false);
             b.stroke_to(c, 10, 20, 40, 20);
             const std::vector<uint8_t> drawn = c.rawData();
             CHECK(drawn != initial);
@@ -108,6 +114,7 @@ int main() {
     {
         golden::Canvas c(40, 40, bg);
         golden::Brush b(golden::BrushType::SprayCan, {0, 0, 0, 255}, 16, 1.0f);
+        b.setUseMyPaint(false);
         b.resetRng(0x12345678);
         b.paintPoint(c, {20, 20});
         // Com semente 0x12345678, o pixel no centro exato pode nao ser atingido, mas ha gotas dispersas
@@ -129,6 +136,7 @@ int main() {
     {
         golden::Canvas c(30, 30, bg);
         golden::Brush b(golden::BrushType::Marker, {0, 0, 0, 255}, 12, 1.0f);
+        b.setUseMyPaint(false);
         b.paintPoint(c, {15, 15});
         CHECK(c.pixel(15 + 3, 15 - 2) != bg);
         CHECK(c.pixel(15 + 5, 15 + 5) == bg);
@@ -138,6 +146,7 @@ int main() {
     {
         golden::Canvas c(30, 30, bg);
         golden::Brush b(golden::BrushType::Crayon, {0, 0, 0, 255}, 12, 1.0f);
+        b.setUseMyPaint(false);
         b.resetRng(0x55AA55AA);
         b.paintPoint(c, {15, 15});
         bool hasGaps = false;
@@ -153,6 +162,7 @@ int main() {
     {
         golden::Canvas c(30, 30, bg);
         golden::Brush b(golden::BrushType::Calligraphy, {0, 0, 0, 255}, 12, 1.0f);
+        b.setUseMyPaint(false);
         b.paintPoint(c, {15, 15});
         CHECK(c.pixel(15 + 2, 15 + 2) != bg);
     }
@@ -161,6 +171,7 @@ int main() {
     {
         golden::Canvas c(40, 40, bg);
         golden::Brush b(golden::BrushType::SimpleBrush, strokeCol, 8, 1.0f);
+        b.setUseMyPaint(false);
         b.paintLine(c, {10, 10}, {20, 10});
         // Com size=8 (raio=4), o ponto final x=20 atinge x=24; sem o ultimo passo (x=19), x=24 nunca e atingido
         CHECK(c.pixel(24, 10) != bg);

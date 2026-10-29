@@ -44,25 +44,18 @@ ColumnLayout {
             id: btnMarker
             objectName: "btnToolMarker"
             width: 50; height: 50; radius: 4
+            property string text: "\uec76"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.MarkerTool || canvasItem.currentTool === GoldenCanvasItem.BrushTool
             color: isActive ? "#FFFFFF" : (maMarker.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = "#333333";
-                    ctx.lineWidth = 4;
-                    ctx.lineCap = "square";
-                    ctx.beginPath();
-                    ctx.moveTo(8, 24);
-                    ctx.lineTo(24, 8);
-                    ctx.stroke();
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -82,26 +75,18 @@ ColumnLayout {
             id: btnCalligraphy
             objectName: "btnToolCalligraphy"
             width: 50; height: 50; radius: 4
+            property string text: "\ue3ac"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.CalligraphyTool
             color: isActive ? "#FFFFFF" : (maCal.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#333333";
-                    ctx.beginPath();
-                    ctx.moveTo(10, 24);
-                    ctx.lineTo(16, 26);
-                    ctx.lineTo(24, 10);
-                    ctx.lineTo(18, 8);
-                    ctx.closePath();
-                    ctx.fill();
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -121,28 +106,18 @@ ColumnLayout {
             id: btnOil
             objectName: "btnToolOilBrush"
             width: 50; height: 50; radius: 4
+            property string text: "\ue6f0"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.OilBrushTool
             color: isActive ? "#FFFFFF" : (maOil.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#8D6E63";
-                    ctx.fillRect(13, 16, 6, 12);
-                    ctx.fillStyle = "#4E342E";
-                    ctx.beginPath();
-                    ctx.moveTo(11, 16);
-                    ctx.lineTo(21, 16);
-                    ctx.lineTo(18, 6);
-                    ctx.lineTo(14, 6);
-                    ctx.closePath();
-                    ctx.fill();
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -162,26 +137,18 @@ ColumnLayout {
             id: btnWater
             objectName: "btnToolWatercolor"
             width: 50; height: 50; radius: 4
+            property string text: "\ue210"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.WatercolorTool
             color: isActive ? "#FFFFFF" : (maWater.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#0288D1";
-                    ctx.beginPath();
-                    ctx.arc(16, 16, 9, 0, 2 * Math.PI);
-                    ctx.fill();
-                    ctx.fillStyle = "#B3E5FC";
-                    ctx.beginPath();
-                    ctx.arc(16, 16, 5, 0, 2 * Math.PI);
-                    ctx.fill();
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -201,22 +168,18 @@ ColumnLayout {
             id: btnPixel
             objectName: "btnToolPixelPen"
             width: 50; height: 50; radius: 4
+            property string text: "\ue3b2"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.PixelPenTool
             color: isActive ? "#FFFFFF" : (maPixel.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#333333";
-                    ctx.fillRect(8, 8, 4, 4);
-                    ctx.fillRect(14, 14, 4, 4);
-                    ctx.fillRect(20, 20, 4, 4);
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -236,27 +199,18 @@ ColumnLayout {
             id: btnPencil
             objectName: "btnToolGraphitePencil"
             width: 50; height: 50; radius: 4
+            property string text: "\ue3ae"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.GraphitePencilTool
             color: isActive ? "#FFFFFF" : (maPencil.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#FFA000";
-                    ctx.fillRect(13, 6, 6, 16);
-                    ctx.fillStyle = "#212121";
-                    ctx.beginPath();
-                    ctx.moveTo(13, 22);
-                    ctx.lineTo(19, 22);
-                    ctx.lineTo(16, 28);
-                    ctx.closePath();
-                    ctx.fill();
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -276,22 +230,18 @@ ColumnLayout {
             id: btnErase
             objectName: "btnToolEraser"
             width: 50; height: 50; radius: 4
+            property string text: "\ue21e"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.EraserTool
             color: isActive ? "#FFFFFF" : (maErase.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#E91E63";
-                    ctx.fillRect(8, 10, 16, 7);
-                    ctx.fillStyle = "#EEEEEE";
-                    ctx.fillRect(8, 17, 16, 7);
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -311,26 +261,18 @@ ColumnLayout {
             id: btnWax
             objectName: "btnToolCrayon"
             width: 50; height: 50; radius: 4
+            property string text: "\ue590"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.CrayonTool
             color: isActive ? "#FFFFFF" : (maWax.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#4CAF50";
-                    ctx.fillRect(12, 10, 8, 14);
-                    ctx.beginPath();
-                    ctx.moveTo(12, 10);
-                    ctx.lineTo(20, 10);
-                    ctx.lineTo(16, 5);
-                    ctx.closePath();
-                    ctx.fill();
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -350,27 +292,18 @@ ColumnLayout {
             id: btnSpray
             objectName: "btnToolSprayCan"
             width: 50; height: 50; radius: 4
+            property string text: "\ue7e4"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.SprayCanTool
             color: isActive ? "#FFFFFF" : (maSpray.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#78909C";
-                    ctx.fillRect(8, 14, 10, 14);
-                    ctx.fillStyle = "#37474F";
-                    ctx.fillRect(11, 10, 4, 4);
-                    // Gotas dispersas
-                    ctx.fillStyle = "#009688";
-                    ctx.fillRect(22, 9, 2, 2);
-                    ctx.fillRect(26, 12, 2, 2);
-                    ctx.fillRect(23, 17, 2, 2);
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -390,31 +323,18 @@ ColumnLayout {
             id: btnBucket
             objectName: "btnToolFill"
             width: 50; height: 50; radius: 4
+            property string text: "\ue392"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.FloodFillTool
             color: isActive ? "#FFFFFF" : (maBucket.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
             border.width: isActive ? 2 : 1
 
-            Canvas {
+            Text {
                 anchors.centerIn: parent
-                width: 32; height: 32
-                onPaint: {
-                    var ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = "#1565C0";
-                    ctx.beginPath();
-                    ctx.moveTo(9, 11);
-                    ctx.lineTo(21, 11);
-                    ctx.lineTo(18, 24);
-                    ctx.lineTo(12, 24);
-                    ctx.closePath();
-                    ctx.fill();
-                    // Gota a verter
-                    ctx.fillStyle = "#42A5F5";
-                    ctx.beginPath();
-                    ctx.arc(24, 21, 3, 0, 2 * Math.PI);
-                    ctx.fill();
-                }
+                text: parent.text
+                font.family: phosphorFont.name
+                font.pixelSize: 24
+                color: "#333333"
             }
 
             MouseArea {
@@ -536,7 +456,7 @@ ColumnLayout {
                 objectName: "btnToolEyeDropper"
                 width: 44
                 height: 44
-                text: ""
+                text: "\ue568"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
@@ -588,7 +508,7 @@ ColumnLayout {
             objectName: "btnAddColor"
             width: 44
             height: 44
-            text: ""
+            text: "\ue310"
             font.family: phosphorFont.name
             font.pixelSize: 18
             ToolTip.visible: hovered

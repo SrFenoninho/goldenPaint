@@ -9,6 +9,7 @@
 void testEraserSizeOne() {
     golden::Canvas canvas(10, 10, {255, 0, 0, 255});
     golden::Eraser eraser(1, {0, 0, 0, 0});
+    eraser.setUseMyPaint(false);
     eraser.paintPoint(canvas, {5, 5});
     CHECK((canvas.pixel(5, 5) == golden::Color{0, 0, 0, 0}));
 }
@@ -16,6 +17,7 @@ void testEraserSizeOne() {
 void testEraserBasic() {
     golden::Canvas canvas(20, 20, {255, 0, 0, 255});
     golden::Eraser eraser(2, {0, 0, 0, 0});
+    eraser.setUseMyPaint(false);
 
     eraser.paintPoint(canvas, {10, 10});
     CHECK((canvas.pixel(10, 10) == golden::Color{0, 0, 0, 0}));
@@ -24,6 +26,7 @@ void testEraserBasic() {
 void testEraserBounds() {
     golden::Canvas canvas(20, 20, {255, 255, 255, 255});
     golden::Eraser eraser(4, {0, 0, 0, 0});
+    eraser.setUseMyPaint(false);
 
     eraser.paintLine(canvas, {-5, -5}, {0, 0});
     CHECK((canvas.pixel(0, 0) == golden::Color{0, 0, 0, 0}));
@@ -36,6 +39,7 @@ void testEraserUndoRedo() {
     golden::Canvas canvas(20, 20, {255, 255, 255, 255});
     golden::UndoStack undoStack(canvas);
     golden::Eraser eraser(2, {0, 0, 0, 0});
+    eraser.setUseMyPaint(false);
 
     const auto before = canvas.rawData();
     eraser.paintLine(canvas, {5, 5}, {10, 5});

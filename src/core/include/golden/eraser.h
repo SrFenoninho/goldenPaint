@@ -21,10 +21,15 @@ public:
     Rect paintPoint(Canvas& canvas, Point p) const;
     Rect paintLine(Canvas& canvas, Point from, Point to) const;
 
+    Rect beginStroke(Canvas& canvas, Point p) const;
+    Rect continueStroke(Canvas& canvas, Point p, double dtime) const;
+    Rect endStroke(Canvas& canvas) const;
+
 private:
     int m_size;
     Color m_eraseColor;
-    bool m_useMyPaint{false};
+    mutable Point m_lastStrokePoint{0, 0};
+    bool m_useMyPaint{true};
 };
 
 } // namespace golden

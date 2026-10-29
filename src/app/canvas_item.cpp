@@ -574,13 +574,14 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
     m_isPainting = true;
     m_strokeStartData = m_layerStack.activeLayer().canvas().rawData();
     m_lastPoint = {ix, iy};
+    m_strokeTimer.start();
 
     if (isBrushTool(m_tool)) {
         m_brush.setType(brushTypeForTool(m_tool));
         m_brush.setColor(m_activeColor);
         m_brush.setSize(m_brushSize);
         m_brush.setOpacity(static_cast<float>(m_brushOpacity) / 100.0f);
-        const golden::Rect dirty = m_brush.paintPoint(m_layerStack.activeLayer().canvas(), m_lastPoint);
+        const golden::Rect dirty = m_brush.beginStroke(m_layerStack.activeLayer().canvas(), m_lastPoint);
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
         const int w = m_layerStack.width();
@@ -597,7 +598,7 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
         update(m_lastUpdatedRegion);
     } else if (m_tool == EraserTool) {
         m_eraser.setEraseColor({0, 0, 0, 0});
-        const golden::Rect dirty = m_eraser.paintPoint(m_layerStack.activeLayer().canvas(), m_lastPoint);
+        const golden::Rect dirty = m_eraser.beginStroke(m_layerStack.activeLayer().canvas(), m_lastPoint);
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
         const int w = m_layerStack.width();
@@ -660,6 +661,9 @@ void GoldenCanvasItem::continueStroke(qreal x, qreal y) {
     }
 
     const golden::Point curPoint{ix, iy};
+    const double dtime = m_strokeTimer.isValid()
+        ? std::max(0.0001, static_cast<double>(m_strokeTimer.restart()) / 1000.0)
+        : 0.016;
     golden::Rect dirty;
 
     if (isBrushTool(m_tool)) {
@@ -667,10 +671,10 @@ void GoldenCanvasItem::continueStroke(qreal x, qreal y) {
         m_brush.setColor(m_activeColor);
         m_brush.setSize(m_brushSize);
         m_brush.setOpacity(static_cast<float>(m_brushOpacity) / 100.0f);
-        dirty = m_brush.paintLine(m_layerStack.activeLayer().canvas(), m_lastPoint, curPoint);
+        dirty = m_brush.continueStroke(m_layerStack.activeLayer().canvas(), curPoint, dtime);
     } else if (m_tool == EraserTool) {
         m_eraser.setEraseColor({0, 0, 0, 0});
-        dirty = m_eraser.paintLine(m_layerStack.activeLayer().canvas(), m_lastPoint, curPoint);
+        dirty = m_eraser.continueStroke(m_layerStack.activeLayer().canvas(), curPoint, dtime);
     } else {
         return;
     }
@@ -716,6 +720,29 @@ void GoldenCanvasItem::endStroke() {
         return;
     }
     m_isPainting = false;
+
+    if (!isActiveLayerHidden()) {
+        golden::Rect tailDirty;
+        if (isBrushTool(m_tool)) {
+            tailDirty = m_brush.endStroke(m_layerStack.activeLayer().canvas());
+        } else if (m_tool == EraserTool) {
+            tailDirty = m_eraser.endStroke(m_layerStack.activeLayer().canvas());
+        }
+        if (!tailDirty.isEmpty()) {
+            const golden::Rect valid = m_layerStack.renderCompositeRegion(tailDirty);
+            const int w = m_layerStack.width();
+            const auto& compRaw = m_layerStack.composite().rawData();
+            for (int row = valid.y; row < valid.y + valid.height; ++row) {
+                const size_t offset = (static_cast<size_t>(row) * w + valid.x) * 4;
+                std::memcpy(m_cachedImage.scanLine(row) + valid.x * 4, compRaw.data() + offset, valid.width * 4);
+            }
+            m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == static_cast<size_t>(w * m_layerStack.height()));
+            m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+            m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+            emit lastStrokeChanged();
+            update(m_lastUpdatedRegion);
+        }
+    }
 
     const auto strokeEndData = m_layerStack.activeLayer().canvas().rawData();
     if (strokeEndData != m_strokeStartData) {

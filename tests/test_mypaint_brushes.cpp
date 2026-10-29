@@ -2,6 +2,7 @@
 #include "golden/canvas.h"
 #include "golden/eraser.h"
 #include "golden/undo_stack.h"
+#include "mypaint_engine.h"
 #include "check.h"
 
 #include <iostream>
@@ -15,10 +16,11 @@
 #endif
 
 int main() {
-    // 1. Instanciacao da classe Brush com MyPaint sem qualquer cabeçalho do Qt
+    // 1. Instanciacao da classe Brush e Eraser com MyPaint ativo por omissao sem Qt
     golden::Brush brush(golden::BrushType::Marker, {255, 0, 0, 255}, 12, 1.0f);
-    brush.setUseMyPaint(true);
     CHECK(brush.useMyPaint());
+    golden::Eraser defaultEraser(10);
+    CHECK(defaultEraser.useMyPaint());
 
     // 2. Verificacao das 9 predefinicoes .myb versionadas com licenca CC0
     const std::vector<std::string> presetNames = {
@@ -193,6 +195,66 @@ int main() {
         CHECK(undoStack.canRedo());
         undoStack.redo();
         CHECK(cUndo.rawData() == drawnPixels);
+    }
+
+    // 6. Ponta eliptica inclinada (aspect_ratio e angle em graus), lock_alpha e colorize
+    {
+        // Conta elipse a 45 graus, centro (15.5, 15.5), r=6, aspect=4:
+        // Em (19, 19): xx=4, yy=4 -> yyr=0, xxr=5.657 -> rr = 32/36 = 0.889 <= 1 (pintado).
+        // Em (19, 11): xx=4, yy=-4 -> yyr=-22.627, xxr=0 -> rr = 512/36 = 14.22 > 1 (intacto).
+        golden::Canvas cEllip(32, 32, {255, 255, 255, 255});
+        golden::MyPaintEngine::instance().drawDabDirect(
+            cEllip, 15.5f, 15.5f, 6.0f, {0, 0, 0, 255}, 1.0f, 1.0f, 1.0f, 4.0f, 45.0f, 0.0f, 0.0f);
+        CHECK((cEllip.pixel(19, 19) == golden::Color{0, 0, 0, 255}));
+        CHECK((cEllip.pixel(19, 11) == golden::Color{255, 255, 255, 255}));
+
+        // Caligrafia e Marcador reais produzem pontas elipticas assimetricas nos dois eixos diagonais
+        golden::Canvas cCal(40, 40, {255, 255, 255, 255});
+        golden::Brush bCal(golden::BrushType::Calligraphy, {0, 0, 0, 255}, 18, 1.0f);
+        bCal.paintPoint(cCal, {20, 20});
+        // Conta: Caligrafia tem elliptical_dab_angle=45.92 deg e ratio=5.46 -> pinta mais longe em +dx,+dy do que em +dx,-dy.
+        CHECK(cCal.pixel(25, 25).r < cCal.pixel(25, 15).r);
+
+        golden::Canvas cMark(40, 40, {255, 255, 255, 255});
+        golden::Brush bMark(golden::BrushType::Marker, {0, 0, 0, 255}, 20, 1.0f);
+        bMark.paintPoint(cMark, {20, 20});
+        // Conta: Marcador (xtilt=0.35, ytilt=0.35) tem angle=68.08 deg, ratio=2.02 e r=7.09:
+        // em (23,26) no eixo maior rr = 45/50.3 = 0.89 < 1 (pintado); em (26,17) no eixo menor rr = 183.6/50.3 = 3.65 > 1 (branco).
+        CHECK(cMark.pixel(23, 26).r < cMark.pixel(26, 17).r);
+
+        // Conta lock_alpha=1.0: preserva alfa 128 em (10,10) mudando cor para {255,0,0,128}, e preserva alfa 0 em (11,10).
+        golden::Canvas cLock(20, 20, {0, 0, 0, 0});
+        cLock.setPixel(10, 10, {100, 100, 100, 128});
+        golden::MyPaintEngine::instance().drawDabDirect(
+            cLock, 10.5f, 10.5f, 3.0f, {255, 0, 0, 255}, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 1.0f, 0.0f);
+        CHECK((cLock.pixel(10, 10) == golden::Color{255, 0, 0, 128}));
+        CHECK((cLock.pixel(11, 10) == golden::Color{0, 0, 0, 0}));
+
+        // Conta colorize=1.0 sobre cinzento {128,128,128,255} (lum=0.5020) com vermelho {255,0,0} (lum=0.2126):
+        // ClipColor produz cr=1.0 (255), cg=cb=0.3675 (94), preservando luminancia BT.709 (~128).
+        golden::Canvas cCol(20, 20, {128, 128, 128, 255});
+        golden::MyPaintEngine::instance().drawDabDirect(
+            cCol, 10.5f, 10.5f, 3.0f, {255, 0, 0, 255}, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f);
+        const golden::Color colPx = cCol.pixel(10, 10);
+        CHECK(colPx.r == 255);
+        CHECK(std::abs(static_cast<int>(colPx.g) - 94) <= 1);
+        CHECK(std::abs(static_cast<int>(colPx.b) - 94) <= 1);
+        CHECK(colPx.a == 255);
+    }
+
+    // 7. Traco continuo (beginStroke -> continueStroke -> endStroke) mantem estado entre segmentos
+    {
+        golden::Canvas cCont(80, 40, {255, 255, 255, 255});
+        golden::Brush bCont(golden::BrushType::Calligraphy, {20, 40, 160, 255}, 12, 1.0f);
+        bCont.beginStroke(cCont, {10, 20});
+        for (int x = 15; x <= 65; x += 5) {
+            bCont.continueStroke(cCont, {x, 20}, 0.016);
+        }
+        bCont.endStroke(cCont);
+        // Conta: Traco continuo pinta desde o inicio (10,20) ate ao fim (65,20) sem falhas no meio (35,20).
+        CHECK(cCont.pixel(10, 20) != golden::Color(255, 255, 255, 255));
+        CHECK(cCont.pixel(35, 20) != golden::Color(255, 255, 255, 255));
+        CHECK(cCont.pixel(65, 20) != golden::Color(255, 255, 255, 255));
     }
 
     std::cout << "test_mypaint_brushes: todas as 9 ferramentas libmypaint validadas com sucesso\n";
