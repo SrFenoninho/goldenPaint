@@ -20,6 +20,7 @@
 #include "golden/selection.h"
 #include "golden/shapes.h"
 #include "golden/stickers.h"
+#include "golden/effects.h"
 
 void registerGoldenPaintTypes();
 
@@ -94,6 +95,10 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(int stickerOpacity READ stickerOpacity WRITE setStickerOpacity NOTIFY stickerBoxChanged)
     Q_PROPERTY(bool stickerFlipH READ stickerFlipH WRITE setStickerFlipH NOTIFY stickerBoxChanged)
     Q_PROPERTY(bool stickerFlipV READ stickerFlipV WRITE setStickerFlipV NOTIFY stickerBoxChanged)
+
+    Q_PROPERTY(int effectPreset READ effectPreset WRITE setEffectPreset NOTIFY effectOptionsChanged)
+    Q_PROPERTY(int effectIntensity READ effectIntensity WRITE setEffectIntensity NOTIFY effectOptionsChanged)
+    Q_PROPERTY(QVariantList effectPresetsList READ effectPresetsList CONSTANT)
 
 public:
     enum Tool {
@@ -307,6 +312,15 @@ public:
     Q_INVOKABLE bool commitActiveSticker();
     Q_INVOKABLE void cancelActiveSticker();
 
+    int effectPreset() const;
+    void setEffectPreset(int preset);
+    int effectIntensity() const;
+    void setEffectIntensity(int intensity);
+    QVariantList effectPresetsList() const;
+    Q_INVOKABLE QColor previewPixelColor(int x, int y) const;
+    Q_INVOKABLE bool applyActiveEffect();
+    Q_INVOKABLE void resetEffectPreview();
+
     void paint(QPainter* painter) override;
 
 signals:
@@ -338,6 +352,7 @@ signals:
     void shapeBoxChanged();
     void stickerCatalogChanged();
     void stickerBoxChanged();
+    void effectOptionsChanged();
 
 private:
     struct StickerEntry {
@@ -439,4 +454,8 @@ private:
     int m_stickerOpacity{100};
     bool m_stickerFlipH{false};
     bool m_stickerFlipV{false};
+
+    int m_effectPreset{0};
+    int m_effectIntensity{100};
+    mutable QVariantList m_effectPresetsCache;
 };

@@ -292,7 +292,7 @@ ColumnLayout {
             Rectangle {
                 id: btnTextEyeDropper
                 objectName: "btnTextEyeDropper"
-                property string text: "\ue21e"
+                property string text: "\ue568"
                 width: 48
                 height: 38
                 radius: 4

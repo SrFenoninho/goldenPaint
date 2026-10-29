@@ -1449,6 +1449,7 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
     cancelTextBox();
     cancelActiveShape();
     cancelActiveSticker();
+    resetEffectPreview();
     cancelCrop();
     clearSelection();
     m_undoStack.clear();
@@ -1513,6 +1514,7 @@ void GoldenCanvasItem::newDocument(int width, int height) {
     cancelTextBox();
     cancelActiveShape();
     cancelActiveSticker();
+    resetEffectPreview();
     cancelCrop();
     clearSelection();
     m_showCanvas = true;
@@ -1567,7 +1569,17 @@ void GoldenCanvasItem::paint(QPainter* painter) {
         syncCacheFull();
     }
 
-    painter->drawImage(0, 0, m_cachedImage);
+    if (m_effectPreset != 0 && m_effectIntensity > 0) {
+        golden::Canvas pvComp = m_layerStack.composite();
+        golden::applyEffect(
+            pvComp,
+            static_cast<golden::EffectPreset>(std::clamp(m_effectPreset, 0, golden::kEffectPresetCount - 1)),
+            static_cast<float>(m_effectIntensity) / 100.0f);
+        QImage pvImg(pvComp.rawData().data(), w, h, w * 4, QImage::Format_RGBA8888);
+        painter->drawImage(0, 0, pvImg);
+    } else {
+        painter->drawImage(0, 0, m_cachedImage);
+    }
 
     if (m_shapeBoxActive && !isActiveLayerHidden() && m_shapeBoxRect.isValid()) {
         golden::ShapeParams sp = currentShapeParams();
@@ -2910,4 +2922,118 @@ void GoldenCanvasItem::cancelActiveSticker() {
     m_stickerRotation = 0.0;
     emit stickerBoxChanged();
     update();
+}
+
+int GoldenCanvasItem::effectPreset() const {
+    return m_effectPreset;
+}
+
+void GoldenCanvasItem::setEffectPreset(int preset) {
+    const int clamped = std::clamp(preset, 0, golden::kEffectPresetCount - 1);
+    if (m_effectPreset != clamped) {
+        m_effectPreset = clamped;
+        emit effectOptionsChanged();
+        update();
+    }
+}
+
+int GoldenCanvasItem::effectIntensity() const {
+    return m_effectIntensity;
+}
+
+void GoldenCanvasItem::setEffectIntensity(int intensity) {
+    const int clamped = std::clamp(intensity, 0, 100);
+    if (m_effectIntensity != clamped) {
+        m_effectIntensity = clamped;
+        emit effectOptionsChanged();
+        if (m_effectPreset != 0) {
+            update();
+        }
+    }
+}
+
+QVariantList GoldenCanvasItem::effectPresetsList() const {
+    if (!m_effectPresetsCache.isEmpty()) {
+        return m_effectPresetsCache;
+    }
+
+    golden::Canvas sample(48, 48, {255, 255, 255, 255});
+    for (int y = 0; y < 48; ++y) {
+        for (int x = 0; x < 48; ++x) {
+            const uint8_t r = static_cast<uint8_t>((x * 255) / 47);
+            const uint8_t g = static_cast<uint8_t>(((47 - y) * 220) / 47 + 20);
+            const uint8_t b = static_cast<uint8_t>(((47 - x + y) * 255) / 94);
+            sample.setPixel(x, y, {r, g, b, 255});
+        }
+    }
+
+    for (int i = 0; i < golden::kEffectPresetCount; ++i) {
+        const auto preset = static_cast<golden::EffectPreset>(i);
+        golden::Canvas filtered = sample;
+        golden::applyEffect(filtered, preset, 1.0f);
+
+        QImage img(filtered.rawData().data(), 48, 48, 48 * 4, QImage::Format_RGBA8888);
+        QByteArray ba;
+        QBuffer buf(&ba);
+        buf.open(QIODevice::WriteOnly);
+        img.save(&buf, "PNG");
+
+        QVariantMap item;
+        item[QStringLiteral("index")] = i;
+        item[QStringLiteral("name")] = QString::fromUtf8(golden::effectPresetName(preset));
+        item[QStringLiteral("previewUrl")] = QStringLiteral("data:image/png;base64,") + QString::fromLatin1(ba.toBase64());
+        m_effectPresetsCache.append(item);
+    }
+
+    return m_effectPresetsCache;
+}
+
+QColor GoldenCanvasItem::previewPixelColor(int x, int y) const {
+    const golden::Color base = m_layerStack.compositePixel(x, y);
+    const auto preset = static_cast<golden::EffectPreset>(std::clamp(m_effectPreset, 0, golden::kEffectPresetCount - 1));
+    const golden::Color out = golden::applyEffectColor(base, preset, static_cast<float>(m_effectIntensity) / 100.0f);
+    return QColor(out.r, out.g, out.b, out.a);
+}
+
+bool GoldenCanvasItem::applyActiveEffect() {
+    if (isActiveLayerHidden()) {
+        return false;
+    }
+    const auto preset = static_cast<golden::EffectPreset>(std::clamp(m_effectPreset, 0, golden::kEffectPresetCount - 1));
+    if (preset == golden::EffectPreset::Normal || m_effectIntensity <= 0) {
+        return false;
+    }
+
+    auto& activeCanvas = m_layerStack.activeLayer().canvas();
+    const auto beforeFull = activeCanvas.rawData();
+    golden::applyEffect(activeCanvas, preset, static_cast<float>(m_effectIntensity) / 100.0f);
+    const auto afterFull = activeCanvas.rawData();
+    if (beforeFull == afterFull) {
+        return false;
+    }
+
+    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
+        activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
+        static_cast<size_t>(m_layerStack.activeIndex())));
+
+    m_effectPreset = 0;
+    m_layerStack.invalidate();
+    syncCacheFull();
+    m_isModified = true;
+
+    emit effectOptionsChanged();
+    emit isModifiedChanged();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    emit layersChanged();
+    update();
+    return true;
+}
+
+void GoldenCanvasItem::resetEffectPreview() {
+    if (m_effectPreset != 0) {
+        m_effectPreset = 0;
+        emit effectOptionsChanged();
+        update();
+    }
 }

@@ -8,6 +8,7 @@
         <file>qml/ShapesPanel.qml</file>
         <file>qml/StickersPanel.qml</file>
         <file>qml/TextPanel.qml</file>
+        <file>qml/EffectsPanel.qml</file>
         <file>qml/CanvasPanel.qml</file>
         <file>qml/LayersPanel.qml</file>
         <file>qml/SelectionPanel.qml</file>

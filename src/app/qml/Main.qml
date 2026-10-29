@@ -172,109 +172,163 @@ ApplicationWindow {
         // Barra superior
         Rectangle {
             id: topBar
+            objectName: "topBar"
             Layout.fillWidth: true
             Layout.preferredHeight: 60
             color: "#363941"
 
+            component TopNavButton : Button {
+                id: navBtn
+                property string iconGlyph: ""
+                implicitWidth: navBtnContent.implicitWidth + 16
+                implicitHeight: 38
+                padding: 6
+
+                contentItem: Row {
+                    id: navBtnContent
+                    spacing: 5
+                    anchors.centerIn: parent
+
+                    Text {
+                        text: navBtn.iconGlyph
+                        font.family: phosphorFont.name
+                        font.pixelSize: 16
+                        color: navBtn.highlighted ? "#FFFFFF" : "#222222"
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    Text {
+                        text: navBtn.text
+                        font.pixelSize: 13
+                        font.bold: navBtn.highlighted
+                        color: navBtn.highlighted ? "#FFFFFF" : "#222222"
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+            }
+
+            function prepareTabSwitch(keepText, keepShape, keepSticker) {
+                if (!keepText && canvasItem.textBoxActive) canvasItem.commitTextBox()
+                if (!keepShape && canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
+                if (!keepSticker && canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
+                if (canvasItem.cropActive) canvasItem.cancelCrop()
+                if (canvasItem.hasSelection) canvasItem.clearSelection()
+            }
+
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 16
-                spacing: 12
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                spacing: 6
 
-                Button {
+                TopNavButton {
                     id: btnMenu
                     objectName: "btnMenu"
+                    iconGlyph: "\ue2f0"
                     text: "Menu"
-                    Layout.preferredWidth: 70
-                    Layout.preferredHeight: 38
+                    highlighted: window.menuOpen
                     onClicked: window.menuOpen = !window.menuOpen
                 }
 
-                Text {
-                    text: "golden_paint"
-                    color: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 16
-                }
-
                 RowLayout {
+                    id: topNavRow
+                    objectName: "topNavRow"
                     spacing: 4
-                    Button {
+
+                    TopNavButton {
                         id: btnTabBrushes
                         objectName: "btnTabBrushes"
+                        iconGlyph: "\ue6f0"
                         text: "Pincéis"
                         highlighted: window.activeTab === 0
                         onClicked: {
-                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
-                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
-                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
+                            topBar.prepareTabSwitch(false, false, false)
                             window.activeTab = 0
-                            if (canvasItem.currentTool === GoldenCanvasItem.TextTool || canvasItem.currentTool === GoldenCanvasItem.ShapeTool || canvasItem.currentTool === GoldenCanvasItem.StickerTool) {
+                            if (canvasItem.currentTool === GoldenCanvasItem.TextTool ||
+                                canvasItem.currentTool === GoldenCanvasItem.ShapeTool ||
+                                canvasItem.currentTool === GoldenCanvasItem.StickerTool ||
+                                canvasItem.currentTool === GoldenCanvasItem.SelectTool ||
+                                canvasItem.currentTool === GoldenCanvasItem.LassoTool) {
                                 canvasItem.currentTool = GoldenCanvasItem.MarkerTool
                             }
                         }
                     }
-                    Button {
+
+                    TopNavButton {
                         id: btnTabShapes
                         objectName: "btnTabShapes"
+                        iconGlyph: "\uec5e"
                         text: "Formas 2D"
                         highlighted: window.activeTab === 4
                         onClicked: {
-                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
-                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
+                            topBar.prepareTabSwitch(false, true, false)
                             window.activeTab = 4
                             canvasItem.currentTool = GoldenCanvasItem.ShapeTool
                         }
                     }
-                    Button {
+
+                    TopNavButton {
                         id: btnTabStickers
                         objectName: "btnTabStickers"
+                        iconGlyph: "\ue5ac"
                         text: "Autocolantes"
                         highlighted: window.activeTab === 5
                         onClicked: {
-                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
-                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
+                            topBar.prepareTabSwitch(false, false, true)
                             window.activeTab = 5
                             canvasItem.currentTool = GoldenCanvasItem.StickerTool
                         }
                     }
-                    Button {
+
+                    TopNavButton {
                         id: btnTabText
                         objectName: "btnTabText"
+                        iconGlyph: "\ue48a"
                         text: "Texto"
                         highlighted: window.activeTab === 3
                         onClicked: {
-                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
-                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
+                            topBar.prepareTabSwitch(true, false, false)
                             window.activeTab = 3
                             canvasItem.currentTool = GoldenCanvasItem.TextTool
                         }
                     }
-                    Button {
+
+                    TopNavButton {
+                        id: btnTabEffects
+                        objectName: "btnTabEffects"
+                        iconGlyph: "\ue6a2"
+                        text: "Efeitos"
+                        highlighted: window.activeTab === 6
+                        onClicked: {
+                            topBar.prepareTabSwitch(false, false, false)
+                            window.activeTab = 6
+                        }
+                    }
+
+                    TopNavButton {
                         id: btnTabCanvas
                         objectName: "btnTabCanvas"
+                        iconGlyph: "\ue626"
                         text: "Tela"
                         highlighted: window.activeTab === 1
                         onClicked: {
-                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
-                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
-                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
+                            topBar.prepareTabSwitch(false, false, false)
                             window.activeTab = 1
                         }
                     }
-                    Button {
+
+                    TopNavButton {
                         id: btnTabLayers
                         objectName: "btnTabLayers"
+                        iconGlyph: "\ue466"
                         text: "Camadas"
                         highlighted: window.activeTab === 2
                         onClicked: {
-                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
-                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
-                            if (canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
+                            topBar.prepareTabSwitch(false, false, false)
                             window.activeTab = 2
                         }
                     }
+
                     Button {
                         id: btnToolSelect
                         objectName: "btnToolSelect"
@@ -286,6 +340,7 @@ ApplicationWindow {
                         highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
                         onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
                     }
+
                     Button {
                         id: btnToolLasso
                         objectName: "btnToolLasso"
@@ -297,6 +352,7 @@ ApplicationWindow {
                         highlighted: canvasItem.currentTool === GoldenCanvasItem.LassoTool
                         onClicked: canvasItem.currentTool = GoldenCanvasItem.LassoTool
                     }
+
                     Button {
                         id: btnToolCrop
                         objectName: "btnToolCrop"
@@ -1167,6 +1223,7 @@ ApplicationWindow {
                 ShapesPanel {}
                 StickersPanel {}
                 TextPanel {}
+                EffectsPanel {}
                 CanvasPanel {}
                 LayersPanel {}
                 SelectionPanel {}
