@@ -1,7 +1,8 @@
 #include "ora_io.h"
 #include "canvas_item.h"
 static bool isBrushTool(int tool) {
-    return tool == GoldenCanvasItem::BrushTool || tool >= GoldenCanvasItem::MarkerTool;
+    return tool == GoldenCanvasItem::BrushTool ||
+           (tool >= GoldenCanvasItem::MarkerTool && tool <= GoldenCanvasItem::SprayCanTool);
 }
 
 static golden::BrushType brushTypeForTool(int tool) {
@@ -22,13 +23,19 @@ static golden::BrushType brushTypeForTool(int tool) {
 
 #include "image_io.h"
 
+#include <QAbstractTextDocumentLayout>
 #include <QBuffer>
 #include <QClipboard>
 #include <QCursor>
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
+#include <QFontDatabase>
+#include <QGuiApplication>
 #include <QPainter>
+#include <QPalette>
+#include <QTextDocument>
+#include <QTextOption>
 #include <QUrl>
 #include <algorithm>
 #include <cmath>
@@ -70,6 +77,12 @@ GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
         QStringLiteral("#ffaec8"),
         QStringLiteral("#b97a56")
     };
+
+    if (qobject_cast<QGuiApplication*>(QCoreApplication::instance()) != nullptr) {
+        m_textFontFamily = QFontDatabase::systemFont(QFontDatabase::GeneralFont).family();
+    } else {
+        m_textFontFamily = QStringLiteral("Sans Serif");
+    }
 
     syncCacheFull();
 }
@@ -138,6 +151,9 @@ int GoldenCanvasItem::currentTool() const {
 
 void GoldenCanvasItem::setCurrentTool(int tool) {
     if (m_tool != tool) {
+        if (m_tool == TextTool && m_textBoxActive) {
+            commitTextBox();
+        }
         m_tool = tool;
         if (isBrushTool(m_tool)) {
             m_brush.setType(brushTypeForTool(m_tool));
@@ -550,12 +566,26 @@ bool GoldenCanvasItem::selectLayer(int index) {
 }
 
 void GoldenCanvasItem::startStroke(qreal x, qreal y) {
-    if (isActiveLayerHidden()) {
+    const int ix = static_cast<int>(std::floor(x));
+    const int iy = static_cast<int>(std::floor(y));
+
+    if (m_tool == TextTool) {
+        if (m_textBoxActive) {
+            if (!m_textBoxRect.contains(ix, iy)) {
+                commitTextBox();
+            }
+            return;
+        }
+        if (isActiveLayerHidden()) {
+            return;
+        }
+        beginTextBox(ix, iy);
         return;
     }
 
-    const int ix = static_cast<int>(std::floor(x));
-    const int iy = static_cast<int>(std::floor(y));
+    if (isActiveLayerHidden()) {
+        return;
+    }
 
     if (m_tool == SelectTool) {
         m_lastPoint = {ix, iy};
@@ -1193,6 +1223,7 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
         m_layerStack.layer(0).canvas().restore(loadedCanvas.width(), loadedCanvas.height(), loadedCanvas.rawData());
     }
 
+    cancelTextBox();
     m_undoStack.clear();
 
     setWidth(m_layerStack.width());
@@ -1252,6 +1283,7 @@ void GoldenCanvasItem::newDocument(int width, int height) {
         height = 600;
     }
 
+    cancelTextBox();
     m_layerStack = golden::LayerStack(width, height, {255, 255, 255, 255});
     m_undoStack.clear();
 
@@ -1330,4 +1362,297 @@ void GoldenCanvasItem::paint(QPainter* painter) {
         painter->drawRect(m_selectionRect);
         painter->restore();
     }
+}
+
+QStringList GoldenCanvasItem::fontFamilies() const {
+    if (qobject_cast<QGuiApplication*>(QCoreApplication::instance()) == nullptr) {
+        return {m_textFontFamily};
+    }
+    QStringList fams = QFontDatabase::families();
+    if (fams.isEmpty()) {
+        fams.append(QFontDatabase::systemFont(QFontDatabase::GeneralFont).family());
+    }
+    return fams;
+}
+
+QString GoldenCanvasItem::textFontFamily() const {
+    return m_textFontFamily;
+}
+
+void GoldenCanvasItem::setTextFontFamily(const QString& family) {
+    if (!family.isEmpty() && m_textFontFamily != family) {
+        m_textFontFamily = family;
+        refreshTextBoxHeight();
+        emit textOptionsChanged();
+    }
+}
+
+int GoldenCanvasItem::textFontSize() const {
+    return m_textFontSize;
+}
+
+void GoldenCanvasItem::setTextFontSize(int pt) {
+    const int clamped = std::clamp(pt, 6, 200);
+    if (m_textFontSize != clamped) {
+        m_textFontSize = clamped;
+        refreshTextBoxHeight();
+        emit textOptionsChanged();
+    }
+}
+
+bool GoldenCanvasItem::textBold() const {
+    return m_textBold;
+}
+
+void GoldenCanvasItem::setTextBold(bool bold) {
+    if (m_textBold != bold) {
+        m_textBold = bold;
+        refreshTextBoxHeight();
+        emit textOptionsChanged();
+    }
+}
+
+bool GoldenCanvasItem::textItalic() const {
+    return m_textItalic;
+}
+
+void GoldenCanvasItem::setTextItalic(bool italic) {
+    if (m_textItalic != italic) {
+        m_textItalic = italic;
+        refreshTextBoxHeight();
+        emit textOptionsChanged();
+    }
+}
+
+bool GoldenCanvasItem::textUnderline() const {
+    return m_textUnderline;
+}
+
+void GoldenCanvasItem::setTextUnderline(bool underline) {
+    if (m_textUnderline != underline) {
+        m_textUnderline = underline;
+        emit textOptionsChanged();
+    }
+}
+
+int GoldenCanvasItem::textAlignment() const {
+    return m_textAlignment;
+}
+
+void GoldenCanvasItem::setTextAlignment(int align) {
+    const int clamped = std::clamp(align, 0, 2);
+    if (m_textAlignment != clamped) {
+        m_textAlignment = clamped;
+        emit textOptionsChanged();
+    }
+}
+
+bool GoldenCanvasItem::textOpaqueBackground() const {
+    return m_textOpaqueBackground;
+}
+
+void GoldenCanvasItem::setTextOpaqueBackground(bool opaque) {
+    if (m_textOpaqueBackground != opaque) {
+        m_textOpaqueBackground = opaque;
+        emit textOptionsChanged();
+    }
+}
+
+bool GoldenCanvasItem::textBoxActive() const {
+    return m_textBoxActive;
+}
+
+QRect GoldenCanvasItem::textBoxRect() const {
+    return m_textBoxRect;
+}
+
+QString GoldenCanvasItem::textContent() const {
+    return m_textContent;
+}
+
+void GoldenCanvasItem::setTextContent(const QString& content) {
+    if (m_textContent != content) {
+        m_textContent = content;
+        refreshTextBoxHeight();
+        emit textBoxChanged();
+    }
+}
+
+void GoldenCanvasItem::refreshTextBoxHeight() {
+    if (!m_textBoxActive) {
+        return;
+    }
+    const int boxW = std::max(24, m_textBoxRect.width());
+    QFont font(m_textFontFamily);
+    font.setPointSize(std::clamp(m_textFontSize, 6, 200));
+    font.setBold(m_textBold);
+    font.setItalic(m_textItalic);
+    font.setUnderline(m_textUnderline);
+
+    QTextDocument doc;
+    doc.setDocumentMargin(4.0);
+    doc.setDefaultFont(font);
+    QTextOption opt;
+    opt.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+    doc.setDefaultTextOption(opt);
+    doc.setPlainText(m_textContent.isEmpty() ? QStringLiteral("M") : m_textContent);
+    doc.setTextWidth(static_cast<qreal>(boxW));
+
+    const int minH = std::max(28, static_cast<int>(std::ceil(doc.size().height())));
+    if (m_textBoxRect.height() < minH) {
+        m_textBoxRect.setHeight(minH);
+        emit textBoxChanged();
+    }
+}
+
+bool GoldenCanvasItem::beginTextBox(int x, int y) {
+    if (isActiveLayerHidden()) {
+        return false;
+    }
+    const int cw = m_layerStack.width();
+    const int ch = m_layerStack.height();
+    const int clampedX = std::clamp(x, 0, std::max(0, cw - 1));
+    const int clampedY = std::clamp(y, 0, std::max(0, ch - 1));
+    const int initW = std::max(24, std::min(240, cw - clampedX));
+    const int initH = std::max(80, m_textFontSize * 2);
+
+    m_textBoxRect = QRect(clampedX, clampedY, initW, initH);
+    m_textContent.clear();
+    m_textBoxActive = true;
+    refreshTextBoxHeight();
+    emit textBoxChanged();
+    update();
+    return true;
+}
+
+void GoldenCanvasItem::resizeTextBox(int newWidth, int newHeight) {
+    if (!m_textBoxActive) {
+        return;
+    }
+    const int w = std::max(24, newWidth);
+    QFont font(m_textFontFamily);
+    font.setPointSize(std::clamp(m_textFontSize, 6, 200));
+    font.setBold(m_textBold);
+    font.setItalic(m_textItalic);
+    font.setUnderline(m_textUnderline);
+
+    QTextDocument doc;
+    doc.setDocumentMargin(4.0);
+    doc.setDefaultFont(font);
+    QTextOption opt;
+    opt.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+    doc.setDefaultTextOption(opt);
+    doc.setPlainText(m_textContent.isEmpty() ? QStringLiteral("M") : m_textContent);
+    doc.setTextWidth(static_cast<qreal>(w));
+
+    const int docH = static_cast<int>(std::ceil(doc.size().height()));
+    const int h = std::max({28, newHeight, docH});
+    m_textBoxRect.setSize(QSize(w, h));
+    emit textBoxChanged();
+    update();
+}
+
+void GoldenCanvasItem::cancelTextBox() {
+    if (!m_textBoxActive && m_textContent.isEmpty()) {
+        return;
+    }
+    m_textBoxActive = false;
+    m_textContent.clear();
+    emit textBoxChanged();
+    update();
+}
+
+bool GoldenCanvasItem::commitTextBox() {
+    if (!m_textBoxActive) {
+        return false;
+    }
+    if (isActiveLayerHidden() || (m_textContent.isEmpty() && !m_textOpaqueBackground)) {
+        cancelTextBox();
+        return false;
+    }
+
+    const int boxX = m_textBoxRect.x();
+    const int boxY = m_textBoxRect.y();
+    const int boxW = std::max(1, m_textBoxRect.width());
+
+    QFont font(m_textFontFamily);
+    font.setPointSize(std::clamp(m_textFontSize, 6, 200));
+    font.setBold(m_textBold);
+    font.setItalic(m_textItalic);
+    font.setUnderline(m_textUnderline);
+
+    QTextDocument doc;
+    doc.setDocumentMargin(4.0);
+    doc.setDefaultFont(font);
+    QTextOption opt;
+    if (m_textAlignment == 1) {
+        opt.setAlignment(Qt::AlignHCenter);
+    } else if (m_textAlignment == 2) {
+        opt.setAlignment(Qt::AlignRight);
+    } else {
+        opt.setAlignment(Qt::AlignLeft);
+    }
+    opt.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+    doc.setDefaultTextOption(opt);
+    doc.setPlainText(m_textContent);
+    doc.setTextWidth(static_cast<qreal>(boxW));
+
+    const int docH = static_cast<int>(std::ceil(doc.size().height()));
+    const int boxH = std::max({1, m_textBoxRect.height(), docH});
+
+    QImage textImg(boxW, boxH, QImage::Format_RGBA8888);
+    textImg.fill(m_textOpaqueBackground ? QColor(255, 255, 255, 255) : QColor(0, 0, 0, 0));
+
+    {
+        QPainter tp(&textImg);
+        tp.setRenderHint(QPainter::TextAntialiasing, true);
+        QAbstractTextDocumentLayout::PaintContext ctx;
+        ctx.palette.setColor(QPalette::Text, activeColor());
+        doc.documentLayout()->draw(&tp, ctx);
+    }
+
+    std::vector<uint8_t> rgba(static_cast<size_t>(boxW) * static_cast<size_t>(boxH) * 4);
+    for (int row = 0; row < boxH; ++row) {
+        std::memcpy(rgba.data() + static_cast<size_t>(row) * static_cast<size_t>(boxW) * 4,
+                    textImg.constScanLine(row),
+                    static_cast<size_t>(boxW) * 4);
+    }
+
+    auto& activeCanvas = m_layerStack.activeLayer().canvas();
+    const golden::Rect targetRect = golden::intersectWithCanvas(
+        {boxX, boxY, boxW, boxH}, activeCanvas.width(), activeCanvas.height());
+
+    bool committed = false;
+    if (targetRect.width > 0 && targetRect.height > 0) {
+        const auto before = golden::extractBlock(activeCanvas, targetRect);
+        golden::pasteBlock(activeCanvas, boxX, boxY, boxW, boxH, rgba, true);
+        const auto after = golden::extractBlock(activeCanvas, targetRect);
+        if (before != after) {
+            m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
+                targetRect, before, after, static_cast<size_t>(m_layerStack.activeIndex())));
+            const golden::Rect valid = m_layerStack.renderCompositeRegion(targetRect);
+            const int w = m_layerStack.width();
+            const auto& compRaw = m_layerStack.composite().rawData();
+            for (int row = valid.y; row < valid.y + valid.height; ++row) {
+                const size_t offset = (static_cast<size_t>(row) * w + valid.x) * 4;
+                std::memcpy(m_cachedImage.scanLine(row) + valid.x * 4, compRaw.data() + offset, valid.width * 4);
+            }
+            m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == static_cast<size_t>(w * m_layerStack.height()));
+            m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+            m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+            m_isModified = true;
+            emit lastStrokeChanged();
+            emit isModifiedChanged();
+            emit canUndoChanged();
+            emit canRedoChanged();
+            emit layersChanged();
+            committed = true;
+        }
+    }
+
+    m_textBoxActive = false;
+    m_textContent.clear();
+    emit textBoxChanged();
+    update();
+    return committed;
 }

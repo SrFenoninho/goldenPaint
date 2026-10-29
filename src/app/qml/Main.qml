@@ -47,7 +47,14 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Delete", "Backspace"]
+        enabled: !canvasItem.textBoxActive
         onActivated: canvasItem.deleteSelection()
+    }
+
+    Shortcut {
+        sequences: ["Escape"]
+        enabled: canvasItem.textBoxActive
+        onActivated: canvasItem.cancelTextBox()
     }
 
 
@@ -174,21 +181,43 @@ ApplicationWindow {
                         objectName: "btnTabBrushes"
                         text: "Pincéis"
                         highlighted: window.activeTab === 0
-                        onClicked: window.activeTab = 0
+                        onClicked: {
+                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
+                            window.activeTab = 0
+                            if (canvasItem.currentTool === GoldenCanvasItem.TextTool) {
+                                canvasItem.currentTool = GoldenCanvasItem.MarkerTool
+                            }
+                        }
+                    }
+                    Button {
+                        id: btnTabText
+                        objectName: "btnTabText"
+                        text: "Texto"
+                        highlighted: window.activeTab === 3
+                        onClicked: {
+                            window.activeTab = 3
+                            canvasItem.currentTool = GoldenCanvasItem.TextTool
+                        }
                     }
                     Button {
                         id: btnTabCanvas
                         objectName: "btnTabCanvas"
                         text: "Tela"
                         highlighted: window.activeTab === 1
-                        onClicked: window.activeTab = 1
+                        onClicked: {
+                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
+                            window.activeTab = 1
+                        }
                     }
                     Button {
                         id: btnTabLayers
                         objectName: "btnTabLayers"
                         text: "Camadas"
                         highlighted: window.activeTab === 2
-                        onClicked: window.activeTab = 2
+                        onClicked: {
+                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
+                            window.activeTab = 2
+                        }
                     }
                     Button {
                         id: btnToolSelect
@@ -367,6 +396,107 @@ ApplicationWindow {
                             }
                         }
                     }
+
+                    Rectangle {
+                        id: textBoxOverlay
+                        objectName: "textBoxOverlay"
+                        visible: canvasItem.textBoxActive
+                        x: canvasItem.textBoxRect.x
+                        y: canvasItem.textBoxRect.y
+                        width: canvasItem.textBoxRect.width
+                        height: canvasItem.textBoxRect.height
+                        z: 5
+                        color: canvasItem.textOpaqueBackground ? "#FFFFFF" : "transparent"
+
+                        Canvas {
+                            id: textBoxDashBorder
+                            anchors.fill: parent
+                            onWidthChanged: requestPaint()
+                            onHeightChanged: requestPaint()
+                            onPaint: {
+                                var ctx = getContext("2d")
+                                ctx.clearRect(0, 0, width, height)
+                                ctx.strokeStyle = "#0078D7"
+                                ctx.lineWidth = 1
+                                ctx.setLineDash([4, 3])
+                                ctx.strokeRect(0.5, 0.5, Math.max(1, width - 1), Math.max(1, height - 1))
+                            }
+                        }
+
+                        TextEdit {
+                            id: textBoxInput
+                            objectName: "textBoxInput"
+                            anchors.fill: parent
+                            anchors.margins: 4
+                            font.family: canvasItem.textFontFamily
+                            font.pointSize: canvasItem.textFontSize
+                            font.bold: canvasItem.textBold
+                            font.italic: canvasItem.textItalic
+                            font.underline: canvasItem.textUnderline
+                            horizontalAlignment: canvasItem.textAlignment === 1 ? TextEdit.AlignHCenter : (canvasItem.textAlignment === 2 ? TextEdit.AlignRight : TextEdit.AlignLeft)
+                            wrapMode: TextEdit.Wrap
+                            color: canvasItem.activeColor
+                            selectByMouse: true
+                            onTextChanged: {
+                                if (canvasItem.textContent !== text) {
+                                    canvasItem.textContent = text
+                                }
+                            }
+                            Keys.onEscapePressed: canvasItem.cancelTextBox()
+
+                            Connections {
+                                target: canvasItem
+                                function onTextBoxChanged() {
+                                    if (canvasItem.textBoxActive) {
+                                        if (textBoxInput.text !== canvasItem.textContent) {
+                                            textBoxInput.text = canvasItem.textContent
+                                        }
+                                        textBoxInput.forceActiveFocus()
+                                    } else {
+                                        textBoxInput.text = ""
+                                        textBoxInput.focus = false
+                                        canvasItem.forceActiveFocus()
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            id: textBoxResizeHandle
+                            objectName: "textBoxResizeHandle"
+                            width: 10
+                            height: 18
+                            anchors.right: parent.right
+                            anchors.rightMargin: -5
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: "#0078D7"
+                            border.color: "#FFFFFF"
+                            border.width: 1
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                preventStealing: true
+                                cursorShape: Qt.SizeHorCursor
+                                property real dragStartX: 0
+                                property int startW: 0
+
+                                onPressed: function(mouse) {
+                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    dragStartX = p.x
+                                    startW = canvasItem.textBoxRect.width
+                                }
+
+                                onPositionChanged: function(mouse) {
+                                    if (pressed) {
+                                        var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                        var newW = Math.max(24, Math.round(startW + (p.x - dragStartX)))
+                                        canvasItem.resizeTextBox(newW, canvasItem.textBoxRect.height)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
 
                 // Indicador informativo de camada oculta modular
@@ -387,6 +517,7 @@ ApplicationWindow {
 
                 // Painel de pincéis e ferramentas de arte (Tab 0)
                 BrushesPanel {}
+                TextPanel {}
                 CanvasPanel {}
                 LayersPanel {}
                 SelectionPanel {}

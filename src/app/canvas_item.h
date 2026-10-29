@@ -56,6 +56,18 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(QRect lastUpdatedRegion READ lastUpdatedRegion NOTIFY lastStrokeChanged)
     Q_PROPERTY(int lastCompositePixelCount READ lastCompositePixelCount NOTIFY lastStrokeChanged)
 
+    Q_PROPERTY(QStringList fontFamilies READ fontFamilies CONSTANT)
+    Q_PROPERTY(QString textFontFamily READ textFontFamily WRITE setTextFontFamily NOTIFY textOptionsChanged)
+    Q_PROPERTY(int textFontSize READ textFontSize WRITE setTextFontSize NOTIFY textOptionsChanged)
+    Q_PROPERTY(bool textBold READ textBold WRITE setTextBold NOTIFY textOptionsChanged)
+    Q_PROPERTY(bool textItalic READ textItalic WRITE setTextItalic NOTIFY textOptionsChanged)
+    Q_PROPERTY(bool textUnderline READ textUnderline WRITE setTextUnderline NOTIFY textOptionsChanged)
+    Q_PROPERTY(int textAlignment READ textAlignment WRITE setTextAlignment NOTIFY textOptionsChanged)
+    Q_PROPERTY(bool textOpaqueBackground READ textOpaqueBackground WRITE setTextOpaqueBackground NOTIFY textOptionsChanged)
+    Q_PROPERTY(bool textBoxActive READ textBoxActive NOTIFY textBoxChanged)
+    Q_PROPERTY(QRect textBoxRect READ textBoxRect NOTIFY textBoxChanged)
+    Q_PROPERTY(QString textContent READ textContent WRITE setTextContent NOTIFY textBoxChanged)
+
 public:
     enum Tool {
         BrushTool = 0,
@@ -70,7 +82,8 @@ public:
         GraphitePencilTool = 9,
         CrayonTool = 10,
         SprayCanTool = 11,
-        SelectTool = 12
+        SelectTool = 12,
+        TextTool = 13
     };
     Q_ENUM(Tool)
 
@@ -173,6 +186,32 @@ public:
     Q_INVOKABLE void newDocument(int width = 800, int height = 600);
 
     Q_INVOKABLE QColor pixelColor(int x, int y) const;
+    const golden::LayerStack& layerStack() const { return m_layerStack; }
+
+    QStringList fontFamilies() const;
+    QString textFontFamily() const;
+    void setTextFontFamily(const QString& family);
+    int textFontSize() const;
+    void setTextFontSize(int pt);
+    bool textBold() const;
+    void setTextBold(bool bold);
+    bool textItalic() const;
+    void setTextItalic(bool italic);
+    bool textUnderline() const;
+    void setTextUnderline(bool underline);
+    int textAlignment() const;
+    void setTextAlignment(int align);
+    bool textOpaqueBackground() const;
+    void setTextOpaqueBackground(bool opaque);
+    bool textBoxActive() const;
+    QRect textBoxRect() const;
+    QString textContent() const;
+    void setTextContent(const QString& content);
+
+    Q_INVOKABLE bool beginTextBox(int x, int y);
+    Q_INVOKABLE bool commitTextBox();
+    Q_INVOKABLE void cancelTextBox();
+    Q_INVOKABLE void resizeTextBox(int newWidth, int newHeight);
 
     void paint(QPainter* painter) override;
 
@@ -196,10 +235,13 @@ signals:
     void activeLayerChanged();
     void lastStrokeChanged();
     void selectionChanged();
+    void textOptionsChanged();
+    void textBoxChanged();
 
 private:
     void emitLayerChanges();
     void syncCacheFull();
+    void refreshTextBoxHeight();
 
     golden::LayerStack m_layerStack;
     golden::Brush m_brush;
@@ -239,4 +281,15 @@ private:
     QPoint m_selectionStartPos;
     QPoint m_moveStartPos;
     QRect m_initialMoveRect;
+
+    QString m_textFontFamily;
+    int m_textFontSize{24};
+    bool m_textBold{false};
+    bool m_textItalic{false};
+    bool m_textUnderline{false};
+    int m_textAlignment{0};
+    bool m_textOpaqueBackground{false};
+    bool m_textBoxActive{false};
+    QRect m_textBoxRect;
+    QString m_textContent;
 };

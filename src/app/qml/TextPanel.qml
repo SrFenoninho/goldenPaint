@@ -1,0 +1,345 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import GoldenPaint
+
+ColumnLayout {
+    id: textPanelLayout
+    objectName: "textPanelLayout"
+    anchors.fill: parent
+    anchors.margins: 18
+    spacing: 12
+    visible: window.activeTab === 3 && !canvasItem.hasSelection
+
+    Text {
+        text: "Texto 2D"
+        font.bold: true
+        font.pixelSize: 15
+        color: "#333333"
+    }
+
+    ColumnLayout {
+        spacing: 4
+        Layout.fillWidth: true
+
+        Text {
+            text: "Tipo de letra"
+            font.pixelSize: 12
+            color: "#333333"
+        }
+
+        ComboBox {
+            id: comboFontFamily
+            objectName: "comboFontFamily"
+            Layout.preferredWidth: 280
+            Layout.preferredHeight: 36
+            model: canvasItem.fontFamilies
+            currentIndex: Math.max(0, canvasItem.fontFamilies.indexOf(canvasItem.textFontFamily))
+            onActivated: function(idx) {
+                if (idx >= 0 && idx < canvasItem.fontFamilies.length) {
+                    canvasItem.textFontFamily = canvasItem.fontFamilies[idx]
+                }
+            }
+        }
+    }
+
+    RowLayout {
+        spacing: 12
+        Layout.fillWidth: true
+
+        ColumnLayout {
+            spacing: 4
+            Text {
+                text: "Tamanho (pt)"
+                font.pixelSize: 12
+                color: "#333333"
+            }
+
+            TextField {
+                id: inputFontSize
+                objectName: "inputFontSize"
+                Layout.preferredWidth: 80
+                Layout.preferredHeight: 36
+                text: canvasItem.textFontSize.toString()
+                inputMethodHints: Qt.ImhDigitsOnly
+                onEditingFinished: {
+                    var val = parseInt(text)
+                    if (!isNaN(val) && val > 0) {
+                        canvasItem.textFontSize = val
+                    }
+                    text = canvasItem.textFontSize.toString()
+                }
+            }
+        }
+
+        ColumnLayout {
+            spacing: 4
+            Text {
+                text: "Estilo"
+                font.pixelSize: 12
+                color: "#333333"
+            }
+
+            RowLayout {
+                spacing: 6
+
+                Rectangle {
+                    id: btnTextBold
+                    objectName: "btnTextBold"
+                    property string text: "\ue5be"
+                    width: 36
+                    height: 36
+                    radius: 4
+                    color: canvasItem.textBold ? "#0078D7" : "#FFFFFF"
+                    border.color: canvasItem.textBold ? "#005A9E" : "#CCCCCC"
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: parent.text
+                        font.family: phosphorFont.name
+                        font.pixelSize: 18
+                        color: canvasItem.textBold ? "#FFFFFF" : "#333333"
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: canvasItem.textBold = !canvasItem.textBold
+                    }
+                }
+
+                Rectangle {
+                    id: btnTextItalic
+                    objectName: "btnTextItalic"
+                    property string text: "\ue5c0"
+                    width: 36
+                    height: 36
+                    radius: 4
+                    color: canvasItem.textItalic ? "#0078D7" : "#FFFFFF"
+                    border.color: canvasItem.textItalic ? "#005A9E" : "#CCCCCC"
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: parent.text
+                        font.family: phosphorFont.name
+                        font.pixelSize: 18
+                        color: canvasItem.textItalic ? "#FFFFFF" : "#333333"
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: canvasItem.textItalic = !canvasItem.textItalic
+                    }
+                }
+
+                Rectangle {
+                    id: btnTextUnderline
+                    objectName: "btnTextUnderline"
+                    property string text: "\ue5c4"
+                    width: 36
+                    height: 36
+                    radius: 4
+                    color: canvasItem.textUnderline ? "#0078D7" : "#FFFFFF"
+                    border.color: canvasItem.textUnderline ? "#005A9E" : "#CCCCCC"
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: parent.text
+                        font.family: phosphorFont.name
+                        font.pixelSize: 18
+                        color: canvasItem.textUnderline ? "#FFFFFF" : "#333333"
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: canvasItem.textUnderline = !canvasItem.textUnderline
+                    }
+                }
+            }
+        }
+    }
+
+    ColumnLayout {
+        spacing: 4
+        Layout.fillWidth: true
+
+        Text {
+            text: "Alinhamento"
+            font.pixelSize: 12
+            color: "#333333"
+        }
+
+        RowLayout {
+            spacing: 6
+
+            Rectangle {
+                id: btnAlignLeft
+                objectName: "btnAlignLeft"
+                property string text: "\ue484"
+                width: 36
+                height: 36
+                radius: 4
+                color: canvasItem.textAlignment === 0 ? "#0078D7" : "#FFFFFF"
+                border.color: canvasItem.textAlignment === 0 ? "#005A9E" : "#CCCCCC"
+                border.width: 1
+
+                Text {
+                    anchors.centerIn: parent
+                    text: parent.text
+                    font.family: phosphorFont.name
+                    font.pixelSize: 18
+                    color: canvasItem.textAlignment === 0 ? "#FFFFFF" : "#333333"
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: canvasItem.textAlignment = 0
+                }
+            }
+
+            Rectangle {
+                id: btnAlignCenter
+                objectName: "btnAlignCenter"
+                property string text: "\ue480"
+                width: 36
+                height: 36
+                radius: 4
+                color: canvasItem.textAlignment === 1 ? "#0078D7" : "#FFFFFF"
+                border.color: canvasItem.textAlignment === 1 ? "#005A9E" : "#CCCCCC"
+                border.width: 1
+
+                Text {
+                    anchors.centerIn: parent
+                    text: parent.text
+                    font.family: phosphorFont.name
+                    font.pixelSize: 18
+                    color: canvasItem.textAlignment === 1 ? "#FFFFFF" : "#333333"
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: canvasItem.textAlignment = 1
+                }
+            }
+
+            Rectangle {
+                id: btnAlignRight
+                objectName: "btnAlignRight"
+                property string text: "\ue486"
+                width: 36
+                height: 36
+                radius: 4
+                color: canvasItem.textAlignment === 2 ? "#0078D7" : "#FFFFFF"
+                border.color: canvasItem.textAlignment === 2 ? "#005A9E" : "#CCCCCC"
+                border.width: 1
+
+                Text {
+                    anchors.centerIn: parent
+                    text: parent.text
+                    font.family: phosphorFont.name
+                    font.pixelSize: 18
+                    color: canvasItem.textAlignment === 2 ? "#FFFFFF" : "#333333"
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: canvasItem.textAlignment = 2
+                }
+            }
+        }
+    }
+
+    Switch {
+        id: switchTextBg
+        objectName: "switchTextBg"
+        text: "Fundo opaco da caixa"
+        checked: canvasItem.textOpaqueBackground
+        onToggled: canvasItem.textOpaqueBackground = checked
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 10
+
+        Text {
+            text: "Cor do texto"
+            font.bold: true
+            font.pixelSize: 14
+            color: "#333333"
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+
+            Rectangle {
+                id: textActiveColorDisplay
+                objectName: "textActiveColorDisplay"
+                Layout.fillWidth: true
+                height: 38
+                color: canvasItem.activeColor
+                border.color: "#888888"
+                border.width: 1
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: colorDialog.openWithColor(canvasItem.activeColor)
+                }
+            }
+
+            Rectangle {
+                id: btnTextEyeDropper
+                objectName: "btnTextEyeDropper"
+                property string text: "\ue21e"
+                width: 48
+                height: 38
+                radius: 4
+                color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? "#0078D7" : "#FFFFFF"
+                border.color: "#CCCCCC"
+                border.width: 1
+
+                Text {
+                    anchors.centerIn: parent
+                    text: parent.text
+                    font.family: phosphorFont.name
+                    font.pixelSize: 18
+                    color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? "#FFFFFF" : "#333333"
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: canvasItem.currentTool = GoldenCanvasItem.EyeDropperTool
+                }
+            }
+        }
+
+        Grid {
+            id: textPaletteGrid
+            columns: 6
+            spacing: 5
+
+            Repeater {
+                id: textPaletteRepeater
+                objectName: "textPaletteRepeater"
+                model: canvasItem.paletteColors
+                delegate: Rectangle {
+                    width: 44
+                    height: 44
+                    radius: 0
+                    color: modelData
+                    border.color: "#999999"
+                    border.width: 1
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: canvasItem.activeColor = modelData
+                    }
+                }
+            }
+        }
+    }
+
+    Item { Layout.fillHeight: true }
+}

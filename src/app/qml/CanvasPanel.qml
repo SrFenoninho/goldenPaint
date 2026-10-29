@@ -8,7 +8,7 @@ ColumnLayout {
     anchors.fill: parent
     anchors.margins: 16
     spacing: 16
-    visible: window.activeTab === 1
+    visible: window.activeTab === 1 && !canvasItem.hasSelection
 
     Text {
         text: "Propriedades da tela"

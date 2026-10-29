@@ -116,6 +116,12 @@ if(TARGET golden_ui)
     add_test(NAME test_ora_hostile COMMAND test_ora_hostile)
     set_tests_properties(test_ora_hostile PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" SKIP_RETURN_CODE 77)
 
+    add_executable(test_text_tool test_text_tool.cpp)
+    target_link_libraries(test_text_tool PRIVATE golden_ui Qt6::Test)
+    target_compile_options(test_text_tool PRIVATE -Wall -Wextra)
+    add_test(NAME test_text_tool COMMAND test_text_tool)
+    set_tests_properties(test_text_tool PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     option(GOLDEN_PERF_TESTS "Ativar testes de desempenho do formato OpenRaster" OFF)
     if(GOLDEN_PERF_TESTS)
         add_executable(test_ora_perf test_ora_perf.cpp)

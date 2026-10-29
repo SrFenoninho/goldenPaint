@@ -58,15 +58,14 @@ Notas de validação e estado de M3a:
 4. (T) Ferramenta de seleção retangular: recorte, cópia, colagem, exclusão e translação de blocos de píxeis na camada ativa (`m3b-02`), com comandos granulares de anulação. (Laço livre diferido para fase posterior).
 5. (T) Recorte interativo de tela com máscara envolvente e alças (`m3b-03`, reservado para depois da v0.1).
 
-### Decisões de âmbito para a versão v0.1
-A versão de lançamento v0.1 concentra o núcleo funcional essencial do editor 2D antes do empacotamento M4:
-- Tarefas incluídas na v0.1: `m3a-fix`, `m3b-01`, `m3b-02`, zoom (`zoom-01`), ícones (`icones-01`), motor de pincéis (`pinceis-01`) e texto (`m3c-01`).
-- Após a conclusão da v0.1 transita-se de imediato para o M4 (empacotamento em Flatpak e instalador Windows).
-- Motor de pincéis: adoção da biblioteca `libmypaint` (licença ISC) com predefinições livres `mypaint-brushes` (licença CC0). A engenharia reversa e reconstituição fiel dos shaders de depósito do Paint 3D fica diferida para afinação futura.
-- Ícones de interface: adoção da biblioteca Phosphor Icons (licença MIT) integrada como fonte TrueType (TTF). Os ícones Fluent da Microsoft ficam permanentemente excluídos para assegurar independência limpa.
+### Decisões de âmbito para a versão v0.1 (Concluída sob etiqueta v0.1)
+A versão de lançamento v0.1 concentra o núcleo funcional essencial do editor 2D:
+- Tarefas concluídas e verificadas na v0.1: `m3a-fix`, `m3b-01`, `m3b-02`, zoom (`zoom-01`), ícones (`icones-01`), motor de pincéis (`pinceis-01`), correções de integração (`v01-fix`) e ferramenta de texto 2D (`m3c-01`).
+- Motor de pincéis: adoção da biblioteca `libmypaint` (licença ISC) com predefinições livres `mypaint-brushes` (licença CC0) ativas por omissão em `GoldenCanvasItem`. A engenharia reversa e reconstituição fiel dos shaders de depósito do Paint 3D fica diferida para afinação futura.
+- Ícones de interface: adoção da biblioteca Phosphor Icons (licença MIT) integrada como fonte TrueType (TTF) em toda a barra superior e grelha de pincéis. Os ícones Fluent da Microsoft ficam permanentemente excluídos para assegurar independência limpa.
 
 ### M3c. Texto, formas 2D e autocolantes
-6. (T) Inserção e rasterização de texto bidimensional na camada ativa, com seleção de fonte, tamanho, estilos (negrito, itálico, sublinhado), alinhamento e cor.
+6. (T) Inserção e rasterização de texto bidimensional na camada ativa, com seleção de fonte, tamanho, estilos (negrito, itálico, sublinhado), alinhamento e cor (`m3c-01`, concluído em `tests/test_text_tool.cpp`).
 7. (T) Desenho de linhas (retas e curvas de 3/4 pontos) e figuras geométricas planas com opções de contorno e preenchimento.
 8. (T) Aplicação de autocolantes e texturas 2D livres de direitos com manipulador de escala e rotação, e inserção de imagens externas.
 
