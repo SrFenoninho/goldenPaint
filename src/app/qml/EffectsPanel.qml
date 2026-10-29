@@ -15,7 +15,7 @@ ColumnLayout {
         text: "Efeitos e filtros de cor"
         font.bold: true
         font.pixelSize: 15
-        color: "#333333"
+        color: "#222222"
     }
 
     GridLayout {
@@ -63,7 +63,7 @@ ColumnLayout {
                         text: modelData.name
                         font.pixelSize: 9
                         font.bold: canvasItem.effectPreset === modelData.index
-                        color: "#333333"
+                        color: "#222222"
                         elide: Text.ElideRight
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignHCenter
@@ -91,7 +91,7 @@ ColumnLayout {
                 text: "Intensidade"
                 font.bold: true
                 font.pixelSize: 13
-                color: "#333333"
+                color: "#222222"
             }
             Item { Layout.fillWidth: true }
             Text {
@@ -99,7 +99,7 @@ ColumnLayout {
                 objectName: "lblEffectIntensity"
                 text: canvasItem.effectIntensity + " %"
                 font.pixelSize: 12
-                color: "#555555"
+                color: "#222222"
             }
         }
 

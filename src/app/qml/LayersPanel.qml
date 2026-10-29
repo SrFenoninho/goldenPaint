@@ -14,7 +14,7 @@ ColumnLayout {
         text: "Camadas"
         font.bold: true
         font.pixelSize: 15
-        color: "#333333"
+        color: "#222222"
     }
 
     // Bloco superior de propriedades da camada ativa
@@ -25,7 +25,7 @@ ColumnLayout {
         Text {
             text: "Modo de mistura"
             font.pixelSize: 12
-            color: "#555555"
+            color: "#222222"
         }
 
         ComboBox {
@@ -42,7 +42,7 @@ ColumnLayout {
         Text {
             text: "Opacidade: " + Math.round(layerOpacitySlider.value) + " %"
             font.pixelSize: 12
-            color: "#555555"
+            color: "#222222"
         }
 
         Slider {

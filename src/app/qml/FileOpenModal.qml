@@ -36,13 +36,19 @@ Rectangle {
                 text: "Abrir ficheiro (PNG / JPG)"
                 font.bold: true
                 font.pixelSize: 15
-                color: "#333333"
+                color: "#222222"
             }
 
             TextField {
                 id: inputOpenPath
                 objectName: "inputOpenPath"
                 Layout.fillWidth: true
+                color: "#222222"
+                background: Rectangle {
+                    color: "#FFFFFF"
+                    border.color: "#CCCCCC"
+                    radius: 4
+                }
                 placeholderText: "Caminho do ficheiro"
             }
 

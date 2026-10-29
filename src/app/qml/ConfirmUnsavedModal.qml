@@ -36,13 +36,13 @@ Rectangle {
                 text: "Pretende guardar as alterações?"
                 font.bold: true
                 font.pixelSize: 15
-                color: "#333333"
+                color: "#222222"
             }
 
             Text {
                 text: "Existem alterações por guardar no documento atual."
                 font.pixelSize: 13
-                color: "#666666"
+                color: "#222222"
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }

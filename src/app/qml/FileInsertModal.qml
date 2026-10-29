@@ -46,13 +46,19 @@ Rectangle {
                       : "Inserir imagem na tela (PNG / JPG / SVG)"
                 font.bold: true
                 font.pixelSize: 15
-                color: "#333333"
+                color: "#222222"
             }
 
             TextField {
                 id: inputInsertPath
                 objectName: "inputInsertPath"
                 Layout.fillWidth: true
+                color: "#222222"
+                background: Rectangle {
+                    color: "#FFFFFF"
+                    border.color: "#CCCCCC"
+                    radius: 4
+                }
                 placeholderText: "Caminho do ficheiro PNG, JPG ou SVG"
             }
 

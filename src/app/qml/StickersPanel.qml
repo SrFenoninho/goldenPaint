@@ -116,7 +116,7 @@ ColumnLayout {
                         Text {
                             text: modelData.name
                             font.pixelSize: 10
-                            color: "#333333"
+                            color: "#222222"
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                             horizontalAlignment: Text.AlignHCenter
@@ -148,7 +148,7 @@ ColumnLayout {
                 text: "Opacidade"
                 font.bold: true
                 font.pixelSize: 13
-                color: "#333333"
+                color: "#222222"
             }
             Item { Layout.fillWidth: true }
             Text {
@@ -156,7 +156,7 @@ ColumnLayout {
                 objectName: "lblStickerOpacity"
                 text: canvasItem.stickerOpacity + " %"
                 font.pixelSize: 12
-                color: "#555555"
+                color: "#222222"
             }
         }
 

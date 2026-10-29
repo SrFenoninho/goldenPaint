@@ -53,7 +53,7 @@ ColumnLayout {
             text: "Recortar tela"
             font.bold: true
             font.pixelSize: 15
-            color: "#333333"
+            color: "#222222"
         }
 
         RowLayout {
@@ -62,11 +62,17 @@ ColumnLayout {
 
             ColumnLayout {
                 spacing: 4
-                Text { text: "Largura (px)"; font.pixelSize: 12; color: "#333333" }
+                Text { text: "Largura (px)"; font.pixelSize: 12; color: "#222222" }
                 TextField {
                     id: inputCropWidth
                     objectName: "inputCropWidth"
                     Layout.preferredWidth: 110
+                    color: "#222222"
+                    background: Rectangle {
+                        color: "#FFFFFF"
+                        border.color: "#CCCCCC"
+                        radius: 4
+                    }
                     text: canvasItem.cropRect.width.toString()
                     inputMethodHints: Qt.ImhDigitsOnly
                     onEditingFinished: {
@@ -81,11 +87,17 @@ ColumnLayout {
 
             ColumnLayout {
                 spacing: 4
-                Text { text: "Altura (px)"; font.pixelSize: 12; color: "#333333" }
+                Text { text: "Altura (px)"; font.pixelSize: 12; color: "#222222" }
                 TextField {
                     id: inputCropHeight
                     objectName: "inputCropHeight"
                     Layout.preferredWidth: 110
+                    color: "#222222"
+                    background: Rectangle {
+                        color: "#FFFFFF"
+                        border.color: "#CCCCCC"
+                        radius: 4
+                    }
                     text: canvasItem.cropRect.height.toString()
                     inputMethodHints: Qt.ImhDigitsOnly
                     onEditingFinished: {
@@ -133,7 +145,7 @@ ColumnLayout {
             text: "Propriedades da tela"
             font.bold: true
             font.pixelSize: 15
-            color: "#333333"
+            color: "#222222"
         }
 
         Switch {
@@ -152,19 +164,26 @@ ColumnLayout {
             onToggled: canvasItem.canvasTransparent = checked
         }
 
+        Rectangle {
+            Layout.fillWidth: true
+            height: 1
+            color: "#E0E0E0"
+        }
+
         Text {
             text: "Redimensionar tela"
             font.bold: true
             font.pixelSize: 14
-            color: "#333333"
+            color: "#222222"
         }
 
         ComboBox {
             id: comboResizeUnits
             objectName: "comboResizeUnits"
             Layout.fillWidth: true
-            model: ["Píxeis", "Percentagem"]
-            onActivated: canvasPanelLayout.syncDimensionInputs()
+            model: ["Pixeis", "Percentagem"]
+            currentIndex: 0
+            onCurrentIndexChanged: canvasPanelLayout.syncDimensionInputs()
         }
 
         RowLayout {
@@ -175,11 +194,18 @@ ColumnLayout {
                 Text {
                     text: canvasPanelLayout.isPercent ? "Largura (%)" : "Largura (px)"
                     font.pixelSize: 12
+                    color: "#222222"
                 }
                 TextField {
                     id: inputCanvasWidth
                     objectName: "inputCanvasWidth"
                     Layout.preferredWidth: 110
+                    color: "#222222"
+                    background: Rectangle {
+                        color: "#FFFFFF"
+                        border.color: "#CCCCCC"
+                        radius: 4
+                    }
                     text: canvasItem.canvasWidth.toString()
                     inputMethodHints: Qt.ImhDigitsOnly
                     function updateCoupledHeight() {
@@ -203,11 +229,18 @@ ColumnLayout {
                 Text {
                     text: canvasPanelLayout.isPercent ? "Altura (%)" : "Altura (px)"
                     font.pixelSize: 12
+                    color: "#222222"
                 }
                 TextField {
                     id: inputCanvasHeight
                     objectName: "inputCanvasHeight"
                     Layout.preferredWidth: 110
+                    color: "#222222"
+                    background: Rectangle {
+                        color: "#FFFFFF"
+                        border.color: "#CCCCCC"
+                        radius: 4
+                    }
                     text: canvasItem.canvasHeight.toString()
                     inputMethodHints: Qt.ImhDigitsOnly
                     function updateCoupledWidth() {
@@ -273,7 +306,7 @@ ColumnLayout {
             text: "Rodar e inverter"
             font.bold: true
             font.pixelSize: 14
-            color: "#333333"
+            color: "#222222"
         }
 
         RowLayout {

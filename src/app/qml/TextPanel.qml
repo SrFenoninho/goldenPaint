@@ -15,7 +15,7 @@ ColumnLayout {
         text: "Texto 2D"
         font.bold: true
         font.pixelSize: 15
-        color: "#333333"
+        color: "#222222"
     }
 
     ColumnLayout {
@@ -25,7 +25,7 @@ ColumnLayout {
         Text {
             text: "Tipo de letra"
             font.pixelSize: 12
-            color: "#333333"
+            color: "#222222"
         }
 
         ComboBox {
@@ -40,6 +40,48 @@ ColumnLayout {
                     canvasItem.textFontFamily = canvasItem.fontFamilies[idx]
                 }
             }
+            contentItem: Text {
+                leftPadding: 8
+                text: comboFontFamily.displayText
+                font: comboFontFamily.font
+                color: "#222222"
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+            background: Rectangle {
+                color: "#FFFFFF"
+                border.color: "#CCCCCC"
+                border.width: 1
+                radius: 4
+            }
+            popup: Popup {
+                y: comboFontFamily.height
+                width: comboFontFamily.width
+                implicitHeight: contentItem.implicitHeight
+                padding: 1
+                contentItem: ListView {
+                    clip: true
+                    implicitHeight: contentHeight
+                    model: comboFontFamily.popup.visible ? comboFontFamily.delegateModel : null
+                    currentIndex: comboFontFamily.highlightedIndex
+                    ScrollIndicator.vertical: ScrollIndicator { }
+                }
+                background: Rectangle {
+                    color: "#FFFFFF"
+                    border.color: "#CCCCCC"
+                }
+            }
+            delegate: ItemDelegate {
+                width: comboFontFamily.width
+                contentItem: Text {
+                    text: modelData
+                    color: "#222222"
+                    font: comboFontFamily.font
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                highlighted: comboFontFamily.highlightedIndex === index
+            }
         }
     }
 
@@ -52,7 +94,7 @@ ColumnLayout {
             Text {
                 text: "Tamanho (pt)"
                 font.pixelSize: 12
-                color: "#333333"
+                color: "#222222"
             }
 
             TextField {
@@ -60,6 +102,13 @@ ColumnLayout {
                 objectName: "inputFontSize"
                 Layout.preferredWidth: 80
                 Layout.preferredHeight: 36
+                color: "#222222"
+                background: Rectangle {
+                    color: "#FFFFFF"
+                    border.color: "#CCCCCC"
+                    border.width: 1
+                    radius: 4
+                }
                 text: canvasItem.textFontSize.toString()
                 inputMethodHints: Qt.ImhDigitsOnly
                 onEditingFinished: {
@@ -77,7 +126,7 @@ ColumnLayout {
             Text {
                 text: "Estilo"
                 font.pixelSize: 12
-                color: "#333333"
+                color: "#222222"
             }
 
             RowLayout {
@@ -99,7 +148,7 @@ ColumnLayout {
                         text: parent.text
                         font.family: phosphorFont.name
                         font.pixelSize: 18
-                        color: canvasItem.textBold ? "#FFFFFF" : "#333333"
+                        color: canvasItem.textBold ? "#FFFFFF" : "#222222"
                     }
 
                     MouseArea {
@@ -124,7 +173,7 @@ ColumnLayout {
                         text: parent.text
                         font.family: phosphorFont.name
                         font.pixelSize: 18
-                        color: canvasItem.textItalic ? "#FFFFFF" : "#333333"
+                        color: canvasItem.textItalic ? "#FFFFFF" : "#222222"
                     }
 
                     MouseArea {
@@ -149,12 +198,37 @@ ColumnLayout {
                         text: parent.text
                         font.family: phosphorFont.name
                         font.pixelSize: 18
-                        color: canvasItem.textUnderline ? "#FFFFFF" : "#333333"
+                        color: canvasItem.textUnderline ? "#FFFFFF" : "#222222"
                     }
 
                     MouseArea {
                         anchors.fill: parent
                         onClicked: canvasItem.textUnderline = !canvasItem.textUnderline
+                    }
+                }
+
+                Rectangle {
+                    id: btnTextStrike
+                    objectName: "btnTextStrike"
+                    property string text: "\ue5c2"
+                    width: 36
+                    height: 36
+                    radius: 4
+                    color: canvasItem.textStrike ? "#0078D7" : "#FFFFFF"
+                    border.color: canvasItem.textStrike ? "#005A9E" : "#CCCCCC"
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: parent.text
+                        font.family: phosphorFont.name
+                        font.pixelSize: 18
+                        color: canvasItem.textStrike ? "#FFFFFF" : "#222222"
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: canvasItem.textStrike = !canvasItem.textStrike
                     }
                 }
             }
@@ -168,7 +242,7 @@ ColumnLayout {
         Text {
             text: "Alinhamento"
             font.pixelSize: 12
-            color: "#333333"
+            color: "#222222"
         }
 
         RowLayout {
@@ -190,7 +264,7 @@ ColumnLayout {
                     text: parent.text
                     font.family: phosphorFont.name
                     font.pixelSize: 18
-                    color: canvasItem.textAlignment === 0 ? "#FFFFFF" : "#333333"
+                    color: canvasItem.textAlignment === 0 ? "#FFFFFF" : "#222222"
                 }
 
                 MouseArea {
@@ -215,7 +289,7 @@ ColumnLayout {
                     text: parent.text
                     font.family: phosphorFont.name
                     font.pixelSize: 18
-                    color: canvasItem.textAlignment === 1 ? "#FFFFFF" : "#333333"
+                    color: canvasItem.textAlignment === 1 ? "#FFFFFF" : "#222222"
                 }
 
                 MouseArea {
@@ -240,7 +314,7 @@ ColumnLayout {
                     text: parent.text
                     font.family: phosphorFont.name
                     font.pixelSize: 18
-                    color: canvasItem.textAlignment === 2 ? "#FFFFFF" : "#333333"
+                    color: canvasItem.textAlignment === 2 ? "#FFFFFF" : "#222222"
                 }
 
                 MouseArea {
@@ -267,7 +341,7 @@ ColumnLayout {
             text: "Cor do texto"
             font.bold: true
             font.pixelSize: 14
-            color: "#333333"
+            color: "#222222"
         }
 
         RowLayout {
@@ -305,7 +379,7 @@ ColumnLayout {
                     text: parent.text
                     font.family: phosphorFont.name
                     font.pixelSize: 18
-                    color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? "#FFFFFF" : "#333333"
+                    color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? "#FFFFFF" : "#222222"
                 }
 
                 MouseArea {

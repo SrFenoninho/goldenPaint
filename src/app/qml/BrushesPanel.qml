@@ -55,7 +55,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -86,7 +86,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -117,7 +117,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -148,7 +148,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -179,7 +179,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -210,7 +210,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -241,7 +241,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -272,7 +272,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -303,7 +303,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -334,7 +334,7 @@ ColumnLayout {
                 text: parent.text
                 font.family: phosphorFont.name
                 font.pixelSize: 24
-                color: "#333333"
+                color: "#222222"
             }
 
             MouseArea {
@@ -362,14 +362,14 @@ ColumnLayout {
             Text {
                 text: "Espessura"
                 font.pixelSize: 13
-                color: "#333333"
+                color: "#222222"
             }
             Item { Layout.fillWidth: true }
             Text {
                 text: (canvasItem.currentTool === GoldenCanvasItem.EraserTool ? canvasItem.eraserSize : canvasItem.brushSize) + " px"
                 font.pixelSize: 13
                 font.bold: true
-                color: "#333333"
+                color: "#222222"
             }
         }
 
@@ -396,14 +396,14 @@ ColumnLayout {
             Text {
                 text: "Opacidade"
                 font.pixelSize: 13
-                color: "#333333"
+                color: "#222222"
             }
             Item { Layout.fillWidth: true }
             Text {
                 text: canvasItem.brushOpacity + " %"
                 font.pixelSize: 13
                 font.bold: true
-                color: "#333333"
+                color: "#222222"
             }
         }
 
@@ -469,7 +469,7 @@ ColumnLayout {
         Text {
             text: "Paleta"
             font.pixelSize: 13
-            color: "#333333"
+            color: "#222222"
         }
 
         // Matriz de 18 amostras quadradas em 3 linhas e 6 colunas (44x44 px, passo regular)

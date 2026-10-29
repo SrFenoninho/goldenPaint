@@ -11,6 +11,15 @@ ApplicationWindow {
     title: "golden_paint"
     color: "#363941"
 
+    palette.window: "#F0F2F3"
+    palette.windowText: "#222222"
+    palette.base: "#FFFFFF"
+    palette.text: "#222222"
+    palette.button: "#FFFFFF"
+    palette.buttonText: "#222222"
+    palette.highlight: "#0078D7"
+    palette.highlightedText: "#FFFFFF"
+
     property int activeTab: 0
     property bool menuOpen: false
     property string pendingAction: ""

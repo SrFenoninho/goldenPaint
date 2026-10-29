@@ -17,7 +17,7 @@ ColumnLayout {
         text: "Linhas e curvas"
         font.bold: true
         font.pixelSize: 14
-        color: "#333333"
+        color: "#222222"
     }
 
     GridLayout {
@@ -58,7 +58,7 @@ ColumnLayout {
         text: "Formas bidimensionais"
         font.bold: true
         font.pixelSize: 14
-        color: "#333333"
+        color: "#222222"
     }
 
     GridLayout {
@@ -114,7 +114,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Text { text: "Espessura: " + canvasItem.shapeStrokeWidth + " px"; color: "#444444"; font.pixelSize: 12 }
+        Text { text: "Espessura: " + canvasItem.shapeStrokeWidth + " px"; color: "#222222"; font.pixelSize: 12 }
         Slider {
             id: sliderShapeStrokeWidth
             objectName: "sliderShapeStrokeWidth"
@@ -130,7 +130,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Text { text: "Opac. contorno: " + canvasItem.shapeStrokeOpacity + " %"; color: "#444444"; font.pixelSize: 12 }
+        Text { text: "Opac. contorno: " + canvasItem.shapeStrokeOpacity + " %"; color: "#222222"; font.pixelSize: 12 }
         Slider {
             id: sliderShapeStrokeOpacity
             objectName: "sliderShapeStrokeOpacity"
@@ -155,7 +155,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.fillWidth: true
-        Text { text: "Opac. preench.: " + canvasItem.shapeFillOpacity + " %"; color: "#444444"; font.pixelSize: 12 }
+        Text { text: "Opac. preench.: " + canvasItem.shapeFillOpacity + " %"; color: "#222222"; font.pixelSize: 12 }
         Slider {
             id: sliderShapeFillOpacity
             objectName: "sliderShapeFillOpacity"

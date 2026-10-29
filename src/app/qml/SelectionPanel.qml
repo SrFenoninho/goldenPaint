@@ -14,7 +14,7 @@ ColumnLayout {
         text: "Seleção"
         font.bold: true
         font.pixelSize: 15
-        color: "#333333"
+        color: "#222222"
     }
 
     Button {
