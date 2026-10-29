@@ -163,9 +163,9 @@ void testEffectsPanelAndTopBarNavigation() {
         prevX = sceneX;
     }
 
-    // Verificar tambem Selecionar, Laco, Recortar, Anular e Refazer na barra superior
-    const char* globalButtons[5] = {
-        "btnToolSelect", "btnToolLasso", "btnToolCrop", "btnUndo", "btnRedo"
+    // Verificar tambem Selecionar, Laco, Recortar, Anular, Refazer e Historico na barra superior
+    const char* globalButtons[6] = {
+        "btnToolSelect", "btnToolLasso", "btnToolCrop", "btnUndo", "btnRedo", "btnHistory"
     };
     for (const char* gb : globalButtons) {
         auto* item = findVisualItem(win->contentItem(), QString::fromUtf8(gb));

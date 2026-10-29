@@ -183,35 +183,49 @@ ApplicationWindow {
             id: topBar
             objectName: "topBar"
             Layout.fillWidth: true
-            Layout.preferredHeight: 60
-            color: "#363941"
+            Layout.preferredHeight: 64
+            color: "#2D2E30"
 
             component TopNavButton : Button {
                 id: navBtn
                 property string iconGlyph: ""
-                implicitWidth: navBtnContent.implicitWidth + 16
-                implicitHeight: 38
-                padding: 6
+                implicitWidth: Math.max(68, navBtnContent.implicitWidth + 16)
+                implicitHeight: 64
+                padding: 0
+                flat: true
 
-                contentItem: Row {
+                contentItem: Column {
                     id: navBtnContent
-                    spacing: 5
+                    spacing: 2
                     anchors.centerIn: parent
 
                     Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
                         text: navBtn.iconGlyph
                         font.family: phosphorFont.name
-                        font.pixelSize: 16
-                        color: navBtn.highlighted ? "#FFFFFF" : "#222222"
-                        anchors.verticalCenter: parent.verticalCenter
+                        font.pixelSize: 20
+                        color: navBtn.highlighted ? "#FFFFFF" : "#CCCCCC"
                     }
 
                     Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
                         text: navBtn.text
-                        font.pixelSize: 13
+                        font.pixelSize: 11
                         font.bold: navBtn.highlighted
-                        color: navBtn.highlighted ? "#FFFFFF" : "#222222"
-                        anchors.verticalCenter: parent.verticalCenter
+                        color: navBtn.highlighted ? "#FFFFFF" : "#CCCCCC"
+                    }
+                }
+
+                background: Rectangle {
+                    color: navBtn.hovered && !navBtn.highlighted ? "#3E4044" : "transparent"
+
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: 3
+                        color: "#0078D7"
+                        visible: navBtn.highlighted
                     }
                 }
             }
@@ -247,7 +261,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabBrushes
                         objectName: "btnTabBrushes"
-                        iconGlyph: "\ue6f0"
+                        iconGlyph: "\ue340"
                         text: "Pincéis"
                         highlighted: window.activeTab === 0
                         onClicked: {
@@ -266,7 +280,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabShapes
                         objectName: "btnTabShapes"
-                        iconGlyph: "\uec5e"
+                        iconGlyph: "\ue6ca"
                         text: "Formas 2D"
                         highlighted: window.activeTab === 4
                         onClicked: {
@@ -279,7 +293,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabStickers
                         objectName: "btnTabStickers"
-                        iconGlyph: "\ue5ac"
+                        iconGlyph: "\ue46c"
                         text: "Autocolantes"
                         highlighted: window.activeTab === 5
                         onClicked: {
@@ -292,7 +306,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabText
                         objectName: "btnTabText"
-                        iconGlyph: "\ue48a"
+                        iconGlyph: "\ue4be"
                         text: "Texto"
                         highlighted: window.activeTab === 3
                         onClicked: {
@@ -305,7 +319,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabEffects
                         objectName: "btnTabEffects"
-                        iconGlyph: "\ue6a2"
+                        iconGlyph: "\ue456"
                         text: "Efeitos"
                         highlighted: window.activeTab === 6
                         onClicked: {
@@ -317,7 +331,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabCanvas
                         objectName: "btnTabCanvas"
-                        iconGlyph: "\ue626"
+                        iconGlyph: "\ue210"
                         text: "Tela"
                         highlighted: window.activeTab === 1
                         onClicked: {
@@ -329,7 +343,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabLayers
                         objectName: "btnTabLayers"
-                        iconGlyph: "\ue466"
+                        iconGlyph: "\ue48c"
                         text: "Camadas"
                         highlighted: window.activeTab === 2
                         onClicked: {
@@ -384,7 +398,7 @@ ApplicationWindow {
                     font.family: phosphorFont.name
                     font.pixelSize: 18
                     ToolTip.visible: hovered
-                    ToolTip.text: "Anular (Ctrl+Z)"
+                    ToolTip.text: "Desfazer (Ctrl+Z)"
                     enabled: canvasItem.canUndo
                     onClicked: canvasItem.undo()
                 }
@@ -399,6 +413,16 @@ ApplicationWindow {
                     ToolTip.text: "Refazer (Ctrl+Y)"
                     enabled: canvasItem.canRedo
                     onClicked: canvasItem.redo()
+                }
+
+                Button {
+                    id: btnHistory
+                    objectName: "btnHistory"
+                    text: "\ue18e"
+                    font.family: phosphorFont.name
+                    font.pixelSize: 18
+                    ToolTip.visible: hovered
+                    ToolTip.text: "Histórico"
                 }
             }
         }
@@ -466,6 +490,16 @@ ApplicationWindow {
                     smooth: false
                     antialiasing: false
                     transformOrigin: Item.TopLeft
+
+                    // Sombra suave perimetral da tela
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: -2
+                        color: "transparent"
+                        border.color: "#40000000"
+                        border.width: 2
+                        radius: 1
+                    }
 
                     Rectangle {
                         anchors.fill: parent
@@ -1224,7 +1258,7 @@ ApplicationWindow {
                 Layout.preferredWidth: 329
                 Layout.fillHeight: true
                 color: "#F0F2F3"
-                border.color: "#d0d0d0"
+                border.color: "#D1D5DB"
                 border.width: 1
 
                 // Painel de pincéis e ferramentas de arte (Tab 0)
