@@ -203,8 +203,9 @@ ApplicationWindow {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: navBtn.iconGlyph
                         font.family: phosphorFont.name
-                        font.pixelSize: 20
-                        color: navBtn.highlighted ? "#FFFFFF" : "#CCCCCC"
+                        font.pixelSize: 24
+                        font.bold: navBtn.highlighted
+                        color: "#FFFFFF"
                     }
 
                     Text {
@@ -212,7 +213,7 @@ ApplicationWindow {
                         text: navBtn.text
                         font.pixelSize: 11
                         font.bold: navBtn.highlighted
-                        color: navBtn.highlighted ? "#FFFFFF" : "#CCCCCC"
+                        color: "#FFFFFF"
                     }
                 }
 
@@ -227,6 +228,27 @@ ApplicationWindow {
                         color: "#0078D7"
                         visible: navBtn.highlighted
                     }
+                }
+            }
+
+            component TopBarActionButton : Button {
+                id: barActBtn
+                implicitWidth: 38
+                implicitHeight: 38
+                padding: 0
+                flat: true
+                contentItem: Text {
+                    text: barActBtn.text
+                    font.family: phosphorFont.name
+                    font.pixelSize: 20
+                    font.bold: barActBtn.highlighted
+                    color: barActBtn.enabled ? (barActBtn.highlighted ? "#0078D7" : "#FFFFFF") : "#757575"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    color: barActBtn.hovered && !barActBtn.highlighted ? "#3E4044" : "transparent"
+                    radius: 4
                 }
             }
 
@@ -352,36 +374,30 @@ ApplicationWindow {
                         }
                     }
 
-                    Button {
+                    TopBarActionButton {
                         id: btnToolSelect
                         objectName: "btnToolSelect"
                         text: "\ue69a"
-                        font.family: phosphorFont.name
-                        font.pixelSize: 18
                         ToolTip.visible: hovered
                         ToolTip.text: "Selecionar"
                         highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
                         onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
                     }
 
-                    Button {
+                    TopBarActionButton {
                         id: btnToolLasso
                         objectName: "btnToolLasso"
                         text: "\uedc6"
-                        font.family: phosphorFont.name
-                        font.pixelSize: 18
                         ToolTip.visible: hovered
                         ToolTip.text: "Laço livre"
                         highlighted: canvasItem.currentTool === GoldenCanvasItem.LassoTool
                         onClicked: canvasItem.currentTool = GoldenCanvasItem.LassoTool
                     }
 
-                    Button {
+                    TopBarActionButton {
                         id: btnToolCrop
                         objectName: "btnToolCrop"
                         text: "\ue1d4"
-                        font.family: phosphorFont.name
-                        font.pixelSize: 18
                         ToolTip.visible: hovered
                         ToolTip.text: "Recortar"
                         highlighted: canvasItem.currentTool === GoldenCanvasItem.CropTool
@@ -391,36 +407,30 @@ ApplicationWindow {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                TopBarActionButton {
                     id: btnUndo
                     objectName: "btnUndo"
                     text: "\ue038"
-                    font.family: phosphorFont.name
-                    font.pixelSize: 18
                     ToolTip.visible: hovered
                     ToolTip.text: "Desfazer (Ctrl+Z)"
                     enabled: canvasItem.canUndo
                     onClicked: canvasItem.undo()
                 }
 
-                Button {
+                TopBarActionButton {
                     id: btnRedo
                     objectName: "btnRedo"
                     text: "\ue036"
-                    font.family: phosphorFont.name
-                    font.pixelSize: 18
                     ToolTip.visible: hovered
                     ToolTip.text: "Refazer (Ctrl+Y)"
                     enabled: canvasItem.canRedo
                     onClicked: canvasItem.redo()
                 }
 
-                Button {
+                TopBarActionButton {
                     id: btnHistory
                     objectName: "btnHistory"
                     text: "\ue18e"
-                    font.family: phosphorFont.name
-                    font.pixelSize: 18
                     ToolTip.visible: hovered
                     ToolTip.text: "Histórico"
                 }

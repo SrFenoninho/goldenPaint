@@ -181,9 +181,55 @@ ColumnLayout {
             id: comboResizeUnits
             objectName: "comboResizeUnits"
             Layout.fillWidth: true
+            Layout.preferredHeight: 36
             model: ["Pixeis", "Percentagem"]
             currentIndex: 0
             onCurrentIndexChanged: canvasPanelLayout.syncDimensionInputs()
+            contentItem: Text {
+                leftPadding: 8
+                text: comboResizeUnits.displayText
+                font: comboResizeUnits.font
+                color: "#222222"
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+            background: Rectangle {
+                color: "#FFFFFF"
+                border.color: "#CCCCCC"
+                border.width: 1
+                radius: 4
+            }
+            popup: Popup {
+                y: comboResizeUnits.height
+                width: comboResizeUnits.width
+                implicitHeight: contentItem.implicitHeight
+                padding: 1
+                contentItem: ListView {
+                    clip: true
+                    implicitHeight: contentHeight
+                    model: comboResizeUnits.popup.visible ? comboResizeUnits.delegateModel : null
+                    currentIndex: comboResizeUnits.highlightedIndex
+                    ScrollIndicator.vertical: ScrollIndicator { }
+                }
+                background: Rectangle {
+                    color: "#FFFFFF"
+                    border.color: "#CCCCCC"
+                }
+            }
+            delegate: ItemDelegate {
+                width: comboResizeUnits.width
+                contentItem: Text {
+                    text: modelData
+                    color: highlighted ? "#FFFFFF" : "#222222"
+                    font: comboResizeUnits.font
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    color: highlighted ? "#0067B8" : "transparent"
+                }
+                highlighted: comboResizeUnits.highlightedIndex === index
+            }
         }
 
         RowLayout {

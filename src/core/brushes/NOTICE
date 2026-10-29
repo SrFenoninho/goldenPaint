@@ -1,0 +1,16 @@
+# NOTICE - Predefinições de Pincel (.myb)
+
+Este diretório contém exclusivamente 9 ficheiros de predefinição de pincel (.myb) originários do projeto mypaint-brushes (https://github.com/mypaint/mypaint-brushes).
+Por política oficial do projeto MyPaint, todas as predefinições de pincel em brushes/ são licenciadas sob a Creative Commons Zero 1.0 Universal (CC0-1.0 Public Domain Dedication).
+
+Ficheiros incluídos e os seus caminhos de origem em mypaint-brushes:
+
+1. calligraphy.myb: brushes/classic/calligraphy.myb
+2. crayon.myb: brushes/deevad/chalk.myb
+3. eraser.myb: brushes/deevad/eraser.myb
+4. marker.myb: brushes/classic/marker_fat.myb
+5. oil_brush.myb: DESCONHECIDO
+6. pencil.myb: brushes/classic/pencil.myb
+7. pixel_pen.myb: brushes/experimental/1pixel.myb
+8. spray_can.myb: brushes/deevad/airbrush.myb
+9. watercolor.myb: brushes/deevad/watercolor_expressive.myb

@@ -75,10 +75,13 @@ ColumnLayout {
                 width: comboFontFamily.width
                 contentItem: Text {
                     text: modelData
-                    color: "#222222"
+                    color: highlighted ? "#FFFFFF" : "#222222"
                     font: comboFontFamily.font
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    color: highlighted ? "#0067B8" : "transparent"
                 }
                 highlighted: comboFontFamily.highlightedIndex === index
             }

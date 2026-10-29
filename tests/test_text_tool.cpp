@@ -278,7 +278,43 @@ int main(int argc, char* argv[]) {
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, toWin(10, 10));
     QCoreApplication::processEvents();
     const int heightNarrow = spanYActiveLayer();
+    // Conta manual: caixa estreita (90 px) quebra o texto em varias linhas aumentando a altura (heightNarrow > heightWide + 15)
     CHECK(heightNarrow > heightWide + 15);
+    canvasItem->undo();
+
+    // 4b. Alargar a caixa de texto: demonstrar que alargar a caixa reduz a altura ocupada
+    // Regra: texto longo numa caixa estreita aumenta a altura, e alargar a caixa reduz a altura.
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, toWin(60, 60));
+    QCoreApplication::processEvents();
+    textBoxInput->forceActiveFocus();
+    QCoreApplication::processEvents();
+    typeText(QStringLiteral("Linha longa com varias palavras"));
+
+    auto* handle2 = window->findChild<QQuickItem*>("textBoxResizeHandle");
+    CHECK(handle2 != nullptr && handle2->isVisible());
+    const QPoint hStart2 = handle2->mapToScene(QPointF(handle2->width() / 2.0, handle2->height() / 2.0)).toPoint();
+    // Estreitar primeiro para ~90 px
+    const QPoint hNarrow(hStart2.x() - static_cast<int>(std::round(150.0 * canvasItem->zoom())), hStart2.y());
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, hStart2);
+    QTest::mouseMove(window, hNarrow);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, hNarrow);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->textBoxRect().width() <= 100);
+
+    // Agora alargar a caixa arrastando a alca para a direita (+200 px)
+    const QPoint hCurrent = handle2->mapToScene(QPointF(handle2->width() / 2.0, handle2->height() / 2.0)).toPoint();
+    const QPoint hWide(hCurrent.x() + static_cast<int>(std::round(200.0 * canvasItem->zoom())), hCurrent.y());
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, hCurrent);
+    QTest::mouseMove(window, hWide);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, hWide);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->textBoxRect().width() >= 250);
+
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, toWin(10, 10));
+    QCoreApplication::processEvents();
+    const int heightWidened = spanYActiveLayer();
+    // Conta manual: ao alargar a caixa (>= 250 px), o texto quebra em menos linhas, reduzindo a altura (heightWidened < heightNarrow)
+    CHECK(heightWidened < heightNarrow);
     canvasItem->undo();
 
     // 5. Fundo transparente vs fundo opaco da caixa em camada transparente

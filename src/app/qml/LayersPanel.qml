@@ -32,10 +32,56 @@ ColumnLayout {
             id: layerBlendModeCombo
             objectName: "layerBlendModeCombo"
             Layout.fillWidth: true
+            Layout.preferredHeight: 36
             model: ["Normal", "Multiplicar", "Ecrã", "Sobrepor", "Escurecer", "Clarear"]
             currentIndex: canvasItem.activeLayerBlendMode
             onActivated: function(index) {
                 canvasItem.activeLayerBlendMode = index
+            }
+            contentItem: Text {
+                leftPadding: 8
+                text: layerBlendModeCombo.displayText
+                font: layerBlendModeCombo.font
+                color: "#222222"
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+            background: Rectangle {
+                color: "#FFFFFF"
+                border.color: "#CCCCCC"
+                border.width: 1
+                radius: 4
+            }
+            popup: Popup {
+                y: layerBlendModeCombo.height
+                width: layerBlendModeCombo.width
+                implicitHeight: contentItem.implicitHeight
+                padding: 1
+                contentItem: ListView {
+                    clip: true
+                    implicitHeight: contentHeight
+                    model: layerBlendModeCombo.popup.visible ? layerBlendModeCombo.delegateModel : null
+                    currentIndex: layerBlendModeCombo.highlightedIndex
+                    ScrollIndicator.vertical: ScrollIndicator { }
+                }
+                background: Rectangle {
+                    color: "#FFFFFF"
+                    border.color: "#CCCCCC"
+                }
+            }
+            delegate: ItemDelegate {
+                width: layerBlendModeCombo.width
+                contentItem: Text {
+                    text: modelData
+                    color: highlighted ? "#FFFFFF" : "#222222"
+                    font: layerBlendModeCombo.font
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    color: highlighted ? "#0067B8" : "transparent"
+                }
+                highlighted: layerBlendModeCombo.highlightedIndex === index
             }
         }
 

@@ -147,6 +147,12 @@ if(TARGET golden_ui)
     add_test(NAME test_effects_topbar COMMAND test_effects_topbar)
     set_tests_properties(test_effects_topbar PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    add_executable(test_contrast test_contrast.cpp)
+    target_link_libraries(test_contrast PRIVATE golden_ui Qt6::Test)
+    target_compile_options(test_contrast PRIVATE -Wall -Wextra)
+    add_test(NAME test_contrast COMMAND test_contrast)
+    set_tests_properties(test_contrast PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     option(GOLDEN_PERF_TESTS "Ativar testes de desempenho do formato OpenRaster" OFF)
     if(GOLDEN_PERF_TESTS)
         add_executable(test_ora_perf test_ora_perf.cpp)
