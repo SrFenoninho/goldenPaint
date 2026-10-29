@@ -128,6 +128,7 @@ void PaintStrokeCommand::undo(LayerStack &stack) {
   } else {
     undo(stack.activeLayer().canvas());
   }
+  stack.invalidate();
 }
 
 void PaintStrokeCommand::redo(LayerStack &stack) {
@@ -136,6 +137,7 @@ void PaintStrokeCommand::redo(LayerStack &stack) {
   } else {
     redo(stack.activeLayer().canvas());
   }
+  stack.invalidate();
 }
 
 size_t PaintStrokeCommand::memorySize() const {

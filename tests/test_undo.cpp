@@ -1,6 +1,7 @@
 #include "golden/brush.h"
 #include "golden/canvas.h"
 #include "golden/flood_fill.h"
+#include "golden/layer_stack.h"
 #include "golden/undo_stack.h"
 
 #include "check.h"
@@ -139,6 +140,34 @@ void testLargeFloodFillUndo() {
     CHECK(canvas.rawData() == after);
 }
 
+void testLayerStackInvalidationOnUndoRedo() {
+    golden::LayerStack stack(30, 30);
+    // Composicao inicial limpa a regiao suja
+    const auto comp0 = stack.composite();
+    CHECK(stack.dirtyRect().isEmpty());
+
+    const auto before = stack.activeLayer().canvas().rawData();
+    golden::SimpleBrush brush({200, 10, 20, 255}, 2);
+    brush.paintLine(stack.activeLayer().canvas(), {2, 2}, {8, 8});
+    const auto after = stack.activeLayer().canvas().rawData();
+    CHECK(before != after);
+
+    golden::PaintStrokeCommand cmd(stack.width(), stack.height(), before, after, static_cast<size_t>(stack.activeIndex()));
+
+    // Desfazer: deve restaurar os pixeis E invalidar a stack
+    cmd.undo(stack);
+    CHECK(!stack.dirtyRect().isEmpty());
+    const auto compUndo = stack.composite();
+    CHECK(compUndo.rawData() == comp0.rawData());
+    CHECK(stack.dirtyRect().isEmpty());
+
+    // Refazer: deve reaplicar os pixeis E invalidar a stack
+    cmd.redo(stack);
+    CHECK(!stack.dirtyRect().isEmpty());
+    const auto compRedo = stack.composite();
+    CHECK(compRedo.rawData() != comp0.rawData());
+}
+
 int main() {
     testUndoRedoByteForByte();
     testNewOperationClearsRedo();
@@ -146,6 +175,7 @@ int main() {
     testBudgetWithManySteps();
     testSingleStepLargerThanBudgetStaysInHistory();
     testLargeFloodFillUndo();
+    testLayerStackInvalidationOnUndoRedo();
     std::cout << "test_undo: todos os testes passaram\n";
     return 0;
 }

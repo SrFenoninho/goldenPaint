@@ -57,9 +57,9 @@ int main(int argc, char* argv[]) {
     // Desfazer (\ue038) e refazer (\ue036)
     checkButtonIcon("btnUndo", QString::fromUtf8("\xEE\x80\xB8"));
     checkButtonIcon("btnRedo", QString::fromUtf8("\xEE\x80\xB6"));
-    checkButtonIcon("btnHistory", QString(QChar(0xE18E)));
+    checkButtonIcon("btnHistory", QString(QChar(0xE19A)));
 
-    // 7 Separadores principais da barra superior
+    // 7 Separadores principais da barra superior (glifos reais Phosphor)
     const auto checkTabIcon = [window](const char* objName, const QString& expectedUnicode) {
         auto* item = window->findChild<QObject*>(objName);
         CHECK(item != nullptr);
@@ -67,13 +67,13 @@ int main(int argc, char* argv[]) {
         CHECK(glyph == expectedUnicode);
     };
 
-    checkTabIcon("btnTabBrushes", QString(QChar(0xE340)));
-    checkTabIcon("btnTabShapes", QString(QChar(0xE6CA)));
-    checkTabIcon("btnTabStickers", QString(QChar(0xE46C)));
-    checkTabIcon("btnTabText", QString(QChar(0xE4BE)));
-    checkTabIcon("btnTabEffects", QString(QChar(0xE456)));
-    checkTabIcon("btnTabCanvas", QString(QChar(0xE210)));
-    checkTabIcon("btnTabLayers", QString(QChar(0xE48C)));
+    checkTabIcon("btnTabBrushes", QString(QChar(0xE6F0)));
+    checkTabIcon("btnTabShapes", QString(QChar(0xEC5E)));
+    checkTabIcon("btnTabStickers", QString(QChar(0xE5AC)));
+    checkTabIcon("btnTabText", QString(QChar(0xE48A)));
+    checkTabIcon("btnTabEffects", QString(QChar(0xE6B6)));
+    checkTabIcon("btnTabCanvas", QString(QChar(0xE626)));
+    checkTabIcon("btnTabLayers", QString(QChar(0xE466)));
 
     // Rotacao e inversao
     checkButtonIcon("btnRotateLeft", QString::fromUtf8("\xEE\x80\xB8"));

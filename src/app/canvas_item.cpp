@@ -1383,6 +1383,7 @@ void GoldenCanvasItem::undo() {
             emit canvasHeightChanged();
         }
         m_isModified = true;
+        m_layerStack.invalidate();
         syncCacheFull();
         emitLayerChanges();
         update();
@@ -1401,6 +1402,7 @@ void GoldenCanvasItem::redo() {
             emit canvasHeightChanged();
         }
         m_isModified = true;
+        m_layerStack.invalidate();
         syncCacheFull();
         emitLayerChanges();
         update();

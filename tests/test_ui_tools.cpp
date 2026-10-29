@@ -59,17 +59,24 @@ int main(int argc, char* argv[]) {
     CHECK(canvasItem->pixelColor(100, 120) == canvasItem->activeColor());
 
     // 2. Ctrl+Z desfaz o traço inteiro e Ctrl+Y refaz
+    CHECK(canvasItem->canUndo());
+    CHECK(!canvasItem->canRedo());
+
     QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
     QCoreApplication::processEvents();
     CHECK(canvasItem->pixelColor(100, 100) == QColor(255, 255, 255, 255));
     CHECK(canvasItem->pixelColor(100, 110) == QColor(255, 255, 255, 255));
     CHECK(canvasItem->pixelColor(100, 120) == QColor(255, 255, 255, 255));
+    CHECK(!canvasItem->canUndo());
+    CHECK(canvasItem->canRedo());
 
     QTest::keyClick(window, Qt::Key_Y, Qt::ControlModifier);
     QCoreApplication::processEvents();
     CHECK(canvasItem->pixelColor(100, 100) == canvasItem->activeColor());
     CHECK(canvasItem->pixelColor(100, 110) == canvasItem->activeColor());
     CHECK(canvasItem->pixelColor(100, 120) == canvasItem->activeColor());
+    CHECK(canvasItem->canUndo());
+    CHECK(!canvasItem->canRedo());
 
     // 3. Clicar numa amostra da paleta com o rato muda a cor ativa, e o traço seguinte sai dessa cor
     auto* repeater = window->findChild<QObject*>("paletteRepeater");

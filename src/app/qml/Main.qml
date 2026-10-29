@@ -31,11 +31,13 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Ctrl+Z"]
+        context: Qt.ApplicationShortcut
         onActivated: canvasItem.undo()
     }
 
     Shortcut {
         sequences: ["Ctrl+Y", "Ctrl+Shift+Z"]
+        context: Qt.ApplicationShortcut
         onActivated: canvasItem.redo()
     }
 
@@ -184,12 +186,12 @@ ApplicationWindow {
             objectName: "topBar"
             Layout.fillWidth: true
             Layout.preferredHeight: 64
-            color: "#2D2E30"
+            color: "#2B2B2B"
 
             component TopNavButton : Button {
                 id: navBtn
                 property string iconGlyph: ""
-                implicitWidth: Math.max(68, navBtnContent.implicitWidth + 16)
+                implicitWidth: 74
                 implicitHeight: 64
                 padding: 0
                 flat: true
@@ -203,17 +205,17 @@ ApplicationWindow {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: navBtn.iconGlyph
                         font.family: phosphorFont.name
-                        font.pixelSize: 24
+                        font.pixelSize: 22
                         font.bold: navBtn.highlighted
-                        color: "#FFFFFF"
+                        color: navBtn.highlighted ? "#FFFFFF" : "#D0D0D0"
                     }
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: navBtn.text
-                        font.pixelSize: 11
+                        font.pixelSize: 10
                         font.bold: navBtn.highlighted
-                        color: "#FFFFFF"
+                        color: navBtn.highlighted ? "#FFFFFF" : "#D0D0D0"
                     }
                 }
 
@@ -242,7 +244,7 @@ ApplicationWindow {
                     font.family: phosphorFont.name
                     font.pixelSize: 20
                     font.bold: barActBtn.highlighted
-                    color: barActBtn.enabled ? (barActBtn.highlighted ? "#0078D7" : "#FFFFFF") : "#757575"
+                    color: barActBtn.enabled ? (barActBtn.highlighted ? "#0078D7" : "#FFFFFF") : "#666666"
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -266,13 +268,41 @@ ApplicationWindow {
                 anchors.rightMargin: 12
                 spacing: 6
 
-                TopNavButton {
+                Button {
                     id: btnMenu
                     objectName: "btnMenu"
-                    iconGlyph: "\ue2f0"
+                    property string iconGlyph: "\ue2f0"
                     text: "Menu"
+                    implicitWidth: 88
+                    implicitHeight: 40
+                    padding: 0
+                    flat: true
                     highlighted: window.menuOpen
                     onClicked: window.menuOpen = !window.menuOpen
+
+                    contentItem: Row {
+                        spacing: 8
+                        anchors.centerIn: parent
+                        Text {
+                            text: btnMenu.iconGlyph
+                            font.family: phosphorFont.name
+                            font.pixelSize: 18
+                            color: "#FFFFFF"
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                        Text {
+                            text: btnMenu.text
+                            font.pixelSize: 12
+                            font.bold: true
+                            color: "#FFFFFF"
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+
+                    background: Rectangle {
+                        radius: 4
+                        color: btnMenu.highlighted ? "#0072CE" : (btnMenu.hovered ? "#3E4044" : "transparent")
+                    }
                 }
 
                 RowLayout {
@@ -283,7 +313,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabBrushes
                         objectName: "btnTabBrushes"
-                        iconGlyph: "\ue340"
+                        iconGlyph: "\ue6f0"
                         text: "Pincéis"
                         highlighted: window.activeTab === 0
                         onClicked: {
@@ -302,7 +332,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabShapes
                         objectName: "btnTabShapes"
-                        iconGlyph: "\ue6ca"
+                        iconGlyph: "\uec5e"
                         text: "Formas 2D"
                         highlighted: window.activeTab === 4
                         onClicked: {
@@ -315,7 +345,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabStickers
                         objectName: "btnTabStickers"
-                        iconGlyph: "\ue46c"
+                        iconGlyph: "\ue5ac"
                         text: "Autocolantes"
                         highlighted: window.activeTab === 5
                         onClicked: {
@@ -328,7 +358,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabText
                         objectName: "btnTabText"
-                        iconGlyph: "\ue4be"
+                        iconGlyph: "\ue48a"
                         text: "Texto"
                         highlighted: window.activeTab === 3
                         onClicked: {
@@ -341,7 +371,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabEffects
                         objectName: "btnTabEffects"
-                        iconGlyph: "\ue456"
+                        iconGlyph: "\ue6b6"
                         text: "Efeitos"
                         highlighted: window.activeTab === 6
                         onClicked: {
@@ -353,7 +383,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabCanvas
                         objectName: "btnTabCanvas"
-                        iconGlyph: "\ue210"
+                        iconGlyph: "\ue626"
                         text: "Tela"
                         highlighted: window.activeTab === 1
                         onClicked: {
@@ -365,7 +395,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabLayers
                         objectName: "btnTabLayers"
-                        iconGlyph: "\ue48c"
+                        iconGlyph: "\ue466"
                         text: "Camadas"
                         highlighted: window.activeTab === 2
                         onClicked: {
@@ -430,7 +460,7 @@ ApplicationWindow {
                 TopBarActionButton {
                     id: btnHistory
                     objectName: "btnHistory"
-                    text: "\ue18e"
+                    text: "\ue19a"
                     ToolTip.visible: hovered
                     ToolTip.text: "Histórico"
                 }
@@ -501,14 +531,15 @@ ApplicationWindow {
                     antialiasing: false
                     transformOrigin: Item.TopLeft
 
-                    // Sombra suave perimetral da tela
+                    // Sombra suave projetada da tela (efeito de folha suspensa do Paint 3D)
                     Rectangle {
                         anchors.fill: parent
-                        anchors.margins: -2
-                        color: "transparent"
-                        border.color: "#40000000"
-                        border.width: 2
-                        radius: 1
+                        anchors.leftMargin: 2
+                        anchors.topMargin: 2
+                        anchors.rightMargin: -4
+                        anchors.bottomMargin: -4
+                        color: "#25000000"
+                        radius: 2
                     }
 
                     Rectangle {
