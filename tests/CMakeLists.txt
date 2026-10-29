@@ -136,3 +136,11 @@ target_link_libraries(test_m3b_verifier PRIVATE golden_ui libgolden Qt6::Test)
 target_compile_options(test_m3b_verifier PRIVATE -Wall -Wextra)
 add_test(NAME test_m3b_verifier COMMAND test_m3b_verifier)
 set_tests_properties(test_m3b_verifier PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_executable(test_v01_verifier test_v01_verifier.cpp)
+target_link_libraries(test_v01_verifier PRIVATE golden_ui libgolden Qt6::Test)
+target_compile_options(test_v01_verifier PRIVATE -Wall -Wextra)
+target_compile_definitions(test_v01_verifier PRIVATE REPO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+add_test(NAME test_v01_verifier COMMAND test_v01_verifier)
+set_tests_properties(test_v01_verifier PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
