@@ -306,6 +306,64 @@ bool LayerStack::resize(int newWidth, int newHeight, Color background) {
     return true;
 }
 
+bool LayerStack::crop(const Rect& rect) {
+    if (rect.width <= 0 || rect.height <= 0 || rect.x < 0 || rect.y < 0 ||
+        rect.x > m_width - rect.width || rect.y > m_height - rect.height) {
+        m_lastError = "Retângulo de recorte inválido ou fora dos limites da tela";
+        return false;
+    }
+    const size_t newBytesPerLayer = static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height) * 4ULL;
+    if (m_layers.size() * newBytesPerLayer > m_maxMemoryBytes) {
+        m_lastError = "Limite de memória de camadas atingido (1 GiB)";
+        return false;
+    }
+    for (auto& layer : m_layers) {
+        if (!layer.canvas().crop(rect)) {
+            return false;
+        }
+    }
+    m_width = rect.width;
+    m_height = rect.height;
+    m_compositeCache.resize(m_width, m_height, {0, 0, 0, 0});
+    invalidate();
+    return true;
+}
+
+bool LayerStack::resample(int newWidth, int newHeight) {
+    if (newWidth <= 0 || newHeight <= 0) {
+        m_lastError = "Dimensões inválidas para reamostragem";
+        return false;
+    }
+    const size_t newBytesPerLayer = static_cast<size_t>(newWidth) * static_cast<size_t>(newHeight) * 4ULL;
+    if (m_layers.size() * newBytesPerLayer > m_maxMemoryBytes) {
+        m_lastError = "Limite de memória de camadas atingido (1 GiB)";
+        return false;
+    }
+    for (auto& layer : m_layers) {
+        if (!layer.canvas().resample(newWidth, newHeight)) {
+            return false;
+        }
+    }
+    m_width = newWidth;
+    m_height = newHeight;
+    m_compositeCache.resize(m_width, m_height, {0, 0, 0, 0});
+    invalidate();
+    return true;
+}
+
+void LayerStack::restoreDimensions(int width, int height, const std::vector<std::vector<uint8_t>>& layerPixels) {
+    if (width <= 0 || height <= 0) {
+        return;
+    }
+    m_width = width;
+    m_height = height;
+    for (size_t i = 0; i < m_layers.size() && i < layerPixels.size(); ++i) {
+        m_layers[i].canvas().restore(width, height, layerPixels[i]);
+    }
+    m_compositeCache.resize(width, height, {0, 0, 0, 0});
+    invalidate();
+}
+
 void LayerStack::rotate90(bool clockwise) {
     if (m_width <= 0 || m_height <= 0 || m_layers.empty()) {
         return;

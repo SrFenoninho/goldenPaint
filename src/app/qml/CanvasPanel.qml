@@ -7,153 +7,333 @@ ColumnLayout {
     objectName: "canvasPanelLayout"
     anchors.fill: parent
     anchors.margins: 16
-    spacing: 16
-    visible: window.activeTab === 1 && !canvasItem.hasSelection
+    spacing: 12
+    visible: (window.activeTab === 1 && !canvasItem.hasSelection) || canvasItem.cropActive
 
-    Text {
-        text: "Propriedades da tela"
-        font.bold: true
-        font.pixelSize: 15
-        color: "#333333"
+    property bool isPercent: comboResizeUnits.currentIndex === 1
+
+    function syncDimensionInputs() {
+        if (isPercent) {
+            inputCanvasWidth.text = "100"
+            inputCanvasHeight.text = "100"
+        } else {
+            inputCanvasWidth.text = canvasItem.canvasWidth.toString()
+            inputCanvasHeight.text = canvasItem.canvasHeight.toString()
+        }
     }
 
-
-    Text {
-        text: "Redimensionar tela"
-        font.bold: true
-        font.pixelSize: 14
-        color: "#333333"
-    }
-
-    RowLayout {
-        spacing: 12
-
-        ColumnLayout {
-            spacing: 4
-            Text { text: "Largura (px)"; font.pixelSize: 12 }
-            TextField {
-                id: inputCanvasWidth
-                objectName: "inputCanvasWidth"
-                Layout.preferredWidth: 100
-                text: canvasItem.canvasWidth.toString()
-                inputMethodHints: Qt.ImhDigitsOnly
-                onEditingFinished: {
-                    var val = parseInt(text)
-                    if (cbLockRatio.checked && val > 0 && canvasItem.canvasWidth > 0) {
-                        var ratio = canvasItem.canvasHeight / canvasItem.canvasWidth
-                        inputCanvasHeight.text = Math.round(val * ratio).toString()
-                    }
-                }
+    Connections {
+        target: canvasItem
+        function onCanvasWidthChanged() {
+            if (!canvasPanelLayout.isPercent) {
+                inputCanvasWidth.text = canvasItem.canvasWidth.toString()
             }
         }
-
-        ColumnLayout {
-            spacing: 4
-            Text { text: "Altura (px)"; font.pixelSize: 12 }
-            TextField {
-                id: inputCanvasHeight
-                objectName: "inputCanvasHeight"
-                Layout.preferredWidth: 100
-                text: canvasItem.canvasHeight.toString()
-                inputMethodHints: Qt.ImhDigitsOnly
-                onEditingFinished: {
-                    var val = parseInt(text)
-                    if (cbLockRatio.checked && val > 0 && canvasItem.canvasHeight > 0) {
-                        var ratio = canvasItem.canvasWidth / canvasItem.canvasHeight
-                        inputCanvasWidth.text = Math.round(val * ratio).toString()
-                    }
-                }
+        function onCanvasHeightChanged() {
+            if (!canvasPanelLayout.isPercent) {
+                inputCanvasHeight.text = canvasItem.canvasHeight.toString()
+            }
+        }
+        function onCropChanged() {
+            if (canvasItem.cropActive) {
+                inputCropWidth.text = canvasItem.cropRect.width.toString()
+                inputCropHeight.text = canvasItem.cropRect.height.toString()
             }
         }
     }
 
-    CheckBox {
-        id: cbLockRatio
-        objectName: "cbLockRatio"
-        text: "Bloquear proporções"
-    }
-
-    Button {
-        id: btnApplyCanvasResize
-        objectName: "btnApplyCanvasResize"
-        text: "Redimensionar"
+    ColumnLayout {
+        id: cropPanelSection
+        objectName: "cropPanelSection"
         Layout.fillWidth: true
-        onClicked: {
-            var w = parseInt(inputCanvasWidth.text)
-            var h = parseInt(inputCanvasHeight.text)
-            if (!isNaN(w) && !isNaN(h)) {
-                canvasItem.resizeCanvas(w, h)
+        spacing: 12
+        visible: canvasItem.cropActive
+
+        Text {
+            text: "Recortar tela"
+            font.bold: true
+            font.pixelSize: 15
+            color: "#333333"
+        }
+
+        RowLayout {
+            spacing: 12
+            Layout.fillWidth: true
+
+            ColumnLayout {
+                spacing: 4
+                Text { text: "Largura (px)"; font.pixelSize: 12; color: "#333333" }
+                TextField {
+                    id: inputCropWidth
+                    objectName: "inputCropWidth"
+                    Layout.preferredWidth: 110
+                    text: canvasItem.cropRect.width.toString()
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    onEditingFinished: {
+                        var w = parseInt(text)
+                        if (!isNaN(w) && w > 0) {
+                            canvasItem.setCropRect(canvasItem.cropRect.x, canvasItem.cropRect.y, w, canvasItem.cropRect.height)
+                        }
+                        text = canvasItem.cropRect.width.toString()
+                    }
+                }
+            }
+
+            ColumnLayout {
+                spacing: 4
+                Text { text: "Altura (px)"; font.pixelSize: 12; color: "#333333" }
+                TextField {
+                    id: inputCropHeight
+                    objectName: "inputCropHeight"
+                    Layout.preferredWidth: 110
+                    text: canvasItem.cropRect.height.toString()
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    onEditingFinished: {
+                        var h = parseInt(text)
+                        if (!isNaN(h) && h > 0) {
+                            canvasItem.setCropRect(canvasItem.cropRect.x, canvasItem.cropRect.y, canvasItem.cropRect.width, h)
+                        }
+                        text = canvasItem.cropRect.height.toString()
+                    }
+                }
+            }
+        }
+
+        RowLayout {
+            spacing: 8
+            Layout.fillWidth: true
+
+            Button {
+                id: btnConfirmCrop
+                objectName: "btnConfirmCrop"
+                text: "Concluir"
+                highlighted: true
+                Layout.fillWidth: true
+                onClicked: canvasItem.applyCrop()
+            }
+
+            Button {
+                id: btnCancelCrop
+                objectName: "btnCancelCrop"
+                text: "Cancelar"
+                Layout.fillWidth: true
+                onClicked: canvasItem.cancelCrop()
             }
         }
     }
 
+    ColumnLayout {
+        id: canvasPropertiesSection
+        objectName: "canvasPropertiesSection"
+        Layout.fillWidth: true
+        spacing: 12
+        visible: !canvasItem.cropActive
 
-    Text {
-        text: "Rodar e inverter"
-        font.bold: true
-        font.pixelSize: 14
-        color: "#333333"
-    }
+        Text {
+            text: "Propriedades da tela"
+            font.bold: true
+            font.pixelSize: 15
+            color: "#333333"
+        }
 
-    RowLayout {
-        id: groupRotateFlip
-        objectName: "groupRotateFlip"
-        spacing: 8
+        Switch {
+            id: switchShowCanvas
+            objectName: "switchShowCanvas"
+            text: "Mostrar tela"
+            checked: canvasItem.showCanvas
+            onToggled: canvasItem.showCanvas = checked
+        }
 
-        Button {
-            id: btnRotateLeft
-            objectName: "btnRotateLeft"
-            Layout.preferredWidth: 40
-            Layout.preferredHeight: 40
-            text: "\ue038"
-            font.family: phosphorFont.name
-            font.pixelSize: 18
-            ToolTip.visible: hovered
-            ToolTip.text: "Rodar para a esquerda"
-            onClicked: canvasItem.rotateCanvas90(false)
+        Switch {
+            id: switchTransparentCanvas
+            objectName: "switchTransparentCanvas"
+            text: "Tela transparente"
+            checked: canvasItem.canvasTransparent
+            onToggled: canvasItem.canvasTransparent = checked
+        }
+
+        Text {
+            text: "Redimensionar tela"
+            font.bold: true
+            font.pixelSize: 14
+            color: "#333333"
+        }
+
+        ComboBox {
+            id: comboResizeUnits
+            objectName: "comboResizeUnits"
+            Layout.fillWidth: true
+            model: ["Píxeis", "Percentagem"]
+            onActivated: canvasPanelLayout.syncDimensionInputs()
+        }
+
+        RowLayout {
+            spacing: 12
+
+            ColumnLayout {
+                spacing: 4
+                Text {
+                    text: canvasPanelLayout.isPercent ? "Largura (%)" : "Largura (px)"
+                    font.pixelSize: 12
+                }
+                TextField {
+                    id: inputCanvasWidth
+                    objectName: "inputCanvasWidth"
+                    Layout.preferredWidth: 110
+                    text: canvasItem.canvasWidth.toString()
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    function updateCoupledHeight() {
+                        var val = parseInt(text)
+                        if (cbLockRatio.checked && !isNaN(val) && val > 0 && canvasItem.canvasWidth > 0) {
+                            if (canvasPanelLayout.isPercent) {
+                                inputCanvasHeight.text = val.toString()
+                            } else {
+                                var ratio = canvasItem.canvasHeight / canvasItem.canvasWidth
+                                inputCanvasHeight.text = Math.max(1, Math.round(val * ratio)).toString()
+                            }
+                        }
+                    }
+                    onTextEdited: updateCoupledHeight()
+                    onEditingFinished: updateCoupledHeight()
+                }
+            }
+
+            ColumnLayout {
+                spacing: 4
+                Text {
+                    text: canvasPanelLayout.isPercent ? "Altura (%)" : "Altura (px)"
+                    font.pixelSize: 12
+                }
+                TextField {
+                    id: inputCanvasHeight
+                    objectName: "inputCanvasHeight"
+                    Layout.preferredWidth: 110
+                    text: canvasItem.canvasHeight.toString()
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    function updateCoupledWidth() {
+                        var val = parseInt(text)
+                        if (cbLockRatio.checked && !isNaN(val) && val > 0 && canvasItem.canvasHeight > 0) {
+                            if (canvasPanelLayout.isPercent) {
+                                inputCanvasWidth.text = val.toString()
+                            } else {
+                                var ratio = canvasItem.canvasWidth / canvasItem.canvasHeight
+                                inputCanvasWidth.text = Math.max(1, Math.round(val * ratio)).toString()
+                            }
+                        }
+                    }
+                    onTextEdited: updateCoupledWidth()
+                    onEditingFinished: updateCoupledWidth()
+                }
+            }
+        }
+
+        CheckBox {
+            id: cbLockRatio
+            objectName: "cbLockRatio"
+            text: "Manter proporções"
+        }
+
+        CheckBox {
+            id: cbResampleImage
+            objectName: "cbResampleImage"
+            text: "Ajustar imagem à tela"
         }
 
         Button {
-            id: btnRotateRight
-            objectName: "btnRotateRight"
-            Layout.preferredWidth: 40
-            Layout.preferredHeight: 40
-            text: "\ue036"
-            font.family: phosphorFont.name
-            font.pixelSize: 18
-            ToolTip.visible: hovered
-            ToolTip.text: "Rodar para a direita"
-            onClicked: canvasItem.rotateCanvas90(true)
+            id: btnApplyCanvasResize
+            objectName: "btnApplyCanvasResize"
+            text: "Redimensionar"
+            Layout.fillWidth: true
+            onClicked: {
+                var w = parseInt(inputCanvasWidth.text)
+                var h = parseInt(inputCanvasHeight.text)
+                if (!isNaN(w) && !isNaN(h) && w > 0 && h > 0) {
+                    var targetW = w
+                    var targetH = h
+                    if (canvasPanelLayout.isPercent) {
+                        targetW = Math.max(1, Math.round(canvasItem.canvasWidth * w / 100.0))
+                        targetH = Math.max(1, Math.round(canvasItem.canvasHeight * h / 100.0))
+                    }
+                    if (canvasItem.resizeOrResampleCanvas(targetW, targetH, cbResampleImage.checked)) {
+                        canvasPanelLayout.syncDimensionInputs()
+                    }
+                }
+            }
         }
 
         Button {
-            id: btnFlipHorizontal
-            objectName: "btnFlipHorizontal"
-            Layout.preferredWidth: 40
-            Layout.preferredHeight: 40
-            text: "\ueb06"
-            font.family: phosphorFont.name
-            font.pixelSize: 18
-            ToolTip.visible: hovered
-            ToolTip.text: "Inverter horizontalmente"
-            onClicked: canvasItem.flipCanvas(true)
+            id: btnStartCropFromCanvas
+            objectName: "btnStartCropFromCanvas"
+            text: "Recortar tela"
+            Layout.fillWidth: true
+            onClicked: canvasItem.beginCrop()
         }
 
-        Button {
-            id: btnFlipVertical
-            objectName: "btnFlipVertical"
-            Layout.preferredWidth: 40
-            Layout.preferredHeight: 40
-            text: "\ueb04"
-            font.family: phosphorFont.name
-            font.pixelSize: 18
-            ToolTip.visible: hovered
-            ToolTip.text: "Inverter verticalmente"
-            onClicked: canvasItem.flipCanvas(false)
+        Text {
+            text: "Rodar e inverter"
+            font.bold: true
+            font.pixelSize: 14
+            color: "#333333"
+        }
+
+        RowLayout {
+            id: groupRotateFlip
+            objectName: "groupRotateFlip"
+            spacing: 8
+
+            Button {
+                id: btnRotateLeft
+                objectName: "btnRotateLeft"
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 40
+                text: "\ue038"
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                ToolTip.visible: hovered
+                ToolTip.text: "Rodar para a esquerda"
+                onClicked: canvasItem.rotateCanvas90(false)
+            }
+
+            Button {
+                id: btnRotateRight
+                objectName: "btnRotateRight"
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 40
+                text: "\ue036"
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                ToolTip.visible: hovered
+                ToolTip.text: "Rodar para a direita"
+                onClicked: canvasItem.rotateCanvas90(true)
+            }
+
+            Button {
+                id: btnFlipHorizontal
+                objectName: "btnFlipHorizontal"
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 40
+                text: "\ueb06"
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                ToolTip.visible: hovered
+                ToolTip.text: "Inverter horizontalmente"
+                onClicked: canvasItem.flipCanvas(true)
+            }
+
+            Button {
+                id: btnFlipVertical
+                objectName: "btnFlipVertical"
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 40
+                text: "\ueb04"
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                ToolTip.visible: hovered
+                ToolTip.text: "Inverter verticalmente"
+                onClicked: canvasItem.flipCanvas(false)
+            }
         }
     }
 
     Item { Layout.fillHeight: true }
 }
-
-// Painel de camadas (Tab 2)

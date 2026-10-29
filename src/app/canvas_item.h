@@ -43,6 +43,10 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(QVariantList paletteColors READ paletteColors NOTIFY paletteColorsChanged)
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
     Q_PROPERTY(QRect selectionRect READ selectionRect NOTIFY selectionChanged)
+    Q_PROPERTY(bool cropActive READ cropActive NOTIFY cropChanged)
+    Q_PROPERTY(QRect cropRect READ cropRect NOTIFY cropChanged)
+    Q_PROPERTY(bool showCanvas READ showCanvas WRITE setShowCanvas NOTIFY showCanvasChanged)
+    Q_PROPERTY(bool canvasTransparent READ canvasTransparent WRITE setCanvasTransparent NOTIFY canvasTransparentChanged)
 
     Q_PROPERTY(int layerCount READ layerCount NOTIFY layersChanged)
     Q_PROPERTY(int activeLayerIndex READ activeLayerIndex NOTIFY activeLayerChanged)
@@ -83,7 +87,8 @@ public:
         CrayonTool = 10,
         SprayCanTool = 11,
         SelectTool = 12,
-        TextTool = 13
+        TextTool = 13,
+        CropTool = 14
     };
     Q_ENUM(Tool)
 
@@ -144,8 +149,21 @@ public:
     Q_INVOKABLE void resetView(qreal workspaceWidth, qreal workspaceHeight);
     Q_INVOKABLE void fitToWindow(qreal workspaceWidth, qreal workspaceHeight);
     Q_INVOKABLE bool resizeCanvas(int newWidth, int newHeight);
+    Q_INVOKABLE bool resizeOrResampleCanvas(int newWidth, int newHeight, bool resample);
     Q_INVOKABLE void rotateCanvas90(bool clockwise);
     Q_INVOKABLE void flipCanvas(bool horizontal);
+
+    bool cropActive() const;
+    QRect cropRect() const;
+    bool showCanvas() const;
+    void setShowCanvas(bool show);
+    bool canvasTransparent() const;
+    void setCanvasTransparent(bool transparent);
+    Q_INVOKABLE void beginCrop();
+    Q_INVOKABLE void setCropRect(int x, int y, int width, int height);
+    Q_INVOKABLE bool applyCrop();
+    Q_INVOKABLE void cancelCrop();
+    Q_INVOKABLE bool cropToSelection();
 
     bool hasSelection() const;
     QRect selectionRect() const;
@@ -235,6 +253,9 @@ signals:
     void activeLayerChanged();
     void lastStrokeChanged();
     void selectionChanged();
+    void cropChanged();
+    void showCanvasChanged();
+    void canvasTransparentChanged();
     void textOptionsChanged();
     void textBoxChanged();
 
@@ -292,4 +313,9 @@ private:
     bool m_textBoxActive{false};
     QRect m_textBoxRect;
     QString m_textContent;
+
+    bool m_cropActive{false};
+    QRect m_cropRect;
+    bool m_showCanvas{true};
+    bool m_canvasTransparent{false};
 };

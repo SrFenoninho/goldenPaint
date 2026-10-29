@@ -1,6 +1,7 @@
 #include "golden/canvas.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace golden {
@@ -70,6 +71,77 @@ bool Canvas::resize(int newWidth, int newHeight, Color background) {
         const size_t srcOffset = static_cast<size_t>(y * m_width * 4);
         const size_t dstOffset = static_cast<size_t>(y * newWidth * 4);
         std::memcpy(&newPixels[dstOffset], &m_pixels[srcOffset], copyRowBytes);
+    }
+
+    m_width = newWidth;
+    m_height = newHeight;
+    m_pixels = std::move(newPixels);
+    return true;
+}
+
+bool Canvas::crop(const Rect& rect) {
+    if (rect.width <= 0 || rect.height <= 0 || rect.x < 0 || rect.y < 0 ||
+        rect.x > m_width - rect.width || rect.y > m_height - rect.height) {
+        return false;
+    }
+    if (rect.x == 0 && rect.y == 0 && rect.width == m_width && rect.height == m_height) {
+        return true;
+    }
+
+    std::vector<uint8_t> newPixels(static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height) * 4ULL);
+    const size_t rowBytes = static_cast<size_t>(rect.width) * 4ULL;
+    for (int y = 0; y < rect.height; ++y) {
+        const size_t srcOffset = (static_cast<size_t>(rect.y + y) * static_cast<size_t>(m_width) + static_cast<size_t>(rect.x)) * 4ULL;
+        const size_t dstOffset = static_cast<size_t>(y) * rowBytes;
+        std::memcpy(&newPixels[dstOffset], &m_pixels[srcOffset], rowBytes);
+    }
+
+    m_width = rect.width;
+    m_height = rect.height;
+    m_pixels = std::move(newPixels);
+    return true;
+}
+
+bool Canvas::resample(int newWidth, int newHeight) {
+    if (newWidth <= 0 || newHeight <= 0 || m_width <= 0 || m_height <= 0) {
+        return false;
+    }
+    if (newWidth == m_width && newHeight == m_height) {
+        return true;
+    }
+
+    std::vector<uint8_t> newPixels(static_cast<size_t>(newWidth) * static_cast<size_t>(newHeight) * 4ULL);
+    const double scaleX = static_cast<double>(m_width) / static_cast<double>(newWidth);
+    const double scaleY = static_cast<double>(m_height) / static_cast<double>(newHeight);
+
+    for (int y = 0; y < newHeight; ++y) {
+        const double srcY = std::clamp((static_cast<double>(y) + 0.5) * scaleY - 0.5, 0.0, static_cast<double>(m_height - 1));
+        const int y0 = static_cast<int>(std::floor(srcY));
+        const int y1 = std::min(y0 + 1, m_height - 1);
+        const double fy = srcY - static_cast<double>(y0);
+        const double invFy = 1.0 - fy;
+
+        for (int x = 0; x < newWidth; ++x) {
+            const double srcX = std::clamp((static_cast<double>(x) + 0.5) * scaleX - 0.5, 0.0, static_cast<double>(m_width - 1));
+            const int x0 = static_cast<int>(std::floor(srcX));
+            const int x1 = std::min(x0 + 1, m_width - 1);
+            const double fx = srcX - static_cast<double>(x0);
+            const double invFx = 1.0 - fx;
+
+            const size_t idx00 = (static_cast<size_t>(y0) * static_cast<size_t>(m_width) + static_cast<size_t>(x0)) * 4ULL;
+            const size_t idx10 = (static_cast<size_t>(y0) * static_cast<size_t>(m_width) + static_cast<size_t>(x1)) * 4ULL;
+            const size_t idx01 = (static_cast<size_t>(y1) * static_cast<size_t>(m_width) + static_cast<size_t>(x0)) * 4ULL;
+            const size_t idx11 = (static_cast<size_t>(y1) * static_cast<size_t>(m_width) + static_cast<size_t>(x1)) * 4ULL;
+            const size_t dstIdx = (static_cast<size_t>(y) * static_cast<size_t>(newWidth) + static_cast<size_t>(x)) * 4ULL;
+
+            for (size_t c = 0; c < 4; ++c) {
+                const double val = invFx * invFy * static_cast<double>(m_pixels[idx00 + c]) +
+                                   fx * invFy * static_cast<double>(m_pixels[idx10 + c]) +
+                                   invFx * fy * static_cast<double>(m_pixels[idx01 + c]) +
+                                   fx * fy * static_cast<double>(m_pixels[idx11 + c]);
+                newPixels[dstIdx + c] = static_cast<uint8_t>(std::clamp(std::lround(val), 0L, 255L));
+            }
+        }
     }
 
     m_width = newWidth;

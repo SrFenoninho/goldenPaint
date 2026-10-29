@@ -9,7 +9,7 @@ ColumnLayout {
     anchors.fill: parent
     anchors.margins: 18
     spacing: 12
-    visible: window.activeTab === 3 && !canvasItem.hasSelection
+    visible: window.activeTab === 3 && !canvasItem.hasSelection && !canvasItem.cropActive
 
     Text {
         text: "Texto 2D"

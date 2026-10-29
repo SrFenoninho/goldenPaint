@@ -194,7 +194,10 @@ public:
         Rotate90CW,
         Rotate90CCW,
         FlipHorizontal,
-        FlipVertical
+        FlipVertical,
+        Crop,
+        Resize,
+        Resample
     };
 
     CanvasTransformCommand(Type type, int oldWidth, int oldHeight,
@@ -207,6 +210,7 @@ public:
     void undo(LayerStack& stack) override;
     void redo(LayerStack& stack) override;
     size_t memorySize() const override;
+    Type type() const { return m_type; }
 
 private:
     Type m_type;

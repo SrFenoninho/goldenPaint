@@ -1,5 +1,6 @@
 #pragma once
 
+#include "rect.h"
 #include <cstdint>
 #include <vector>
 
@@ -31,6 +32,8 @@ public:
     void setPixel(int x, int y, Color color);
     void clear(Color color);
     bool resize(int newWidth, int newHeight, Color background = {255, 255, 255, 255});
+    bool crop(const Rect& rect);
+    bool resample(int newWidth, int newHeight);
     void rotate90(bool clockwise);
     void flip(bool horizontal);
     void restore(int width, int height, const std::vector<uint8_t>& pixels);

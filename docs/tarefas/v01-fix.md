@@ -25,3 +25,4 @@ Correção dos quatro defeitos identificados na revisão de `builder/v01` antes 
 2. (T) `golden_surface_draw_dab` respeita `aspect_ratio`, `angle` em graus, `lock_alpha` e `colorize`, validados contra cálculos manuais.
 3. (T) `BrushesPanel.qml` não contém elementos `Canvas` nos 10 botões de ferramentas e `test_icons` valida os 10 códigos Unicode Phosphor.
 4. (T) Toda a suíte de testes compila e aprova nos modos `build` (Debug), `build-rel` (Release) e `build-san` (ASan+UBSan).
+

@@ -53,8 +53,20 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Escape"]
-        enabled: canvasItem.textBoxActive
-        onActivated: canvasItem.cancelTextBox()
+        enabled: canvasItem.textBoxActive || canvasItem.cropActive
+        onActivated: {
+            if (canvasItem.textBoxActive) {
+                canvasItem.cancelTextBox()
+            } else if (canvasItem.cropActive) {
+                canvasItem.cancelCrop()
+            }
+        }
+    }
+
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: canvasItem.cropActive
+        onActivated: canvasItem.applyCrop()
     }
 
 
@@ -230,6 +242,17 @@ ApplicationWindow {
                         highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
                         onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
                     }
+                    Button {
+                        id: btnToolCrop
+                        objectName: "btnToolCrop"
+                        text: "\ue1d4"
+                        font.family: phosphorFont.name
+                        font.pixelSize: 18
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Recortar"
+                        highlighted: canvasItem.currentTool === GoldenCanvasItem.CropTool
+                        onClicked: canvasItem.currentTool = GoldenCanvasItem.CropTool
+                    }
                 }
 
                 Item { Layout.fillWidth: true }
@@ -313,6 +336,8 @@ ApplicationWindow {
 
                 Item {
                     id: canvasContainer
+                    objectName: "canvasContainer"
+                    visible: canvasItem.showCanvas
                     x: canvasItem.panX
                     y: canvasItem.panY
                     width: canvasItem.canvasWidth
@@ -324,7 +349,7 @@ ApplicationWindow {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: "white"
+                        color: canvasItem.canvasTransparent ? "transparent" : "white"
                         border.color: "#888888"
                         border.width: 1
                     }
@@ -494,6 +519,205 @@ ApplicationWindow {
                                         canvasItem.resizeTextBox(newW, canvasItem.textBoxRect.height)
                                     }
                                 }
+                            }
+                        }
+                    }
+
+                    Item {
+                        id: cropOverlay
+                        objectName: "cropOverlay"
+                        visible: canvasItem.cropActive
+                        anchors.fill: parent
+                        z: 6
+
+                        Rectangle {
+                            id: cropMaskTop
+                            objectName: "cropMaskTop"
+                            x: 0
+                            y: 0
+                            width: parent.width
+                            height: Math.max(0, canvasItem.cropRect.y)
+                            color: "#80000000"
+                        }
+
+                        Rectangle {
+                            id: cropMaskBottom
+                            objectName: "cropMaskBottom"
+                            x: 0
+                            y: canvasItem.cropRect.y + canvasItem.cropRect.height
+                            width: parent.width
+                            height: Math.max(0, parent.height - (canvasItem.cropRect.y + canvasItem.cropRect.height))
+                            color: "#80000000"
+                        }
+
+                        Rectangle {
+                            id: cropMaskLeft
+                            objectName: "cropMaskLeft"
+                            x: 0
+                            y: canvasItem.cropRect.y
+                            width: Math.max(0, canvasItem.cropRect.x)
+                            height: canvasItem.cropRect.height
+                            color: "#80000000"
+                        }
+
+                        Rectangle {
+                            id: cropMaskRight
+                            objectName: "cropMaskRight"
+                            x: canvasItem.cropRect.x + canvasItem.cropRect.width
+                            y: canvasItem.cropRect.y
+                            width: Math.max(0, parent.width - (canvasItem.cropRect.x + canvasItem.cropRect.width))
+                            height: canvasItem.cropRect.height
+                            color: "#80000000"
+                        }
+
+                        Rectangle {
+                            id: cropFrame
+                            objectName: "cropFrame"
+                            x: canvasItem.cropRect.x
+                            y: canvasItem.cropRect.y
+                            width: canvasItem.cropRect.width
+                            height: canvasItem.cropRect.height
+                            color: "transparent"
+                            border.color: "#0078D7"
+                            border.width: 2
+
+                            MouseArea {
+                                id: cropMoveArea
+                                objectName: "cropMoveArea"
+                                anchors.fill: parent
+                                anchors.margins: 6
+                                preventStealing: true
+                                cursorShape: Qt.SizeAllCursor
+                                property real startMouseX: 0
+                                property real startMouseY: 0
+                                property rect startRect: Qt.rect(0, 0, 1, 1)
+
+                                onPressed: function(mouse) {
+                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    startMouseX = p.x
+                                    startMouseY = p.y
+                                    startRect = canvasItem.cropRect
+                                }
+
+                                onPositionChanged: function(mouse) {
+                                    if (pressed) {
+                                        var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                        var dx = Math.round(p.x - startMouseX)
+                                        var dy = Math.round(p.y - startMouseY)
+                                        var nx = Math.max(0, Math.min(canvasItem.canvasWidth - startRect.width, startRect.x + dx))
+                                        var ny = Math.max(0, Math.min(canvasItem.canvasHeight - startRect.height, startRect.y + dy))
+                                        canvasItem.setCropRect(nx, ny, startRect.width, startRect.height)
+                                    }
+                                }
+                            }
+
+                            component CropHandle : Rectangle {
+                                property int modeX: 0
+                                property int modeY: 0
+                                width: 10
+                                height: 10
+                                color: "#FFFFFF"
+                                border.color: "#0078D7"
+                                border.width: 2
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    preventStealing: true
+                                    property rect startRect: Qt.rect(0, 0, 1, 1)
+
+                                    onPressed: function(mouse) {
+                                        startRect = canvasItem.cropRect
+                                    }
+
+                                    onPositionChanged: function(mouse) {
+                                        if (!pressed) return
+                                        var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                        var px = Math.round(p.x)
+                                        var py = Math.round(p.y)
+                                        var nx = startRect.x
+                                        var ny = startRect.y
+                                        var nw = startRect.width
+                                        var nh = startRect.height
+
+                                        if (parent.modeX === -1) {
+                                            var rightEdge = startRect.x + startRect.width
+                                            nx = Math.max(0, Math.min(rightEdge - 1, px))
+                                            nw = rightEdge - nx
+                                        } else if (parent.modeX === 1) {
+                                            var newRight = Math.max(startRect.x + 1, Math.min(canvasItem.canvasWidth, px))
+                                            nw = newRight - startRect.x
+                                        }
+
+                                        if (parent.modeY === -1) {
+                                            var bottomEdge = startRect.y + startRect.height
+                                            ny = Math.max(0, Math.min(bottomEdge - 1, py))
+                                            nh = bottomEdge - ny
+                                        } else if (parent.modeY === 1) {
+                                            var newBottom = Math.max(startRect.y + 1, Math.min(canvasItem.canvasHeight, py))
+                                            nh = newBottom - startRect.y
+                                        }
+
+                                        canvasItem.setCropRect(nx, ny, nw, nh)
+                                    }
+                                }
+                            }
+
+                            CropHandle {
+                                id: cropHandleTL
+                                objectName: "cropHandleTL"
+                                modeX: -1; modeY: -1
+                                anchors.left: parent.left; anchors.leftMargin: -5
+                                anchors.top: parent.top; anchors.topMargin: -5
+                            }
+                            CropHandle {
+                                id: cropHandleT
+                                objectName: "cropHandleT"
+                                modeX: 0; modeY: -1
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.top: parent.top; anchors.topMargin: -5
+                            }
+                            CropHandle {
+                                id: cropHandleTR
+                                objectName: "cropHandleTR"
+                                modeX: 1; modeY: -1
+                                anchors.right: parent.right; anchors.rightMargin: -5
+                                anchors.top: parent.top; anchors.topMargin: -5
+                            }
+                            CropHandle {
+                                id: cropHandleR
+                                objectName: "cropHandleR"
+                                modeX: 1; modeY: 0
+                                anchors.right: parent.right; anchors.rightMargin: -5
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            CropHandle {
+                                id: cropHandleBR
+                                objectName: "cropHandleBR"
+                                modeX: 1; modeY: 1
+                                anchors.right: parent.right; anchors.rightMargin: -5
+                                anchors.bottom: parent.bottom; anchors.bottomMargin: -5
+                            }
+                            CropHandle {
+                                id: cropHandleB
+                                objectName: "cropHandleB"
+                                modeX: 0; modeY: 1
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.bottom: parent.bottom; anchors.bottomMargin: -5
+                            }
+                            CropHandle {
+                                id: cropHandleBL
+                                objectName: "cropHandleBL"
+                                modeX: -1; modeY: 1
+                                anchors.left: parent.left; anchors.leftMargin: -5
+                                anchors.bottom: parent.bottom; anchors.bottomMargin: -5
+                            }
+                            CropHandle {
+                                id: cropHandleL
+                                objectName: "cropHandleL"
+                                modeX: -1; modeY: 0
+                                anchors.left: parent.left; anchors.leftMargin: -5
+                                anchors.verticalCenter: parent.verticalCenter
                             }
                         }
                     }

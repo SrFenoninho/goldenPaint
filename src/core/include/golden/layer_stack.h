@@ -53,6 +53,9 @@ public:
     bool mergeActiveDown();
 
     bool resize(int newWidth, int newHeight, Color background = {0, 0, 0, 0});
+    bool crop(const Rect& rect);
+    bool resample(int newWidth, int newHeight);
+    void restoreDimensions(int width, int height, const std::vector<std::vector<uint8_t>>& layerPixels);
     void rotate90(bool clockwise);
     void flip(bool horizontal);
 

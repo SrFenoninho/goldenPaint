@@ -363,23 +363,11 @@ void CanvasTransformCommand::redo(Canvas& canvas) {
 }
 
 void CanvasTransformCommand::undo(LayerStack& stack) {
-    if (m_oldWidth != stack.width() || m_oldHeight != stack.height()) {
-        stack.rotate90(m_type == Type::Rotate90CW ? false : true);
-    }
-    for (size_t i = 0; i < stack.layerCount() && i < m_oldPixels.size(); ++i) {
-        stack.layer(i).canvas().restore(m_oldWidth, m_oldHeight, m_oldPixels[i]);
-    }
-    stack.invalidate();
+    stack.restoreDimensions(m_oldWidth, m_oldHeight, m_oldPixels);
 }
 
 void CanvasTransformCommand::redo(LayerStack& stack) {
-    if (m_newWidth != stack.width() || m_newHeight != stack.height()) {
-        stack.rotate90(m_type == Type::Rotate90CW ? true : false);
-    }
-    for (size_t i = 0; i < stack.layerCount() && i < m_newPixels.size(); ++i) {
-        stack.layer(i).canvas().restore(m_newWidth, m_newHeight, m_newPixels[i]);
-    }
-    stack.invalidate();
+    stack.restoreDimensions(m_newWidth, m_newHeight, m_newPixels);
 }
 
 size_t CanvasTransformCommand::memorySize() const {

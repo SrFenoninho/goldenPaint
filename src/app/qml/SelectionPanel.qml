@@ -8,13 +8,22 @@ ColumnLayout {
     anchors.fill: parent
     anchors.margins: 16
     spacing: 12
-    visible: canvasItem.hasSelection
+    visible: canvasItem.hasSelection && !canvasItem.cropActive
 
     Text {
         text: "Seleção"
         font.bold: true
         font.pixelSize: 15
         color: "#333333"
+    }
+
+    Button {
+        id: btnCropSelection
+        objectName: "btnCropSelection"
+        text: "Recortar"
+        Layout.fillWidth: true
+        Layout.preferredHeight: 40
+        onClicked: canvasItem.cropToSelection()
     }
 
     GridLayout {

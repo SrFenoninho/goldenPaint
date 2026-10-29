@@ -122,6 +122,12 @@ if(TARGET golden_ui)
     add_test(NAME test_text_tool COMMAND test_text_tool)
     set_tests_properties(test_text_tool PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    add_executable(test_crop_resample test_crop_resample.cpp)
+    target_link_libraries(test_crop_resample PRIVATE golden_ui Qt6::Test)
+    target_compile_options(test_crop_resample PRIVATE -Wall -Wextra)
+    add_test(NAME test_crop_resample COMMAND test_crop_resample)
+    set_tests_properties(test_crop_resample PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     option(GOLDEN_PERF_TESTS "Ativar testes de desempenho do formato OpenRaster" OFF)
     if(GOLDEN_PERF_TESTS)
         add_executable(test_ora_perf test_ora_perf.cpp)

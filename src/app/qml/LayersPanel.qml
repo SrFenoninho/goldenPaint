@@ -8,7 +8,7 @@ ColumnLayout {
     anchors.fill: parent
     anchors.margins: 16
     spacing: 10
-    visible: window.activeTab === 2 && !canvasItem.hasSelection
+    visible: window.activeTab === 2 && !canvasItem.hasSelection && !canvasItem.cropActive
 
     Text {
         text: "Camadas"

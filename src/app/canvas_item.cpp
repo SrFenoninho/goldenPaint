@@ -154,11 +154,22 @@ void GoldenCanvasItem::setCurrentTool(int tool) {
         if (m_tool == TextTool && m_textBoxActive) {
             commitTextBox();
         }
+        if (m_tool == CropTool && m_cropActive && tool != CropTool) {
+            m_cropActive = false;
+            emit cropChanged();
+            update();
+        }
         m_tool = tool;
+        if (m_tool == CropTool) {
+            beginCrop();
+            return;
+        }
         if (isBrushTool(m_tool)) {
             m_brush.setType(brushTypeForTool(m_tool));
         }
         emit currentToolChanged();
+    } else if (tool == CropTool && !m_cropActive) {
+        beginCrop();
     }
 }
 
@@ -569,6 +580,10 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
     const int ix = static_cast<int>(std::floor(x));
     const int iy = static_cast<int>(std::floor(y));
 
+    if (m_tool == CropTool || m_cropActive) {
+        return;
+    }
+
     if (m_tool == TextTool) {
         if (m_textBoxActive) {
             if (!m_textBoxRect.contains(ix, iy)) {
@@ -848,6 +863,10 @@ void GoldenCanvasItem::resetView(qreal workspaceWidth, qreal workspaceHeight) {
 }
 
 bool GoldenCanvasItem::resizeCanvas(int newWidth, int newHeight) {
+    return resizeOrResampleCanvas(newWidth, newHeight, false);
+}
+
+bool GoldenCanvasItem::resizeOrResampleCanvas(int newWidth, int newHeight, bool resample) {
     if (newWidth <= 0 || newHeight <= 0) {
         return false;
     }
@@ -857,17 +876,41 @@ bool GoldenCanvasItem::resizeCanvas(int newWidth, int newHeight) {
 
     const int oldW = m_layerStack.width();
     const int oldH = m_layerStack.height();
-    const auto oldPixels = m_layerStack.activeLayer().canvas().rawData();
-
-    if (!m_layerStack.resize(newWidth, newHeight, {255, 255, 255, 255})) {
-        return false;
+    std::vector<std::vector<uint8_t>> before(m_layerStack.layerCount());
+    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
+        before[i] = m_layerStack.layer(i).canvas().rawData();
     }
 
-    m_undoStack.push(std::make_unique<golden::CanvasResizeCommand>(
-        oldW, oldH, oldPixels, newWidth, newHeight, m_layerStack.activeLayer().canvas().rawData()));
+    if (resample) {
+        if (!m_layerStack.resample(newWidth, newHeight)) {
+            return false;
+        }
+    } else {
+        const golden::Color bg = m_canvasTransparent ? golden::Color{0, 0, 0, 0} : golden::Color{255, 255, 255, 255};
+        if (!m_layerStack.resize(newWidth, newHeight, bg)) {
+            return false;
+        }
+    }
+
+    std::vector<std::vector<uint8_t>> after(m_layerStack.layerCount());
+    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
+        after[i] = m_layerStack.layer(i).canvas().rawData();
+    }
+
+    const auto cmdType = resample ? golden::CanvasTransformCommand::Type::Resample
+                                  : golden::CanvasTransformCommand::Type::Resize;
+    m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
+        cmdType, oldW, oldH, std::move(before), newWidth, newHeight, std::move(after)));
+
+    clearSelection();
+    if (m_cropActive) {
+        m_cropActive = false;
+        emit cropChanged();
+    }
 
     setWidth(m_layerStack.width());
     setHeight(m_layerStack.height());
+    m_cachedImage = QImage(m_layerStack.width(), m_layerStack.height(), QImage::Format_RGBA8888);
     m_isModified = true;
 
     syncCacheFull();
@@ -1224,6 +1267,8 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
     }
 
     cancelTextBox();
+    cancelCrop();
+    clearSelection();
     m_undoStack.clear();
 
     setWidth(m_layerStack.width());
@@ -1284,6 +1329,10 @@ void GoldenCanvasItem::newDocument(int width, int height) {
     }
 
     cancelTextBox();
+    cancelCrop();
+    clearSelection();
+    m_showCanvas = true;
+    m_canvasTransparent = false;
     m_layerStack = golden::LayerStack(width, height, {255, 255, 255, 255});
     m_undoStack.clear();
 
@@ -1655,4 +1704,196 @@ bool GoldenCanvasItem::commitTextBox() {
     emit textBoxChanged();
     update();
     return committed;
+}
+
+bool GoldenCanvasItem::cropActive() const {
+    return m_cropActive;
+}
+
+QRect GoldenCanvasItem::cropRect() const {
+    return m_cropRect;
+}
+
+bool GoldenCanvasItem::showCanvas() const {
+    return m_showCanvas;
+}
+
+void GoldenCanvasItem::setShowCanvas(bool show) {
+    if (m_showCanvas != show) {
+        m_showCanvas = show;
+        emit showCanvasChanged();
+        update();
+    }
+}
+
+bool GoldenCanvasItem::canvasTransparent() const {
+    return m_canvasTransparent;
+}
+
+void GoldenCanvasItem::setCanvasTransparent(bool transparent) {
+    if (m_canvasTransparent == transparent) {
+        return;
+    }
+    m_canvasTransparent = transparent;
+    if (m_layerStack.layerCount() > 0) {
+        auto& baseCanvas = m_layerStack.layer(0).canvas();
+        const auto before = baseCanvas.rawData();
+        auto& pixels = baseCanvas.rawData();
+        for (size_t i = 0; i + 3 < pixels.size(); i += 4) {
+            if (transparent) {
+                if (pixels[i] == 255 && pixels[i + 1] == 255 && pixels[i + 2] == 255 && pixels[i + 3] == 255) {
+                    pixels[i] = 0;
+                    pixels[i + 1] = 0;
+                    pixels[i + 2] = 0;
+                    pixels[i + 3] = 0;
+                }
+            } else {
+                if (pixels[i + 3] == 0) {
+                    pixels[i] = 255;
+                    pixels[i + 1] = 255;
+                    pixels[i + 2] = 255;
+                    pixels[i + 3] = 255;
+                }
+            }
+        }
+        const auto after = baseCanvas.rawData();
+        if (before != after) {
+            m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
+                baseCanvas.width(), baseCanvas.height(), before, after, 0));
+            m_layerStack.invalidate();
+            syncCacheFull();
+            m_isModified = true;
+            emit isModifiedChanged();
+            emit canUndoChanged();
+            emit canRedoChanged();
+            emit layersChanged();
+        }
+    }
+    emit canvasTransparentChanged();
+    update();
+}
+
+void GoldenCanvasItem::beginCrop() {
+    if (m_textBoxActive) {
+        commitTextBox();
+    }
+    const int cw = m_layerStack.width();
+    const int ch = m_layerStack.height();
+    QRect initial(0, 0, cw, ch);
+    if (m_hasSelection && m_selectionRect.isValid()) {
+        const golden::Rect r = golden::intersectWithCanvas(
+            {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()}, cw, ch);
+        if (r.width > 0 && r.height > 0) {
+            initial = QRect(r.x, r.y, r.width, r.height);
+        }
+    }
+    m_cropRect = initial;
+    m_cropActive = true;
+    if (m_tool != CropTool) {
+        m_tool = CropTool;
+        emit currentToolChanged();
+    }
+    emit cropChanged();
+    update();
+}
+
+void GoldenCanvasItem::setCropRect(int x, int y, int width, int height) {
+    const int cw = m_layerStack.width();
+    const int ch = m_layerStack.height();
+    if (cw <= 0 || ch <= 0) {
+        return;
+    }
+    const int cx = std::clamp(x, 0, cw - 1);
+    const int cy = std::clamp(y, 0, ch - 1);
+    const int maxW = cw - cx;
+    const int maxH = ch - cy;
+    const int w = std::clamp(width, 1, maxW);
+    const int h = std::clamp(height, 1, maxH);
+    const QRect next(cx, cy, w, h);
+    if (m_cropRect != next) {
+        m_cropRect = next;
+        emit cropChanged();
+        update();
+    }
+}
+
+bool GoldenCanvasItem::applyCrop() {
+    if (!m_cropActive) {
+        return false;
+    }
+    const int oldW = m_layerStack.width();
+    const int oldH = m_layerStack.height();
+    const golden::Rect r{m_cropRect.x(), m_cropRect.y(), m_cropRect.width(), m_cropRect.height()};
+
+    std::vector<std::vector<uint8_t>> before(m_layerStack.layerCount());
+    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
+        before[i] = m_layerStack.layer(i).canvas().rawData();
+    }
+
+    if (!m_layerStack.crop(r)) {
+        return false;
+    }
+
+    const bool changed = (r.x != 0 || r.y != 0 || r.width != oldW || r.height != oldH);
+    if (changed) {
+        std::vector<std::vector<uint8_t>> after(m_layerStack.layerCount());
+        for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
+            after[i] = m_layerStack.layer(i).canvas().rawData();
+        }
+        m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
+            golden::CanvasTransformCommand::Type::Crop,
+            oldW, oldH, std::move(before),
+            m_layerStack.width(), m_layerStack.height(), std::move(after)));
+        m_isModified = true;
+        emit isModifiedChanged();
+    }
+
+    m_cropActive = false;
+    clearSelection();
+    if (m_tool == CropTool) {
+        m_tool = MarkerTool;
+        emit currentToolChanged();
+    }
+
+    setWidth(m_layerStack.width());
+    setHeight(m_layerStack.height());
+    m_cachedImage = QImage(m_layerStack.width(), m_layerStack.height(), QImage::Format_RGBA8888);
+    syncCacheFull();
+
+    emit cropChanged();
+    emit canvasWidthChanged();
+    emit canvasHeightChanged();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    emit layersChanged();
+    update();
+    return true;
+}
+
+void GoldenCanvasItem::cancelCrop() {
+    const bool wasActive = m_cropActive;
+    m_cropActive = false;
+    if (m_tool == CropTool) {
+        m_tool = MarkerTool;
+        emit currentToolChanged();
+    }
+    if (wasActive) {
+        emit cropChanged();
+        update();
+    }
+}
+
+bool GoldenCanvasItem::cropToSelection() {
+    if (!m_hasSelection || m_selectionRect.isEmpty()) {
+        return false;
+    }
+    const golden::Rect r = golden::intersectWithCanvas(
+        {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()},
+        m_layerStack.width(), m_layerStack.height());
+    if (r.width <= 0 || r.height <= 0) {
+        return false;
+    }
+    m_cropRect = QRect(r.x, r.y, r.width, r.height);
+    m_cropActive = true;
+    return applyCrop();
 }
