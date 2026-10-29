@@ -44,6 +44,30 @@ if(NOT MSVC)
     target_compile_options(mypaint PRIVATE -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers -Wno-unknown-pragmas)
 endif()
 
+file(GLOB PLUTOVG_SOURCES
+    ${CMAKE_CURRENT_SOURCE_DIR}/plutovg/*.c
+)
+
+add_library(plutovg STATIC ${PLUTOVG_SOURCES})
+set_target_properties(plutovg PROPERTIES
+    LINKER_LANGUAGE C
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+)
+target_include_directories(plutovg PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/plutovg
+)
+target_compile_definitions(plutovg
+    PUBLIC PLUTOVG_BUILD_STATIC
+    PRIVATE PLUTOVG_BUILD PLUTOVG_DISABLE_FONT_FACE_CACHE_LOAD PLUTOVG_DISABLE_IMAGE_WRITE
+)
+target_link_libraries(plutovg PUBLIC
+    $<$<NOT:$<BOOL:${WIN32}>>:m>
+)
+if(NOT MSVC)
+    target_compile_options(plutovg PRIVATE -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers)
+endif()
+
 add_library(libgolden STATIC
     canvas.cpp
     brush.cpp
@@ -54,6 +78,7 @@ add_library(libgolden STATIC
     layer.cpp
     layer_stack.cpp
     selection.cpp
+    shapes.cpp
     mypaint_engine.cpp
 )
 
@@ -61,10 +86,11 @@ target_include_directories(libgolden PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libmypaint>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/plutovg>
     $<INSTALL_INTERFACE:include>
 )
 
-target_link_libraries(libgolden PUBLIC mypaint)
+target_link_libraries(libgolden PUBLIC mypaint plutovg)
 if(NOT MSVC)
     target_compile_options(libgolden PRIVATE -Wall -Wextra)
 endif()

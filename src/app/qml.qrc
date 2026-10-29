@@ -5,6 +5,7 @@
         <file>qml/HiddenLayerBanner.qml</file>
         <file>qml/ZoomControls.qml</file>
         <file>qml/BrushesPanel.qml</file>
+        <file>qml/ShapesPanel.qml</file>
         <file>qml/TextPanel.qml</file>
         <file>qml/CanvasPanel.qml</file>
         <file>qml/LayersPanel.qml</file>

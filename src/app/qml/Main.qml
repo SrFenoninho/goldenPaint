@@ -53,10 +53,12 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Escape"]
-        enabled: canvasItem.textBoxActive || canvasItem.cropActive
+        enabled: canvasItem.textBoxActive || canvasItem.cropActive || canvasItem.shapeBoxActive
         onActivated: {
             if (canvasItem.textBoxActive) {
                 canvasItem.cancelTextBox()
+            } else if (canvasItem.shapeBoxActive) {
+                canvasItem.cancelActiveShape()
             } else if (canvasItem.cropActive) {
                 canvasItem.cancelCrop()
             }
@@ -65,8 +67,14 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Return", "Enter"]
-        enabled: canvasItem.cropActive
-        onActivated: canvasItem.applyCrop()
+        enabled: canvasItem.cropActive || canvasItem.shapeBoxActive
+        onActivated: {
+            if (canvasItem.shapeBoxActive) {
+                canvasItem.commitActiveShape()
+            } else if (canvasItem.cropActive) {
+                canvasItem.applyCrop()
+            }
+        }
     }
 
 
@@ -195,10 +203,22 @@ ApplicationWindow {
                         highlighted: window.activeTab === 0
                         onClicked: {
                             if (canvasItem.textBoxActive) canvasItem.commitTextBox()
+                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
                             window.activeTab = 0
-                            if (canvasItem.currentTool === GoldenCanvasItem.TextTool) {
+                            if (canvasItem.currentTool === GoldenCanvasItem.TextTool || canvasItem.currentTool === GoldenCanvasItem.ShapeTool) {
                                 canvasItem.currentTool = GoldenCanvasItem.MarkerTool
                             }
+                        }
+                    }
+                    Button {
+                        id: btnTabShapes
+                        objectName: "btnTabShapes"
+                        text: "Formas 2D"
+                        highlighted: window.activeTab === 4
+                        onClicked: {
+                            if (canvasItem.textBoxActive) canvasItem.commitTextBox()
+                            window.activeTab = 4
+                            canvasItem.currentTool = GoldenCanvasItem.ShapeTool
                         }
                     }
                     Button {
@@ -207,6 +227,7 @@ ApplicationWindow {
                         text: "Texto"
                         highlighted: window.activeTab === 3
                         onClicked: {
+                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
                             window.activeTab = 3
                             canvasItem.currentTool = GoldenCanvasItem.TextTool
                         }
@@ -218,6 +239,7 @@ ApplicationWindow {
                         highlighted: window.activeTab === 1
                         onClicked: {
                             if (canvasItem.textBoxActive) canvasItem.commitTextBox()
+                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
                             window.activeTab = 1
                         }
                     }
@@ -228,6 +250,7 @@ ApplicationWindow {
                         highlighted: window.activeTab === 2
                         onClicked: {
                             if (canvasItem.textBoxActive) canvasItem.commitTextBox()
+                            if (canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
                             window.activeTab = 2
                         }
                     }
@@ -241,6 +264,17 @@ ApplicationWindow {
                         ToolTip.text: "Selecionar"
                         highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
                         onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
+                    }
+                    Button {
+                        id: btnToolLasso
+                        objectName: "btnToolLasso"
+                        text: "\uedc6"
+                        font.family: phosphorFont.name
+                        font.pixelSize: 18
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Laço livre"
+                        highlighted: canvasItem.currentTool === GoldenCanvasItem.LassoTool
+                        onClicked: canvasItem.currentTool = GoldenCanvasItem.LassoTool
                     }
                     Button {
                         id: btnToolCrop
@@ -721,6 +755,188 @@ ApplicationWindow {
                             }
                         }
                     }
+
+                    Item {
+                        id: shapeBoxOverlay
+                        objectName: "shapeBoxOverlay"
+                        visible: canvasItem.shapeBoxActive
+                        x: canvasItem.shapeBoxRect.x
+                        y: canvasItem.shapeBoxRect.y
+                        width: canvasItem.shapeBoxRect.width
+                        height: canvasItem.shapeBoxRect.height
+                        rotation: canvasItem.shapeRotation
+                        transformOrigin: Item.Center
+                        z: 6
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: "transparent"
+                            border.color: "#0078D7"
+                            border.width: 1
+                        }
+
+                        MouseArea {
+                            id: shapeMoveArea
+                            objectName: "shapeMoveArea"
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            preventStealing: true
+                            cursorShape: Qt.SizeAllCursor
+                            property real startMouseX: 0
+                            property real startMouseY: 0
+                            property rect startRect: Qt.rect(0, 0, 1, 1)
+
+                            onPressed: function(mouse) {
+                                var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                startMouseX = p.x
+                                startMouseY = p.y
+                                startRect = canvasItem.shapeBoxRect
+                            }
+
+                            onPositionChanged: function(mouse) {
+                                if (pressed) {
+                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var dx = Math.round(p.x - startMouseX)
+                                    var dy = Math.round(p.y - startMouseY)
+                                    canvasItem.setShapeBoxRect(startRect.x + dx, startRect.y + dy, startRect.width, startRect.height)
+                                }
+                            }
+                        }
+
+                        component ShapeHandle : Rectangle {
+                            property int modeX: 0
+                            property int modeY: 0
+                            width: 10
+                            height: 10
+                            color: "#FFFFFF"
+                            border.color: "#0078D7"
+                            border.width: 2
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                preventStealing: true
+                                property rect startRect: Qt.rect(0, 0, 1, 1)
+
+                                onPressed: function(mouse) {
+                                    startRect = canvasItem.shapeBoxRect
+                                }
+
+                                onPositionChanged: function(mouse) {
+                                    if (!pressed) return
+                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var px = Math.round(p.x)
+                                    var py = Math.round(p.y)
+                                    var nx = startRect.x
+                                    var ny = startRect.y
+                                    var nw = startRect.width
+                                    var nh = startRect.height
+
+                                    if (parent.modeX === -1) {
+                                        var rightEdge = startRect.x + startRect.width
+                                        nx = Math.min(rightEdge - 4, px)
+                                        nw = rightEdge - nx
+                                    } else if (parent.modeX === 1) {
+                                        nw = Math.max(4, px - startRect.x)
+                                    }
+
+                                    if (parent.modeY === -1) {
+                                        var bottomEdge = startRect.y + startRect.height
+                                        ny = Math.min(bottomEdge - 4, py)
+                                        nh = bottomEdge - ny
+                                    } else if (parent.modeY === 1) {
+                                        nh = Math.max(4, py - startRect.y)
+                                    }
+
+                                    canvasItem.setShapeBoxRect(nx, ny, nw, nh)
+                                }
+                            }
+                        }
+
+                        ShapeHandle { objectName: "shapeHandleTL"; modeX: -1; modeY: -1; anchors.left: parent.left; anchors.leftMargin: -5; anchors.top: parent.top; anchors.topMargin: -5 }
+                        ShapeHandle { objectName: "shapeHandleT"; modeX: 0; modeY: -1; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.topMargin: -5 }
+                        ShapeHandle { objectName: "shapeHandleTR"; modeX: 1; modeY: -1; anchors.right: parent.right; anchors.rightMargin: -5; anchors.top: parent.top; anchors.topMargin: -5 }
+                        ShapeHandle { objectName: "shapeHandleR"; modeX: 1; modeY: 0; anchors.right: parent.right; anchors.rightMargin: -5; anchors.verticalCenter: parent.verticalCenter }
+                        ShapeHandle { objectName: "shapeHandleBR"; modeX: 1; modeY: 1; anchors.right: parent.right; anchors.rightMargin: -5; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
+                        ShapeHandle { objectName: "shapeHandleB"; modeX: 0; modeY: 1; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
+                        ShapeHandle { objectName: "shapeHandleBL"; modeX: -1; modeY: 1; anchors.left: parent.left; anchors.leftMargin: -5; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
+                        ShapeHandle { objectName: "shapeHandleL"; modeX: -1; modeY: 0; anchors.left: parent.left; anchors.leftMargin: -5; anchors.verticalCenter: parent.verticalCenter }
+
+                        Rectangle {
+                            width: 2
+                            height: 18
+                            color: "#0078D7"
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.top
+                        }
+
+                        Rectangle {
+                            id: shapeRotateHandle
+                            objectName: "shapeRotateHandle"
+                            width: 16
+                            height: 16
+                            radius: 8
+                            color: "#0078D7"
+                            border.color: "#FFFFFF"
+                            border.width: 2
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.top
+                            anchors.bottomMargin: 16
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -6
+                                preventStealing: true
+                                cursorShape: Qt.CrossCursor
+
+                                onPositionChanged: function(mouse) {
+                                    if (!pressed) return
+                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var cx = canvasItem.shapeBoxRect.x + canvasItem.shapeBoxRect.width * 0.5
+                                    var cy = canvasItem.shapeBoxRect.y + canvasItem.shapeBoxRect.height * 0.5
+                                    var deg = Math.atan2(p.y - cy, p.x - cx) * 180.0 / Math.PI + 90.0
+                                    if (mouse.modifiers & Qt.ShiftModifier) {
+                                        deg = Math.round(deg / 15.0) * 15.0
+                                    }
+                                    canvasItem.shapeRotation = deg
+                                }
+                            }
+                        }
+
+                        Row {
+                            spacing: 4
+                            anchors.left: parent.right
+                            anchors.leftMargin: 8
+                            anchors.top: parent.top
+
+                            Button {
+                                id: btnShapeStamp
+                                objectName: "btnShapeStamp"
+                                text: "\uea48"
+                                font.family: phosphorFont.name
+                                font.pixelSize: 16
+                                width: 32
+                                height: 32
+                                ToolTip.visible: hovered
+                                ToolTip.text: "Carimbo"
+                                onClicked: canvasItem.stampActiveShape()
+                            }
+
+                            Button {
+                                id: btnShapeCommit
+                                objectName: "btnShapeCommit"
+                                text: "\ue182"
+                                font.family: phosphorFont.name
+                                font.pixelSize: 16
+                                width: 32
+                                height: 32
+                                highlighted: true
+                                ToolTip.visible: hovered
+                                ToolTip.text: "Confirmar"
+                                onClicked: canvasItem.commitActiveShape()
+                            }
+                        }
+                    }
                 }
 
                 // Indicador informativo de camada oculta modular
@@ -741,6 +957,7 @@ ApplicationWindow {
 
                 // Painel de pincéis e ferramentas de arte (Tab 0)
                 BrushesPanel {}
+                ShapesPanel {}
                 TextPanel {}
                 CanvasPanel {}
                 LayersPanel {}

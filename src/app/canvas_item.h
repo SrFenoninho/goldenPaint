@@ -18,6 +18,7 @@
 #include "golden/layer_stack.h"
 #include "golden/undo_stack.h"
 #include "golden/selection.h"
+#include "golden/shapes.h"
 
 void registerGoldenPaintTypes();
 
@@ -72,6 +73,18 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(QRect textBoxRect READ textBoxRect NOTIFY textBoxChanged)
     Q_PROPERTY(QString textContent READ textContent WRITE setTextContent NOTIFY textBoxChanged)
 
+    Q_PROPERTY(int shapeType READ shapeType WRITE setShapeType NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(bool shapeHasStroke READ shapeHasStroke WRITE setShapeHasStroke NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(int shapeStrokeWidth READ shapeStrokeWidth WRITE setShapeStrokeWidth NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(QColor shapeStrokeColor READ shapeStrokeColor WRITE setShapeStrokeColor NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(int shapeStrokeOpacity READ shapeStrokeOpacity WRITE setShapeStrokeOpacity NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(bool shapeHasFill READ shapeHasFill WRITE setShapeHasFill NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(QColor shapeFillColor READ shapeFillColor WRITE setShapeFillColor NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(int shapeFillOpacity READ shapeFillOpacity WRITE setShapeFillOpacity NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(qreal shapeRotation READ shapeRotation WRITE setShapeRotation NOTIFY shapeBoxChanged)
+    Q_PROPERTY(bool shapeBoxActive READ shapeBoxActive NOTIFY shapeBoxChanged)
+    Q_PROPERTY(QRect shapeBoxRect READ shapeBoxRect NOTIFY shapeBoxChanged)
+
 public:
     enum Tool {
         BrushTool = 0,
@@ -88,7 +101,9 @@ public:
         SprayCanTool = 11,
         SelectTool = 12,
         TextTool = 13,
-        CropTool = 14
+        CropTool = 14,
+        ShapeTool = 15,
+        LassoTool = 16
     };
     Q_ENUM(Tool)
 
@@ -175,6 +190,7 @@ public:
     Q_INVOKABLE void deleteSelection();
     Q_INVOKABLE void moveSelection(int dx, int dy);
     Q_INVOKABLE void setSelection(int x, int y, int width, int height);
+    Q_INVOKABLE bool setLassoSelection(const QVariantList& points);
 
     Q_INVOKABLE bool addLayer(const QString& name = QString());
     Q_INVOKABLE bool removeLayer(int index);
@@ -231,6 +247,33 @@ public:
     Q_INVOKABLE void cancelTextBox();
     Q_INVOKABLE void resizeTextBox(int newWidth, int newHeight);
 
+    int shapeType() const;
+    void setShapeType(int type);
+    bool shapeHasStroke() const;
+    void setShapeHasStroke(bool enabled);
+    int shapeStrokeWidth() const;
+    void setShapeStrokeWidth(int width);
+    QColor shapeStrokeColor() const;
+    void setShapeStrokeColor(const QColor& color);
+    int shapeStrokeOpacity() const;
+    void setShapeStrokeOpacity(int opacity);
+    bool shapeHasFill() const;
+    void setShapeHasFill(bool enabled);
+    QColor shapeFillColor() const;
+    void setShapeFillColor(const QColor& color);
+    int shapeFillOpacity() const;
+    void setShapeFillOpacity(int opacity);
+    qreal shapeRotation() const;
+    void setShapeRotation(qreal degrees);
+    bool shapeBoxActive() const;
+    QRect shapeBoxRect() const;
+
+    Q_INVOKABLE bool beginShapeBox(int x, int y, int width, int height);
+    Q_INVOKABLE void setShapeBoxRect(int x, int y, int width, int height);
+    Q_INVOKABLE bool stampActiveShape();
+    Q_INVOKABLE bool commitActiveShape();
+    Q_INVOKABLE void cancelActiveShape();
+
     void paint(QPainter* painter) override;
 
 signals:
@@ -258,11 +301,14 @@ signals:
     void canvasTransparentChanged();
     void textOptionsChanged();
     void textBoxChanged();
+    void shapeOptionsChanged();
+    void shapeBoxChanged();
 
 private:
     void emitLayerChanges();
     void syncCacheFull();
     void refreshTextBoxHeight();
+    golden::ShapeParams currentShapeParams() const;
 
     golden::LayerStack m_layerStack;
     golden::Brush m_brush;
@@ -294,9 +340,14 @@ private:
 
     bool m_hasSelection{false};
     QRect m_selectionRect;
+    std::vector<uint8_t> m_selectionMask;
+    std::vector<golden::Point> m_lassoPolygon;
+    std::vector<golden::Point> m_lassoPoints;
+    bool m_isLassoSelecting{false};
     std::vector<uint8_t> m_internalClipboard;
     int m_clipboardW{0};
     int m_clipboardH{0};
+    bool m_clipboardMasked{false};
     bool m_isSelecting{false};
     bool m_isMovingSelection{false};
     QPoint m_selectionStartPos;
@@ -318,4 +369,18 @@ private:
     QRect m_cropRect;
     bool m_showCanvas{true};
     bool m_canvasTransparent{false};
+
+    int m_shapeType{static_cast<int>(golden::ShapeType::Rectangle)};
+    bool m_shapeHasStroke{true};
+    int m_shapeStrokeWidth{4};
+    golden::Color m_shapeStrokeColor{0, 0, 0, 255};
+    int m_shapeStrokeOpacity{100};
+    bool m_shapeHasFill{false};
+    golden::Color m_shapeFillColor{0, 120, 215, 255};
+    int m_shapeFillOpacity{100};
+    qreal m_shapeRotation{0.0};
+    bool m_shapeBoxActive{false};
+    QRect m_shapeBoxRect;
+    bool m_isCreatingShape{false};
+    QPoint m_shapeDragStart;
 };

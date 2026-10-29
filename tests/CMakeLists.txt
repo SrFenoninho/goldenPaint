@@ -128,6 +128,12 @@ if(TARGET golden_ui)
     add_test(NAME test_crop_resample COMMAND test_crop_resample)
     set_tests_properties(test_crop_resample PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    add_executable(test_shapes_lasso test_shapes_lasso.cpp)
+    target_link_libraries(test_shapes_lasso PRIVATE golden_ui Qt6::Test)
+    target_compile_options(test_shapes_lasso PRIVATE -Wall -Wextra)
+    add_test(NAME test_shapes_lasso COMMAND test_shapes_lasso)
+    set_tests_properties(test_shapes_lasso PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     option(GOLDEN_PERF_TESTS "Ativar testes de desempenho do formato OpenRaster" OFF)
     if(GOLDEN_PERF_TESTS)
         add_executable(test_ora_perf test_ora_perf.cpp)

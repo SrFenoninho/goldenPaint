@@ -1,0 +1,273 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import GoldenPaint
+
+ColumnLayout {
+    id: shapesPanelRoot
+    objectName: "shapesPanelLayout"
+    anchors.fill: parent
+    anchors.margins: 12
+    spacing: 6
+    visible: window.activeTab === 4 && !canvasItem.hasSelection && !canvasItem.cropActive
+
+    property bool editingFillColor: false
+
+    Text {
+        text: "Linhas e curvas"
+        font.bold: true
+        font.pixelSize: 14
+        color: "#333333"
+    }
+
+    GridLayout {
+        id: linesGrid
+        objectName: "linesGrid"
+        columns: 4
+        columnSpacing: 6
+        rowSpacing: 6
+        Layout.fillWidth: true
+
+        Repeater {
+            model: [
+                { type: 0, glyph: "\ue6d2", tip: "Linha reta", obj: "btnShapeLine" },
+                { type: 1, glyph: "\uee64", tip: "Curva de 3 pontos", obj: "btnShapeQuadCurve" },
+                { type: 2, glyph: "\ueb00", tip: "Curva de 4 pontos", obj: "btnShapeCubicCurve" },
+                { type: 3, glyph: "\ue092", tip: "Linha com seta", obj: "btnShapeArrowLine" }
+            ]
+
+            delegate: Button {
+                objectName: modelData.obj
+                text: modelData.glyph
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                Layout.preferredWidth: 48
+                Layout.preferredHeight: 36
+                highlighted: canvasItem.currentTool === GoldenCanvasItem.ShapeTool && canvasItem.shapeType === modelData.type
+                ToolTip.visible: hovered
+                ToolTip.text: modelData.tip
+                onClicked: {
+                    canvasItem.shapeType = modelData.type
+                    canvasItem.currentTool = GoldenCanvasItem.ShapeTool
+                }
+            }
+        }
+    }
+
+    Text {
+        text: "Formas bidimensionais"
+        font.bold: true
+        font.pixelSize: 14
+        color: "#333333"
+    }
+
+    GridLayout {
+        id: shapesGrid
+        objectName: "shapesGrid"
+        columns: 5
+        columnSpacing: 6
+        rowSpacing: 4
+        Layout.fillWidth: true
+
+        Repeater {
+            model: [
+                { type: 4, glyph: "\ue3f0", tip: "Retângulo", obj: "btnShapeRect" },
+                { type: 5, glyph: "\ue45e", tip: "Retângulo arredondado", obj: "btnShapeRoundRect" },
+                { type: 6, glyph: "\ue18a", tip: "Elipse / Círculo", obj: "btnShapeEllipse" },
+                { type: 7, glyph: "\ue4b0", tip: "Triângulo", obj: "btnShapeTriangle" },
+                { type: 8, glyph: "\uec7e", tip: "Pentágono", obj: "btnShapePentagon" },
+                { type: 9, glyph: "\ue2ae", tip: "Hexágono", obj: "btnShapeHexagon" },
+                { type: 10, glyph: "\ue46a", tip: "Estrela", obj: "btnShapeStar" },
+                { type: 11, glyph: "\ue06c", tip: "Seta direita", obj: "btnShapeArrowRight" },
+                { type: 12, glyph: "\ue058", tip: "Seta esquerda", obj: "btnShapeArrowLeft" },
+                { type: 13, glyph: "\ue08e", tip: "Seta cima", obj: "btnShapeArrowUp" },
+                { type: 14, glyph: "\ue03e", tip: "Seta baixo", obj: "btnShapeArrowDown" },
+                { type: 15, glyph: "\ue2a8", tip: "Coração", obj: "btnShapeHeart" },
+                { type: 16, glyph: "\ue168", tip: "Balão de fala", obj: "btnShapeSpeechBubble" }
+            ]
+
+            delegate: Button {
+                objectName: modelData.obj
+                text: modelData.glyph
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                Layout.preferredWidth: 46
+                Layout.preferredHeight: 34
+                highlighted: canvasItem.currentTool === GoldenCanvasItem.ShapeTool && canvasItem.shapeType === modelData.type
+                ToolTip.visible: hovered
+                ToolTip.text: modelData.tip
+                onClicked: {
+                    canvasItem.shapeType = modelData.type
+                    canvasItem.currentTool = GoldenCanvasItem.ShapeTool
+                }
+            }
+        }
+    }
+
+    Switch {
+        id: switchShapeStroke
+        objectName: "switchShapeStroke"
+        text: "Contorno sólido"
+        checked: canvasItem.shapeHasStroke
+        onToggled: canvasItem.shapeHasStroke = checked
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        Text { text: "Espessura: " + canvasItem.shapeStrokeWidth + " px"; color: "#444444"; font.pixelSize: 12 }
+        Slider {
+            id: sliderShapeStrokeWidth
+            objectName: "sliderShapeStrokeWidth"
+            Layout.fillWidth: true
+            from: 1
+            to: 100
+            stepSize: 1
+            value: canvasItem.shapeStrokeWidth
+            enabled: canvasItem.shapeHasStroke
+            onMoved: canvasItem.shapeStrokeWidth = Math.round(value)
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        Text { text: "Opac. contorno: " + canvasItem.shapeStrokeOpacity + " %"; color: "#444444"; font.pixelSize: 12 }
+        Slider {
+            id: sliderShapeStrokeOpacity
+            objectName: "sliderShapeStrokeOpacity"
+            Layout.fillWidth: true
+            from: 0
+            to: 100
+            stepSize: 1
+            value: canvasItem.shapeStrokeOpacity
+            enabled: canvasItem.shapeHasStroke
+            onMoved: canvasItem.shapeStrokeOpacity = Math.round(value)
+        }
+    }
+
+    Switch {
+        id: switchShapeFill
+        objectName: "switchShapeFill"
+        text: "Preenchimento sólido"
+        checked: canvasItem.shapeHasFill
+        enabled: canvasItem.shapeType >= 4
+        onToggled: canvasItem.shapeHasFill = checked
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        Text { text: "Opac. preench.: " + canvasItem.shapeFillOpacity + " %"; color: "#444444"; font.pixelSize: 12 }
+        Slider {
+            id: sliderShapeFillOpacity
+            objectName: "sliderShapeFillOpacity"
+            Layout.fillWidth: true
+            from: 0
+            to: 100
+            stepSize: 1
+            value: canvasItem.shapeFillOpacity
+            enabled: canvasItem.shapeHasFill && canvasItem.shapeType >= 4
+            onMoved: canvasItem.shapeFillOpacity = Math.round(value)
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 6
+
+        Button {
+            id: btnTargetStrokeColor
+            objectName: "btnTargetStrokeColor"
+            text: "Contorno"
+            Layout.fillWidth: true
+            highlighted: !shapesPanelRoot.editingFillColor
+            onClicked: shapesPanelRoot.editingFillColor = false
+        }
+
+        Rectangle {
+            width: 22
+            height: 22
+            radius: 3
+            color: canvasItem.shapeStrokeColor
+            border.color: "#555555"
+            border.width: 1
+        }
+
+        Button {
+            id: btnTargetFillColor
+            objectName: "btnTargetFillColor"
+            text: "Preencher"
+            Layout.fillWidth: true
+            highlighted: shapesPanelRoot.editingFillColor
+            onClicked: shapesPanelRoot.editingFillColor = true
+        }
+
+        Rectangle {
+            width: 22
+            height: 22
+            radius: 3
+            color: canvasItem.shapeFillColor
+            border.color: "#555555"
+            border.width: 1
+        }
+    }
+
+    GridLayout {
+        id: shapeColorsGrid
+        columns: 6
+        columnSpacing: 5
+        rowSpacing: 5
+        Layout.fillWidth: true
+
+        Repeater {
+            model: canvasItem.paletteColors
+            delegate: Rectangle {
+                objectName: "shapeSwatch_" + index
+                width: 24
+                height: 24
+                radius: 2
+                color: modelData
+                border.color: "#666666"
+                border.width: 1
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        if (shapesPanelRoot.editingFillColor) {
+                            canvasItem.shapeFillColor = modelData
+                            if (!canvasItem.shapeHasFill && canvasItem.shapeType >= 4) {
+                                canvasItem.shapeHasFill = true
+                            }
+                        } else {
+                            canvasItem.shapeStrokeColor = modelData
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+
+        Button {
+            id: btnPanelShapeStamp
+            objectName: "btnPanelShapeStamp"
+            text: "Carimbo"
+            Layout.fillWidth: true
+            enabled: canvasItem.shapeBoxActive
+            onClicked: canvasItem.stampActiveShape()
+        }
+
+        Button {
+            id: btnPanelShapeCommit
+            objectName: "btnPanelShapeCommit"
+            text: "Confirmar"
+            Layout.fillWidth: true
+            highlighted: canvasItem.shapeBoxActive
+            enabled: canvasItem.shapeBoxActive
+            onClicked: canvasItem.commitActiveShape()
+        }
+    }
+
+    Item { Layout.fillHeight: true }
+}

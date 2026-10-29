@@ -1,4 +1,5 @@
 #include "golden/selection.h"
+#include "plutovg.h"
 
 #include <algorithm>
 #include <cstring>
@@ -111,6 +112,170 @@ void moveBlock(Canvas& canvas, const Rect& srcRect, int dstX, int dstY) {
     const auto block = extractBlock(canvas, srcRect);
     clearBlock(canvas, srcRect, {0, 0, 0, 0});
     pasteBlock(canvas, dstX, dstY, srcRect.width, srcRect.height, block, false);
+}
+
+FreeformSelection rasterizeLassoMask(const std::vector<Point>& polygon, int canvasWidth, int canvasHeight) {
+    if (polygon.size() < 3 || canvasWidth <= 0 || canvasHeight <= 0) {
+        return {};
+    }
+
+    int minX = polygon[0].x;
+    int maxX = polygon[0].x;
+    int minY = polygon[0].y;
+    int maxY = polygon[0].y;
+    for (const auto& pt : polygon) {
+        minX = std::min(minX, pt.x);
+        maxX = std::max(maxX, pt.x);
+        minY = std::min(minY, pt.y);
+        maxY = std::max(maxY, pt.y);
+    }
+
+    const Rect rawBounds{minX, minY, (maxX - minX) + 1, (maxY - minY) + 1};
+    const Rect bounds = intersectWithCanvas(rawBounds, canvasWidth, canvasHeight);
+    if (bounds.isEmpty()) {
+        return {};
+    }
+
+    plutovg_surface_t* surface = plutovg_surface_create(bounds.width, bounds.height);
+    if (!surface) {
+        return {};
+    }
+    plutovg_canvas_t* pluto = plutovg_canvas_create(surface);
+    if (!pluto) {
+        plutovg_surface_destroy(surface);
+        return {};
+    }
+
+    plutovg_canvas_translate(pluto, -static_cast<float>(bounds.x), -static_cast<float>(bounds.y));
+    plutovg_canvas_new_path(pluto);
+    for (size_t i = 0; i < polygon.size(); ++i) {
+        const float px = static_cast<float>(polygon[i].x) + 0.5f;
+        const float py = static_cast<float>(polygon[i].y) + 0.5f;
+        if (i == 0) {
+            plutovg_canvas_move_to(pluto, px, py);
+        } else {
+            plutovg_canvas_line_to(pluto, px, py);
+        }
+    }
+    plutovg_canvas_close_path(pluto);
+    plutovg_canvas_set_fill_rule(pluto, PLUTOVG_FILL_RULE_EVEN_ODD);
+    plutovg_canvas_set_rgba(pluto, 1.0f, 1.0f, 1.0f, 1.0f);
+    plutovg_canvas_fill(pluto);
+
+    std::vector<uint8_t> rgba(static_cast<size_t>(bounds.width) * static_cast<size_t>(bounds.height) * 4, 0);
+    plutovg_convert_argb_to_rgba(
+        rgba.data(),
+        plutovg_surface_get_data(surface),
+        bounds.width,
+        bounds.height,
+        plutovg_surface_get_stride(surface));
+
+    plutovg_canvas_destroy(pluto);
+    plutovg_surface_destroy(surface);
+
+    FreeformSelection result;
+    result.bounds = bounds;
+    result.mask.resize(static_cast<size_t>(bounds.width) * static_cast<size_t>(bounds.height), 0);
+    bool anyNonZero = false;
+    for (size_t i = 0; i < result.mask.size(); ++i) {
+        const uint8_t a = rgba[i * 4 + 3];
+        result.mask[i] = a;
+        if (a > 0) {
+            anyNonZero = true;
+        }
+    }
+
+    if (!anyNonZero) {
+        return {};
+    }
+    return result;
+}
+
+std::vector<uint8_t> extractMaskedBlock(const Canvas& canvas, const Rect& rect, const std::vector<uint8_t>& mask) {
+    if (rect.width <= 0 || rect.height <= 0) {
+        return {};
+    }
+    const size_t totalPixels = static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height);
+    if (mask.size() < totalPixels) {
+        return extractBlock(canvas, rect);
+    }
+
+    std::vector<uint8_t> block(totalPixels * 4, 0);
+    const Rect clipped = intersectWithCanvas(rect, canvas.width(), canvas.height());
+    if (clipped.isEmpty()) {
+        return block;
+    }
+
+    for (int y = clipped.y; y < clipped.y + clipped.height; ++y) {
+        for (int x = clipped.x; x < clipped.x + clipped.width; ++x) {
+            const size_t localIdx = static_cast<size_t>((y - rect.y) * rect.width + (x - rect.x));
+            const uint8_t m = mask[localIdx];
+            if (m == 0) {
+                continue;
+            }
+            const Color c = canvas.pixel(x, y);
+            const uint8_t outA = static_cast<uint8_t>((static_cast<uint32_t>(c.a) * m + 127) / 255);
+            if (outA == 0) {
+                continue;
+            }
+            const size_t dstIdx = localIdx * 4;
+            block[dstIdx] = c.r;
+            block[dstIdx + 1] = c.g;
+            block[dstIdx + 2] = c.b;
+            block[dstIdx + 3] = outA;
+        }
+    }
+    return block;
+}
+
+void clearMaskedBlock(Canvas& canvas, const Rect& rect, const std::vector<uint8_t>& mask) {
+    if (rect.width <= 0 || rect.height <= 0) {
+        return;
+    }
+    const size_t totalPixels = static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height);
+    if (mask.size() < totalPixels) {
+        clearBlock(canvas, rect, {0, 0, 0, 0});
+        return;
+    }
+
+    const Rect clipped = intersectWithCanvas(rect, canvas.width(), canvas.height());
+    if (clipped.isEmpty()) {
+        return;
+    }
+
+    for (int y = clipped.y; y < clipped.y + clipped.height; ++y) {
+        for (int x = clipped.x; x < clipped.x + clipped.width; ++x) {
+            const size_t localIdx = static_cast<size_t>((y - rect.y) * rect.width + (x - rect.x));
+            const uint8_t m = mask[localIdx];
+            if (m == 0) {
+                continue;
+            }
+            if (m == 255) {
+                canvas.setPixel(x, y, {0, 0, 0, 0});
+            } else {
+                const Color c = canvas.pixel(x, y);
+                const uint8_t remA = static_cast<uint8_t>((static_cast<uint32_t>(c.a) * (255 - m) + 127) / 255);
+                if (remA == 0) {
+                    canvas.setPixel(x, y, {0, 0, 0, 0});
+                } else {
+                    canvas.setPixel(x, y, {c.r, c.g, c.b, remA});
+                }
+            }
+        }
+    }
+}
+
+void moveMaskedBlock(Canvas& canvas, const Rect& srcRect, const std::vector<uint8_t>& mask, int dstX, int dstY) {
+    if (srcRect.width <= 0 || srcRect.height <= 0) {
+        return;
+    }
+    if (mask.size() < static_cast<size_t>(srcRect.width) * static_cast<size_t>(srcRect.height)) {
+        moveBlock(canvas, srcRect, dstX, dstY);
+        return;
+    }
+    const auto block = extractMaskedBlock(canvas, srcRect, mask);
+    clearMaskedBlock(canvas, srcRect, mask);
+    pasteBlock(canvas, dstX, dstY, srcRect.width, srcRect.height, block, true);
 }
 
 } // namespace golden
