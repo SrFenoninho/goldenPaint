@@ -1,4 +1,5 @@
 #include "golden/eraser.h"
+#include "mypaint_engine.h"
 
 #include <algorithm>
 #include <cmath>
@@ -51,6 +52,9 @@ void Eraser::setEraseColor(Color color) {
 }
 
 Rect Eraser::paintPoint(Canvas& canvas, Point p) const {
+    if (m_useMyPaint) {
+        return MyPaintEngine::instance().erasePoint(canvas, p, m_size);
+    }
     if (m_size <= 1) {
         canvas.setPixel(p.x, p.y, m_eraseColor);
         return computeStrokeBounds(canvas.width(), canvas.height(), p, p, m_size);
@@ -70,6 +74,9 @@ Rect Eraser::paintPoint(Canvas& canvas, Point p) const {
 }
 
 Rect Eraser::paintLine(Canvas& canvas, Point from, Point to) const {
+    if (m_useMyPaint) {
+        return MyPaintEngine::instance().eraseLine(canvas, from, to, m_size);
+    }
     const float dx = static_cast<float>(to.x - from.x);
     const float dy = static_cast<float>(to.y - from.y);
     const float dist = std::hypot(dx, dy);

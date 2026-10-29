@@ -27,6 +27,7 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(int canvasWidth READ canvasWidth NOTIFY canvasWidthChanged)
     Q_PROPERTY(int canvasHeight READ canvasHeight NOTIFY canvasHeightChanged)
     Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomChanged)
+    Q_PROPERTY(bool pixelGridVisible READ pixelGridVisible NOTIFY zoomChanged)
     Q_PROPERTY(qreal panX READ panX WRITE setPanX NOTIFY panXChanged)
     Q_PROPERTY(qreal panY READ panY WRITE setPanY NOTIFY panYChanged)
     Q_PROPERTY(QString currentFilePath READ currentFilePath WRITE setCurrentFilePath NOTIFY currentFilePathChanged)
@@ -78,6 +79,7 @@ public:
     int canvasHeight() const;
     qreal zoom() const;
     void setZoom(qreal z);
+    bool pixelGridVisible() const;
     qreal panX() const;
     void setPanX(qreal x);
     qreal panY() const;
@@ -117,8 +119,8 @@ public:
     QRect lastUpdatedRegion() const;
     int lastCompositePixelCount() const;
 
-    Q_INVOKABLE void startStroke(int x, int y);
-    Q_INVOKABLE void continueStroke(int x, int y);
+    Q_INVOKABLE void startStroke(qreal x, qreal y);
+    Q_INVOKABLE void continueStroke(qreal x, qreal y);
     Q_INVOKABLE void endStroke();
     Q_INVOKABLE void undo();
     Q_INVOKABLE void redo();
@@ -126,6 +128,7 @@ public:
     Q_INVOKABLE void setZoomAnchored(qreal newZoom, qreal anchorX, qreal anchorY);
     Q_INVOKABLE void panBy(qreal dx, qreal dy);
     Q_INVOKABLE void resetView(qreal workspaceWidth, qreal workspaceHeight);
+    Q_INVOKABLE void fitToWindow(qreal workspaceWidth, qreal workspaceHeight);
     Q_INVOKABLE bool resizeCanvas(int newWidth, int newHeight);
     Q_INVOKABLE void rotateCanvas90(bool clockwise);
     Q_INVOKABLE void flipCanvas(bool horizontal);

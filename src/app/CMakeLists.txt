@@ -42,3 +42,8 @@ add_executable(golden_paint
 )
 
 target_link_libraries(golden_paint PRIVATE golden_ui)
+
+add_executable(gera_folha_contacto
+    ${CMAKE_SOURCE_DIR}/tools/gera_folha_contacto.cpp
+)
+target_link_libraries(gera_folha_contacto PRIVATE libgolden Qt6::Core Qt6::Gui)

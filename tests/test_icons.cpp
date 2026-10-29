@@ -1,0 +1,101 @@
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickWindow>
+#include <QQuickItem>
+#include <QFile>
+#include <iostream>
+#include <string>
+
+#include "canvas_item.h"
+#include "check.h"
+
+int main(int argc, char* argv[]) {
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QGuiApplication app(argc, argv);
+
+    // 1. Validacao de ficheiros de ativos TrueType, LICENSE e THIRD_PARTY
+    // Conta: O ficheiro Phosphor.ttf tem de estar presente e ter tamanho superior a 100 KB (medido: ~478 KB).
+    QFile fontFile(":/assets/Phosphor.ttf");
+    CHECK(fontFile.exists());
+    CHECK(fontFile.size() > 100000);
+
+#ifndef REPO_SOURCE_DIR
+#define REPO_SOURCE_DIR "."
+#endif
+
+    QFile licenseFile(QStringLiteral(REPO_SOURCE_DIR) + "/src/app/assets/LICENSE");
+    CHECK(licenseFile.exists());
+    CHECK(licenseFile.open(QIODevice::ReadOnly));
+    const QString licenseText = QString::fromUtf8(licenseFile.readAll());
+    CHECK(licenseText.contains("MIT License"));
+
+    QFile thirdPartyFile(QStringLiteral(REPO_SOURCE_DIR) + "/THIRD_PARTY");
+    CHECK(thirdPartyFile.exists());
+    CHECK(thirdPartyFile.open(QIODevice::ReadOnly));
+    const QString tpText = QString::fromUtf8(thirdPartyFile.readAll());
+    CHECK(tpText.contains("Phosphor"));
+    CHECK(tpText.contains("MIT"));
+
+    // 2. Carregamento QML com FontLoader sem modulos adicionais
+    registerGoldenPaintTypes();
+    QQmlApplicationEngine engine;
+    engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+    CHECK(!engine.rootObjects().isEmpty());
+
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    CHECK(window != nullptr);
+
+    // 3. Verificacao de substituicao de caracteres provisorios por codigos Phosphor
+    const auto checkButtonIcon = [window](const char* objName, const QString& expectedUnicode) {
+        auto* item = window->findChild<QObject*>(objName);
+        CHECK(item != nullptr);
+        const QString text = item->property("text").toString();
+        // Conta: O texto do botao deve corresponder exatamente ao glifo unicode da fonte Phosphor.
+        CHECK(text == expectedUnicode);
+    };
+
+    // Desfazer (\ue038) e refazer (\ue036)
+    checkButtonIcon("btnUndo", QString::fromUtf8("\xEE\x80\xB8"));
+    checkButtonIcon("btnRedo", QString::fromUtf8("\xEE\x80\xB6"));
+
+    // Rotacao e inversao
+    checkButtonIcon("btnRotateLeft", QString::fromUtf8("\xEE\x80\xB8"));
+    checkButtonIcon("btnRotateRight", QString::fromUtf8("\xEE\x80\xB6"));
+    checkButtonIcon("btnFlipHorizontal", QString::fromUtf8("\xEE\xAC\x86"));
+    checkButtonIcon("btnFlipVertical", QString::fromUtf8("\xEE\xAC\x84"));
+
+    // Camadas
+    checkButtonIcon("btnAddLayer", QString::fromUtf8("\xEE\x8C\x90"));
+    checkButtonIcon("btnMoveLayerUp", QString::fromUtf8("\xEE\x84\xBC"));
+    checkButtonIcon("btnMoveLayerDown", QString::fromUtf8("\xEE\x84\xB6"));
+    checkButtonIcon("btnDuplicateLayer", QString::fromUtf8("\xEE\x87\x8A"));
+    checkButtonIcon("btnMergeLayerDown", QString::fromUtf8("\xEE\x81\x9C"));
+    checkButtonIcon("btnDeleteLayer", QString::fromUtf8("\xEE\x92\xA6"));
+
+    // Zoom
+    checkButtonIcon("btnZoomOut", QString::fromUtf8("\xEE\x8C\x8E"));
+    checkButtonIcon("btnZoomIn", QString::fromUtf8("\xEE\x8C\x90"));
+
+    // Ferramentas
+    checkButtonIcon("btnToolSelect", QString::fromUtf8("\xEE\x9A\x9A"));
+    checkButtonIcon("btnToolEyeDropper", QString::fromUtf8("\xEE\x95\xA8"));
+
+    // 4. Teste recursivo que percorre a hierarquia de botoes
+    const auto items = window->findChildren<QQuickItem*>();
+    int buttonCount = 0;
+    for (auto* it : items) {
+        if (it->inherits("QQuickAbstractButton")) {
+            const QString bText = it->property("text").toString();
+            if (bText.isEmpty()) {
+                std::cerr << "FALHA: Botao sem icone/rotulo: " << it->objectName().toStdString() << "\n";
+            }
+            CHECK(!bText.isEmpty());
+            buttonCount++;
+        }
+    }
+    // Conta: O numero total de botoes inspecionados na arvore deve ser superior a 15 (medido: >= 18).
+    CHECK(buttonCount >= 15);
+
+    std::cout << "test_icons: todos os icones Phosphor validados com sucesso (" << buttonCount << " botoes verificados)\n";
+    return 0;
+}

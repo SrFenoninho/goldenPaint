@@ -110,8 +110,11 @@ ColumnLayout {
                     objectName: "btnLayerVisibility"
                     Layout.preferredWidth: 32
                     Layout.preferredHeight: 32
-                    text: modelData.visible ? "👁" : "Ø"
-                    font.pixelSize: 14
+                    text: modelData.visible ? "" : ""
+                    font.family: phosphorFont.name
+                    font.pixelSize: 16
+                    ToolTip.visible: hovered
+                    ToolTip.text: modelData.visible ? "Ocultar camada" : "Mostrar camada"
                     onClicked: {
                         canvasItem.toggleLayerVisibility(modelData.index)
                     }
@@ -236,9 +239,11 @@ ColumnLayout {
             objectName: "btnAddLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: "+"
-            font.bold: true
+            text: ""
+            font.family: phosphorFont.name
             font.pixelSize: 16
+            ToolTip.visible: hovered
+            ToolTip.text: "Nova camada"
             onClicked: canvasItem.addLayer()
         }
 
@@ -247,8 +252,11 @@ ColumnLayout {
             objectName: "btnMoveLayerUp"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: "▲"
-            font.pixelSize: 12
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 16
+            ToolTip.visible: hovered
+            ToolTip.text: "Subir camada"
             onClicked: canvasItem.moveActiveLayerUp()
         }
 
@@ -257,8 +265,11 @@ ColumnLayout {
             objectName: "btnMoveLayerDown"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: "▼"
-            font.pixelSize: 12
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 16
+            ToolTip.visible: hovered
+            ToolTip.text: "Descer camada"
             onClicked: canvasItem.moveActiveLayerDown()
         }
 
@@ -267,8 +278,11 @@ ColumnLayout {
             objectName: "btnDuplicateLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: "⧉"
-            font.pixelSize: 14
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 16
+            ToolTip.visible: hovered
+            ToolTip.text: "Duplicar camada"
             onClicked: canvasItem.duplicateActiveLayer()
         }
 
@@ -277,8 +291,11 @@ ColumnLayout {
             objectName: "btnMergeLayerDown"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: "⤓"
-            font.pixelSize: 14
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 16
+            ToolTip.visible: hovered
+            ToolTip.text: "Fundir com camada abaixo"
             onClicked: canvasItem.mergeActiveDown()
         }
 
@@ -287,8 +304,11 @@ ColumnLayout {
             objectName: "btnDeleteLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: "🗑"
-            font.pixelSize: 14
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 16
+            ToolTip.visible: hovered
+            ToolTip.text: "Eliminar camada"
             enabled: canvasItem.layerCount > 1
             onClicked: canvasItem.removeActiveLayer()
         }

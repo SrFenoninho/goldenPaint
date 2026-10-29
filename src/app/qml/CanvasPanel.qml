@@ -105,7 +105,11 @@ ColumnLayout {
             objectName: "btnRotateLeft"
             Layout.preferredWidth: 40
             Layout.preferredHeight: 40
-            text: "↺"
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 18
+            ToolTip.visible: hovered
+            ToolTip.text: "Rodar para a esquerda"
             onClicked: canvasItem.rotateCanvas90(false)
         }
 
@@ -114,7 +118,11 @@ ColumnLayout {
             objectName: "btnRotateRight"
             Layout.preferredWidth: 40
             Layout.preferredHeight: 40
-            text: "↻"
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 18
+            ToolTip.visible: hovered
+            ToolTip.text: "Rodar para a direita"
             onClicked: canvasItem.rotateCanvas90(true)
         }
 
@@ -123,7 +131,11 @@ ColumnLayout {
             objectName: "btnFlipHorizontal"
             Layout.preferredWidth: 40
             Layout.preferredHeight: 40
-            text: "⇄"
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 18
+            ToolTip.visible: hovered
+            ToolTip.text: "Inverter horizontalmente"
             onClicked: canvasItem.flipCanvas(true)
         }
 
@@ -132,7 +144,11 @@ ColumnLayout {
             objectName: "btnFlipVertical"
             Layout.preferredWidth: 40
             Layout.preferredHeight: 40
-            text: "⇅"
+            text: ""
+            font.family: phosphorFont.name
+            font.pixelSize: 18
+            ToolTip.visible: hovered
+            ToolTip.text: "Inverter verticalmente"
             onClicked: canvasItem.flipCanvas(false)
         }
     }

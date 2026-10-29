@@ -13,5 +13,6 @@
         <file>qml/FileOpenModal.qml</file>
         <file>qml/FileSaveModal.qml</file>
         <file>qml/ConfirmFlattenModal.qml</file>
+        <file>assets/Phosphor.ttf</file>
     </qresource>
 </RCC>

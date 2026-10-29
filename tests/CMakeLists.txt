@@ -1,3 +1,9 @@
+add_executable(test_mypaint_brushes test_mypaint_brushes.cpp)
+target_link_libraries(test_mypaint_brushes PRIVATE libgolden)
+target_compile_options(test_mypaint_brushes PRIVATE -Wall -Wextra)
+target_compile_definitions(test_mypaint_brushes PRIVATE REPO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+add_test(NAME test_mypaint_brushes COMMAND test_mypaint_brushes)
+
 add_executable(test_brushes test_brushes.cpp)
 target_link_libraries(test_brushes PRIVATE libgolden)
 target_compile_options(test_brushes PRIVATE -Wall -Wextra)
@@ -51,6 +57,13 @@ add_test(NAME test_layers COMMAND test_layers)
 if(TARGET golden_ui)
     set(CMAKE_AUTOMOC ON)
     find_package(Qt6 REQUIRED COMPONENTS Test)
+
+    add_executable(test_icons test_icons.cpp)
+    target_link_libraries(test_icons PRIVATE golden_ui Qt6::Test)
+    target_compile_options(test_icons PRIVATE -Wall -Wextra)
+    target_compile_definitions(test_icons PRIVATE REPO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    add_test(NAME test_icons COMMAND test_icons)
+    set_tests_properties(test_icons PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
     add_executable(test_viewport test_viewport.cpp)
     target_link_libraries(test_viewport PRIVATE golden_ui Qt6::Test)

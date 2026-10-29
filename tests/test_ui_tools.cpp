@@ -260,12 +260,14 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
     CHECK(std::abs(canvasItem->zoom() - 1.0) < 0.001);
 
-    // Limites de ampliação rigorosos: 12,5 % a 800 %
-    canvasItem->setZoom(0.01);
-    CHECK(std::abs(canvasItem->zoom() - 0.125) < 0.001);
+    // Limites de ampliacao: 0.01x a 256.0x
+    canvasItem->setZoom(0.0001);
+    // Conta: Limite inferior definido na tarefa zoom-01 e 0.01x (1%).
+    CHECK(std::abs(canvasItem->zoom() - 0.01) < 0.001);
 
-    canvasItem->setZoom(10.0);
-    CHECK(std::abs(canvasItem->zoom() - 8.0) < 0.001);
+    canvasItem->setZoom(500.0);
+    // Conta: Limite superior definido na tarefa zoom-01 e 256.0x (25600%).
+    CHECK(std::abs(canvasItem->zoom() - 256.0) < 0.001);
 
     
     // Validação estrita de setZoomAnchored e panBy no GoldenCanvasItem
@@ -275,10 +277,12 @@ int main(int argc, char* argv[]) {
     CHECK(std::abs(canvasItem->panX() - (curPanX + 50.0)) < 0.001);
     CHECK(std::abs(canvasItem->panY() - (curPanY + 30.0)) < 0.001);
 
-    canvasItem->setZoomAnchored(0.001, 100, 100);
-    CHECK(std::abs(canvasItem->zoom() - 0.125) < 0.001);
-    canvasItem->setZoomAnchored(50.0, 100, 100);
-    CHECK(std::abs(canvasItem->zoom() - 8.0) < 0.001);
+    canvasItem->setZoomAnchored(0.0001, 100, 100);
+    // Conta: Limite inferior definido na tarefa zoom-01 e 0.01x (1%).
+    CHECK(std::abs(canvasItem->zoom() - 0.01) < 0.001);
+    canvasItem->setZoomAnchored(500.0, 100, 100);
+    // Conta: Limite superior definido na tarefa zoom-01 e 256.0x (25600%).
+    CHECK(std::abs(canvasItem->zoom() - 256.0) < 0.001);
 
     canvasItem->setZoom(1.0);
     canvasItem->setPanX(0.0);
@@ -595,6 +599,7 @@ int main(int argc, char* argv[]) {
 
     auto* sliderOpacity = window->findChild<QQuickItem*>("sliderOpacity");
     CHECK(sliderOpacity != nullptr);
+    QCoreApplication::processEvents();
     const QPoint sliderOpacityCenter = sliderOpacity->mapToScene(QPointF(sliderOpacity->width() / 2, sliderOpacity->height() / 2)).toPoint();
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, sliderOpacityCenter);
     QCoreApplication::processEvents();

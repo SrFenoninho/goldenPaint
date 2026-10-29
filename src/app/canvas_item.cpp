@@ -46,6 +46,9 @@ GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
       m_cachedImage(800, 600, QImage::Format_RGBA8888) {
     setWidth(m_layerStack.width());
     setHeight(m_layerStack.height());
+    setAntialiasing(false);
+    setSmooth(false);
+    setMipmap(false);
 
     m_palette = QVariantList{
         QStringLiteral("#ffffff"),
@@ -84,12 +87,17 @@ qreal GoldenCanvasItem::zoom() const {
 }
 
 void GoldenCanvasItem::setZoom(qreal z) {
-    const qreal clamped = std::clamp(z, 0.125, 8.0);
+    const qreal clamped = std::clamp(z, 0.01, 256.0);
     if (!qFuzzyCompare(m_zoom, clamped)) {
         m_zoom = clamped;
+        setMipmap(m_zoom < 1.0);
         emit zoomChanged();
         update();
     }
+}
+
+bool GoldenCanvasItem::pixelGridVisible() const {
+    return m_zoom >= 8.0;
 }
 
 qreal GoldenCanvasItem::panX() const {
@@ -541,20 +549,23 @@ bool GoldenCanvasItem::selectLayer(int index) {
     return false;
 }
 
-void GoldenCanvasItem::startStroke(int x, int y) {
+void GoldenCanvasItem::startStroke(qreal x, qreal y) {
     if (isActiveLayerHidden()) {
         return;
     }
 
+    const int ix = static_cast<int>(std::floor(x));
+    const int iy = static_cast<int>(std::floor(y));
+
     if (m_tool == SelectTool) {
-        m_lastPoint = {x, y};
-        if (m_hasSelection && m_selectionRect.contains(x, y)) {
+        m_lastPoint = {ix, iy};
+        if (m_hasSelection && m_selectionRect.contains(ix, iy)) {
             m_isMovingSelection = true;
-            m_moveStartPos = QPoint(x, y);
+            m_moveStartPos = QPoint(ix, iy);
             m_initialMoveRect = m_selectionRect;
         } else {
             m_isSelecting = true;
-            m_selectionStartPos = QPoint(x, y);
+            m_selectionStartPos = QPoint(ix, iy);
             clearSelection();
         }
         return;
@@ -562,7 +573,7 @@ void GoldenCanvasItem::startStroke(int x, int y) {
 
     m_isPainting = true;
     m_strokeStartData = m_layerStack.activeLayer().canvas().rawData();
-    m_lastPoint = {x, y};
+    m_lastPoint = {ix, iy};
 
     if (isBrushTool(m_tool)) {
         m_brush.setType(brushTypeForTool(m_tool));
@@ -625,14 +636,17 @@ void GoldenCanvasItem::startStroke(int x, int y) {
     }
 }
 
-void GoldenCanvasItem::continueStroke(int x, int y) {
+void GoldenCanvasItem::continueStroke(qreal x, qreal y) {
+    const int ix = static_cast<int>(std::floor(x));
+    const int iy = static_cast<int>(std::floor(y));
+
     if (m_tool == SelectTool) {
-        m_lastPoint = {x, y};
+        m_lastPoint = {ix, iy};
         if (m_isMovingSelection) {
             // Em movimento ativo
         } else if (m_isSelecting) {
             const golden::Rect r = golden::normalizeRect(
-                m_selectionStartPos.x(), m_selectionStartPos.y(), x, y);
+                m_selectionStartPos.x(), m_selectionStartPos.y(), ix, iy);
             m_selectionRect = QRect(r.x, r.y, r.width, r.height);
             m_hasSelection = true;
             emit selectionChanged();
@@ -645,7 +659,7 @@ void GoldenCanvasItem::continueStroke(int x, int y) {
         return;
     }
 
-    const golden::Point curPoint{x, y};
+    const golden::Point curPoint{ix, iy};
     golden::Rect dirty;
 
     if (isBrushTool(m_tool)) {
@@ -716,7 +730,7 @@ void GoldenCanvasItem::endStroke() {
 }
 
 void GoldenCanvasItem::setZoomAnchored(qreal newZoom, qreal anchorX, qreal anchorY) {
-    const qreal clampedZoom = std::clamp(newZoom, 0.125, 8.0);
+    const qreal clampedZoom = std::clamp(newZoom, 0.01, 256.0);
     if (qFuzzyCompare(m_zoom, clampedZoom)) {
         return;
     }
@@ -728,6 +742,25 @@ void GoldenCanvasItem::setZoomAnchored(qreal newZoom, qreal anchorX, qreal ancho
     m_zoom = clampedZoom;
     m_panX = anchorX - docX * m_zoom;
     m_panY = anchorY - docY * m_zoom;
+    setMipmap(m_zoom < 1.0);
+
+    emit zoomChanged();
+    emit panXChanged();
+    emit panYChanged();
+    update();
+}
+
+void GoldenCanvasItem::fitToWindow(qreal workspaceWidth, qreal workspaceHeight) {
+    if (workspaceWidth <= 0.0 || workspaceHeight <= 0.0 || m_layerStack.width() <= 0 || m_layerStack.height() <= 0) {
+        return;
+    }
+    const qreal scaleX = workspaceWidth / m_layerStack.width();
+    const qreal scaleY = workspaceHeight / m_layerStack.height();
+    const qreal targetZoom = std::clamp(std::min(scaleX, scaleY), 0.01, 256.0);
+    m_zoom = targetZoom;
+    m_panX = (workspaceWidth - m_layerStack.width() * m_zoom) / 2.0;
+    m_panY = (workspaceHeight - m_layerStack.height() * m_zoom) / 2.0;
+    setMipmap(m_zoom < 1.0);
 
     emit zoomChanged();
     emit panXChanged();
@@ -1220,6 +1253,13 @@ void GoldenCanvasItem::paint(QPainter* painter) {
     const int w = m_layerStack.width();
     const int h = m_layerStack.height();
 
+    if (m_zoom >= 1.0) {
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        painter->setRenderHint(QPainter::SmoothPixmapTransform, false);
+    } else {
+        painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+    }
+
     static QPixmap checkerPixmap;
     if (checkerPixmap.isNull()) {
         checkerPixmap = QPixmap(32, 32);
@@ -1236,6 +1276,22 @@ void GoldenCanvasItem::paint(QPainter* painter) {
     }
 
     painter->drawImage(0, 0, m_cachedImage);
+
+    if (m_zoom >= 8.0) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, false);
+        QPen gridPen(QColor(128, 128, 128, 90));
+        gridPen.setCosmetic(true);
+        gridPen.setWidth(1);
+        painter->setPen(gridPen);
+        for (int x = 1; x < w; ++x) {
+            painter->drawLine(QPointF(x, 0), QPointF(x, h));
+        }
+        for (int y = 1; y < h; ++y) {
+            painter->drawLine(QPointF(0, y), QPointF(w, y));
+        }
+        painter->restore();
+    }
 
     if (m_hasSelection && m_selectionRect.isValid()) {
         painter->save();

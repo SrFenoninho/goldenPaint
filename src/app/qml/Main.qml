@@ -15,6 +15,11 @@ ApplicationWindow {
     property bool menuOpen: false
     property string pendingAction: ""
 
+    FontLoader {
+        id: phosphorFont
+        source: "qrc:/assets/Phosphor.ttf"
+    }
+
     Shortcut {
         sequences: ["Ctrl+Z"]
         onActivated: canvasItem.undo()
@@ -58,8 +63,13 @@ ApplicationWindow {
     }
 
     Shortcut {
-        sequences: ["Ctrl+0"]
+        sequences: ["Ctrl+0", "Ctrl+1"]
         onActivated: canvasItem.resetView(workspace.width, workspace.height)
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+9"]
+        onActivated: canvasItem.fitToWindow(workspace.width, workspace.height)
     }
 
     Shortcut {
@@ -183,7 +193,11 @@ ApplicationWindow {
                     Button {
                         id: btnToolSelect
                         objectName: "btnToolSelect"
-                        text: "Selecionar"
+                        text: ""
+                        font.family: phosphorFont.name
+                        font.pixelSize: 18
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Selecionar"
                         highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
                         onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
                     }
@@ -194,7 +208,11 @@ ApplicationWindow {
                 Button {
                     id: btnUndo
                     objectName: "btnUndo"
-                    text: "Anular (Ctrl+Z)"
+                    text: ""
+                    font.family: phosphorFont.name
+                    font.pixelSize: 18
+                    ToolTip.visible: hovered
+                    ToolTip.text: "Anular (Ctrl+Z)"
                     enabled: canvasItem.canUndo
                     onClicked: canvasItem.undo()
                 }
@@ -202,7 +220,11 @@ ApplicationWindow {
                 Button {
                     id: btnRedo
                     objectName: "btnRedo"
-                    text: "Refazer (Ctrl+Y)"
+                    text: ""
+                    font.family: phosphorFont.name
+                    font.pixelSize: 18
+                    ToolTip.visible: hovered
+                    ToolTip.text: "Refazer (Ctrl+Y)"
                     enabled: canvasItem.canRedo
                     onClicked: canvasItem.redo()
                 }
@@ -267,6 +289,8 @@ ApplicationWindow {
                     width: canvasItem.canvasWidth
                     height: canvasItem.canvasHeight
                     scale: canvasItem.zoom
+                    smooth: false
+                    antialiasing: false
                     transformOrigin: Item.TopLeft
 
                     Rectangle {
@@ -280,6 +304,8 @@ ApplicationWindow {
                         id: canvasItem
                         objectName: "canvasItem"
                         anchors.fill: parent
+                        smooth: false
+                        antialiasing: false
 
                         MouseArea {
                             id: canvasMouseArea
@@ -304,7 +330,7 @@ ApplicationWindow {
                                     return
                                 }
                                 if (mouse.button === Qt.LeftButton) {
-                                    canvasItem.startStroke(Math.round(mouse.x), Math.round(mouse.y))
+                                    canvasItem.startStroke(Math.floor(mouse.x), Math.floor(mouse.y))
                                 }
                             }
 
@@ -318,7 +344,7 @@ ApplicationWindow {
                                     return
                                 }
                                 if (mouse.buttons & Qt.LeftButton) {
-                                    canvasItem.continueStroke(Math.round(mouse.x), Math.round(mouse.y))
+                                    canvasItem.continueStroke(Math.floor(mouse.x), Math.floor(mouse.y))
                                 }
                             }
 
@@ -391,10 +417,14 @@ ApplicationWindow {
     Connections {
         target: canvasItem
         function onCanvasWidthChanged() {
-            inputCanvasWidth.text = canvasItem.canvasWidth.toString()
+            if (typeof inputCanvasWidth !== "undefined") {
+                inputCanvasWidth.text = canvasItem.canvasWidth.toString()
+            }
         }
         function onCanvasHeightChanged() {
-            inputCanvasHeight.text = canvasItem.canvasHeight.toString()
+            if (typeof inputCanvasHeight !== "undefined") {
+                inputCanvasHeight.text = canvasItem.canvasHeight.toString()
+            }
         }
     }
 
