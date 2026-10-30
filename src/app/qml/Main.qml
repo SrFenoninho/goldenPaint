@@ -27,6 +27,17 @@ ApplicationWindow {
     property bool spacePressed: false
     property string pendingAction: ""
 
+    Keys.onPressed: function(event) {
+        if (event.key === Qt.Key_Space && !event.isAutoRepeat && !canvasItem.textBoxActive) {
+            window.spacePressed = true
+        }
+    }
+    Keys.onReleased: function(event) {
+        if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
+            window.spacePressed = false
+        }
+    }
+
     FontLoader {
         id: phosphorFont
         source: "qrc:/assets/Phosphor.ttf"
@@ -1391,8 +1402,10 @@ ApplicationWindow {
                     id: vScrollBar
                     objectName: "workspaceVScrollBar"
                     hoverEnabled: true
-                    active: hovered || pressed
+                    active: true
                     orientation: Qt.Vertical
+                    width: 12
+                    policy: ScrollBar.AsNeeded
                     anchors.top: parent.top
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
@@ -1409,14 +1422,24 @@ ApplicationWindow {
                             canvasItem.panY = -(position * totalH - workspace.height * 0.5)
                         }
                     }
+                    background: Rectangle {
+                        color: "#E0E0E0"
+                    }
+                    contentItem: Rectangle {
+                        implicitWidth: 12
+                        radius: 4
+                        color: vScrollBar.pressed ? "#616161" : (vScrollBar.hovered ? "#757575" : "#9E9E9E")
+                    }
                 }
 
                 ScrollBar {
                     id: hScrollBar
                     objectName: "workspaceHScrollBar"
                     hoverEnabled: true
-                    active: hovered || pressed
+                    active: true
                     orientation: Qt.Horizontal
+                    height: 12
+                    policy: ScrollBar.AsNeeded
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
@@ -1432,6 +1455,14 @@ ApplicationWindow {
                             var totalW = canvasItem.canvasWidth * canvasItem.zoom + workspace.width
                             canvasItem.panX = -(position * totalW - workspace.width * 0.5)
                         }
+                    }
+                    background: Rectangle {
+                        color: "#E0E0E0"
+                    }
+                    contentItem: Rectangle {
+                        implicitHeight: 12
+                        radius: 4
+                        color: hScrollBar.pressed ? "#616161" : (hScrollBar.hovered ? "#757575" : "#9E9E9E")
                     }
                 }
             }

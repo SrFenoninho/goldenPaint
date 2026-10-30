@@ -696,6 +696,23 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
             m_isMovingSelection = true;
             m_moveStartPos = QPoint(ix, iy);
             m_initialMoveRect = m_selectionRect;
+
+            const int activeIdx = m_layerStack.activeIndex();
+            if (activeIdx >= 0 && activeIdx < static_cast<int>(m_layerStack.layerCount())) {
+                const auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
+                const golden::Rect srcRect = golden::intersectWithCanvas(
+                    {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()},
+                    m_layerStack.width(), m_layerStack.height());
+                if (srcRect.width > 0 && srcRect.height > 0) {
+                    m_floatingSelectionImage = QImage(srcRect.width, srcRect.height, QImage::Format_RGBA8888);
+                    const int cw = m_layerStack.width();
+                    const auto& raw = layer.canvas().rawData();
+                    for (int r = 0; r < srcRect.height; ++r) {
+                        const size_t offset = (static_cast<size_t>(srcRect.y + r) * cw + srcRect.x) * 4;
+                        std::memcpy(m_floatingSelectionImage.scanLine(r), raw.data() + offset, srcRect.width * 4);
+                    }
+                }
+            }
         } else {
             clearSelection();
             m_isLassoSelecting = true;
@@ -900,12 +917,14 @@ void GoldenCanvasItem::endStroke() {
     if (m_tool == LassoTool) {
         if (m_isMovingSelection) {
             m_isMovingSelection = false;
+            m_floatingSelectionImage = QImage();
             const int dx = m_lastPoint.x - m_moveStartPos.x();
             const int dy = m_lastPoint.y - m_moveStartPos.y();
             if (dx != 0 || dy != 0) {
                 m_selectionRect = m_initialMoveRect;
                 moveSelection(dx, dy);
             }
+            update();
         } else if (m_isLassoSelecting) {
             m_isLassoSelecting = false;
             const auto lasso = golden::rasterizeLassoMask(m_lassoPoints, m_layerStack.width(), m_layerStack.height());
@@ -1643,12 +1662,15 @@ void GoldenCanvasItem::paint(QPainter* painter) {
         cp.fillRect(0, 16, 16, 16, QColor("#E4E6E8"));
         cp.fillRect(16, 16, 16, 16, QColor("#FFFFFF"));
     }
-    // Padrão de transparência em coordenadas fixas de ecrã (16x16 px de ecrã)
-    QBrush checkerBrush(checkerPixmap);
-    QTransform brushTransform;
-    brushTransform.scale(m_zoom, m_zoom);
-    checkerBrush.setTransform(brushTransform);
-    painter->fillRect(0, 0, w, h, checkerBrush);
+    if (!m_canvasTransparent) {
+        painter->fillRect(0, 0, w, h, QColor("#FFFFFF"));
+    } else {
+        QBrush checkerBrush(checkerPixmap);
+        QTransform brushTransform;
+        brushTransform.scale(1.0 / m_zoom, 1.0 / m_zoom);
+        checkerBrush.setTransform(brushTransform);
+        painter->fillRect(0, 0, w, h, checkerBrush);
+    }
 
     if (m_cachedImage.size() != QSize(w, h)) {
         syncCacheFull();
@@ -1726,11 +1748,11 @@ void GoldenCanvasItem::paint(QPainter* painter) {
         if (m_canvasTransparent) {
             QBrush chkBrush(checkerPixmap);
             QTransform bt;
-            bt.scale(m_zoom, m_zoom);
+            bt.scale(1.0 / m_zoom, 1.0 / m_zoom);
             chkBrush.setTransform(bt);
             painter->fillRect(m_initialMoveRect, chkBrush);
         } else {
-            painter->fillRect(m_initialMoveRect, Qt::white);
+            painter->fillRect(m_initialMoveRect, QColor("#FFFFFF"));
         }
         painter->drawImage(m_selectionRect.topLeft(), m_floatingSelectionImage);
         painter->restore();
@@ -1739,9 +1761,9 @@ void GoldenCanvasItem::paint(QPainter* painter) {
     if (m_zoom >= 8.0) {
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, false);
-        QPen gridPen(QColor(180, 180, 180, 70));
-        gridPen.setCosmetic(true);
-        gridPen.setWidth(1);
+        QPen gridPen;
+        gridPen.setColor(QColor(160, 160, 160, 60));
+        gridPen.setWidthF(1.0 / m_zoom);
         painter->setPen(gridPen);
 
         QRect clip = painter->clipBoundingRect().toAlignedRect();
@@ -1790,8 +1812,7 @@ void GoldenCanvasItem::paint(QPainter* painter) {
             painter->drawPolygon(poly);
         } else {
             painter->drawRect(m_selectionRect);
-            const QColor handleColor(0, 120, 215);
-            const int handleSize = 6;
+            const int handleSize = 8;
             const QPoint pts[8] = {
                 m_selectionRect.topLeft(),
                 m_selectionRect.topRight(),
@@ -1802,8 +1823,10 @@ void GoldenCanvasItem::paint(QPainter* painter) {
                 QPoint(m_selectionRect.left(), m_selectionRect.center().y()),
                 QPoint(m_selectionRect.right(), m_selectionRect.center().y())
             };
-            painter->setPen(Qt::NoPen);
-            painter->setBrush(handleColor);
+            QPen handlePen(QColor(0, 120, 215));
+            handlePen.setWidthF(1.0 / m_zoom);
+            painter->setPen(handlePen);
+            painter->setBrush(QColor("#FFFFFF"));
             for (const auto& p : pts) {
                 painter->drawRect(p.x() - handleSize / 2, p.y() - handleSize / 2, handleSize, handleSize);
             }

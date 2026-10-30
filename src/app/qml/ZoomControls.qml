@@ -7,7 +7,9 @@ Rectangle {
     objectName: "zoomControls"
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    anchors.margins: 16
+    anchors.margins: 20
+    width: 280
+    implicitWidth: 280
     height: 38
     radius: 4
     color: "#E0E0E0"
@@ -35,6 +37,7 @@ Rectangle {
         Slider {
             id: sliderZoom
             objectName: "sliderZoom"
+            Layout.fillWidth: true
             Layout.preferredWidth: 120
             from: 1.0
             to: 25600.0

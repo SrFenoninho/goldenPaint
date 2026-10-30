@@ -35,15 +35,15 @@ ColumnLayout {
         id: toolsGrid
         objectName: "toolsGrid"
         columns: 5
-        rowSpacing: 8
-        columnSpacing: 8
+        rowSpacing: 6
+        columnSpacing: 6
         Layout.alignment: Qt.AlignHCenter
 
         // 1. Caneta de marcador
         Rectangle {
             id: btnMarker
             objectName: "btnToolMarker"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\uec76"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.MarkerTool || canvasItem.currentTool === GoldenCanvasItem.BrushTool
             color: isActive ? "#FFFFFF" : (maMarker.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -74,7 +74,7 @@ ColumnLayout {
         Rectangle {
             id: btnCalligraphy
             objectName: "btnToolCalligraphy"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\ue3ac"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.CalligraphyTool
             color: isActive ? "#FFFFFF" : (maCal.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -105,7 +105,7 @@ ColumnLayout {
         Rectangle {
             id: btnOil
             objectName: "btnToolOilBrush"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\ue6f0"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.OilBrushTool
             color: isActive ? "#FFFFFF" : (maOil.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -136,7 +136,7 @@ ColumnLayout {
         Rectangle {
             id: btnWater
             objectName: "btnToolWatercolor"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\ue210"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.WatercolorTool
             color: isActive ? "#FFFFFF" : (maWater.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -167,7 +167,7 @@ ColumnLayout {
         Rectangle {
             id: btnPixel
             objectName: "btnToolPixelPen"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\ue3b2"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.PixelPenTool
             color: isActive ? "#FFFFFF" : (maPixel.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -198,7 +198,7 @@ ColumnLayout {
         Rectangle {
             id: btnPencil
             objectName: "btnToolGraphitePencil"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\ue3ae"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.GraphitePencilTool
             color: isActive ? "#FFFFFF" : (maPencil.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -229,7 +229,7 @@ ColumnLayout {
         Rectangle {
             id: btnErase
             objectName: "btnToolEraser"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\ue21e"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.EraserTool
             color: isActive ? "#FFFFFF" : (maErase.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -260,7 +260,7 @@ ColumnLayout {
         Rectangle {
             id: btnWax
             objectName: "btnToolCrayon"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\ue590"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.CrayonTool
             color: isActive ? "#FFFFFF" : (maWax.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -291,7 +291,7 @@ ColumnLayout {
         Rectangle {
             id: btnSpray
             objectName: "btnToolSprayCan"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\ue7e4"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.SprayCanTool
             color: isActive ? "#FFFFFF" : (maSpray.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -322,7 +322,7 @@ ColumnLayout {
         Rectangle {
             id: btnBucket
             objectName: "btnToolFill"
-            width: 50; height: 50; radius: 4
+            width: 48; height: 48; radius: 4
             property string text: "\ue392"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.FloodFillTool
             color: isActive ? "#FFFFFF" : (maBucket.containsMouse ? "#E2E5E8" : "#ECEFF1")
@@ -360,13 +360,7 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
             Text {
-                text: "Espessura"
-                font.pixelSize: 13
-                color: "#222222"
-            }
-            Item { Layout.fillWidth: true }
-            Text {
-                text: (canvasItem.currentTool === GoldenCanvasItem.EraserTool ? canvasItem.eraserSize : canvasItem.brushSize) + " px"
+                text: "Espessura: " + (canvasItem.currentTool === GoldenCanvasItem.EraserTool ? canvasItem.eraserSize : canvasItem.brushSize) + " px"
                 font.pixelSize: 13
                 font.bold: true
                 color: "#222222"
@@ -394,13 +388,7 @@ ColumnLayout {
             Layout.fillWidth: true
             visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
             Text {
-                text: "Opacidade"
-                font.pixelSize: 13
-                color: "#222222"
-            }
-            Item { Layout.fillWidth: true }
-            Text {
-                text: canvasItem.brushOpacity + " %"
+                text: "Opacidade: " + canvasItem.brushOpacity + " %"
                 font.pixelSize: 13
                 font.bold: true
                 color: "#222222"
