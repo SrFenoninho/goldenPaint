@@ -28,6 +28,7 @@ static golden::BrushType brushTypeForTool(int tool) {
 #include <QClipboard>
 #include <QCursor>
 #include <QDateTime>
+#include <QFileDialog>
 #include <QDir>
 #include <QFileInfo>
 #include <QFontDatabase>
@@ -1269,6 +1270,7 @@ void GoldenCanvasItem::cutSelection() {
     }
 
     copySelection();
+    m_lastCutPos = m_selectionRect.topLeft();
 
     const auto before = layer.canvas().rawData();
     const golden::Rect gRect{m_selectionRect.x(), m_selectionRect.y(),
@@ -1283,9 +1285,14 @@ void GoldenCanvasItem::cutSelection() {
     m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
 
     clearSelection();
+    m_floatingSelectionImage = QImage();
+    m_isMovingSelection = false;
+    m_layerStack.invalidate();
     syncCacheFull();
+    emitLayerChanges();
     emit canUndoChanged();
     emit canRedoChanged();
+    emit historyChanged();
     setIsModified(true);
     update();
 }
@@ -1329,6 +1336,9 @@ void GoldenCanvasItem::pasteSelection() {
     if (m_hasSelection && m_selectionRect.isValid()) {
         dstX = m_selectionRect.x();
         dstY = m_selectionRect.y();
+    } else {
+        dstX = m_lastCutPos.x();
+        dstY = m_lastCutPos.y();
     }
 
     const auto before = layer.canvas().rawData();
@@ -1338,9 +1348,12 @@ void GoldenCanvasItem::pasteSelection() {
     m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
 
     setSelection(dstX, dstY, pasteW, pasteH);
+    m_layerStack.invalidate();
     syncCacheFull();
+    emitLayerChanges();
     emit canUndoChanged();
     emit canRedoChanged();
+    emit historyChanged();
     setIsModified(true);
     update();
 }
@@ -1371,9 +1384,14 @@ void GoldenCanvasItem::deleteSelection() {
     m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
 
     clearSelection();
+    m_floatingSelectionImage = QImage();
+    m_isMovingSelection = false;
+    m_layerStack.invalidate();
     syncCacheFull();
+    emitLayerChanges();
     emit canUndoChanged();
     emit canRedoChanged();
+    emit historyChanged();
     setIsModified(true);
     update();
 }
@@ -1418,6 +1436,7 @@ void GoldenCanvasItem::moveSelection(int dx, int dy) {
     }
     m_layerStack.invalidate();
     syncCacheFull();
+    emitLayerChanges();
     emit canUndoChanged();
     emit canRedoChanged();
     emit historyChanged();
@@ -1635,6 +1654,28 @@ void GoldenCanvasItem::newDocument(int width, int height) {
     emit canRedoChanged();
     emitLayerChanges();
     update();
+}
+
+QString GoldenCanvasItem::getOpenFileNameNative(const QString& title, const QString& filter) {
+    if (QGuiApplication::platformName() == QStringLiteral("offscreen")) {
+        return QString();
+    }
+    const QString dlgTitle = title.isEmpty() ? QStringLiteral("Abrir ficheiro") : title;
+    const QString dlgFilter = filter.isEmpty()
+        ? QStringLiteral("Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+        : filter;
+    return QFileDialog::getOpenFileName(nullptr, dlgTitle, QString(), dlgFilter);
+}
+
+QString GoldenCanvasItem::getSaveFileNameNative(const QString& title, const QString& defaultName, const QString& filter) {
+    if (QGuiApplication::platformName() == QStringLiteral("offscreen")) {
+        return QString();
+    }
+    const QString dlgTitle = title.isEmpty() ? QStringLiteral("Guardar ficheiro") : title;
+    const QString dlgFilter = filter.isEmpty()
+        ? QStringLiteral("Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+        : filter;
+    return QFileDialog::getSaveFileName(nullptr, dlgTitle, defaultName, dlgFilter);
 }
 
 QColor GoldenCanvasItem::pixelColor(int x, int y) const {

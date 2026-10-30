@@ -239,6 +239,8 @@ public:
     Q_INVOKABLE bool openFile(const QString& filePath);
     Q_INVOKABLE bool saveFile(const QString& filePath = QString());
     Q_INVOKABLE void newDocument(int width = 800, int height = 600);
+    Q_INVOKABLE QString getOpenFileNameNative(const QString& title = QString(), const QString& filter = QString());
+    Q_INVOKABLE QString getSaveFileNameNative(const QString& title = QString(), const QString& defaultName = QString(), const QString& filter = QString());
 
     Q_INVOKABLE QColor pixelColor(int x, int y) const;
     const golden::LayerStack& layerStack() const { return m_layerStack; }
@@ -412,6 +414,7 @@ private:
     int m_clipboardW{0};
     int m_clipboardH{0};
     bool m_clipboardMasked{false};
+    QPoint m_lastCutPos{0, 0};
     bool m_isSelecting{false};
     bool m_isMovingSelection{false};
     QPoint m_selectionStartPos;

@@ -1,0 +1,224 @@
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickWindow>
+#include <QQuickItem>
+#include <iostream>
+#include <cmath>
+
+#include "canvas_item.h"
+#include "check.h"
+
+#if defined(__SANITIZE_ADDRESS__) || (defined(__has_feature) && __has_feature(address_sanitizer))
+extern "C" const char* __lsan_default_suppressions() {
+    return "leak:libfontconfig\n";
+}
+#endif
+
+int main(int argc, char* argv[]) {
+    qputenv("QT_QPA_PLATFORM", QByteArrayLiteral("offscreen"));
+    QGuiApplication app(argc, argv);
+
+    registerGoldenPaintTypes();
+    QQmlApplicationEngine engine;
+    engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+
+    CHECK(!engine.rootObjects().isEmpty());
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    CHECK(window != nullptr);
+
+    auto* canvasItem = window->findChild<GoldenCanvasItem*>("canvasItem");
+    CHECK(canvasItem != nullptr);
+
+    // 1. Teste Caneta de pixel (Pixel-Perfect)
+    {
+        canvasItem->newDocument(800, 600);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(1);
+        canvasItem->setBrushOpacity(100);
+        canvasItem->setActiveColor(QColor(255, 0, 0, 255));
+
+        canvasItem->startStroke(100.0, 100.0);
+        canvasItem->endStroke();
+
+        CHECK(canvasItem->pixelColor(100, 100) == QColor(255, 0, 0, 255));
+
+        const QPoint neighbors[8] = {
+            {99, 100}, {101, 100}, {100, 99}, {100, 101},
+            {99, 99}, {101, 99}, {99, 101}, {101, 101}
+        };
+        for (const auto& nb : neighbors) {
+            CHECK(canvasItem->pixelColor(nb.x(), nb.y()) == QColor(255, 255, 255, 255));
+        }
+
+        // Repetir com brushSize = 3
+        canvasItem->newDocument(800, 600);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(3);
+        canvasItem->setActiveColor(QColor(0, 255, 0, 255));
+
+        canvasItem->startStroke(200.0, 200.0);
+        canvasItem->endStroke();
+
+        int greenCount = 0;
+        for (int y = 195; y <= 205; ++y) {
+            for (int x = 195; x <= 205; ++x) {
+                if (canvasItem->pixelColor(x, y) == QColor(0, 255, 0, 255)) {
+                    greenCount++;
+                    // Verifica que esta estritamente no quadrado [199..201, 199..201]
+                    CHECK(x >= 199 && x <= 201 && y >= 199 && y <= 201);
+                }
+            }
+        }
+        CHECK(greenCount == 9);
+    }
+
+    // 2. Teste Eliminar selecao (Delete e botao)
+    {
+        canvasItem->newDocument(800, 600);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(40);
+        canvasItem->setActiveColor(QColor(0, 0, 255, 255));
+        canvasItem->startStroke(70.0, 70.0);
+        canvasItem->endStroke();
+
+        CHECK(canvasItem->pixelColor(50, 50) == QColor(0, 0, 255, 255));
+        CHECK(canvasItem->pixelColor(89, 89) == QColor(0, 0, 255, 255));
+
+        canvasItem->setSelection(50, 50, 40, 40);
+        CHECK(canvasItem->hasSelection());
+
+        canvasItem->deleteSelection();
+        CHECK(!canvasItem->hasSelection());
+        const QColor p50 = canvasItem->pixelColor(50, 50);
+        const QColor p70 = canvasItem->pixelColor(70, 70);
+        const QColor p89 = canvasItem->pixelColor(89, 89);
+        CHECK(p50.alpha() == 0 || p50 == QColor(255, 255, 255, 255));
+        CHECK(p70.alpha() == 0 || p70 == QColor(255, 255, 255, 255));
+        CHECK(p89.alpha() == 0 || p89 == QColor(255, 255, 255, 255));
+    }
+
+    // 3. Teste Cortar, Colar e Mover
+    {
+        canvasItem->newDocument(800, 600);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(40);
+        canvasItem->setActiveColor(QColor(0, 0, 255, 255));
+        canvasItem->startStroke(70.0, 70.0);
+        canvasItem->endStroke();
+
+        canvasItem->setSelection(50, 50, 40, 40);
+        canvasItem->cutSelection();
+        CHECK(!canvasItem->hasSelection());
+        const QColor cutPx = canvasItem->pixelColor(70, 70);
+        CHECK(cutPx.alpha() == 0 || cutPx == QColor(255, 255, 255, 255));
+
+        canvasItem->pasteSelection();
+        CHECK(canvasItem->hasSelection());
+        CHECK(canvasItem->pixelColor(70, 70) == QColor(0, 0, 255, 255));
+
+        canvasItem->moveSelection(20, 20);
+        const QColor oldPx = canvasItem->pixelColor(50, 50);
+        CHECK(oldPx.alpha() == 0 || oldPx == QColor(255, 255, 255, 255));
+        CHECK(canvasItem->pixelColor(70, 70) == QColor(0, 0, 255, 255));
+        CHECK(canvasItem->pixelColor(90, 90) == QColor(0, 0, 255, 255));
+    }
+
+    // 4. Teste Desfazer e Refazer
+    {
+        canvasItem->newDocument(800, 600);
+        const QColor orig = canvasItem->pixelColor(100, 100);
+        canvasItem->setActiveColor(QColor(255, 0, 0, 255));
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(1);
+        canvasItem->startStroke(100.0, 100.0);
+        canvasItem->endStroke();
+        CHECK(canvasItem->pixelColor(100, 100) == QColor(255, 0, 0, 255));
+
+        canvasItem->undo();
+        CHECK(canvasItem->pixelColor(100, 100) == orig);
+
+        canvasItem->redo();
+        CHECK(canvasItem->pixelColor(100, 100) == QColor(255, 0, 0, 255));
+    }
+
+    // 5. Teste Historico temporal
+    {
+        canvasItem->newDocument(800, 600);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(1);
+
+        canvasItem->setActiveColor(QColor(10, 10, 10, 255));
+        canvasItem->startStroke(10.0, 10.0);
+        canvasItem->endStroke();
+
+        canvasItem->setActiveColor(QColor(20, 20, 20, 255));
+        canvasItem->startStroke(20.0, 20.0);
+        canvasItem->endStroke();
+
+        canvasItem->setActiveColor(QColor(30, 30, 30, 255));
+        canvasItem->startStroke(30.0, 30.0);
+        canvasItem->endStroke();
+
+        CHECK(canvasItem->historyCount() >= 3);
+
+        canvasItem->goToHistoryIndex(1);
+        CHECK(canvasItem->pixelColor(10, 10) == QColor(10, 10, 10, 255));
+        CHECK(canvasItem->pixelColor(20, 20) != QColor(20, 20, 20, 255));
+        CHECK(canvasItem->pixelColor(30, 30) != QColor(30, 30, 30, 255));
+
+        canvasItem->goToHistoryIndex(3);
+        CHECK(canvasItem->pixelColor(30, 30) == QColor(30, 30, 30, 255));
+    }
+
+    // 6. Teste Redimensionamento da tela
+    {
+        canvasItem->newDocument(800, 600);
+        CHECK(canvasItem->canvasWidth() == 800);
+        CHECK(canvasItem->canvasHeight() == 600);
+
+        const bool ok = canvasItem->resizeOrResampleCanvas(1024, 768, false);
+        CHECK(ok);
+        CHECK(canvasItem->canvasWidth() == 1024);
+        CHECK(canvasItem->canvasHeight() == 768);
+    }
+
+    // 7. Teste de Controlos de Zoom e Barras de Scroll
+    {
+        auto* zoomControls = window->findChild<QQuickItem*>("zoomControls");
+        CHECK(zoomControls != nullptr);
+        CHECK(zoomControls->width() > 0.0);
+
+        auto* btnZoomIn = window->findChild<QQuickItem*>("btnZoomIn");
+        CHECK(btnZoomIn != nullptr);
+
+        auto* btnZoomOut = window->findChild<QQuickItem*>("btnZoomOut");
+        CHECK(btnZoomOut != nullptr);
+
+        auto* btnZoomReset = window->findChild<QQuickItem*>("btnZoomReset");
+        CHECK(btnZoomReset != nullptr);
+        CHECK(!btnZoomReset->property("text").toString().isEmpty());
+
+        auto* vScrollBar = window->findChild<QQuickItem*>("workspaceVScrollBar");
+        CHECK(vScrollBar != nullptr);
+
+        auto* hScrollBar = window->findChild<QQuickItem*>("workspaceHScrollBar");
+        CHECK(hScrollBar != nullptr);
+    }
+
+    // 8. Teste de Dialogos nativos
+    {
+        const auto* mo = canvasItem->metaObject();
+        CHECK(mo->indexOfMethod("getOpenFileNameNative(QString,QString)") >= 0);
+        CHECK(mo->indexOfMethod("getSaveFileNameNative(QString,QString,QString)") >= 0);
+
+        const QString openRes = canvasItem->getOpenFileNameNative();
+        CHECK(openRes.isEmpty()); // em offscreen retorna vazio de imediato sem bloquear
+
+        const QString saveRes = canvasItem->getSaveFileNameNative("", "teste.ora");
+        CHECK(saveRes.isEmpty());
+    }
+
+    std::cout << "test_mega_verifier: todas as 8 verificacoes integradas passaram com sucesso\n";
+    return 0;
+}
+

@@ -135,7 +135,7 @@ Rect Brush::stroke_to(Canvas& target, int x0, int y0, int x1, int y1) const {
 }
 
 Rect Brush::paintPoint(Canvas& canvas, Point p) const {
-    if (m_useMyPaint) {
+    if (m_useMyPaint && m_type != BrushType::PixelPen) {
         return MyPaintEngine::instance().strokePoint(canvas, m_type, p, m_size, m_opacity, m_color);
     }
     const uint8_t effectiveAlpha = static_cast<uint8_t>(std::clamp(std::round(static_cast<float>(m_color.a) * m_opacity), 0.0f, 255.0f));
@@ -276,7 +276,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
 }
 
 Rect Brush::paintLine(Canvas& canvas, Point from, Point to) const {
-    if (m_useMyPaint) {
+    if (m_useMyPaint && m_type != BrushType::PixelPen) {
         return MyPaintEngine::instance().strokeLine(canvas, m_type, from, to, m_size, m_opacity, m_color);
     }
     if (m_type == BrushType::PixelPen) {
@@ -331,7 +331,7 @@ Rect Brush::paintLine(Canvas& canvas, Point from, Point to) const {
 
 Rect Brush::beginStroke(Canvas& canvas, Point p) const {
     m_lastStrokePoint = p;
-    if (m_useMyPaint) {
+    if (m_useMyPaint && m_type != BrushType::PixelPen) {
         return MyPaintEngine::instance().beginStroke(
             canvas, m_type, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, m_size, m_opacity, m_color);
     }
@@ -339,7 +339,7 @@ Rect Brush::beginStroke(Canvas& canvas, Point p) const {
 }
 
 Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
-    if (m_useMyPaint) {
+    if (m_useMyPaint && m_type != BrushType::PixelPen) {
         m_lastStrokePoint = p;
         return MyPaintEngine::instance().strokeTo(
             canvas, m_type, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, dtime);
@@ -350,7 +350,7 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
 }
 
 Rect Brush::endStroke(Canvas& canvas) const {
-    if (m_useMyPaint) {
+    if (m_useMyPaint && m_type != BrushType::PixelPen) {
         return MyPaintEngine::instance().endStroke(canvas, m_type);
     }
     return {0, 0, 0, 0};

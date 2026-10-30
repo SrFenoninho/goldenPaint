@@ -22,6 +22,22 @@ ColumnLayout {
         }
     }
 
+    function applyCanvasResize() {
+        var w = parseInt(inputCanvasWidth.text)
+        var h = parseInt(inputCanvasHeight.text)
+        if (!isNaN(w) && !isNaN(h) && w > 0 && h > 0) {
+            var targetW = w
+            var targetH = h
+            if (canvasPanelLayout.isPercent) {
+                targetW = Math.max(1, Math.round(canvasItem.canvasWidth * w / 100.0))
+                targetH = Math.max(1, Math.round(canvasItem.canvasHeight * h / 100.0))
+            }
+            if (canvasItem.resizeOrResampleCanvas(targetW, targetH, cbResampleImage.checked)) {
+                canvasPanelLayout.syncDimensionInputs()
+            }
+        }
+    }
+
     Connections {
         target: canvasItem
         function onCanvasWidthChanged() {
@@ -266,7 +282,14 @@ ColumnLayout {
                         }
                     }
                     onTextEdited: updateCoupledHeight()
-                    onEditingFinished: updateCoupledHeight()
+                    onAccepted: {
+                        updateCoupledHeight()
+                        canvasPanelLayout.applyCanvasResize()
+                    }
+                    onEditingFinished: {
+                        updateCoupledHeight()
+                        canvasPanelLayout.applyCanvasResize()
+                    }
                 }
             }
 
@@ -301,7 +324,14 @@ ColumnLayout {
                         }
                     }
                     onTextEdited: updateCoupledWidth()
-                    onEditingFinished: updateCoupledWidth()
+                    onAccepted: {
+                        updateCoupledWidth()
+                        canvasPanelLayout.applyCanvasResize()
+                    }
+                    onEditingFinished: {
+                        updateCoupledWidth()
+                        canvasPanelLayout.applyCanvasResize()
+                    }
                 }
             }
         }
@@ -323,21 +353,7 @@ ColumnLayout {
             objectName: "btnApplyCanvasResize"
             text: "Redimensionar"
             Layout.fillWidth: true
-            onClicked: {
-                var w = parseInt(inputCanvasWidth.text)
-                var h = parseInt(inputCanvasHeight.text)
-                if (!isNaN(w) && !isNaN(h) && w > 0 && h > 0) {
-                    var targetW = w
-                    var targetH = h
-                    if (canvasPanelLayout.isPercent) {
-                        targetW = Math.max(1, Math.round(canvasItem.canvasWidth * w / 100.0))
-                        targetH = Math.max(1, Math.round(canvasItem.canvasHeight * h / 100.0))
-                    }
-                    if (canvasItem.resizeOrResampleCanvas(targetW, targetH, cbResampleImage.checked)) {
-                        canvasPanelLayout.syncDimensionInputs()
-                    }
-                }
-            }
+            onClicked: canvasPanelLayout.applyCanvasResize()
         }
 
         Button {

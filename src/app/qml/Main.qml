@@ -27,17 +27,6 @@ ApplicationWindow {
     property bool spacePressed: false
     property string pendingAction: ""
 
-    Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_Space && !event.isAutoRepeat && !canvasItem.textBoxActive) {
-            window.spacePressed = true
-        }
-    }
-    Keys.onReleased: function(event) {
-        if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
-            window.spacePressed = false
-        }
-    }
-
     FontLoader {
         id: phosphorFont
         source: "qrc:/assets/Phosphor.ttf"
@@ -72,6 +61,7 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Delete", "Backspace"]
+        context: Qt.ApplicationShortcut
         enabled: !canvasItem.textBoxActive
         onActivated: canvasItem.deleteSelection()
     }
@@ -163,7 +153,14 @@ ApplicationWindow {
             pendingAction = "open"
             dialogConfirmUnsaved.open()
         } else {
-            fileOpenModal.open()
+            var file = canvasItem.getOpenFileNameNative("Abrir",
+                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+            if (file && file !== "") {
+                canvasItem.openFile(file)
+                menuOpen = false
+            } else {
+                fileOpenModal.open()
+            }
         }
     }
 
@@ -177,7 +174,15 @@ ApplicationWindow {
     }
 
     function triggerSaveAs() {
-        fileSaveModal.open()
+        var defName = canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath : "projeto.ora"
+        var file = canvasItem.getSaveFileNameNative("Guardar como", defName,
+            "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+        if (file && file !== "") {
+            canvasItem.saveFile(file)
+            menuOpen = false
+        } else {
+            fileSaveModal.open()
+        }
     }
 
     function executePendingAction() {
@@ -185,7 +190,14 @@ ApplicationWindow {
             canvasItem.newDocument()
             menuOpen = false
         } else if (pendingAction === "open") {
-            fileOpenModal.open()
+            var file = canvasItem.getOpenFileNameNative("Abrir",
+                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+            if (file && file !== "") {
+                canvasItem.openFile(file)
+                menuOpen = false
+            } else {
+                fileOpenModal.open()
+            }
         }
         pendingAction = ""
     }

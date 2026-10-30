@@ -9,7 +9,7 @@ else()
     set(LIBZIP_TARGET ${LIBZIP_TARGET})
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick QuickControls2)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Widgets)
 find_package(Qt6 QUIET COMPONENTS Svg)
 
 set(CMAKE_AUTOMOC ON)
@@ -36,6 +36,9 @@ target_link_libraries(golden_ui PUBLIC
     Qt6::Gui
     Qt6::Quick
     Qt6::QuickControls2
+)
+target_link_libraries(golden_ui PRIVATE
+    Qt6::Widgets
 )
 
 if(Qt6Svg_FOUND)

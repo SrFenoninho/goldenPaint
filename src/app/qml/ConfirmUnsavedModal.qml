@@ -64,7 +64,8 @@ Rectangle {
                             canvasItem.saveFile(canvasItem.currentFilePath)
                             window.executePendingAction()
                         } else {
-                            fileSaveModal.open()
+                            window.triggerSaveAs()
+                            window.executePendingAction()
                         }
                     }
                 }
