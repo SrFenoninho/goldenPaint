@@ -7,6 +7,7 @@ Rectangle {
     anchors.fill: parent
     color: "#80000000"
     visible: false
+    z: 1000
 
     signal colorAccepted(color selectedColor)
     signal canceled()
@@ -21,15 +22,20 @@ Rectangle {
     property bool updatingFields: false
 
     function open(col) {
-        root.initialColor = col
+        var c = col ? Qt.color(col) : Qt.color("#000000")
+        root.initialColor = c
         root.updatingFields = true
-        root.rVal = Math.round(col.r * 255)
-        root.gVal = Math.round(col.g * 255)
-        root.bVal = Math.round(col.b * 255)
+        root.rVal = Math.max(0, Math.min(255, Math.round(c.r * 255)))
+        root.gVal = Math.max(0, Math.min(255, Math.round(c.g * 255)))
+        root.bVal = Math.max(0, Math.min(255, Math.round(c.b * 255)))
         syncHsvFromRgb()
-        hexInput.text = col.name
+        hexInput.text = toHexStr(root.rVal, root.gVal, root.bVal)
         root.updatingFields = false
         root.visible = true
+    }
+
+    function openWithColor(col) {
+        open(col)
     }
 
     function close() {
@@ -332,6 +338,7 @@ Rectangle {
                             objectName: "hexInput"
                             text: "#000000"
                             maximumLength: 7
+                            onAccepted: root.updateFromHex(text)
                             onEditingFinished: root.updateFromHex(text)
                         }
                     }

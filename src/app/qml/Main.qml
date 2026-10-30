@@ -1542,6 +1542,8 @@ ApplicationWindow {
     ColorDialogModal {
         id: colorDialog
         objectName: "colorDialog"
+        anchors.fill: parent
+        z: 1000
         onColorAccepted: function(chosenColor) {
             canvasItem.activeColor = chosenColor
             canvasItem.addColorToPalette(chosenColor)

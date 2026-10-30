@@ -218,7 +218,58 @@ int main(int argc, char* argv[]) {
         CHECK(saveRes.isEmpty());
     }
 
-    std::cout << "test_mega_verifier: todas as 8 verificacoes integradas passaram com sucesso\n";
+    // 9. Teste de Cores personalizadas (abertura, HSV/RGB e adicao a paleta)
+    {
+        auto* colorDialog = window->findChild<QObject*>("colorDialog");
+        CHECK(colorDialog != nullptr);
+        CHECK(!colorDialog->property("visible").toBool());
+
+        // Abre dialogo com uma cor inicial (120, 180, 240)
+        QMetaObject::invokeMethod(colorDialog, "open", Q_ARG(QVariant, QColor(120, 180, 240)));
+        CHECK(colorDialog->property("visible").toBool());
+        CHECK(colorDialog->property("rVal").toInt() == 120);
+        CHECK(colorDialog->property("gVal").toInt() == 180);
+        CHECK(colorDialog->property("bVal").toInt() == 240);
+
+        // Altera para nova cor personalizada (200, 100, 50) e confirma
+        colorDialog->setProperty("rVal", 200);
+        colorDialog->setProperty("gVal", 100);
+        colorDialog->setProperty("bVal", 50);
+        QMetaObject::invokeMethod(colorDialog, "accept");
+
+        CHECK(!colorDialog->property("visible").toBool());
+        CHECK(canvasItem->activeColor() == QColor(200, 100, 50, 255));
+
+        const auto pal = canvasItem->paletteColors();
+        bool foundCustom = false;
+        for (const auto& c : pal) {
+            if (c.toString().toLower() == QStringLiteral("#c86432")) {
+                foundCustom = true;
+                break;
+            }
+        }
+        CHECK(foundCustom);
+    }
+
+    // 10. Teste de Fidelidade do Zoom (tela mantem-se branca limpa sem artefactos cinzentos)
+    {
+        canvasItem->newDocument(800, 600);
+        canvasItem->setZoom(8.0);
+        CHECK(canvasItem->pixelGridVisible());
+
+        // Com zoom alto (>= 8.0x), o fundo da tela continua #ffffff imaculado
+        CHECK(canvasItem->pixelColor(100, 100) == QColor(255, 255, 255, 255));
+        CHECK(canvasItem->pixelColor(400, 300) == QColor(255, 255, 255, 255));
+
+        canvasItem->setZoom(32.0);
+        CHECK(canvasItem->pixelGridVisible());
+        CHECK(canvasItem->pixelColor(100, 100) == QColor(255, 255, 255, 255));
+        CHECK(canvasItem->pixelColor(400, 300) == QColor(255, 255, 255, 255));
+
+        canvasItem->setZoom(1.0);
+    }
+
+    std::cout << "test_mega_verifier: todas as 10 verificacoes integradas passaram com sucesso\n";
     return 0;
 }
 

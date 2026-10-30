@@ -495,7 +495,7 @@ ColumnLayout {
                 objectName: "btnAddColor"
                 width: 44
                 height: 44
-                text: "\ued4a"
+                text: "\ue310"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered

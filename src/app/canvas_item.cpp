@@ -253,7 +253,13 @@ QVariantList GoldenCanvasItem::paletteColors() const {
 }
 
 void GoldenCanvasItem::addColorToPalette(const QColor& color) {
-    m_palette.append(color);
+    const QString hex = color.name(QColor::HexRgb).toLower();
+    for (const auto& item : m_palette) {
+        if (item.toString().toLower() == hex) {
+            return;
+        }
+    }
+    m_palette.append(hex);
     emit paletteColorsChanged();
 }
 
@@ -1796,29 +1802,6 @@ void GoldenCanvasItem::paint(QPainter* painter) {
             painter->fillRect(m_initialMoveRect, QColor("#FFFFFF"));
         }
         painter->drawImage(m_selectionRect.topLeft(), m_floatingSelectionImage);
-        painter->restore();
-    }
-
-    if (m_zoom >= 8.0) {
-        painter->save();
-        painter->setRenderHint(QPainter::Antialiasing, false);
-        QPen gridPen;
-        gridPen.setColor(QColor(160, 160, 160, 60));
-        gridPen.setWidthF(1.0 / m_zoom);
-        painter->setPen(gridPen);
-
-        QRect clip = painter->clipBoundingRect().toAlignedRect();
-        const int minX = clip.isEmpty() ? 1 : std::max(1, clip.left());
-        const int maxX = clip.isEmpty() ? (w - 1) : std::min(w - 1, clip.right());
-        const int minY = clip.isEmpty() ? 1 : std::max(1, clip.top());
-        const int maxY = clip.isEmpty() ? (h - 1) : std::min(h - 1, clip.bottom());
-
-        for (int x = minX; x <= maxX; ++x) {
-            painter->drawLine(QPointF(x, minY), QPointF(x, maxY + 1));
-        }
-        for (int y = minY; y <= maxY; ++y) {
-            painter->drawLine(QPointF(minX, y), QPointF(maxX + 1, y));
-        }
         painter->restore();
     }
 
