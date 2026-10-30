@@ -38,6 +38,8 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(bool isModified READ isModified WRITE setIsModified NOTIFY isModifiedChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY canUndoChanged)
     Q_PROPERTY(bool canRedo READ canRedo NOTIFY canRedoChanged)
+    Q_PROPERTY(int historyCount READ historyCount NOTIFY historyChanged)
+    Q_PROPERTY(int historyIndex READ historyIndex NOTIFY historyChanged)
     Q_PROPERTY(int currentTool READ currentTool WRITE setCurrentTool NOTIFY currentToolChanged)
     Q_PROPERTY(QColor activeColor READ activeColor WRITE setActiveColor NOTIFY activeColorChanged)
     Q_PROPERTY(int brushSize READ brushSize WRITE setBrushSize NOTIFY brushSizeChanged)
@@ -136,6 +138,8 @@ public:
     void setPanY(qreal y);
     bool canUndo() const;
     bool canRedo() const;
+    int historyCount() const;
+    int historyIndex() const;
 
     int currentTool() const;
     void setCurrentTool(int tool);
@@ -174,6 +178,7 @@ public:
     Q_INVOKABLE void endStroke();
     Q_INVOKABLE void undo();
     Q_INVOKABLE void redo();
+    Q_INVOKABLE void goToHistoryIndex(int index);
 
     Q_INVOKABLE void setZoomAnchored(qreal newZoom, qreal anchorX, qreal anchorY);
     Q_INVOKABLE void panBy(qreal dx, qreal dy);
@@ -333,6 +338,7 @@ signals:
     void isModifiedChanged();
     void canUndoChanged();
     void canRedoChanged();
+    void historyChanged();
     void currentToolChanged();
     void activeColorChanged();
     void brushSizeChanged();
@@ -411,6 +417,7 @@ private:
     QPoint m_selectionStartPos;
     QPoint m_moveStartPos;
     QRect m_initialMoveRect;
+    QImage m_floatingSelectionImage;
 
     QString m_textFontFamily;
     int m_textFontSize{24};

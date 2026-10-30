@@ -8,6 +8,7 @@ ApplicationWindow {
     visible: true
     width: 1280
     height: 800
+    minimumWidth: 1000
     title: "golden_paint"
     color: "#363941"
 
@@ -22,6 +23,8 @@ ApplicationWindow {
 
     property int activeTab: 0
     property bool menuOpen: false
+    property bool historyBarOpen: false
+    property bool spacePressed: false
     property string pendingAction: ""
 
     FontLoader {
@@ -404,6 +407,15 @@ ApplicationWindow {
                         }
                     }
 
+                    Rectangle {
+                        implicitWidth: 1
+                        implicitHeight: 28
+                        color: "#444444"
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.leftMargin: 4
+                        Layout.rightMargin: 4
+                    }
+
                     TopBarActionButton {
                         id: btnToolSelect
                         objectName: "btnToolSelect"
@@ -437,32 +449,90 @@ ApplicationWindow {
 
                 Item { Layout.fillWidth: true }
 
-                TopBarActionButton {
-                    id: btnUndo
-                    objectName: "btnUndo"
-                    text: "\ue038"
-                    ToolTip.visible: hovered
-                    ToolTip.text: "Desfazer (Ctrl+Z)"
-                    enabled: canvasItem.canUndo
-                    onClicked: canvasItem.undo()
+                RowLayout {
+                    Layout.alignment: Qt.AlignRight
+                    spacing: 4
+
+                    TopBarActionButton {
+                        id: btnUndo
+                        objectName: "btnUndo"
+                        text: "\ue038"
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Desfazer (Ctrl+Z)"
+                        enabled: canvasItem.canUndo
+                        onClicked: canvasItem.undo()
+                    }
+
+                    TopBarActionButton {
+                        id: btnRedo
+                        objectName: "btnRedo"
+                        text: "\ue036"
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Refazer (Ctrl+Y)"
+                        enabled: canvasItem.canRedo
+                        onClicked: canvasItem.redo()
+                    }
+
+                    TopBarActionButton {
+                        id: btnHistory
+                        objectName: "btnHistory"
+                        text: "\ue19a"
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Histórico"
+                        highlighted: window.historyBarOpen
+                        onClicked: window.historyBarOpen = !window.historyBarOpen
+                    }
+                }
+            }
+        }
+
+        // Barra de histórico suspensa
+        Rectangle {
+            id: historyBar
+            objectName: "historyBar"
+            Layout.fillWidth: true
+            height: 40
+            color: "#2B2B2B"
+            visible: window.historyBarOpen
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                spacing: 12
+
+                Text {
+                    text: "Histórico"
+                    font.pixelSize: 12
+                    font.bold: true
+                    color: "#FFFFFF"
+                }
+
+                Slider {
+                    id: sliderHistory
+                    objectName: "sliderHistory"
+                    Layout.fillWidth: true
+                    from: 0
+                    to: Math.max(1, canvasItem.historyCount)
+                    stepSize: 1
+                    value: canvasItem.historyIndex
+                    onMoved: canvasItem.goToHistoryIndex(Math.round(value))
+                }
+
+                Text {
+                    text: canvasItem.historyIndex + " / " + canvasItem.historyCount
+                    font.pixelSize: 11
+                    color: "#D0D0D0"
                 }
 
                 TopBarActionButton {
-                    id: btnRedo
-                    objectName: "btnRedo"
-                    text: "\ue036"
-                    ToolTip.visible: hovered
-                    ToolTip.text: "Refazer (Ctrl+Y)"
-                    enabled: canvasItem.canRedo
-                    onClicked: canvasItem.redo()
-                }
-
-                TopBarActionButton {
-                    id: btnHistory
-                    objectName: "btnHistory"
-                    text: "\ue19a"
-                    ToolTip.visible: hovered
-                    ToolTip.text: "Histórico"
+                    id: btnCloseHistory
+                    objectName: "btnCloseHistory"
+                    implicitWidth: 32
+                    implicitHeight: 32
+                    text: "\ue5cd"
+                    ToolTip.text: "Fechar"
+                    onClicked: window.historyBarOpen = false
                 }
             }
         }
@@ -480,6 +550,18 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 color: "#B5B8B6"
                 clip: true
+                focus: true
+
+                Keys.onPressed: function(event) {
+                    if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
+                        window.spacePressed = true
+                    }
+                }
+                Keys.onReleased: function(event) {
+                    if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
+                        window.spacePressed = false
+                    }
+                }
 
                 MouseArea {
                     id: workspacePanArea
@@ -488,8 +570,10 @@ ApplicationWindow {
                     property point lastPos: Qt.point(0, 0)
                     property bool isPanning: false
 
+                    cursorShape: isPanning ? Qt.ClosedHandCursor : (window.spacePressed ? Qt.OpenHandCursor : Qt.ArrowCursor)
+
                     onPressed: function(mouse) {
-                        if (mouse.button === Qt.MiddleButton) {
+                        if (mouse.button === Qt.MiddleButton || window.spacePressed) {
                             isPanning = true
                             lastPos = Qt.point(mouse.x, mouse.y)
                         }
@@ -505,7 +589,7 @@ ApplicationWindow {
                     }
 
                     onReleased: function(mouse) {
-                        if (mouse.button === Qt.MiddleButton) {
+                        if (isPanning) {
                             isPanning = false
                         }
                     }
@@ -514,6 +598,11 @@ ApplicationWindow {
                         if (wheel.modifiers & Qt.ControlModifier) {
                             var factor = wheel.angleDelta.y > 0 ? 1.25 : 0.8
                             canvasItem.setZoomAnchored(canvasItem.zoom * factor, wheel.x, wheel.y)
+                        } else if ((wheel.modifiers & Qt.ShiftModifier) || wheel.angleDelta.x !== 0) {
+                            var hDelta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
+                            canvasItem.panBy(hDelta, 0)
+                        } else {
+                            canvasItem.panBy(0, wheel.angleDelta.y)
                         }
                     }
                 }
@@ -564,6 +653,7 @@ ApplicationWindow {
                             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
 
                             cursorShape: {
+                                if (window.spacePressed) return isPanning ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                                 if (canvasItem.activeLayerHidden) return Qt.ForbiddenCursor
                                 if (canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool) return Qt.CrossCursor
                                 return Qt.ArrowCursor
@@ -573,7 +663,7 @@ ApplicationWindow {
                             property bool isPanning: false
 
                             onPressed: function(mouse) {
-                                if (mouse.button === Qt.MiddleButton) {
+                                if (mouse.button === Qt.MiddleButton || window.spacePressed) {
                                     isPanning = true
                                     lastPanPos = canvasMouseArea.mapToItem(workspace, mouse.x, mouse.y)
                                     return
@@ -598,7 +688,7 @@ ApplicationWindow {
                             }
 
                             onReleased: function(mouse) {
-                                if (mouse.button === Qt.MiddleButton) {
+                                if (isPanning) {
                                     isPanning = false
                                     return
                                 }
@@ -612,6 +702,11 @@ ApplicationWindow {
                                     var factor = wheel.angleDelta.y > 0 ? 1.25 : 0.8
                                     var p = canvasMouseArea.mapToItem(workspace, wheel.x, wheel.y)
                                     canvasItem.setZoomAnchored(canvasItem.zoom * factor, p.x, p.y)
+                                } else if ((wheel.modifiers & Qt.ShiftModifier) || wheel.angleDelta.x !== 0) {
+                                    var hDelta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
+                                    canvasItem.panBy(hDelta, 0)
+                                } else {
+                                    canvasItem.panBy(0, wheel.angleDelta.y)
                                 }
                             }
                         }
@@ -1291,6 +1386,54 @@ ApplicationWindow {
 
                 // Controlos de visualizacao (zoom) modulares
                 ZoomControls {}
+
+                ScrollBar {
+                    id: vScrollBar
+                    objectName: "workspaceVScrollBar"
+                    hoverEnabled: true
+                    active: hovered || pressed
+                    orientation: Qt.Vertical
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    visible: (canvasItem.canvasHeight * canvasItem.zoom) > workspace.height
+                    size: Math.min(1.0, workspace.height / Math.max(1, canvasItem.canvasHeight * canvasItem.zoom))
+                    position: {
+                        var totalH = canvasItem.canvasHeight * canvasItem.zoom + workspace.height
+                        var pos = (-canvasItem.panY + workspace.height * 0.5) / totalH
+                        return Math.max(0.0, Math.min(1.0 - size, pos))
+                    }
+                    onPositionChanged: {
+                        if (pressed) {
+                            var totalH = canvasItem.canvasHeight * canvasItem.zoom + workspace.height
+                            canvasItem.panY = -(position * totalH - workspace.height * 0.5)
+                        }
+                    }
+                }
+
+                ScrollBar {
+                    id: hScrollBar
+                    objectName: "workspaceHScrollBar"
+                    hoverEnabled: true
+                    active: hovered || pressed
+                    orientation: Qt.Horizontal
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    visible: (canvasItem.canvasWidth * canvasItem.zoom) > workspace.width
+                    size: Math.min(1.0, workspace.width / Math.max(1, canvasItem.canvasWidth * canvasItem.zoom))
+                    position: {
+                        var totalW = canvasItem.canvasWidth * canvasItem.zoom + workspace.width
+                        var pos = (-canvasItem.panX + workspace.width * 0.5) / totalW
+                        return Math.max(0.0, Math.min(1.0 - size, pos))
+                    }
+                    onPositionChanged: {
+                        if (pressed) {
+                            var totalW = canvasItem.canvasWidth * canvasItem.zoom + workspace.width
+                            canvasItem.panX = -(position * totalW - workspace.width * 0.5)
+                        }
+                    }
+                }
             }
 
             // Painel lateral direito (17,2 % da largura total, 329 px medidos)

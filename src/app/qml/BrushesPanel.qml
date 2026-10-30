@@ -501,19 +501,19 @@ ColumnLayout {
                     }
                 }
             }
-        }
 
-        Button {
-            id: btnAddColor
-            objectName: "btnAddColor"
-            width: 44
-            height: 44
-            text: "\ue310"
-            font.family: phosphorFont.name
-            font.pixelSize: 18
-            ToolTip.visible: hovered
-            ToolTip.text: "Adicionar cor personalizavel"
-            onClicked: colorDialog.open(canvasItem.activeColor)
+            Button {
+                id: btnAddColor
+                objectName: "btnAddColor"
+                width: 44
+                height: 44
+                text: "\ued4a"
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                ToolTip.visible: hovered
+                ToolTip.text: "Adicionar cor personalizavel"
+                onClicked: colorDialog.open(canvasItem.activeColor)
+            }
         }
     }
 
