@@ -1544,9 +1544,11 @@ ApplicationWindow {
         objectName: "colorDialog"
         anchors.fill: parent
         z: 1000
-        onColorAccepted: function(chosenColor) {
+        onColorAccepted: function(chosenColor, addToPalette) {
             canvasItem.activeColor = chosenColor
-            canvasItem.addColorToPalette(chosenColor)
+            if (addToPalette) {
+                canvasItem.addColorToPalette(chosenColor)
+            }
         }
     }
 }

@@ -218,20 +218,33 @@ int main(int argc, char* argv[]) {
         CHECK(saveRes.isEmpty());
     }
 
-    // 9. Teste de Cores personalizadas (abertura, HSV/RGB e adicao a paleta)
+    // 9. Teste de Cores personalizadas (alteracao direta da cor ativa vs adicao a paleta)
     {
         auto* colorDialog = window->findChild<QObject*>("colorDialog");
         CHECK(colorDialog != nullptr);
         CHECK(!colorDialog->property("visible").toBool());
 
-        // Abre dialogo com uma cor inicial (120, 180, 240)
-        QMetaObject::invokeMethod(colorDialog, "open", Q_ARG(QVariant, QColor(120, 180, 240)));
-        CHECK(colorDialog->property("visible").toBool());
-        CHECK(colorDialog->property("rVal").toInt() == 120);
-        CHECK(colorDialog->property("gVal").toInt() == 180);
-        CHECK(colorDialog->property("bVal").toInt() == 240);
+        auto* activeColorMouseArea = window->findChild<QQuickItem*>("activeColorMouseArea");
+        CHECK(activeColorMouseArea != nullptr);
 
-        // Altera para nova cor personalizada (200, 100, 50) e confirma
+        const int initialPaletteCount = canvasItem->paletteColors().size();
+
+        // Fluxo A: Clicar na cor ativa para alterar diretamente sem poluir a paleta (addToPalette = false)
+        QMetaObject::invokeMethod(colorDialog, "open", Q_ARG(QVariant, canvasItem->activeColor()), Q_ARG(QVariant, false));
+        CHECK(colorDialog->property("visible").toBool());
+        colorDialog->setProperty("rVal", 70);
+        colorDialog->setProperty("gVal", 80);
+        colorDialog->setProperty("bVal", 90);
+        QMetaObject::invokeMethod(colorDialog, "accept");
+
+        CHECK(!colorDialog->property("visible").toBool());
+        CHECK(canvasItem->activeColor() == QColor(70, 80, 90, 255));
+        // A paleta permanece intacta sem nova amostra criada
+        CHECK(canvasItem->paletteColors().size() == initialPaletteCount);
+
+        // Fluxo B: Clicar no botao + para adicionar cor a paleta (addToPalette = true)
+        QMetaObject::invokeMethod(colorDialog, "open", Q_ARG(QVariant, canvasItem->activeColor()), Q_ARG(QVariant, true));
+        CHECK(colorDialog->property("visible").toBool());
         colorDialog->setProperty("rVal", 200);
         colorDialog->setProperty("gVal", 100);
         colorDialog->setProperty("bVal", 50);
@@ -239,6 +252,7 @@ int main(int argc, char* argv[]) {
 
         CHECK(!colorDialog->property("visible").toBool());
         CHECK(canvasItem->activeColor() == QColor(200, 100, 50, 255));
+        CHECK(canvasItem->paletteColors().size() == initialPaletteCount + 1);
 
         const auto pal = canvasItem->paletteColors();
         bool foundCustom = false;

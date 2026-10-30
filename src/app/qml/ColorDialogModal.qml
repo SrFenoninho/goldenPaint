@@ -9,10 +9,11 @@ Rectangle {
     visible: false
     z: 1000
 
-    signal colorAccepted(color selectedColor)
+    signal colorAccepted(color selectedColor, bool addToPalette)
     signal canceled()
 
     property color initialColor: "#000000"
+    property bool addToPalette: false
     property int rVal: 0
     property int gVal: 0
     property int bVal: 0
@@ -21,7 +22,11 @@ Rectangle {
     property real valVal: 0.0
     property bool updatingFields: false
 
-    function open(col) {
+    function open(col, addPalette) {
+        root.addToPalette = (addPalette === true)
+        if (typeof cbAddToPalette !== "undefined") {
+            cbAddToPalette.checked = root.addToPalette
+        }
         var c = col ? Qt.color(col) : Qt.color("#000000")
         root.initialColor = c
         root.updatingFields = true
@@ -35,7 +40,7 @@ Rectangle {
     }
 
     function openWithColor(col) {
-        open(col)
+        open(col, false)
     }
 
     function close() {
@@ -45,7 +50,8 @@ Rectangle {
 
     function accept() {
         root.visible = false
-        root.colorAccepted(Qt.rgba(root.rVal / 255.0, root.gVal / 255.0, root.bVal / 255.0, 1.0))
+        var shouldAdd = (typeof cbAddToPalette !== "undefined") ? cbAddToPalette.checked : root.addToPalette
+        root.colorAccepted(Qt.rgba(root.rVal / 255.0, root.gVal / 255.0, root.bVal / 255.0, 1.0), shouldAdd)
     }
 
     function toHexStr(r, g, b) {
@@ -349,8 +355,18 @@ Rectangle {
 
             // Zona de confirmação (base do diálogo)
             RowLayout {
-                Layout.alignment: Qt.AlignRight
+                Layout.fillWidth: true
                 spacing: 12
+
+                CheckBox {
+                    id: cbAddToPalette
+                    objectName: "cbAddToPalette"
+                    text: "Adicionar à paleta"
+                    checked: root.addToPalette
+                    onToggled: root.addToPalette = checked
+                }
+
+                Item { Layout.fillWidth: true }
 
                 Button {
                     id: btnCancel

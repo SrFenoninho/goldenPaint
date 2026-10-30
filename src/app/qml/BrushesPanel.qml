@@ -433,10 +433,21 @@ ColumnLayout {
                 width: 44
                 height: 44
                 color: canvasItem.activeColor
-                border.color: "#888888"
-                border.width: 2
+                border.color: activeColorMouseArea.containsMouse ? "#0078d7" : "#888888"
+                border.width: activeColorMouseArea.containsMouse ? 3 : 2
                 radius: 4
                 visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
+
+                MouseArea {
+                    id: activeColorMouseArea
+                    objectName: "activeColorMouseArea"
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    ToolTip.visible: containsMouse
+                    ToolTip.text: "Alterar cor ativa"
+                    onClicked: colorDialog.open(canvasItem.activeColor, false)
+                }
             }
 
             Button {
@@ -500,7 +511,7 @@ ColumnLayout {
                 font.pixelSize: 18
                 ToolTip.visible: hovered
                 ToolTip.text: "Adicionar cor personalizavel"
-                onClicked: colorDialog.open(canvasItem.activeColor)
+                onClicked: colorDialog.open(canvasItem.activeColor, true)
             }
         }
     }
