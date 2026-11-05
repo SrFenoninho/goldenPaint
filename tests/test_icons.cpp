@@ -177,8 +177,8 @@ int main(int argc, char* argv[]) {
         return QString();
     };
 
-    CHECK(findInnerGlyphText(btnSaveAsImage) == QString(QChar(0xEA0E)));
-    CHECK(findInnerGlyphText(btnSaveAsProject) == QString(QChar(0xEC62)));
+    CHECK(findInnerGlyphText(btnSaveAsImage) == QString(QChar(0xE2CA)));
+    CHECK(findInnerGlyphText(btnSaveAsProject) == QString(QChar(0xE466)));
 
     // 6. Validacao do icone da aplicacao GoldenPaint.png
     QFile appIconFile(":/assets/GoldenPaint.png");

@@ -232,6 +232,70 @@ ApplicationWindow {
         }
     }
 
+    Shortcut {
+        sequences: ["Ctrl+A"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            canvasItem.setSelection(0, 0, canvasItem.canvasWidth, canvasItem.canvasHeight)
+            canvasItem.currentTool = GoldenCanvasItem.SelectTool
+        }
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+D"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.clearSelection()
+    }
+
+    Shortcut {
+        sequences: ["V"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.currentTool = GoldenCanvasItem.SelectTool
+    }
+
+    Shortcut {
+        sequences: ["T"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            window.activeTab = 3
+            canvasItem.currentTool = GoldenCanvasItem.TextTool
+        }
+    }
+
+    Shortcut {
+        sequences: ["L"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            window.activeTab = 1
+            canvasItem.currentTool = GoldenCanvasItem.ShapeTool
+        }
+    }
+
+    Shortcut {
+        sequences: ["U"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            window.activeTab = 1
+            canvasItem.currentTool = GoldenCanvasItem.ShapeTool
+        }
+    }
+
+    Shortcut {
+        sequences: ["X"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            var cur = canvasItem.activeColor
+            canvasItem.activeColor = (cur === "#000000" || cur == "#000000" ? "#ffffff" : "#000000")
+        }
+    }
+
     function triggerNew() {
         if (canvasItem.isModified) {
             pendingAction = "new"
@@ -250,9 +314,10 @@ ApplicationWindow {
             var file = canvasItem.getOpenFileNameNative("Abrir",
                 "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Todos os ficheiros (*)")
             if (file && file !== "") {
-                canvasItem.openFile(file)
-                canvasItem.fitToWindow(workspace.width, workspace.height)
-                menuOpen = false
+                if (canvasItem.openFile(file)) {
+                    canvasItem.fitToWindow(workspace.width, workspace.height)
+                    menuOpen = false
+                }
             }
         }
     }
@@ -316,9 +381,10 @@ ApplicationWindow {
             var file = canvasItem.getOpenFileNameNative("Abrir",
                 "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Todos os ficheiros (*)")
             if (file && file !== "") {
-                canvasItem.openFile(file)
-                canvasItem.fitToWindow(workspace.width, workspace.height)
-                menuOpen = false
+                if (canvasItem.openFile(file)) {
+                    canvasItem.fitToWindow(workspace.width, workspace.height)
+                    menuOpen = false
+                }
             }
         }
         pendingAction = ""

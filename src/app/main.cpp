@@ -31,6 +31,7 @@ int main(int argc, char* argv[]) {
         if (!win) {
             return 1;
         }
+        win->setIcon(app.windowIcon());
         win->show();
         QCoreApplication::processEvents();
 
@@ -66,6 +67,13 @@ int main(int argc, char* argv[]) {
         Qt::QueuedConnection);
 
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+    if (engine.rootObjects().isEmpty()) {
+        return -1;
+    }
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    if (window) {
+        window->setIcon(app.windowIcon());
+    }
 
     const bool doGrab = args.contains(QStringLiteral("--screenshot")) || qEnvironmentVariableIsSet("GOLDEN_GRAB_SCREENSHOTS");
     if (doGrab) {

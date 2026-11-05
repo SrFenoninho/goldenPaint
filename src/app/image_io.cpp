@@ -47,54 +47,34 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
 
     QImageReader reader(cleanPath);
     reader.setAutoTransform(true);
-    if (!reader.canRead()) {
-        QImage fallback;
-        if (fallback.load(cleanPath)) {
-            const QImage rgba = fallback.convertToFormat(QImage::Format_RGBA8888);
-            if (rgba.isNull()) {
-                if (errorMessage) {
-                    *errorMessage = QStringLiteral("Falha ao converter para formato RGBA");
-                }
-                return false;
-            }
-            golden::Canvas newCanvas(rgba.width(), rgba.height());
-            std::memcpy(newCanvas.rawData().data(), rgba.constBits(), static_cast<size_t>(rgba.sizeInBytes()));
-            canvas = std::move(newCanvas);
-            return true;
-        }
-        if (errorMessage) {
-            *errorMessage = QStringLiteral("Formato inválido ou corrompido");
-        }
-        return false;
-    }
-
-    const QSize size = reader.size();
-    if (size.isValid()) {
-        if (size.width() <= 0 || size.height() <= 0) {
+    QImage loaded;
+    if (reader.canRead()) {
+        const QSize size = reader.size();
+        if (size.isValid() && (size.width() <= 0 || size.height() <= 0)) {
             if (errorMessage) {
                 *errorMessage = QStringLiteral("Dimensões inválidas");
             }
             return false;
         }
+        loaded = reader.read();
+    }
 
-        // Limite de segurança de memória (máximo 16 megapíxeis, equivalente a 64 MB em RGBA)
-        constexpr int64_t MaxPixels = 16 * 1024 * 1024;
-        if (static_cast<int64_t>(size.width()) * size.height() > MaxPixels) {
+    if (loaded.isNull()) {
+        if (!loaded.load(cleanPath)) {
             if (errorMessage) {
-                *errorMessage = QStringLiteral("Dimensão desmesurada excede o limite seguro de memória");
+                *errorMessage = QStringLiteral("Formato inválido ou corrompido");
             }
             return false;
         }
     }
 
-    QImage loaded = reader.read();
-    if (loaded.isNull()) {
-        if (!loaded.load(cleanPath)) {
-            if (errorMessage) {
-                *errorMessage = QStringLiteral("Falha ao descodificar imagem");
-            }
-            return false;
-        }
+    constexpr int64_t MaxPixels = 100 * 1024 * 1024;
+    const int64_t totalPixels = static_cast<int64_t>(loaded.width()) * loaded.height();
+    if (totalPixels > MaxPixels) {
+        const double factor = std::sqrt(static_cast<double>(MaxPixels) / static_cast<double>(totalPixels));
+        const int newW = std::max(1, static_cast<int>(std::floor(loaded.width() * factor)));
+        const int newH = std::max(1, static_cast<int>(std::floor(loaded.height() * factor)));
+        loaded = loaded.scaled(newW, newH, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     }
 
     // Suporta qualquer formato de origem (cinzentos, indexada, 16 bits, etc.) convertendo para RGBA8888

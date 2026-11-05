@@ -276,7 +276,7 @@ Rectangle {
                     Item { Layout.fillHeight: true }
 
                     Text {
-                        text: "\uea0e"
+                        text: "\ue2ca"
                         font.family: phosphorFont.name
                         font.pixelSize: 34
                         color: "#1B365D"
@@ -337,7 +337,7 @@ Rectangle {
                     Item { Layout.fillHeight: true }
 
                     Text {
-                        text: "\uec62"
+                        text: "\ue466"
                         font.family: phosphorFont.name
                         font.pixelSize: 34
                         color: "#1B365D"

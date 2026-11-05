@@ -5,6 +5,8 @@
 #include <QTest>
 #include <QWheelEvent>
 #include <QClipboard>
+#include <QMimeData>
+#include <QUrl>
 #include <QTemporaryDir>
 #include "check.h"
 #include <iostream>
@@ -783,6 +785,91 @@ int main(int argc, char* argv[]) {
         CHECK(canvasItem->currentTool() == GoldenCanvasItem::TextTool);
         CHECK(canvasItem->textBoxActive());
         CHECK(canvasItem->textContent() == "Texto colado de teste");
+        canvasItem->cancelTextBox();
+    }
+
+    // 10. Colagem de caminho de ficheiro de imagem a partir do clipboard
+    {
+        const QString clipFilePath = tempDir.path() + "/imagem_ficheiro_colar.png";
+        QImage clipFileImg(24, 24, QImage::Format_ARGB32);
+        clipFileImg.fill(QColor(255, 128, 0));
+        CHECK(clipFileImg.save(clipFilePath, "PNG"));
+
+        // Com URL file:///
+        auto* mimeFile = new QMimeData();
+        mimeFile->setUrls({QUrl::fromLocalFile(clipFilePath)});
+        QGuiApplication::clipboard()->setMimeData(mimeFile);
+        QCoreApplication::processEvents();
+
+        canvasItem->pasteSelection(1280, 800);
+        CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+        CHECK(!canvasItem->textBoxActive());
+        CHECK(canvasItem->hasSelection());
+        CHECK(canvasItem->selectionRect().width() == 24);
+        CHECK(canvasItem->selectionRect().height() == 24);
+
+        // Com texto que contem o caminho local direto
+        QGuiApplication::clipboard()->setText(clipFilePath);
+        QCoreApplication::processEvents();
+
+        canvasItem->pasteSelection(1280, 800);
+        CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+        CHECK(!canvasItem->textBoxActive());
+        CHECK(canvasItem->hasSelection());
+        CHECK(canvasItem->selectionRect().width() == 24);
+        CHECK(canvasItem->selectionRect().height() == 24);
+    }
+
+    // 11. Atalhos Aseprite Ctrl+A, Ctrl+D, V, T, X
+    {
+        canvasItem->newDocument(400, 300);
+        QCoreApplication::processEvents();
+
+        // Ctrl+A
+        QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+        CHECK(canvasItem->hasSelection());
+        CHECK(canvasItem->selectionRect() == QRect(0, 0, 400, 300));
+
+        // Ctrl+D
+        QTest::keyClick(window, Qt::Key_D, Qt::ControlModifier);
+        QCoreApplication::processEvents();
+        CHECK(!canvasItem->hasSelection());
+
+        // V
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        QTest::keyClick(window, Qt::Key_V);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+
+        // T
+        QTest::keyClick(window, Qt::Key_T);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->currentTool() == GoldenCanvasItem::TextTool);
+        CHECK(window->property("activeTab").toInt() == 3);
+
+        // X (troca de cor)
+        canvasItem->setActiveColor(QColor(0, 0, 0, 255));
+        QTest::keyClick(window, Qt::Key_X);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->activeColor() == QColor(255, 255, 255, 255));
+        QTest::keyClick(window, Qt::Key_X);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->activeColor() == QColor(0, 0, 0, 255));
+    }
+
+    // 12. Validar abertura de imagem de 24 megapíxeis sem erro
+    {
+        const QString big24Path = tempDir.path() + "/foto_24mp.jpg";
+        {
+            QImage big24(6000, 4000, QImage::Format_RGB32);
+            big24.fill(QColor(10, 20, 30));
+            CHECK(big24.save(big24Path, "JPG", 85));
+        }
+        CHECK(canvasItem->openFile(big24Path));
+        CHECK(canvasItem->canvasWidth() == 6000);
+        CHECK(canvasItem->canvasHeight() == 4000);
     }
 
     return 0;

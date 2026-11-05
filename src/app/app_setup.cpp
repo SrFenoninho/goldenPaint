@@ -16,16 +16,15 @@ void setupGoldenPaintApplication(QApplication& app) {
     app.setOrganizationName("golden_paint");
     app.setDesktopFileName(QStringLiteral("io.github.golden_paint.GoldenPaint"));
 
-    const QImage baseImg(QStringLiteral(":/assets/GoldenPaint.png"));
+    QImage baseImg(QStringLiteral(":/assets/GoldenPaint.png"));
     if (!baseImg.isNull()) {
+        baseImg = baseImg.convertToFormat(QImage::Format_ARGB32);
         QIcon appIcon;
         const int iconSizes[] = {16, 22, 24, 32, 48, 64, 128, 256, 512, 1024};
         for (int s : iconSizes) {
             appIcon.addPixmap(QPixmap::fromImage(baseImg.scaled(s, s, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
         }
         app.setWindowIcon(appIcon);
-    } else {
-        app.setWindowIcon(QIcon(QStringLiteral(":/assets/GoldenPaint.png")));
     }
 
     QPalette pal;

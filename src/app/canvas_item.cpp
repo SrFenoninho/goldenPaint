@@ -1688,6 +1688,76 @@ void GoldenCanvasItem::pasteSelection(qreal workspaceWidth, qreal workspaceHeigh
     auto* cb = QGuiApplication::clipboard();
     const QMimeData* mime = cb ? cb->mimeData() : nullptr;
     const bool hasCbImage = cb && !cb->image().isNull();
+
+    QString localImagePath;
+    if (mime) {
+        if (mime->hasUrls() && !mime->urls().isEmpty() && mime->urls().first().isLocalFile()) {
+            localImagePath = mime->urls().first().toLocalFile();
+        } else if (mime->hasText()) {
+            QString t = mime->text().trimmed();
+            if (t.startsWith(QStringLiteral("file://"))) {
+                localImagePath = QUrl(t).toLocalFile();
+            } else if (QFileInfo::exists(t)) {
+                localImagePath = t;
+            }
+        }
+    }
+
+    if (!localImagePath.isEmpty() && QFileInfo::exists(localImagePath)) {
+        QImageReader reader(localImagePath);
+        reader.setAutoTransform(true);
+        QImage fileImg = reader.read();
+        if (fileImg.isNull()) {
+            fileImg.load(localImagePath);
+        }
+        if (!fileImg.isNull()) {
+            const QImage conv = fileImg.convertToFormat(QImage::Format_RGBA8888);
+            if (!conv.isNull()) {
+                const int imgW = conv.width();
+                const int imgH = conv.height();
+                const int activeIdx = m_layerStack.activeIndex();
+                if (activeIdx >= 0 && activeIdx < static_cast<int>(m_layerStack.layerCount())) {
+                    auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
+                    if (!layer.isVisible()) {
+                        layer.setVisible(true);
+                        emitLayerChanges();
+                    }
+                    const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
+                    const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
+                    const int centerX = static_cast<int>(std::round((-m_panX + effW / 2.0) / m_zoom));
+                    const int centerY = static_cast<int>(std::round((-m_panY + effH / 2.0) / m_zoom));
+                    const int dstX = std::clamp(centerX - imgW / 2, 0, std::max(0, m_layerStack.width() - imgW));
+                    const int dstY = std::clamp(centerY - imgH / 2, 0, std::max(0, m_layerStack.height() - imgH));
+
+                    std::vector<uint8_t> blockPixels(static_cast<size_t>(imgW * imgH * 4));
+                    std::memcpy(blockPixels.data(), conv.constBits(), blockPixels.size());
+
+                    const auto before = layer.canvas().rawData();
+                    golden::pasteBlock(layer.canvas(), dstX, dstY, imgW, imgH, blockPixels, true);
+                    const auto after = layer.canvas().rawData();
+
+                    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
+
+                    setSelection(dstX, dstY, imgW, imgH);
+                    m_tool = SelectTool;
+                    emit currentToolChanged();
+                    emit toolChanged();
+
+                    m_layerStack.invalidate();
+                    syncCacheFull();
+                    updateDisplayImage();
+                    emitLayerChanges();
+                    emit canUndoChanged();
+                    emit canRedoChanged();
+                    emit historyChanged();
+                    setIsModified(true);
+                    update();
+                    return;
+                }
+            }
+        }
+    }
+
     const bool hasCbText = mime && mime->hasText() && !mime->hasImage() && !hasCbImage;
 
     if (hasCbText) {
@@ -1789,7 +1859,12 @@ bool GoldenCanvasItem::insertImageAsSelection(const QString& filePath, qreal wor
     if (cleanPath.startsWith(QStringLiteral("file://"))) {
         cleanPath = QUrl(cleanPath).toLocalFile();
     }
-    QImage img(cleanPath);
+    QImageReader reader(cleanPath);
+    reader.setAutoTransform(true);
+    QImage img = reader.read();
+    if (img.isNull()) {
+        img.load(cleanPath);
+    }
     if (img.isNull()) {
         return false;
     }
