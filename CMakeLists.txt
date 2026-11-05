@@ -40,6 +40,11 @@ if(TARGET golden_paint)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/packaging/linux/io.github.golden_paint.GoldenPaint.svg"
             DESTINATION share/icons/hicolor/scalable/apps
         )
+        install(FILES
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/app/assets/GoldenPaint.png"
+            DESTINATION share/icons/hicolor/512x512/apps
+            RENAME io.github.golden_paint.GoldenPaint.png
+        )
     endif()
 
     if(WIN32 AND DEFINED GOLDEN_WINDOWS_DEPLOY_DIR AND EXISTS "${GOLDEN_WINDOWS_DEPLOY_DIR}")

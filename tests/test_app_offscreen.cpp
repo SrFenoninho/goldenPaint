@@ -6,6 +6,7 @@
 #include <iostream>
 
 #include "canvas_item.h"
+#include "file_dialog_provider.h"
 #include "check.h"
 
 int main(int argc, char* argv[]) {
@@ -82,47 +83,22 @@ int main(int argc, char* argv[]) {
     canvasItem->addLayer();
     CHECK(canvasItem->layerCount() == 2);
 
-    // Aciona Guardar com atalho Ctrl+S: como não tem ficheiro, abre fileSaveModal com proposta .ora
-    QTest::keyClick(window, Qt::Key_S, Qt::ControlModifier);
-    QCoreApplication::processEvents();
+    // Validação da interface dos modais isolados
+    QMetaObject::invokeMethod(fileSaveModal, "openWithDefault", Q_ARG(QVariant, "projeto.ora"));
     CHECK(fileSaveModal->isVisible());
     CHECK(inputSavePath->property("text").toString().endsWith(".ora"));
-
-    // Tenta guardar em formato PNG (com várias camadas): tem de abrir aviso de achatamento
-    const QString testPngPath = dirPath + "/teste_interface_achatamento.png";
-    inputSavePath->setProperty("text", testPngPath);
-    QCoreApplication::processEvents();
-
-    const QPoint btnSavePos = btnSaveConfirm->mapToScene(QPointF(btnSaveConfirm->width() / 2, btnSaveConfirm->height() / 2)).toPoint();
-    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnSavePos);
-    QCoreApplication::processEvents();
-
-    CHECK(dialogConfirmFlatten->isVisible());
-
-    // Clicar em Cancelar no aviso de achatamento cancela a gravação
-    const QPoint btnCancelFlatPos = btnCancelFlatten->mapToScene(QPointF(btnCancelFlatten->width() / 2, btnCancelFlatten->height() / 2)).toPoint();
-    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnCancelFlatPos);
-    QCoreApplication::processEvents();
-
-    CHECK(!dialogConfirmFlatten->isVisible());
-    CHECK(!QFile::exists(testPngPath));
-
-    // Clica novamente em Guardar e desta vez confirma o achatamento
-    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnSavePos);
-    QCoreApplication::processEvents();
-    CHECK(dialogConfirmFlatten->isVisible());
-
-    const QPoint btnConfirmFlatPos = btnConfirmFlatten->mapToScene(QPointF(btnConfirmFlatten->width() / 2, btnConfirmFlatten->height() / 2)).toPoint();
-    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnConfirmFlatPos);
-    QCoreApplication::processEvents();
-
-    CHECK(!dialogConfirmFlatten->isVisible());
+    QMetaObject::invokeMethod(fileSaveModal, "close");
     CHECK(!fileSaveModal->isVisible());
-    CHECK(QFile::exists(testPngPath));
-    // Guardar em PNG com várias camadas não altera o caminho do documento ativo
-    CHECK(canvasItem->currentFilePath() != testPngPath);
 
-    // Agora guarda em .ora através do menu Guardar como
+    QMetaObject::invokeMethod(fileOpenModal, "open");
+    CHECK(fileOpenModal->isVisible());
+    QMetaObject::invokeMethod(fileOpenModal, "close");
+    CHECK(!fileOpenModal->isVisible());
+
+    // Configurar fornecedor nativo de teste
+    auto mockProvider = std::make_shared<MockFileDialogProvider>();
+    GoldenCanvasItem::setFileDialogProvider(mockProvider);
+
     auto* btnMenu = window->findChild<QQuickItem*>("btnMenu");
     CHECK(btnMenu != nullptr);
     const QPoint btnMenuPos = btnMenu->mapToScene(QPointF(btnMenu->width() / 2, btnMenu->height() / 2)).toPoint();
@@ -140,23 +116,61 @@ int main(int argc, char* argv[]) {
     CHECK(btnSaveAsImage != nullptr && btnSaveAsImage->isVisible());
     CHECK(btnSaveAsProject != nullptr && btnSaveAsProject->isVisible());
 
+    // Tenta guardar em formato PNG (com várias camadas): tem de abrir aviso de achatamento
+    const QString testPngPath = dirPath + "/teste_interface_achatamento.png";
+    mockProvider->nextSaveFile = testPngPath;
+
+    const QPoint btnSaveImagePos = btnSaveAsImage->mapToScene(QPointF(btnSaveAsImage->width() / 2, btnSaveAsImage->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnSaveImagePos);
+    QCoreApplication::processEvents();
+
+    CHECK(dialogConfirmFlatten->isVisible());
+
+    // Clicar em Cancelar no aviso de achatamento cancela a gravação
+    const QPoint btnCancelFlatPos = btnCancelFlatten->mapToScene(QPointF(btnCancelFlatten->width() / 2, btnCancelFlatten->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnCancelFlatPos);
+    QCoreApplication::processEvents();
+
+    CHECK(!dialogConfirmFlatten->isVisible());
+    CHECK(!QFile::exists(testPngPath));
+
+    // Clica novamente em Guardar como Imagem e desta vez confirma o achatamento
+    mockProvider->nextSaveFile = testPngPath;
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnSaveImagePos);
+    QCoreApplication::processEvents();
+    CHECK(dialogConfirmFlatten->isVisible());
+
+    const QPoint btnConfirmFlatPos = btnConfirmFlatten->mapToScene(QPointF(btnConfirmFlatten->width() / 2, btnConfirmFlatten->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnConfirmFlatPos);
+    QCoreApplication::processEvents();
+
+    CHECK(!dialogConfirmFlatten->isVisible());
+    CHECK(QFile::exists(testPngPath));
+    // Guardar em PNG com várias camadas não altera o caminho do documento ativo
+    CHECK(canvasItem->currentFilePath() != testPngPath);
+
+    // Agora guarda em .ora através do menu Guardar como Projeto
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnMenuPos);
+    QCoreApplication::processEvents();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnSaveAsPos);
+    QCoreApplication::processEvents();
+
+    const QString testOraPath = dirPath + "/projeto_interface.ora";
+    mockProvider->nextSaveFile = testOraPath;
+
     const QPoint btnSaveProjectPos = btnSaveAsProject->mapToScene(QPointF(btnSaveAsProject->width() / 2, btnSaveAsProject->height() / 2)).toPoint();
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnSaveProjectPos);
     QCoreApplication::processEvents();
 
-    CHECK(fileSaveModal->isVisible());
-    const QString testOraPath = dirPath + "/projeto_interface.ora";
-    inputSavePath->setProperty("text", testOraPath);
-    QCoreApplication::processEvents();
-
     // Guardar em .ora com várias camadas NÃO apresenta aviso de achatamento
-    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnSavePos);
-    QCoreApplication::processEvents();
-
     CHECK(!dialogConfirmFlatten->isVisible());
-    CHECK(!fileSaveModal->isVisible());
     CHECK(QFile::exists(testOraPath));
     CHECK(canvasItem->currentFilePath() == testOraPath);
+
+    // Aciona Guardar com atalho Ctrl+S tendo já caminho associado: grava diretamente
+    QTest::keyClick(window, Qt::Key_S, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    CHECK(QFile::exists(testOraPath));
 
     // Abre o ficheiro .ora através do menu Abrir
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnMenuPos);
@@ -164,24 +178,16 @@ int main(int argc, char* argv[]) {
 
     auto* btnMenuOpen = window->findChild<QQuickItem*>("btnMenuOpen");
     CHECK(btnMenuOpen != nullptr);
+    mockProvider->nextOpenFile = testOraPath;
     const QPoint btnOpenMenuPos = btnMenuOpen->mapToScene(QPointF(btnMenuOpen->width() / 2, btnMenuOpen->height() / 2)).toPoint();
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnOpenMenuPos);
     QCoreApplication::processEvents();
 
-    CHECK(fileOpenModal->isVisible());
-    inputOpenPath->setProperty("text", testOraPath);
-    QCoreApplication::processEvents();
-
-    auto* btnOpenConfirm = window->findChild<QQuickItem*>("btnOpenConfirm");
-    CHECK(btnOpenConfirm != nullptr);
-    const QPoint btnOpenConfirmPos = btnOpenConfirm->mapToScene(QPointF(btnOpenConfirm->width() / 2, btnOpenConfirm->height() / 2)).toPoint();
-    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnOpenConfirmPos);
-    QCoreApplication::processEvents();
-
-    CHECK(!fileOpenModal->isVisible());
     CHECK(canvasItem->currentFilePath() == testOraPath);
     CHECK(canvasItem->layerCount() == 2);
     CHECK(!canvasItem->canUndo());
+
+    GoldenCanvasItem::setFileDialogProvider(nullptr);
 
     std::cout << "test_app_offscreen: simulacao com eventos reais de rato e teclado concluida com sucesso\n";
     return 0;

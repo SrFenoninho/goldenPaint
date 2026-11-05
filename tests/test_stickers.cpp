@@ -10,6 +10,7 @@
 #include <iostream>
 
 #include "canvas_item.h"
+#include "file_dialog_provider.h"
 #include "check.h"
 #include "golden/stickers.h"
 
@@ -329,23 +330,30 @@ void testStickersUiAndExternalImages() {
     CHECK(std::abs(cSvg.green() - 128) <= 1);
     CHECK(std::abs(cSvg.blue() - 128) <= 1);
 
-    // 2) Menu principal -> "Inserir" com PNG externo
+    // 2) Menu principal -> "Inserir" com PNG externo via provider nativo
+    auto mockProvider = std::make_shared<MockFileDialogProvider>();
+    mockProvider->nextOpenFile = pngPath;
+    GoldenCanvasItem::setFileDialogProvider(mockProvider);
+
     auto* btnMenu = findVisualItem(win->contentItem(), "btnMenu");
     CHECK(btnMenu != nullptr);
     clickItem(win, btnMenu);
     auto* btnMenuInsert = findVisualItem(win->contentItem(), "btnMenuInsert");
     CHECK(btnMenuInsert != nullptr && btnMenuInsert->isVisible());
     clickItem(win, btnMenuInsert);
-    CHECK(insertModal->isVisible());
-
-    inputInsertPath->setProperty("text", pngPath);
-    clickItem(win, btnInsertConfirm);
     CHECK(!insertModal->isVisible());
     CHECK(canvas->stickerBoxActive());
     // Conta: PNG 32x32 centrado em 200x160 => ((200-32)/2, (160-32)/2) = (84, 64).
     CHECK(canvas->stickerBoxRect() == QRect(84, 64, 32, 32));
     canvas->commitActiveSticker();
     CHECK(canvas->pixelColor(100, 80) == QColor(20, 100, 220, 255));
+    GoldenCanvasItem::setFileDialogProvider(nullptr);
+
+    // Validar modal de insercao isolado
+    QMetaObject::invokeMethod(insertModal, "openFor", Q_ARG(QVariant, "insert"));
+    CHECK(insertModal->isVisible());
+    QMetaObject::invokeMethod(insertModal, "close");
+    CHECK(!insertModal->isVisible());
 
     // 3) Inserir JPG externo e testar Undo
     CHECK(canvas->insertExternalImage(jpgPath));

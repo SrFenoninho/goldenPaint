@@ -49,6 +49,10 @@ int main(int argc, char* argv[]) {
 
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     CHECK(window != nullptr);
+    CHECK(window->title() == "Golden Paint");
+    CHECK(app.applicationDisplayName() == "Golden Paint");
+    CHECK(app.applicationName() == "Golden Paint");
+    CHECK(!QGuiApplication::windowIcon().isNull());
     window->show();
     QCoreApplication::processEvents();
 
@@ -109,6 +113,39 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
     clickButton("btnMenuNew");
     CHECK(canvasItem->currentFilePath().isEmpty());
+
+    // 9. Teste de cancelamento: cancelar nos diálogos nativos nunca deve abrir modais internos
+    mockProvider->nextOpenFile = QString();
+    mockProvider->nextSaveFile = QString();
+
+    auto* fileOpenModal = window->findChild<QQuickItem*>("fileOpenModal");
+    CHECK(fileOpenModal != nullptr);
+    auto* fileInsertModal = window->findChild<QQuickItem*>("fileInsertModal");
+    CHECK(fileInsertModal != nullptr);
+    auto* fileSaveModal = window->findChild<QQuickItem*>("fileSaveModal");
+    CHECK(fileSaveModal != nullptr);
+
+    window->setProperty("menuOpen", true);
+    QCoreApplication::processEvents();
+    clickButton("btnMenuOpen");
+    CHECK(!fileOpenModal->isVisible());
+
+    window->setProperty("menuOpen", true);
+    QCoreApplication::processEvents();
+    clickButton("btnMenuInsert");
+    CHECK(!fileInsertModal->isVisible());
+
+    window->setProperty("menuOpen", true);
+    QCoreApplication::processEvents();
+    clickButton("btnMenuSaveAs");
+    clickButton("btnSaveAsImage");
+    CHECK(!fileSaveModal->isVisible());
+
+    window->setProperty("menuOpen", true);
+    QCoreApplication::processEvents();
+    clickButton("btnMenuSaveAs");
+    clickButton("btnSaveAsProject");
+    CHECK(!fileSaveModal->isVisible());
 
     // Limpar provider
     GoldenCanvasItem::setFileDialogProvider(nullptr);

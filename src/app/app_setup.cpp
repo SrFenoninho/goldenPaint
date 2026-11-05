@@ -2,14 +2,17 @@
 #include <QQuickStyle>
 #include <QPalette>
 #include <QColor>
+#include <QIcon>
 
 #include "canvas_item.h"
 
 void setupGoldenPaintApplication(QApplication& app) {
     QQuickStyle::setStyle("Basic");
 
-    app.setApplicationName("golden_paint");
+    app.setApplicationName("Golden Paint");
+    app.setApplicationDisplayName("Golden Paint");
     app.setOrganizationName("golden_paint");
+    app.setWindowIcon(QIcon(QStringLiteral(":/assets/GoldenPaint.png")));
 
     QPalette pal;
     const QColor windowColor("#F0F2F3");

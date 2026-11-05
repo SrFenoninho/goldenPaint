@@ -71,10 +71,15 @@ def main(raiz):
         if ficheiros is None:
             print("%s: sem repositório git, nada a verificar" % sub)
             continue
+        excecoes_permitidas = {
+            "src/app/assets/Phosphor.ttf",
+            "src/app/assets/GoldenPaint.png",
+            "tools/packaging/linux/io.github.golden_paint.GoldenPaint.png"
+        }
         maus = [
             f for f in ficheiros
             if Path(f).suffix.lower() in EXTENSOES
-            and not (sub == "." and f == "src/app/assets/Phosphor.ttf" and licenca_icones_aberta)
+            and not (sub == "." and f in excecoes_permitidas and licenca_icones_aberta)
         ]
         total += len(maus)
         print("%s: %d ficheiros versionados, %d com extensão de asset"

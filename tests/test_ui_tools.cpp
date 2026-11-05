@@ -28,6 +28,7 @@ int main(int argc, char* argv[]) {
     CHECK(!engine.rootObjects().isEmpty());
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     CHECK(window != nullptr);
+    CHECK(window->title() == "Golden Paint");
 
     window->show();
     CHECK(window->isVisible());

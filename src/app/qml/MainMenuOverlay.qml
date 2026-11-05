@@ -104,7 +104,7 @@ Rectangle {
                     anchors.leftMargin: 18
                     anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split("/").pop() : "Sem título") + "   golden_paint"
+                    text: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split("/").pop() : "Sem título") + "   Golden Paint"
                     font.pixelSize: 12
                     color: "#222222"
                     elide: Text.ElideMiddle
@@ -207,7 +207,7 @@ Rectangle {
                 }
 
                 Text {
-                    text: "golden_paint v1.0.0 (MIT)"
+                    text: "Golden Paint v1.0.0 (MIT)"
                     font.pixelSize: 12
                     color: "#2F3640"
                     Layout.fillWidth: true
@@ -297,7 +297,7 @@ Rectangle {
             Item { Layout.preferredHeight: 32 }
 
             Text {
-                text: "Guardar como projeto do golden_paint"
+                text: "Guardar como projeto do Golden Paint"
                 font.pixelSize: 22
                 color: "#1B365D"
             }

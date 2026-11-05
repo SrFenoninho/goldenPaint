@@ -60,3 +60,11 @@ add_executable(gera_folha_contacto
     ${CMAKE_SOURCE_DIR}/tools/gera_folha_contacto.cpp
 )
 target_link_libraries(gera_folha_contacto PRIVATE libgolden Qt6::Core Qt6::Gui)
+
+if(UNIX AND NOT APPLE)
+    install(FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/GoldenPaint.png"
+        DESTINATION share/icons/hicolor/512x512/apps
+        RENAME io.github.golden_paint.GoldenPaint.png
+    )
+endif()

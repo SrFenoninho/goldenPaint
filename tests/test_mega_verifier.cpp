@@ -11,6 +11,7 @@
 #include <cmath>
 
 #include "canvas_item.h"
+#include "file_dialog_provider.h"
 #include "golden/brush.h"
 #include "golden/eraser.h"
 #include "golden/shapes.h"
@@ -710,28 +711,32 @@ int main(int argc, char* argv[]) {
         auto* btnSaveAsProject = window->findChild<QQuickItem*>("btnSaveAsProject");
         auto* fileSaveModal = window->findChild<QQuickItem*>("fileSaveModal");
         auto* inputSavePath = window->findChild<QQuickItem*>("inputSavePath");
-        auto* btnSaveConfirm = window->findChild<QQuickItem*>("btnSaveConfirm");
 
         CHECK(menuPanel != nullptr && menuPanel->isVisible());
         CHECK(menuRightPane != nullptr && menuRightPane->isVisible());
         CHECK(btnSaveAsImage != nullptr && btnSaveAsImage->isVisible());
         CHECK(btnSaveAsProject != nullptr && btnSaveAsProject->isVisible());
 
-        // Gravar copia PNG atraves do cartao btnSaveAsImage
+        const QString outPng = tmpDir.path() + QStringLiteral("/copia_menu.png");
+        auto mockProvider = std::make_shared<MockFileDialogProvider>();
+        mockProvider->nextSaveFile = outPng;
+        GoldenCanvasItem::setFileDialogProvider(mockProvider);
+
+        // Gravar copia PNG atraves do cartao btnSaveAsImage com provider nativo
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
                           btnSaveAsImage->mapToScene(QPointF(btnSaveAsImage->width() * 0.5, btnSaveAsImage->height() * 0.5)).toPoint());
         QCoreApplication::processEvents();
-        CHECK(fileSaveModal != nullptr && fileSaveModal->isVisible());
-        CHECK(inputSavePath->property("text").toString().endsWith(QStringLiteral(".png")));
-
-        const QString outPng = tmpDir.path() + QStringLiteral("/copia_menu.png");
-        inputSavePath->setProperty("text", outPng);
-        QCoreApplication::processEvents();
-        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
-                          btnSaveConfirm->mapToScene(QPointF(btnSaveConfirm->width() * 0.5, btnSaveConfirm->height() * 0.5)).toPoint());
-        QCoreApplication::processEvents();
         CHECK(QFile::exists(outPng));
         CHECK(!window->property("menuOpen").toBool());
+
+        // Testar tambem modal isolado
+        QMetaObject::invokeMethod(fileSaveModal, "openWithDefault", Q_ARG(QVariant, "copia_modal.png"));
+        CHECK(fileSaveModal->isVisible());
+        CHECK(inputSavePath->property("text").toString().endsWith(QStringLiteral(".png")));
+        QMetaObject::invokeMethod(fileSaveModal, "close");
+        CHECK(!fileSaveModal->isVisible());
+
+        GoldenCanvasItem::setFileDialogProvider(nullptr);
     }
 
     // 19. Touchpad / Roda (vertical = zoom sem pan; horizontal = zero pan) e ScrollBar / MiddleButton

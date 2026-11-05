@@ -180,6 +180,11 @@ int main(int argc, char* argv[]) {
     CHECK(findInnerGlyphText(btnSaveAsImage) == QString(QChar(0xE2CA)));
     CHECK(findInnerGlyphText(btnSaveAsProject) == QString(QChar(0xE466)));
 
+    // 6. Validacao do icone da aplicacao GoldenPaint.png
+    QFile appIconFile(":/assets/GoldenPaint.png");
+    CHECK(appIconFile.exists());
+    CHECK(appIconFile.size() > 1000);
+
     std::cout << "test_icons: todos os icones Phosphor validados com sucesso (" << buttonCount << " botoes verificados)\n";
     return 0;
 }

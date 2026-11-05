@@ -18,6 +18,7 @@
         <file>qml/FileInsertModal.qml</file>
         <file>qml/FileSaveModal.qml</file>
         <file>qml/ConfirmFlattenModal.qml</file>
+        <file>assets/GoldenPaint.png</file>
         <file>assets/Phosphor.ttf</file>
         <file>assets/stickers/emoji_u2b50.svg</file>
         <file>assets/stickers/emoji_u2764.svg</file>

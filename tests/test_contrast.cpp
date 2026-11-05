@@ -241,6 +241,7 @@ int main(int argc, char* argv[]) {
 
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     CHECK(window != nullptr);
+    CHECK(window->title() == "Golden Paint");
     window->show();
     QCoreApplication::processEvents();
 
@@ -270,6 +271,24 @@ int main(int argc, char* argv[]) {
     int countTestedMenu = 0;
     checkItemContrastRecursive(window->contentItem(), countTestedMenu, QColor("#363941"));
     CHECK(countTestedMenu > 5);
+
+    // Validar textos atualizados de marca "Golden Paint"
+    bool foundTitle = false;
+    bool foundFooter = false;
+    bool foundProject = false;
+    for (auto* textItem : window->findChildren<QQuickItem*>()) {
+        if (textItem->inherits("QQuickText")) {
+            const QString txt = textItem->property("text").toString();
+            if (txt.contains("Golden Paint")) {
+                if (txt.contains("Sem título") || txt.contains("documento")) foundTitle = true;
+                if (txt.contains("v1.0.0 (MIT)")) foundFooter = true;
+                if (txt.contains("Guardar como projeto")) foundProject = true;
+            }
+        }
+    }
+    CHECK(foundTitle);
+    CHECK(foundFooter);
+    CHECK(foundProject);
 
     std::cout << "test_contrast: " << countTested + countTestedMenu
               << " elementos de texto validados com racio WCAG 2.x >= 4.5:1\n";

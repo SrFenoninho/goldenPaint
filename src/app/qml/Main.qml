@@ -9,7 +9,7 @@ ApplicationWindow {
     width: 1280
     height: 800
     minimumWidth: 1000
-    title: "golden_paint"
+    title: "Golden Paint"
     color: "#363941"
 
     palette.window: "#F0F2F3"
@@ -251,8 +251,6 @@ ApplicationWindow {
             if (file && file !== "") {
                 canvasItem.openFile(file)
                 menuOpen = false
-            } else {
-                fileOpenModal.open()
             }
         }
     }
@@ -265,8 +263,6 @@ ApplicationWindow {
                 window.activeTab = 5
                 menuOpen = false
             }
-        } else {
-            fileInsertModal.openFor("insert")
         }
     }
 
@@ -290,8 +286,6 @@ ApplicationWindow {
         if (file && file !== "") {
             canvasItem.saveFile(file)
             menuOpen = false
-        } else {
-            fileSaveModal.openWithDefault(defName)
         }
     }
 
@@ -310,8 +304,6 @@ ApplicationWindow {
             } else if (canvasItem.saveFile(file)) {
                 menuOpen = false
             }
-        } else {
-            fileSaveModal.openWithDefault(baseName)
         }
     }
 
@@ -325,8 +317,6 @@ ApplicationWindow {
             if (file && file !== "") {
                 canvasItem.openFile(file)
                 menuOpen = false
-            } else {
-                fileOpenModal.open()
             }
         }
         pendingAction = ""
