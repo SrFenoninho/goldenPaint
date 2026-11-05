@@ -63,13 +63,19 @@ def main(raiz):
     if dentro:
         falhas += 1
 
+    licenca_icones_aberta = (raiz / "src/app/assets/LICENSE").is_file()
+
     total = 0
     for sub in SUBMODULOS:
         ficheiros = versionados(raiz, sub)
         if ficheiros is None:
             print("%s: sem repositório git, nada a verificar" % sub)
             continue
-        maus = [f for f in ficheiros if Path(f).suffix.lower() in EXTENSOES]
+        maus = [
+            f for f in ficheiros
+            if Path(f).suffix.lower() in EXTENSOES
+            and not (sub == "." and f == "src/app/assets/Phosphor.ttf" and licenca_icones_aberta)
+        ]
         total += len(maus)
         print("%s: %d ficheiros versionados, %d com extensão de asset"
               % (sub, len(ficheiros), len(maus)))

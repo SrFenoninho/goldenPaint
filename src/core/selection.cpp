@@ -178,7 +178,7 @@ FreeformSelection rasterizeLassoMask(const std::vector<Point>& polygon, int canv
     result.mask.resize(static_cast<size_t>(bounds.width) * static_cast<size_t>(bounds.height), 0);
     bool anyNonZero = false;
     for (size_t i = 0; i < result.mask.size(); ++i) {
-        const uint8_t a = rgba[i * 4 + 3];
+        const uint8_t a = (rgba[i * 4 + 3] >= 128) ? 255 : 0;
         result.mask[i] = a;
         if (a > 0) {
             anyNonZero = true;

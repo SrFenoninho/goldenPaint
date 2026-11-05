@@ -102,7 +102,7 @@ bool Canvas::crop(const Rect& rect) {
     return true;
 }
 
-bool Canvas::resample(int newWidth, int newHeight) {
+bool Canvas::resample(int newWidth, int newHeight, bool nearestNeighbor) {
     if (newWidth <= 0 || newHeight <= 0 || m_width <= 0 || m_height <= 0) {
         return false;
     }
@@ -111,6 +111,25 @@ bool Canvas::resample(int newWidth, int newHeight) {
     }
 
     std::vector<uint8_t> newPixels(static_cast<size_t>(newWidth) * static_cast<size_t>(newHeight) * 4ULL);
+    if (nearestNeighbor) {
+        for (int y = 0; y < newHeight; ++y) {
+            const int srcY = std::min(static_cast<int>((static_cast<int64_t>(y) * m_height) / newHeight), m_height - 1);
+            for (int x = 0; x < newWidth; ++x) {
+                const int srcX = std::min(static_cast<int>((static_cast<int64_t>(x) * m_width) / newWidth), m_width - 1);
+                const size_t srcIdx = (static_cast<size_t>(srcY) * static_cast<size_t>(m_width) + static_cast<size_t>(srcX)) * 4ULL;
+                const size_t dstIdx = (static_cast<size_t>(y) * static_cast<size_t>(newWidth) + static_cast<size_t>(x)) * 4ULL;
+                newPixels[dstIdx] = m_pixels[srcIdx];
+                newPixels[dstIdx + 1] = m_pixels[srcIdx + 1];
+                newPixels[dstIdx + 2] = m_pixels[srcIdx + 2];
+                newPixels[dstIdx + 3] = m_pixels[srcIdx + 3];
+            }
+        }
+        m_width = newWidth;
+        m_height = newHeight;
+        m_pixels = std::move(newPixels);
+        return true;
+    }
+
     const double scaleX = static_cast<double>(m_width) / static_cast<double>(newWidth);
     const double scaleY = static_cast<double>(m_height) / static_cast<double>(newHeight);
 

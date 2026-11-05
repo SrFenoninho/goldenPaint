@@ -45,6 +45,11 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(int brushSize READ brushSize WRITE setBrushSize NOTIFY brushSizeChanged)
     Q_PROPERTY(int brushOpacity READ brushOpacity WRITE setBrushOpacity NOTIFY brushOpacityChanged)
     Q_PROPERTY(int eraserSize READ eraserSize WRITE setEraserSize NOTIFY eraserSizeChanged)
+    Q_PROPERTY(bool pixelPerfectStroke READ pixelPerfectStroke WRITE setPixelPerfectStroke NOTIFY pixelPerfectStrokeChanged)
+    Q_PROPERTY(int fillTolerance READ fillTolerance WRITE setFillTolerance NOTIFY fillToleranceChanged)
+    Q_PROPERTY(bool fillContiguous READ fillContiguous WRITE setFillContiguous NOTIFY fillContiguousChanged)
+    Q_PROPERTY(bool shapePixelPerfect READ shapePixelPerfect WRITE setShapePixelPerfect NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(bool resampleNearestNeighbor READ resampleNearestNeighbor WRITE setResampleNearestNeighbor NOTIFY resampleNearestNeighborChanged)
     Q_PROPERTY(QVariantList paletteColors READ paletteColors NOTIFY paletteColorsChanged)
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
     Q_PROPERTY(QRect selectionRect READ selectionRect NOTIFY selectionChanged)
@@ -156,6 +161,21 @@ public:
     int eraserSize() const;
     void setEraserSize(int size);
 
+    bool pixelPerfectStroke() const;
+    void setPixelPerfectStroke(bool enabled);
+
+    int fillTolerance() const;
+    void setFillTolerance(int tolerance);
+
+    bool fillContiguous() const;
+    void setFillContiguous(bool contiguous);
+
+    bool shapePixelPerfect() const;
+    void setShapePixelPerfect(bool enabled);
+
+    bool resampleNearestNeighbor() const;
+    void setResampleNearestNeighbor(bool enabled);
+
     QVariantList paletteColors() const;
     Q_INVOKABLE void addColorToPalette(const QColor& color);
 
@@ -176,6 +196,13 @@ public:
     Q_INVOKABLE void startStroke(qreal x, qreal y);
     Q_INVOKABLE void continueStroke(qreal x, qreal y);
     Q_INVOKABLE void endStroke();
+    Q_INVOKABLE void strokeLineFromLast(qreal x, qreal y);
+    Q_INVOKABLE void quickEyedropper(qreal x, qreal y);
+    Q_INVOKABLE void startRightErase(qreal x, qreal y);
+    Q_INVOKABLE void continueRightErase(qreal x, qreal y);
+    Q_INVOKABLE void endRightErase();
+    Q_INVOKABLE void updateHoverPixel(qreal x, qreal y);
+    Q_INVOKABLE void clearHoverPixel();
     Q_INVOKABLE void undo();
     Q_INVOKABLE void redo();
     Q_INVOKABLE void goToHistoryIndex(int index);
@@ -346,6 +373,10 @@ signals:
     void brushSizeChanged();
     void brushOpacityChanged();
     void eraserSizeChanged();
+    void pixelPerfectStrokeChanged();
+    void fillToleranceChanged();
+    void fillContiguousChanged();
+    void resampleNearestNeighborChanged();
     void paletteColorsChanged();
     void layersChanged();
     void activeLayerChanged();
@@ -379,6 +410,7 @@ private:
     golden::LayerStack m_layerStack;
     golden::Brush m_brush;
     golden::Eraser m_eraser;
+    golden::Eraser m_rightEraser;
     golden::UndoStack m_undoStack;
 
     qreal m_zoom{1.0};
@@ -390,10 +422,22 @@ private:
     int m_brushSize{4};
     int m_brushOpacity{100};
     int m_eraserSize{10};
+    bool m_pixelPerfectStroke{true};
+    int m_fillTolerance{0};
+    bool m_fillContiguous{true};
+    bool m_shapePixelPerfect{false};
+    bool m_resampleNearestNeighbor{false};
     QVariantList m_palette;
 
     std::vector<uint8_t> m_strokeStartData;
     golden::Point m_lastPoint;
+    golden::Point m_lastPaintedPoint{0, 0};
+    bool m_hasLastPaintedPoint{false};
+    std::vector<uint8_t> m_rightEraseStartData;
+    bool m_isRightErasing{false};
+    bool m_hasHoverPixel{false};
+    int m_hoverX{0};
+    int m_hoverY{0};
     QElapsedTimer m_strokeTimer;
     bool m_isPainting{false};
     QString m_currentFilePath;

@@ -144,8 +144,14 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
     }
 
     if (m_size <= 1) {
-        if (m_type == BrushType::PixelPen) {
-            canvas.setPixel(p.x, p.y, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+        if (m_type == BrushType::PixelPen && m_strokeActive) {
+            if (p.x >= 0 && p.x < m_strokeCanvasW && p.y >= 0 && p.y < m_strokeCanvasH) {
+                const size_t idx = static_cast<size_t>(p.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(p.x);
+                if (!m_strokeVisited[idx]) {
+                    m_strokeVisited[idx] = 1;
+                    blendPixel(canvas, p.x, p.y, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+                }
+            }
         } else {
             blendPixel(canvas, p.x, p.y, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
         }
@@ -225,7 +231,26 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
         const int half = m_size / 2;
         for (int dy = 0; dy < m_size; ++dy) {
             for (int dx = 0; dx < m_size; ++dx) {
-                canvas.setPixel(p.x - half + dx, p.y - half + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+                if (!m_pixelSquareTip) {
+                    const int cx2 = 2 * dx + 1 - m_size;
+                    const int cy2 = 2 * dy + 1 - m_size;
+                    if (cx2 * cx2 + cy2 * cy2 > m_size * m_size) {
+                        continue;
+                    }
+                }
+                const int px = p.x - half + dx;
+                const int py = p.y - half + dy;
+                if (m_strokeActive) {
+                    if (px < 0 || px >= m_strokeCanvasW || py < 0 || py >= m_strokeCanvasH) {
+                        continue;
+                    }
+                    const size_t idx = static_cast<size_t>(py) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(px);
+                    if (m_strokeVisited[idx]) {
+                        continue;
+                    }
+                    m_strokeVisited[idx] = 1;
+                }
+                blendPixel(canvas, p.x - half + dx, p.y - half + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
             }
         }
         break;
@@ -280,6 +305,13 @@ Rect Brush::paintLine(Canvas& canvas, Point from, Point to) const {
         return MyPaintEngine::instance().strokeLine(canvas, m_type, from, to, m_size, m_opacity, m_color);
     }
     if (m_type == BrushType::PixelPen) {
+        const bool needLocalMask = !m_strokeActive && (m_opacity < 1.0f || m_color.a < 255);
+        if (needLocalMask && canvas.width() > 0 && canvas.height() > 0) {
+            m_strokeCanvasW = canvas.width();
+            m_strokeCanvasH = canvas.height();
+            m_strokeVisited.assign(static_cast<size_t>(m_strokeCanvasW) * static_cast<size_t>(m_strokeCanvasH), 0);
+            m_strokeActive = true;
+        }
         const int dx = std::abs(to.x - from.x);
         const int dy = -std::abs(to.y - from.y);
         const int sx = from.x < to.x ? 1 : -1;
@@ -301,6 +333,10 @@ Rect Brush::paintLine(Canvas& canvas, Point from, Point to) const {
                 err += dx;
                 y += sy;
             }
+        }
+        if (needLocalMask) {
+            m_strokeActive = false;
+            m_strokeVisited.clear();
         }
         return computeStrokeBounds(canvas.width(), canvas.height(), from, to, m_size);
     }
@@ -335,6 +371,18 @@ Rect Brush::beginStroke(Canvas& canvas, Point p) const {
         return MyPaintEngine::instance().beginStroke(
             canvas, m_type, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, m_size, m_opacity, m_color);
     }
+    if (m_type == BrushType::PixelPen) {
+        m_strokeCanvasW = canvas.width();
+        m_strokeCanvasH = canvas.height();
+        const size_t total = (m_strokeCanvasW > 0 && m_strokeCanvasH > 0)
+            ? static_cast<size_t>(m_strokeCanvasW) * static_cast<size_t>(m_strokeCanvasH)
+            : 0ULL;
+        m_strokeVisited.assign(total, 0);
+        m_strokeActive = true;
+        m_hasPendingPixel = false;
+        m_pendingMarkedVisited = false;
+        m_prevCommittedPoint = p;
+    }
     return paintPoint(canvas, p);
 }
 
@@ -346,6 +394,108 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
     }
     const Point prev = m_lastStrokePoint;
     m_lastStrokePoint = p;
+
+    if (m_type == BrushType::PixelPen && m_strokeActive && m_pixelPerfect && m_size <= 1) {
+        if (p == prev) {
+            return {0, 0, 0, 0};
+        }
+
+        const uint8_t effectiveAlpha = static_cast<uint8_t>(
+            std::clamp(std::round(static_cast<float>(m_color.a) * m_opacity), 0.0f, 255.0f));
+
+        int minX = std::min(prev.x, p.x);
+        int maxX = std::max(prev.x, p.x);
+        int minY = std::min(prev.y, p.y);
+        int maxY = std::max(prev.y, p.y);
+
+        auto paintTentative = [&](Point pt) {
+            m_pendingSavedColor = canvas.pixel(pt.x, pt.y);
+            m_pendingMarkedVisited = false;
+            if (pt.x >= 0 && pt.x < m_strokeCanvasW && pt.y >= 0 && pt.y < m_strokeCanvasH) {
+                const size_t idx = static_cast<size_t>(pt.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(pt.x);
+                if (!m_strokeVisited[idx]) {
+                    m_strokeVisited[idx] = 1;
+                    m_pendingMarkedVisited = true;
+                    if (effectiveAlpha > 0) {
+                        blendPixel(canvas, pt.x, pt.y, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+                    }
+                }
+            }
+        };
+
+        const int dx = std::abs(p.x - prev.x);
+        const int dy = -std::abs(p.y - prev.y);
+        const int sx = prev.x < p.x ? 1 : -1;
+        const int sy = prev.y < p.y ? 1 : -1;
+        int err = dx + dy;
+        int x = prev.x;
+        int y = prev.y;
+
+        while (true) {
+            if (x == p.x && y == p.y) {
+                break;
+            }
+            const int e2 = 2 * err;
+            if (e2 >= dy) {
+                err += dy;
+                x += sx;
+            }
+            if (e2 <= dx) {
+                err += dx;
+                y += sy;
+            }
+
+            const Point c{x, y};
+            if (!m_hasPendingPixel) {
+                if (c != m_prevCommittedPoint) {
+                    paintTentative(c);
+                    m_pendingPoint = c;
+                    m_hasPendingPixel = true;
+                }
+            } else {
+                const Point a = m_prevCommittedPoint;
+                const Point b = m_pendingPoint;
+                if (c == b) {
+                    continue;
+                }
+                const bool isLCorner =
+                    (b.x == a.x || b.y == a.y) &&
+                    (c.x == b.x || c.y == b.y) &&
+                    std::abs(c.x - a.x) == 1 &&
+                    std::abs(c.y - a.y) == 1;
+
+                if (isLCorner) {
+                    canvas.setPixel(b.x, b.y, m_pendingSavedColor);
+                    if (m_pendingMarkedVisited && b.x >= 0 && b.x < m_strokeCanvasW && b.y >= 0 && b.y < m_strokeCanvasH) {
+                        const size_t bIdx = static_cast<size_t>(b.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(b.x);
+                        m_strokeVisited[bIdx] = 0;
+                    }
+                    minX = std::min(minX, b.x);
+                    maxX = std::max(maxX, b.x);
+                    minY = std::min(minY, b.y);
+                    maxY = std::max(maxY, b.y);
+
+                    paintTentative(c);
+                    m_prevCommittedPoint = a;
+                    m_pendingPoint = c;
+                } else {
+                    m_prevCommittedPoint = b;
+                    paintTentative(c);
+                    m_pendingPoint = c;
+                }
+            }
+        }
+
+        const int x0 = std::max(0, minX);
+        const int y0 = std::max(0, minY);
+        const int x1 = std::min(canvas.width(), maxX + 1);
+        const int y1 = std::min(canvas.height(), maxY + 1);
+        if (x1 <= x0 || y1 <= y0) {
+            return {0, 0, 0, 0};
+        }
+        return {x0, y0, x1 - x0, y1 - y0};
+    }
+
     return paintLine(canvas, prev, p);
 }
 
@@ -353,6 +503,10 @@ Rect Brush::endStroke(Canvas& canvas) const {
     if (m_useMyPaint && m_type != BrushType::PixelPen) {
         return MyPaintEngine::instance().endStroke(canvas, m_type);
     }
+    m_strokeActive = false;
+    m_hasPendingPixel = false;
+    m_pendingMarkedVisited = false;
+    m_strokeVisited.clear();
     return {0, 0, 0, 0};
 }
 

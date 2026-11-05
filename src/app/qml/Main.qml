@@ -27,6 +27,19 @@ ApplicationWindow {
     property bool spacePressed: false
     property string pendingAction: ""
 
+    readonly property bool isEditingText: canvasItem.textBoxActive ||
+        window.menuOpen ||
+        dialogConfirmUnsaved.visible ||
+        fileOpenModal.visible ||
+        fileInsertModal.visible ||
+        fileSaveModal.visible ||
+        dialogConfirmFlatten.visible ||
+        colorDialog.visible ||
+        (window.activeFocusItem !== null &&
+         (window.activeFocusItem instanceof TextInput ||
+          window.activeFocusItem instanceof TextField ||
+          window.activeFocusItem instanceof TextEdit))
+
     FontLoader {
         id: phosphorFont
         source: "qrc:/assets/Phosphor.ttf"
@@ -136,6 +149,86 @@ ApplicationWindow {
     Shortcut {
         sequences: ["Ctrl+Shift+S"]
         onActivated: triggerSaveAs()
+    }
+
+    Shortcut {
+        sequences: ["B"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            window.activeTab = 0
+            canvasItem.currentTool = GoldenCanvasItem.PixelPenTool
+        }
+    }
+
+    Shortcut {
+        sequences: ["E"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            window.activeTab = 0
+            canvasItem.currentTool = GoldenCanvasItem.EraserTool
+        }
+    }
+
+    Shortcut {
+        sequences: ["G"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            window.activeTab = 0
+            canvasItem.currentTool = GoldenCanvasItem.FloodFillTool
+        }
+    }
+
+    Shortcut {
+        sequences: ["I"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            window.activeTab = 0
+            canvasItem.currentTool = GoldenCanvasItem.EyeDropperTool
+        }
+    }
+
+    Shortcut {
+        sequences: ["M"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.currentTool = GoldenCanvasItem.SelectTool
+    }
+
+    Shortcut {
+        sequences: ["Q"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.currentTool = GoldenCanvasItem.LassoTool
+    }
+
+    Shortcut {
+        sequences: ["["]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            if (canvasItem.currentTool === GoldenCanvasItem.EraserTool) {
+                canvasItem.eraserSize = Math.max(1, canvasItem.eraserSize - 1)
+            } else {
+                canvasItem.brushSize = Math.max(1, canvasItem.brushSize - 1)
+            }
+        }
+    }
+
+    Shortcut {
+        sequences: ["]"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            if (canvasItem.currentTool === GoldenCanvasItem.EraserTool) {
+                canvasItem.eraserSize = Math.min(100, canvasItem.eraserSize + 1)
+            } else {
+                canvasItem.brushSize = Math.min(100, canvasItem.brushSize + 1)
+            }
+        }
     }
 
     function triggerNew() {
@@ -673,7 +766,13 @@ ApplicationWindow {
                             objectName: "canvasMouseArea"
                             anchors.fill: parent
                             preventStealing: true
-                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+
+                            function isBrushLikeTool(t) {
+                                return t === GoldenCanvasItem.BrushTool ||
+                                       (t >= GoldenCanvasItem.MarkerTool && t <= GoldenCanvasItem.SprayCanTool)
+                            }
 
                             cursorShape: {
                                 if (window.spacePressed) return isPanning ? Qt.ClosedHandCursor : Qt.OpenHandCursor
@@ -684,6 +783,8 @@ ApplicationWindow {
 
                             property point lastPanPos: Qt.point(0, 0)
                             property bool isPanning: false
+                            property bool isRightErasing: false
+                            property bool isLeftStroking: false
 
                             onPressed: function(mouse) {
                                 if (mouse.button === Qt.MiddleButton || window.spacePressed) {
@@ -691,12 +792,31 @@ ApplicationWindow {
                                     lastPanPos = canvasMouseArea.mapToItem(workspace, mouse.x, mouse.y)
                                     return
                                 }
+                                if (mouse.button === Qt.RightButton) {
+                                    if (isBrushLikeTool(canvasItem.currentTool) || canvasItem.currentTool === GoldenCanvasItem.EraserTool) {
+                                        isRightErasing = true
+                                        canvasItem.startRightErase(Math.floor(mouse.x), Math.floor(mouse.y))
+                                    }
+                                    return
+                                }
                                 if (mouse.button === Qt.LeftButton) {
+                                    if (mouse.modifiers & Qt.AltModifier) {
+                                        isLeftStroking = false
+                                        canvasItem.quickEyedropper(Math.floor(mouse.x), Math.floor(mouse.y))
+                                        return
+                                    }
+                                    if ((mouse.modifiers & Qt.ShiftModifier) && isBrushLikeTool(canvasItem.currentTool)) {
+                                        isLeftStroking = false
+                                        canvasItem.strokeLineFromLast(Math.floor(mouse.x), Math.floor(mouse.y))
+                                        return
+                                    }
+                                    isLeftStroking = true
                                     canvasItem.startStroke(Math.floor(mouse.x), Math.floor(mouse.y))
                                 }
                             }
 
                             onPositionChanged: function(mouse) {
+                                canvasItem.updateHoverPixel(Math.floor(mouse.x), Math.floor(mouse.y))
                                 if (isPanning) {
                                     var p = canvasMouseArea.mapToItem(workspace, mouse.x, mouse.y)
                                     var dx = p.x - lastPanPos.x
@@ -705,7 +825,11 @@ ApplicationWindow {
                                     canvasItem.panBy(dx, dy)
                                     return
                                 }
-                                if (mouse.buttons & Qt.LeftButton) {
+                                if (isRightErasing && (mouse.buttons & Qt.RightButton)) {
+                                    canvasItem.continueRightErase(Math.floor(mouse.x), Math.floor(mouse.y))
+                                    return
+                                }
+                                if (isLeftStroking && (mouse.buttons & Qt.LeftButton)) {
                                     canvasItem.continueStroke(Math.floor(mouse.x), Math.floor(mouse.y))
                                 }
                             }
@@ -715,10 +839,18 @@ ApplicationWindow {
                                     isPanning = false
                                     return
                                 }
-                                if (mouse.button === Qt.LeftButton) {
+                                if (mouse.button === Qt.RightButton && isRightErasing) {
+                                    isRightErasing = false
+                                    canvasItem.endRightErase()
+                                    return
+                                }
+                                if (mouse.button === Qt.LeftButton && isLeftStroking) {
+                                    isLeftStroking = false
                                     canvasItem.endStroke()
                                 }
                             }
+
+                            onExited: canvasItem.clearHoverPixel()
 
                             onWheel: function(wheel) {
                                 if (wheel.modifiers & Qt.ControlModifier) {

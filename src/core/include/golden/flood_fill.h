@@ -5,6 +5,6 @@
 
 namespace golden {
 
-Rect floodFill(Canvas& canvas, Point start, Color fillColor);
+Rect floodFill(Canvas& canvas, Point start, Color fillColor, int tolerance = 0, bool contiguous = true);
 
 } // namespace golden

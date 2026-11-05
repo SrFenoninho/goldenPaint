@@ -406,7 +406,46 @@ ColumnLayout {
             onMoved: canvasItem.brushOpacity = Math.round(value)
         }
 
+        CheckBox {
+            id: cbPixelPerfect
+            objectName: "cbPixelPerfect"
+            text: "Traço Pixel-Perfect"
+            visible: canvasItem.currentTool === GoldenCanvasItem.PixelPenTool
+            checked: canvasItem.pixelPerfectStroke
+            onToggled: canvasItem.pixelPerfectStroke = checked
+        }
+    }
 
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        visible: canvasItem.currentTool === GoldenCanvasItem.FloodFillTool
+
+        Text {
+            text: "Tolerância: " + canvasItem.fillTolerance
+            font.pixelSize: 13
+            font.bold: true
+            color: "#222222"
+        }
+
+        Slider {
+            id: sliderFillTolerance
+            objectName: "sliderFillTolerance"
+            Layout.fillWidth: true
+            from: 0
+            to: 255
+            stepSize: 1
+            value: canvasItem.fillTolerance
+            onMoved: canvasItem.fillTolerance = Math.round(value)
+        }
+
+        CheckBox {
+            id: cbFillContiguous
+            objectName: "cbFillContiguous"
+            text: "Contíguo"
+            checked: canvasItem.fillContiguous
+            onToggled: canvasItem.fillContiguous = checked
+        }
     }
 
     // Área de cor (oculta na borracha)

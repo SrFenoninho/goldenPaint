@@ -1,10 +1,12 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(golden_paint LANGUAGES C CXX)
+project(golden_paint VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(BUILD_TESTING "Compilar suite de testes automatizados" ON)
 
 add_subdirectory(src/core)
 
@@ -12,5 +14,59 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/app/CMakeLists.txt")
     add_subdirectory(src/app)
 endif()
 
-enable_testing()
-add_subdirectory(tests)
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
+if(TARGET golden_paint)
+    install(TARGETS golden_paint RUNTIME DESTINATION bin)
+    install(FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
+        "${CMAKE_CURRENT_SOURCE_DIR}/THIRD_PARTY"
+        DESTINATION share/licenses/golden_paint
+    )
+
+    if(UNIX AND NOT APPLE)
+        install(FILES
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/packaging/linux/io.github.golden_paint.GoldenPaint.desktop"
+            DESTINATION share/applications
+        )
+        install(FILES
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/packaging/linux/io.github.golden_paint.GoldenPaint.metainfo.xml"
+            DESTINATION share/metainfo
+        )
+        install(FILES
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/packaging/linux/io.github.golden_paint.GoldenPaint.svg"
+            DESTINATION share/icons/hicolor/scalable/apps
+        )
+    endif()
+
+    if(WIN32 AND DEFINED GOLDEN_WINDOWS_DEPLOY_DIR AND EXISTS "${GOLDEN_WINDOWS_DEPLOY_DIR}")
+        install(DIRECTORY "${GOLDEN_WINDOWS_DEPLOY_DIR}/"
+            DESTINATION bin
+            PATTERN "golden_paint.exe" EXCLUDE
+        )
+    endif()
+endif()
+
+set(CPACK_PACKAGE_NAME "golden_paint")
+set(CPACK_PACKAGE_VENDOR "golden_paint")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Editor de imagem 2D com camadas e arte de pixeis")
+set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_PACKAGE_VERSION_MAJOR "1")
+set(CPACK_PACKAGE_VERSION_MINOR "0")
+set(CPACK_PACKAGE_VERSION_PATCH "0")
+set(CPACK_PACKAGE_INSTALL_DIRECTORY "golden_paint")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
+set(CPACK_PACKAGE_EXECUTABLES "golden_paint" "Golden Paint")
+set(CPACK_NSIS_DISPLAY_NAME "Golden Paint")
+set(CPACK_NSIS_PACKAGE_NAME "Golden Paint")
+set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+set(CPACK_NSIS_MODIFY_PATH OFF)
+set(CPACK_NSIS_CREATE_ICONS_EXTRA
+    "CreateShortCut '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\Golden Paint.lnk' '$INSTDIR\\\\bin\\\\golden_paint.exe'")
+set(CPACK_NSIS_DELETE_ICONS_EXTRA
+    "Delete '$SMPROGRAMS\\\\$MUI_TEMP\\\\Golden Paint.lnk'")
+
+include(CPack)

@@ -188,3 +188,11 @@ target_compile_definitions(test_mega_verifier PRIVATE REPO_SOURCE_DIR="${CMAKE_S
 add_test(NAME test_mega_verifier COMMAND test_mega_verifier)
 set_tests_properties(test_mega_verifier PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_executable(test_aseprite_parity test_aseprite_parity.cpp)
+target_link_libraries(test_aseprite_parity PRIVATE golden_ui libgolden Qt6::Test)
+target_compile_options(test_aseprite_parity PRIVATE -Wall -Wextra)
+target_compile_definitions(test_aseprite_parity PRIVATE REPO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+add_test(NAME test_aseprite_parity COMMAND test_aseprite_parity)
+set_tests_properties(test_aseprite_parity PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+

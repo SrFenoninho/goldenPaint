@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <climits>
+#include <cmath>
 #include <vector>
 
 namespace golden {
@@ -14,7 +15,7 @@ struct FillRange {
 };
 }
 
-Rect floodFill(Canvas& canvas, Point start, Color fillColor) {
+Rect floodFill(Canvas& canvas, Point start, Color fillColor, int tolerance, bool contiguous) {
     const int width = canvas.width();
     const int height = canvas.height();
 
@@ -22,8 +23,9 @@ Rect floodFill(Canvas& canvas, Point start, Color fillColor) {
         return {0, 0, 0, 0};
     }
 
+    const int tol = std::clamp(tolerance, 0, 255);
     const Color targetColor = canvas.pixel(start.x, start.y);
-    if (targetColor == fillColor) {
+    if (tol == 0 && contiguous && targetColor == fillColor) {
         return {0, 0, 0, 0};
     }
 
@@ -34,15 +36,22 @@ Rect floodFill(Canvas& canvas, Point start, Color fillColor) {
     int maxY = -1;
 
     auto matchesTarget = [&](int x, int y) -> bool {
-        const size_t offset = static_cast<size_t>((y * width + x) * 4);
-        return raw[offset] == targetColor.r &&
-               raw[offset + 1] == targetColor.g &&
-               raw[offset + 2] == targetColor.b &&
-               raw[offset + 3] == targetColor.a;
+        const size_t offset = (static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)) * 4ULL;
+        const int dr = std::abs(static_cast<int>(raw[offset]) - static_cast<int>(targetColor.r));
+        const int dg = std::abs(static_cast<int>(raw[offset + 1]) - static_cast<int>(targetColor.g));
+        const int db = std::abs(static_cast<int>(raw[offset + 2]) - static_cast<int>(targetColor.b));
+        const int da = std::abs(static_cast<int>(raw[offset + 3]) - static_cast<int>(targetColor.a));
+        return std::max({dr, dg, db, da}) <= tol;
     };
 
     auto setPixelDirect = [&](int x, int y) {
-        const size_t offset = static_cast<size_t>((y * width + x) * 4);
+        const size_t offset = (static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)) * 4ULL;
+        if (raw[offset] == fillColor.r &&
+            raw[offset + 1] == fillColor.g &&
+            raw[offset + 2] == fillColor.b &&
+            raw[offset + 3] == fillColor.a) {
+            return;
+        }
         raw[offset] = fillColor.r;
         raw[offset + 1] = fillColor.g;
         raw[offset + 2] = fillColor.b;
@@ -54,17 +63,38 @@ Rect floodFill(Canvas& canvas, Point start, Color fillColor) {
         maxY = std::max(maxY, y);
     };
 
+    if (!contiguous) {
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                if (matchesTarget(x, y)) {
+                    setPixelDirect(x, y);
+                }
+            }
+        }
+        if (maxX < 0) {
+            return {0, 0, 0, 0};
+        }
+        return {minX, minY, maxX - minX + 1, maxY - minY + 1};
+    }
+
+    std::vector<uint8_t> visited(static_cast<size_t>(width) * static_cast<size_t>(height), 0);
+    auto canVisit = [&](int x, int y) -> bool {
+        const size_t vIdx = static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x);
+        return !visited[vIdx] && matchesTarget(x, y);
+    };
+
     int initLeft = start.x;
-    while (initLeft > 0 && matchesTarget(initLeft - 1, start.y)) {
+    while (initLeft > 0 && canVisit(initLeft - 1, start.y)) {
         --initLeft;
     }
 
     int initRight = start.x;
-    while (initRight + 1 < width && matchesTarget(initRight + 1, start.y)) {
+    while (initRight + 1 < width && canVisit(initRight + 1, start.y)) {
         ++initRight;
     }
 
     for (int x = initLeft; x <= initRight; ++x) {
+        visited[static_cast<size_t>(start.y) * static_cast<size_t>(width) + static_cast<size_t>(x)] = 1;
         setPixelDirect(x, start.y);
     }
 
@@ -83,16 +113,17 @@ Rect floodFill(Canvas& canvas, Point start, Color fillColor) {
             }
 
             for (int x = range.left; x <= range.right; ++x) {
-                if (matchesTarget(x, ny)) {
+                if (canVisit(x, ny)) {
                     int lx = x;
-                    while (lx > 0 && matchesTarget(lx - 1, ny)) {
+                    while (lx > 0 && canVisit(lx - 1, ny)) {
                         --lx;
                     }
                     int rx = x;
-                    while (rx + 1 < width && matchesTarget(rx + 1, ny)) {
+                    while (rx + 1 < width && canVisit(rx + 1, ny)) {
                         ++rx;
                     }
                     for (int fillX = lx; fillX <= rx; ++fillX) {
+                        visited[static_cast<size_t>(ny) * static_cast<size_t>(width) + static_cast<size_t>(fillX)] = 1;
                         setPixelDirect(fillX, ny);
                     }
                     stack.push_back(FillRange{lx, rx, ny});

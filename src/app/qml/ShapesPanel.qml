@@ -112,6 +112,14 @@ ColumnLayout {
         onToggled: canvasItem.shapeHasStroke = checked
     }
 
+    CheckBox {
+        id: cbShapePixelPerfect
+        objectName: "cbShapePixelPerfect"
+        text: "Pixel-Perfect (sem suavização)"
+        checked: canvasItem.shapePixelPerfect
+        onToggled: canvasItem.shapePixelPerfect = checked
+    }
+
     RowLayout {
         Layout.fillWidth: true
         Text { text: "Espessura: " + canvasItem.shapeStrokeWidth + " px"; color: "#222222"; font.pixelSize: 12 }

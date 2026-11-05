@@ -1,3 +1,4 @@
+#include <QFile>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
@@ -6,6 +7,7 @@
 #include <cmath>
 
 #include "canvas_item.h"
+#include "golden/shapes.h"
 #include "check.h"
 
 #if defined(__SANITIZE_ADDRESS__) || (defined(__has_feature) && __has_feature(address_sanitizer))
@@ -283,7 +285,137 @@ int main(int argc, char* argv[]) {
         canvasItem->setZoom(1.0);
     }
 
-    std::cout << "test_mega_verifier: todas as 10 verificacoes integradas passaram com sucesso\n";
+    // 11. Paridade Aseprite: Filtro Pixel-Perfect L-corner e Simple Ink na UI
+    {
+        canvasItem->newDocument(100, 100);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(1);
+        canvasItem->setBrushOpacity(100);
+        canvasItem->setPixelPerfectStroke(true);
+        canvasItem->setActiveColor(QColor(255, 0, 0, 255));
+
+        canvasItem->startStroke(10.0, 10.0);
+        canvasItem->continueStroke(11.0, 10.0);
+        canvasItem->continueStroke(11.0, 11.0);
+        canvasItem->continueStroke(12.0, 11.0);
+        canvasItem->continueStroke(12.0, 12.0);
+        canvasItem->endStroke();
+
+        // 5 entradas com 2 cantos em L -> 3 pixeis diagonais exatos
+        CHECK(canvasItem->pixelColor(10, 10) == QColor(255, 0, 0, 255));
+        CHECK(canvasItem->pixelColor(11, 11) == QColor(255, 0, 0, 255));
+        CHECK(canvasItem->pixelColor(12, 12) == QColor(255, 0, 0, 255));
+        CHECK(canvasItem->pixelColor(11, 10) == QColor(255, 255, 255, 255));
+        CHECK(canvasItem->pixelColor(12, 11) == QColor(255, 255, 255, 255));
+
+        // Simple Ink opacidade 50 %: R=G=B = round(255 * 127 / 255) = 127 uniforme sem dupla sobreposicao
+        canvasItem->newDocument(100, 100);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(2);
+        canvasItem->setBrushOpacity(50);
+        canvasItem->setActiveColor(QColor(0, 0, 0, 255));
+
+        canvasItem->startStroke(20.0, 20.0);
+        canvasItem->continueStroke(30.0, 20.0);
+        canvasItem->continueStroke(25.0, 20.0);
+        canvasItem->continueStroke(25.0, 30.0);
+        canvasItem->endStroke();
+
+        CHECK(canvasItem->pixelColor(25, 20) == QColor(127, 127, 127, 255));
+        CHECK(canvasItem->pixelColor(28, 20) == QColor(127, 127, 127, 255));
+        canvasItem->setBrushOpacity(100);
+    }
+
+    // 12. Borracha discreta, Balde com tolerancia/modo global e Laco binario
+    {
+        canvasItem->newDocument(100, 100);
+        canvasItem->setCurrentTool(GoldenCanvasItem::EraserTool);
+        canvasItem->setEraserSize(3);
+        canvasItem->startStroke(50.0, 50.0);
+        canvasItem->endStroke();
+
+        // 3x3 = 9 pixeis alfa 0, vizinho imediato (48, 50) alfa 255
+        CHECK(canvasItem->pixelColor(50, 50).alpha() == 0);
+        CHECK(canvasItem->pixelColor(49, 49).alpha() == 0);
+        CHECK(canvasItem->pixelColor(51, 51).alpha() == 0);
+        CHECK(canvasItem->pixelColor(48, 50).alpha() == 255);
+        CHECK(canvasItem->pixelColor(52, 50).alpha() == 255);
+
+        // Balde global nao contiguo na UI
+        canvasItem->newDocument(40, 40);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(4);
+        canvasItem->setActiveColor(QColor(40, 50, 60, 255));
+        canvasItem->startStroke(5.0, 5.0);
+        canvasItem->endStroke();
+        canvasItem->startStroke(30.0, 30.0);
+        canvasItem->endStroke();
+
+        canvasItem->setCurrentTool(GoldenCanvasItem::FloodFillTool);
+        canvasItem->setFillTolerance(5);
+        canvasItem->setFillContiguous(false);
+        canvasItem->setActiveColor(QColor(240, 120, 10, 255));
+        canvasItem->startStroke(5.0, 5.0);
+        canvasItem->endStroke();
+
+        CHECK(canvasItem->pixelColor(5, 5) == QColor(240, 120, 10, 255));
+        CHECK(canvasItem->pixelColor(30, 30) == QColor(240, 120, 10, 255));
+        canvasItem->setFillTolerance(0);
+        canvasItem->setFillContiguous(true);
+    }
+
+    // 13. Vizinho mais proximo, Formas Pixel-Perfect, Shift+Clique, Alt+Clique e Botao Direito
+    {
+        canvasItem->newDocument(2, 2);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(1);
+        canvasItem->setActiveColor(QColor(255, 0, 0, 255));
+        canvasItem->startStroke(0.0, 0.0);
+        canvasItem->endStroke();
+        canvasItem->setActiveColor(QColor(0, 0, 255, 255));
+        canvasItem->startStroke(1.0, 1.0);
+        canvasItem->endStroke();
+
+        canvasItem->setResampleNearestNeighbor(true);
+        CHECK(canvasItem->resizeOrResampleCanvas(6, 6, true));
+        CHECK(canvasItem->pixelColor(2, 2) == QColor(255, 0, 0, 255));
+        CHECK(canvasItem->pixelColor(3, 3) == QColor(0, 0, 255, 255));
+        canvasItem->setResampleNearestNeighbor(false);
+
+        canvasItem->newDocument(80, 80);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushSize(1);
+        canvasItem->setActiveColor(QColor(180, 20, 90, 255));
+        canvasItem->startStroke(10.0, 20.0);
+        canvasItem->endStroke();
+        canvasItem->strokeLineFromLast(30.0, 20.0);
+        CHECK(canvasItem->pixelColor(20, 20) == QColor(180, 20, 90, 255));
+
+        canvasItem->setActiveColor(QColor(0, 0, 0, 255));
+        canvasItem->quickEyedropper(20.0, 20.0);
+        CHECK(canvasItem->activeColor() == QColor(180, 20, 90, 255));
+        CHECK(canvasItem->currentTool() == GoldenCanvasItem::PixelPenTool);
+
+        canvasItem->startRightErase(20.0, 20.0);
+        canvasItem->endRightErase();
+        CHECK(canvasItem->pixelColor(20, 20).alpha() == 0);
+        canvasItem->undo();
+        CHECK(canvasItem->pixelColor(20, 20) == QColor(180, 20, 90, 255));
+    }
+
+    // 14. Marco M4: Licenca MIT, manifestos de empacotamento e fluxo de release
+    {
+        const QString root = QStringLiteral(REPO_SOURCE_DIR);
+        CHECK(QFile::exists(root + QStringLiteral("/LICENSE")));
+        CHECK(QFile::exists(root + QStringLiteral("/THIRD_PARTY")));
+        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/linux/io.github.golden_paint.GoldenPaint.svg")));
+        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/linux/io.github.golden_paint.GoldenPaint.desktop")));
+        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/linux/io.github.golden_paint.GoldenPaint.metainfo.xml")));
+        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/flatpak/io.github.golden_paint.GoldenPaint.yml")));
+        CHECK(QFile::exists(root + QStringLiteral("/.github/workflows/release.yml")));
+    }
+
+    std::cout << "test_mega_verifier: todas as 14 verificacoes integradas passaram com sucesso\n";
     return 0;
 }
 

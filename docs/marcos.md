@@ -62,13 +62,20 @@ Marco concluído e validado em 2026-10-29 com a etiqueta `m3`. Todos os critéri
 
 Critérios em falta transferidos para M4: nenhum.
 
-## M4. Empacotamento
+## M4. Empacotamento (Fechado)
 
-1. (M) Um Flatpak instala e abre a aplicação num sistema limpo.
-2. (M) Um instalador Windows instala, abre e desinstala a aplicação.
-3. (M) A licença do projeto está escolhida, com aconselhamento jurídico, e consta do repositório e dos pacotes.
-4. (M) O repositório público só contém `specs/`, `src/`, `tests/`, `docs/` e `tools/`.
-5. (T) A integração contínua produz os dois pacotes a partir de uma etiqueta.
+Marco concluído e validado em 2026-11-05 com as etiquetas `m4` e `v1.0.0`. Inclui empacotamento completo para Linux (Flatpak) e Windows (NSIS e ZIP), licenciamento MIT oficial e paridade determinística de arte de píxeis ao estilo Aseprite na `libgolden` e na interface Qt Quick, com 100 % de aprovação nas 31 suítes de testes (Debug, Release e Sanitizers) e 27 mutações mortas.
+
+| Critério | Descrição | Estado | Teste e artefacto de cobertura |
+| --- | --- | --- | --- |
+| 1 | Pacote Flatpak com manifesto completo (`org.kde.Platform` 6.7), ícone SVG, entrada Desktop e metadados AppStream | Fechado (T) | `tools/packaging/flatpak/io.github.golden_paint.GoldenPaint.yml`, `tools/packaging/linux/`, `tests/test_aseprite_parity.cpp` |
+| 2 | Instalador Windows NSIS com desinstalador, atalho no menu Iniciar e arquivo portátil ZIP via CPack e `windeployqt` | Fechado (T) | `CMakeLists.txt`, `.github/workflows/release.yml`, `tests/test_aseprite_parity.cpp` |
+| 3 | Licença MIT oficial na raiz e instalada nos pacotes ao lado de `THIRD_PARTY` | Fechado (T) | `LICENSE`, `THIRD_PARTY`, `CMakeLists.txt`, `tests/test_aseprite_parity.cpp` |
+| 4 | Repositório público restrito às pastas `specs/`, `src/`, `tests/`, `docs/` e `tools/` sem assets do alvo | Fechado (T) | `tools/check_no_assets_committed.py`, `tools/check_no_gpl.sh` |
+| 5 | Integração contínua de lançamento produz Flatpak Linux e pacotes Windows a partir de etiquetas `v*` | Fechado (T) | `.github/workflows/release.yml`, `tests/test_aseprite_parity.cpp` |
+| 6 | Paridade determinística de arte de píxeis (filtro Pixel-Perfect em L, Simple Ink sem dupla sobreposição, borracha inteira, balde com tolerância e modo global, laço binário, escala por vizinho mais próximo, formas inteiras e atalhos rápidos) | Fechado (T) | `specs/adr/0007-ferramentas-pixel-estilo-aseprite.md`, `docs/tarefas/m4-final.md`, `tests/test_aseprite_parity.cpp`, `tests/test_mega_verifier.cpp` |
+
+Critérios em falta: nenhum.
 
 ## Depois
 

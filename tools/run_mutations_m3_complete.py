@@ -39,8 +39,8 @@ MUTATIONS = [
     (
         "MUT-03-BrushPixelPenAlfaParcial",
         "src/core/brush.cpp",
-        "canvas.setPixel(p.x - half + dx, p.y - half + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});",
-        "canvas.setPixel(p.x - half + dx, p.y - half + dy, {m_color.r, m_color.g, m_color.b, static_cast<uint8_t>(effectiveAlpha / 2)});",
+        "blendPixel(canvas, p.x - half + dx, p.y - half + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});",
+        "blendPixel(canvas, p.x - half + dx, p.y - half + dy, {m_color.r, m_color.g, m_color.b, static_cast<uint8_t>(effectiveAlpha / 2)});",
         "test_brushes",
     ),
     (

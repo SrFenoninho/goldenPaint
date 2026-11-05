@@ -36,6 +36,12 @@ public:
     bool useMyPaint() const { return m_useMyPaint; }
     void setUseMyPaint(bool u) { m_useMyPaint = u; }
 
+    bool pixelPerfect() const { return m_pixelPerfect; }
+    void setPixelPerfect(bool pp) { m_pixelPerfect = pp; }
+
+    bool pixelSquareTip() const { return m_pixelSquareTip; }
+    void setPixelSquareTip(bool sq) { m_pixelSquareTip = sq; }
+
     void resetRng(uint32_t seed = 0x12345678) const;
 
     Rect stroke_to(Canvas& target, int x0, int y0, int x1, int y1) const;
@@ -54,6 +60,18 @@ private:
     mutable uint32_t m_rngState{0x12345678};
     mutable Point m_lastStrokePoint{0, 0};
     bool m_useMyPaint{true};
+    bool m_pixelPerfect{true};
+    bool m_pixelSquareTip{true};
+
+    mutable bool m_strokeActive{false};
+    mutable std::vector<uint8_t> m_strokeVisited;
+    mutable int m_strokeCanvasW{0};
+    mutable int m_strokeCanvasH{0};
+    mutable bool m_hasPendingPixel{false};
+    mutable Point m_pendingPoint{0, 0};
+    mutable Color m_pendingSavedColor{0, 0, 0, 0};
+    mutable bool m_pendingMarkedVisited{false};
+    mutable Point m_prevCommittedPoint{0, 0};
 };
 
 class SimpleBrush : public Brush {

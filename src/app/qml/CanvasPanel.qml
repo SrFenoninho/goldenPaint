@@ -348,6 +348,15 @@ ColumnLayout {
             text: "Ajustar imagem à tela"
         }
 
+        CheckBox {
+            id: cbNearestNeighbor
+            objectName: "cbNearestNeighbor"
+            text: "Vizinho mais próximo (Pixel Art)"
+            visible: cbResampleImage.checked
+            checked: canvasItem.resampleNearestNeighbor
+            onToggled: canvasItem.resampleNearestNeighbor = checked
+        }
+
         Button {
             id: btnApplyCanvasResize
             objectName: "btnApplyCanvasResize"

@@ -375,11 +375,289 @@ Rect estimateShapeBounds(const ShapeParams& p) {
     return {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
 }
 
+void putPixelRgbaOver(std::vector<uint8_t>& buf, int w, int h, int x, int y, Color src) {
+    if (x < 0 || x >= w || y < 0 || y >= h || src.a == 0) {
+        return;
+    }
+    const size_t idx = (static_cast<size_t>(y) * static_cast<size_t>(w) + static_cast<size_t>(x)) * 4ULL;
+    if (src.a == 255 || buf[idx + 3] == 0) {
+        buf[idx] = src.r;
+        buf[idx + 1] = src.g;
+        buf[idx + 2] = src.b;
+        buf[idx + 3] = src.a;
+        return;
+    }
+    const float sa = static_cast<float>(src.a) / 255.0f;
+    const float da = static_cast<float>(buf[idx + 3]) / 255.0f;
+    const float outA = sa + da * (1.0f - sa);
+    if (outA <= 0.0001f) {
+        buf[idx] = buf[idx + 1] = buf[idx + 2] = buf[idx + 3] = 0;
+        return;
+    }
+    const float r = (static_cast<float>(src.r) * sa + static_cast<float>(buf[idx]) * da * (1.0f - sa)) / outA;
+    const float g = (static_cast<float>(src.g) * sa + static_cast<float>(buf[idx + 1]) * da * (1.0f - sa)) / outA;
+    const float b = (static_cast<float>(src.b) * sa + static_cast<float>(buf[idx + 2]) * da * (1.0f - sa)) / outA;
+    buf[idx] = static_cast<uint8_t>(std::clamp(std::round(r), 0.0f, 255.0f));
+    buf[idx + 1] = static_cast<uint8_t>(std::clamp(std::round(g), 0.0f, 255.0f));
+    buf[idx + 2] = static_cast<uint8_t>(std::clamp(std::round(b), 0.0f, 255.0f));
+    buf[idx + 3] = static_cast<uint8_t>(std::clamp(std::round(outA * 255.0f), 0.0f, 255.0f));
+}
+
+std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHeight, const ShapeParams& params, float offsetX, float offsetY) {
+    std::vector<uint8_t> rgba(static_cast<size_t>(surfaceWidth) * static_cast<size_t>(surfaceHeight) * 4ULL, 0);
+
+    const uint8_t fillAlpha = static_cast<uint8_t>(
+        std::clamp(std::round(std::clamp(params.fillOpacity, 0.0f, 1.0f) * static_cast<float>(params.fillColor.a)), 0.0f, 255.0f));
+    const uint8_t strokeAlpha = static_cast<uint8_t>(
+        std::clamp(std::round(std::clamp(params.strokeOpacity, 0.0f, 1.0f) * static_cast<float>(params.strokeColor.a)), 0.0f, 255.0f));
+
+    const bool canFill = !isOpenLineOrCurve(params.type) && params.hasFill && fillAlpha > 0;
+    const bool canStroke = params.hasStroke && params.strokeWidth > 0.0f && strokeAlpha > 0;
+    if (!canFill && !canStroke) {
+        return rgba;
+    }
+
+    const Color fillPixel{params.fillColor.r, params.fillColor.g, params.fillColor.b, fillAlpha};
+    const Color strokePixel{params.strokeColor.r, params.strokeColor.g, params.strokeColor.b, strokeAlpha};
+
+    const bool useIntegerPrimitive =
+        (std::abs(params.rotationDeg) <= 1e-4f) &&
+        (!params.hasStroke || params.strokeWidth <= 1.5f) &&
+        (params.type == ShapeType::Line || params.type == ShapeType::Rectangle || params.type == ShapeType::Ellipse);
+
+    if (useIntegerPrimitive) {
+        const int offX = static_cast<int>(std::lround(offsetX));
+        const int offY = static_cast<int>(std::lround(offsetY));
+
+        if (params.type == ShapeType::Line) {
+            if (!canStroke) {
+                return rgba;
+            }
+            PointF q0, q1, q2, q3;
+            resolveLinePoints(params, q0, q1, q2, q3);
+            int x0 = static_cast<int>(std::lround(q0.x)) - offX;
+            int y0 = static_cast<int>(std::lround(q0.y)) - offY;
+            const int x1 = static_cast<int>(std::lround(q1.x)) - offX;
+            const int y1 = static_cast<int>(std::lround(q1.y)) - offY;
+
+            const int dx = std::abs(x1 - x0);
+            const int dy = -std::abs(y1 - y0);
+            const int sx = x0 < x1 ? 1 : -1;
+            const int sy = y0 < y1 ? 1 : -1;
+            int err = dx + dy;
+            while (true) {
+                putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x0, y0, strokePixel);
+                if (x0 == x1 && y0 == y1) {
+                    break;
+                }
+                const int e2 = 2 * err;
+                if (e2 >= dy) {
+                    err += dy;
+                    x0 += sx;
+                }
+                if (e2 <= dx) {
+                    err += dx;
+                    y0 += sy;
+                }
+            }
+            return rgba;
+        }
+
+        if (params.type == ShapeType::Rectangle) {
+            const int rx0 = static_cast<int>(std::lround(params.x)) - offX;
+            const int ry0 = static_cast<int>(std::lround(params.y)) - offY;
+            const int rx1 = std::max(rx0, static_cast<int>(std::lround(params.x + params.width)) - 1 - offX);
+            const int ry1 = std::max(ry0, static_cast<int>(std::lround(params.y + params.height)) - 1 - offY);
+
+            if (canFill) {
+                const int cy0 = std::max(0, ry0);
+                const int cy1 = std::min(surfaceHeight - 1, ry1);
+                const int cx0 = std::max(0, rx0);
+                const int cx1 = std::min(surfaceWidth - 1, rx1);
+                for (int y = cy0; y <= cy1; ++y) {
+                    for (int x = cx0; x <= cx1; ++x) {
+                        putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x, y, fillPixel);
+                    }
+                }
+            }
+            if (canStroke) {
+                const int cy0 = std::max(0, ry0);
+                const int cy1 = std::min(surfaceHeight - 1, ry1);
+                const int cx0 = std::max(0, rx0);
+                const int cx1 = std::min(surfaceWidth - 1, rx1);
+                for (int y = cy0; y <= cy1; ++y) {
+                    if (y == ry0 || y == ry1) {
+                        for (int x = cx0; x <= cx1; ++x) {
+                            putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x, y, strokePixel);
+                        }
+                    } else {
+                        putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, rx0, y, strokePixel);
+                        if (rx1 != rx0) {
+                            putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, rx1, y, strokePixel);
+                        }
+                    }
+                }
+            }
+            return rgba;
+        }
+
+        if (params.type == ShapeType::Ellipse) {
+            const int origX0 = static_cast<int>(std::lround(params.x)) - offX;
+            const int origY0 = static_cast<int>(std::lround(params.y)) - offY;
+            const int rw = std::max(1, static_cast<int>(std::lround(params.width)));
+            const int rh = std::max(1, static_cast<int>(std::lround(params.height)));
+            const int origX1 = origX0 + rw - 1;
+            const int origY1 = origY0 + rh - 1;
+
+            std::vector<uint8_t> outline(static_cast<size_t>(rw) * static_cast<size_t>(rh), 0);
+            std::vector<int> minXRow(static_cast<size_t>(rh), rw);
+            std::vector<int> maxXRow(static_cast<size_t>(rh), -1);
+
+            auto markPt = [&](int wx, int wy) {
+                const int lx = wx - origX0;
+                const int ly = wy - origY0;
+                if (lx >= 0 && lx < rw && ly >= 0 && ly < rh) {
+                    outline[static_cast<size_t>(ly) * static_cast<size_t>(rw) + static_cast<size_t>(lx)] = 1;
+                    minXRow[static_cast<size_t>(ly)] = std::min(minXRow[static_cast<size_t>(ly)], lx);
+                    maxXRow[static_cast<size_t>(ly)] = std::max(maxXRow[static_cast<size_t>(ly)], lx);
+                }
+            };
+
+            if (rw == 1 || rh == 1) {
+                for (int ly = 0; ly < rh; ++ly) {
+                    for (int lx = 0; lx < rw; ++lx) {
+                        markPt(origX0 + lx, origY0 + ly);
+                    }
+                }
+            } else {
+                int x0 = origX0;
+                int y0 = origY0;
+                int x1 = origX1;
+                int y1 = origY1;
+                int64_t a = x1 - x0;
+                const int64_t b = y1 - y0;
+                int64_t b1 = b & 1;
+                int64_t dx = 4 * (1 - a) * b * b;
+                int64_t dy = 4 * (b1 + 1) * a * a;
+                int64_t err = dx + dy + b1 * a * a;
+                y0 += static_cast<int>((b + 1) / 2);
+                y1 = y0 - static_cast<int>(b1);
+                a = 8 * a * a;
+                b1 = 8 * b * b;
+
+                do {
+                    markPt(x1, y0);
+                    markPt(x0, y0);
+                    markPt(x0, y1);
+                    markPt(x1, y1);
+                    const int64_t e2 = 2 * err;
+                    if (e2 <= dy) {
+                        y0++;
+                        y1--;
+                        dy += a;
+                        err += dy;
+                    }
+                    if (e2 >= dx || 2 * err > dy) {
+                        x0++;
+                        x1--;
+                        dx += b1;
+                        err += dx;
+                    }
+                } while (x0 <= x1);
+
+                while (y0 - y1 <= b) {
+                    markPt(x0 - 1, y0);
+                    markPt(x1 + 1, y0++);
+                    markPt(x0 - 1, y1);
+                    markPt(x1 + 1, y1--);
+                }
+            }
+
+            if (canFill) {
+                for (int ly = 0; ly < rh; ++ly) {
+                    if (minXRow[static_cast<size_t>(ly)] <= maxXRow[static_cast<size_t>(ly)]) {
+                        for (int lx = minXRow[static_cast<size_t>(ly)]; lx <= maxXRow[static_cast<size_t>(ly)]; ++lx) {
+                            putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, origX0 + lx, origY0 + ly, fillPixel);
+                        }
+                    }
+                }
+            }
+            if (canStroke) {
+                for (int ly = 0; ly < rh; ++ly) {
+                    for (int lx = 0; lx < rw; ++lx) {
+                        if (outline[static_cast<size_t>(ly) * static_cast<size_t>(rw) + static_cast<size_t>(lx)]) {
+                            putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, origX0 + lx, origY0 + ly, strokePixel);
+                        }
+                    }
+                }
+            }
+            return rgba;
+        }
+    }
+
+    auto rasterizeBinaryPass = [&](bool fillPass, Color passPixel) {
+        plutovg_surface_t* surface = plutovg_surface_create(surfaceWidth, surfaceHeight);
+        if (!surface) {
+            return;
+        }
+        plutovg_canvas_t* pluto = plutovg_canvas_create(surface);
+        if (!pluto) {
+            plutovg_surface_destroy(surface);
+            return;
+        }
+        ShapeParams maskParams = params;
+        maskParams.pixelPerfect = false;
+        if (fillPass) {
+            maskParams.hasFill = true;
+            maskParams.fillColor = {255, 255, 255, 255};
+            maskParams.fillOpacity = 1.0f;
+            maskParams.hasStroke = false;
+        } else {
+            maskParams.hasFill = false;
+            maskParams.hasStroke = true;
+            maskParams.strokeColor = {255, 255, 255, 255};
+            maskParams.strokeOpacity = 1.0f;
+        }
+        drawShapeOnPluto(pluto, maskParams, offsetX, offsetY);
+
+        std::vector<uint8_t> passRgba(static_cast<size_t>(surfaceWidth) * static_cast<size_t>(surfaceHeight) * 4ULL, 0);
+        plutovg_convert_argb_to_rgba(
+            passRgba.data(),
+            plutovg_surface_get_data(surface),
+            surfaceWidth,
+            surfaceHeight,
+            plutovg_surface_get_stride(surface));
+
+        plutovg_canvas_destroy(pluto);
+        plutovg_surface_destroy(surface);
+
+        for (int y = 0; y < surfaceHeight; ++y) {
+            for (int x = 0; x < surfaceWidth; ++x) {
+                const size_t idx = (static_cast<size_t>(y) * static_cast<size_t>(surfaceWidth) + static_cast<size_t>(x)) * 4ULL;
+                if (passRgba[idx + 3] >= 128) {
+                    putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x, y, passPixel);
+                }
+            }
+        }
+    };
+
+    if (canFill) {
+        rasterizeBinaryPass(true, fillPixel);
+    }
+    if (canStroke) {
+        rasterizeBinaryPass(false, strokePixel);
+    }
+    return rgba;
+}
+
 } // namespace
 
 std::vector<uint8_t> renderShapeToRgba(int surfaceWidth, int surfaceHeight, const ShapeParams& params) {
     if (surfaceWidth <= 0 || surfaceHeight <= 0) {
         return {};
+    }
+    if (params.pixelPerfect) {
+        return renderPixelPerfectShapeRgba(surfaceWidth, surfaceHeight, params, 0.0f, 0.0f);
     }
 
     plutovg_surface_t* surface = plutovg_surface_create(surfaceWidth, surfaceHeight);
@@ -413,6 +691,13 @@ Rect stampShape(Canvas& canvas, const ShapeParams& params) {
     const Rect clipped = intersectWithCanvas(est, canvas.width(), canvas.height());
     if (clipped.isEmpty()) {
         return {0, 0, 0, 0};
+    }
+
+    if (params.pixelPerfect) {
+        const auto rgba = renderPixelPerfectShapeRgba(
+            clipped.width, clipped.height, params, static_cast<float>(clipped.x), static_cast<float>(clipped.y));
+        pasteBlock(canvas, clipped.x, clipped.y, clipped.width, clipped.height, rgba, true);
+        return clipped;
     }
 
     plutovg_surface_t* surface = plutovg_surface_create(clipped.width, clipped.height);

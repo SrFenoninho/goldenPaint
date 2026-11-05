@@ -1,49 +1,95 @@
 # golden_paint
 
-Editor de imagem 2D com camadas de código aberto para Linux e Windows. Recria a tela 2D do Paint 3D com código novo, por engenharia reversa estática do pacote `Microsoft.MSPaint` 6.2405.19017.0 (x64) com o [REA](https://github.com/morluto/rea). Sem copiar código, assets nem texto da Microsoft. O 3D fica fora de âmbito.
+Editor de imagem 2D com camadas e arte de píxeis de código aberto para Linux e Windows. Recria a tela 2D do Paint 3D a partir de especificações limpas e integra ferramentas determinísticas de arte de píxeis ao estilo Aseprite, sem copiar código, ícones, fontes ou assets proprietários.
 
-O produto, o que fica fora de âmbito e os marcos estão em `docs/produto.md`.
+O âmbito do produto e os marcos concluídos estão documentados em `docs/produto.md` e `docs/marcos.md`.
 
-## Ferramentas
+## Funcionalidades principais
 
-O REA no Antigravity, com os papéis em workflows. O OpenCode também serve, e neste caso os papéis são agentes. Nos dois, o servidor MCP `rea` é o mesmo e o analista é o único que o usa.
+- **Pilha de camadas 2D e formato OpenRaster (`.ora`)**: criação, remoção, duplicação, reordenação, fusão, opacidade, visibilidade, seis modos de mistura e exportação/importação em `.ora`, PNG e JPEG.
+- **Pincéis artísticos e procedimentais**: motor `libmypaint` integrado com predefinições `.myb` dedicadas, formas geométricas vetoriais 2D via PlutoVG, texto 2D, autocolantes procedimentais e 16 filtros cromáticos W3C com pré-visualização não destrutiva.
+- **Arte de píxeis determinística (estilo Aseprite)**:
+  - Caneta de píxeis com filtro `Pixel-Perfect` em tempo real (remoção automática de cantos em L em traços de 1 px), tinta `Simple Ink` sem dupla sobreposição de alfa no mesmo traço e composição Porter-Duff `src-over`.
+  - Borracha discreta alinhada à grelha inteira e borracha rápida direta no botão direito do rato.
+  - Balde de preenchimento com tolerância por canal (`0..255`) e modos contíguo (4-conexo) e global.
+  - Seleção retangular e laço livre estritamente binário (`{0, 255}`) sem píxeis fantasma semitransparentes.
+  - Redimensionamento de tela por vizinho mais próximo (`Nearest-Neighbor`) e formas 2D `Pixel-Perfect` (retas de Bresenham, retângulos inteiros e elipses simétricas por ponto médio).
 
-## Instalação
+## Atalhos rápidos de teclado e rato
 
-1. Descomprime o zip na raiz de um repositório novo (`git init`).
-2. Cria `input/` e copia `D.zip` para lá.
-3. Prepara o provider de análise nativa do REA (Linux x64): Ghidra 12.1.4 e JDK 21 completo, e exporta as variáveis:
-   ```
-   export GHIDRA_INSTALL_DIR=/caminho/absoluto/ghidra_12.1.4_PUBLIC
-   export JAVA_HOME=/caminho/absoluto/jdk-21
-   ```
-   O REA também aceita Hopper ou IDA. Se usares outro provider, muda `REA_ANALYSIS_PROVIDER` no ficheiro de configuração. No Linux, o REA exige um `ps` compatível com procps no `PATH`.
-4. Precisas de Node.js 22.19 ou superior (ou 24.11+). O servidor MCP corre com `npx -y rea-agents@latest mcp`. Depois de confirmares que funciona, fixa uma versão exata.
-5. Regista o servidor MCP `rea` no ficheiro de configuração do Antigravity. O trecho está em `docs/antigravity.md`.
-6. Abre uma janela para a raiz do repositório e outra para o clone do builder. Como abrir, está em `docs/antigravity.md`.
-7. Uma conversa por papel, com o workflow correspondente.
+Quando nenhuma caixa de texto ou janela modal está ativa:
 
-## Conteúdo
+| Atalho | Ação |
+| --- | --- |
+| `B` | Selecionar Caneta de Píxeis |
+| `E` | Selecionar Borracha |
+| `G` | Selecionar Balde de Preenchimento |
+| `I` | Selecionar Conta-gotas |
+| `M` | Selecionar Seleção Retangular |
+| `Q` | Selecionar Laço Livre |
+| `[` / `]` | Diminuir / aumentar espessura da ferramenta em 1 px |
+| `Shift + Clique Esquerdo` | Traçar linha reta desde o último ponto pintado |
+| `Alt + Clique Esquerdo` | Recolher cor da tela sem mudar a ferramenta ativa |
+| `Botão Direito` (clicar/arrastar) | Apagar píxeis diretamente na camada ativa |
+| `Espaço + Arrastar` / `Botão do Meio` | Deslocar a vista da tela |
+| `Ctrl+Z` / `Ctrl+Y` | Desfazer / Refazer |
 
+## Compilação e testes
+
+### Dependências (Linux)
+
+- CMake >= 3.20, compilador C11/C++20 (GCC ou Clang) e Ninja ou Make.
+- Qt 6 (`Core`, `Gui`, `Quick`, `QuickControls2`, `Widgets`, `Svg`, `Test`).
+- `libzip`, `glib-2.0`, `gobject-2.0` e `json-c`.
+
+### Compilar e executar
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j2
+./build/src/app/golden_paint
 ```
-AGENTS.md                  regras do processo, lidas em todas as sessões
-GEMINI.md                  três linhas que mandam ler AGENTS.md, produto e estado
-PROMPT.md                  prompt principal, com os marcos
-docs/produto.md            o produto, o que fica fora e os marcos
-docs/clean-room.md         protocolo de separação entre análise e código, e nota legal
-docs/antigravity.md        como abrir no Antigravity, MCP, quota
-docs/target-inventory.md   factos verificados no D.zip e perguntas abertas
-docs/evidence-template.md  modelo das entradas do ledger
-.opencode/agent/           p3d-lead, p3d-analyst, p3d-builder, p3d-verifier
-.opencode/command/         /p3d-bootstrap, /p3d-analyze, /p3d-build, /p3d-verify
-.opencode/skills/          seis skills, uma pasta por skill com SKILL.md
-.agent/skills/             cópia das skills para o Antigravity
-.agent/workflows/          papéis e comandos como workflows do Antigravity
+
+### Executar a suíte de testes
+
+```bash
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 ```
 
-## Pontos a verificar na tua instalação
+## Empacotamento (Marco M4)
 
-- Este kit não foi executado dentro do Antigravity. Se a tua versão rejeitar algum campo do frontmatter dos workflows, remove o campo. As regras continuam escritas no corpo dos ficheiros.
-- A separação entre analista e builder assenta em instruções e em não usar as ferramentas `rea_*`. Para garantia real, o builder trabalha num clone novo do repositório, que só traz `specs/`, `src/` e `tests/`.
-- O REA tem 207 ferramentas e o analista usa 60. A lista está em `tools/analyst_tools.py` e em `docs/antigravity.md`.
-- Os factos de `docs/target-inventory.md` vêm de leitura direta do zip enviado. O resto é hipótese e está assim marcado.
+### Linux (Flatpak)
+
+O manifesto Flatpak e os metadados Freedesktop encontram-se em `tools/packaging/`:
+
+```bash
+flatpak-builder --user --install --force-clean build-flatpak \
+  tools/packaging/flatpak/io.github.golden_paint.GoldenPaint.yml
+```
+
+### Windows (NSIS e ZIP)
+
+No Windows com Qt 6, vcpkg e NSIS instalados:
+
+```powershell
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+windeployqt --release --qmldir src/app/qml --dir build/windeploy build/src/app/Release/golden_paint.exe
+cmake -B build -DGOLDEN_WINDOWS_DEPLOY_DIR="$PWD/build/windeploy"
+cpack --config build/CPackConfig.cmake -G "NSIS;ZIP" -C Release
+```
+
+O fluxo `.github/workflows/release.yml` automatiza a geração do pacote `.flatpak` em Linux e dos pacotes `.exe` (NSIS) e `.zip` em Windows sempre que uma etiqueta `v*` é publicada.
+
+## Estrutura do repositório
+
+- `specs/`: especificações de interface, formatos e registos de decisão arquitetural (ADR).
+- `src/core/`: biblioteca nuclear `libgolden` em C++20/C puro, sem qualquer dependência do Qt.
+- `src/app/`: aplicação gráfica Qt 6 / Qt Quick (QML) e entrada/saída de documentos.
+- `tests/`: suítes de testes unitários, diferenciais e de interface com eventos reais.
+- `docs/`: definição do produto, protocolo clean-room, marcos e especificações de tarefas.
+- `tools/`: scripts de verificação, bateria de mutações e manifestos de empacotamento (`tools/packaging/`).
+
+## Licença
+
+Distribuído sob a licença **MIT**. Consulta `LICENSE` para o texto integral e `THIRD_PARTY` para os avisos e licenças permissivas dos componentes integrados (`libmypaint`, `PlutoVG`, `Phosphor Icons` e `Noto Emoji`).

@@ -60,14 +60,10 @@ Rect Eraser::paintPoint(Canvas& canvas, Point p) const {
         return computeStrokeBounds(canvas.width(), canvas.height(), p, p, m_size);
     }
 
-    const float radius = static_cast<float>(m_size) / 2.0f;
-    const int rCeil = static_cast<int>(std::ceil(radius));
-
-    for (int dy = -rCeil; dy <= rCeil; ++dy) {
-        for (int dx = -rCeil; dx <= rCeil; ++dx) {
-            if (static_cast<float>(dx * dx + dy * dy) <= (radius * radius)) {
-                canvas.setPixel(p.x + dx, p.y + dy, m_eraseColor);
-            }
+    const int half = m_size / 2;
+    for (int dy = 0; dy < m_size; ++dy) {
+        for (int dx = 0; dx < m_size; ++dx) {
+            canvas.setPixel(p.x - half + dx, p.y - half + dy, m_eraseColor);
         }
     }
     return computeStrokeBounds(canvas.width(), canvas.height(), p, p, m_size);
@@ -77,20 +73,27 @@ Rect Eraser::paintLine(Canvas& canvas, Point from, Point to) const {
     if (m_useMyPaint) {
         return MyPaintEngine::instance().eraseLine(canvas, from, to, m_size);
     }
-    const float dx = static_cast<float>(to.x - from.x);
-    const float dy = static_cast<float>(to.y - from.y);
-    const float dist = std::hypot(dx, dy);
-
-    if (dist < 1.0f) {
-        return paintPoint(canvas, from);
-    }
-
-    const int steps = std::max(1, static_cast<int>(std::ceil(dist * 2.0f)));
-    for (int i = 0; i <= steps; ++i) {
-        const float t = static_cast<float>(i) / static_cast<float>(steps);
-        const int x = static_cast<int>(std::round(static_cast<float>(from.x) + t * dx));
-        const int y = static_cast<int>(std::round(static_cast<float>(from.y) + t * dy));
+    const int dx = std::abs(to.x - from.x);
+    const int dy = -std::abs(to.y - from.y);
+    const int sx = from.x < to.x ? 1 : -1;
+    const int sy = from.y < to.y ? 1 : -1;
+    int err = dx + dy;
+    int x = from.x;
+    int y = from.y;
+    while (true) {
         paintPoint(canvas, {x, y});
+        if (x == to.x && y == to.y) {
+            break;
+        }
+        const int e2 = 2 * err;
+        if (e2 >= dy) {
+            err += dy;
+            x += sx;
+        }
+        if (e2 <= dx) {
+            err += dx;
+            y += sy;
+        }
     }
     return computeStrokeBounds(canvas.width(), canvas.height(), from, to, m_size);
 }

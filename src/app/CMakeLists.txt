@@ -46,7 +46,7 @@ if(Qt6Svg_FOUND)
     target_compile_definitions(golden_ui PUBLIC GOLDEN_HAS_QTSVG=1)
 endif()
 
-add_executable(golden_paint
+add_executable(golden_paint WIN32
     main.cpp
 )
 

@@ -329,7 +329,7 @@ bool LayerStack::crop(const Rect& rect) {
     return true;
 }
 
-bool LayerStack::resample(int newWidth, int newHeight) {
+bool LayerStack::resample(int newWidth, int newHeight, bool nearestNeighbor) {
     if (newWidth <= 0 || newHeight <= 0) {
         m_lastError = "Dimensões inválidas para reamostragem";
         return false;
@@ -340,7 +340,7 @@ bool LayerStack::resample(int newWidth, int newHeight) {
         return false;
     }
     for (auto& layer : m_layers) {
-        if (!layer.canvas().resample(newWidth, newHeight)) {
+        if (!layer.canvas().resample(newWidth, newHeight, nearestNeighbor)) {
             return false;
         }
     }

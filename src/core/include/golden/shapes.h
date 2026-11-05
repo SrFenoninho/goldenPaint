@@ -57,6 +57,7 @@ struct ShapeParams {
     float fillOpacity{1.0f};
 
     float rotationDeg{0.0f};
+    bool pixelPerfect{false};
 };
 
 std::vector<uint8_t> renderShapeToRgba(int surfaceWidth, int surfaceHeight, const ShapeParams& params);
