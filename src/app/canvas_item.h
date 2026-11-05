@@ -267,7 +267,8 @@ public:
     Q_INVOKABLE void clearSelection();
     Q_INVOKABLE void cutSelection();
     Q_INVOKABLE void copySelection();
-    Q_INVOKABLE void pasteSelection();
+    Q_INVOKABLE void pasteSelection(qreal workspaceWidth = 0.0, qreal workspaceHeight = 0.0);
+    Q_INVOKABLE bool insertImageAsSelection(const QString& filePath, qreal workspaceWidth, qreal workspaceHeight);
     Q_INVOKABLE void deleteSelection();
     Q_INVOKABLE void moveSelection(int dx, int dy);
     Q_INVOKABLE void setSelection(int x, int y, int width, int height);
@@ -418,6 +419,7 @@ signals:
     void canRedoChanged();
     void historyChanged();
     void currentToolChanged();
+    void toolChanged();
     void activeColorChanged();
     void brushSizeChanged();
     void brushOpacityChanged();
@@ -468,6 +470,8 @@ private:
 
     qreal m_viewportWidth{960.0};
     qreal m_viewportHeight{720.0};
+    qreal m_lastWorkspaceWidth{1280.0};
+    qreal m_lastWorkspaceHeight{800.0};
     qreal m_zoom{1.0};
     qreal m_panX{80.0};
     qreal m_panY{70.0};
@@ -516,7 +520,7 @@ private:
     int m_clipboardW{0};
     int m_clipboardH{0};
     bool m_clipboardMasked{false};
-    QPoint m_lastCutPos{0, 0};
+    QPoint m_lastCutPos{-1, -1};
     bool m_isSelecting{false};
     bool m_isMovingSelection{false};
     QPoint m_selectionStartPos;

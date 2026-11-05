@@ -35,6 +35,8 @@ static golden::BrushType brushTypeForTool(int tool) {
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QImageReader>
+#include <QMimeData>
+#include <QUrl>
 #include <QPainter>
 #ifdef GOLDEN_HAS_QTSVG
 #include <QSvgRenderer>
@@ -1379,6 +1381,10 @@ void GoldenCanvasItem::setZoomAnchored(qreal newZoom, qreal anchorX, qreal ancho
 }
 
 void GoldenCanvasItem::fitToWindow(qreal workspaceWidth, qreal workspaceHeight) {
+    if (workspaceWidth > 0.0 && workspaceHeight > 0.0) {
+        m_lastWorkspaceWidth = workspaceWidth;
+        m_lastWorkspaceHeight = workspaceHeight;
+    }
     if (workspaceWidth <= 0.0 || workspaceHeight <= 0.0 || m_layerStack.width() <= 0 || m_layerStack.height() <= 0) {
         return;
     }
@@ -1407,6 +1413,10 @@ void GoldenCanvasItem::panBy(qreal dx, qreal dy) {
 }
 
 void GoldenCanvasItem::resetView(qreal workspaceWidth, qreal workspaceHeight) {
+    if (workspaceWidth > 0.0 && workspaceHeight > 0.0) {
+        m_lastWorkspaceWidth = workspaceWidth;
+        m_lastWorkspaceHeight = workspaceHeight;
+    }
     m_zoom = 1.0;
     m_panX = (workspaceWidth - m_layerStack.width()) / 2.0;
     m_panY = (workspaceHeight - m_layerStack.height()) / 2.0;
@@ -1674,29 +1684,56 @@ void GoldenCanvasItem::cutSelection() {
     update();
 }
 
-void GoldenCanvasItem::pasteSelection() {
+void GoldenCanvasItem::pasteSelection(qreal workspaceWidth, qreal workspaceHeight) {
+    auto* cb = QGuiApplication::clipboard();
+    const QMimeData* mime = cb ? cb->mimeData() : nullptr;
+    const bool hasCbImage = cb && !cb->image().isNull();
+    const bool hasCbText = mime && mime->hasText() && !mime->hasImage() && !hasCbImage;
+
+    if (hasCbText) {
+        if (m_textBoxActive) {
+            setTextContent(m_textContent + mime->text());
+        } else {
+            const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
+            const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
+            const int centerX = static_cast<int>(std::round((-m_panX + effW / 2.0) / m_zoom));
+            const int centerY = static_cast<int>(std::round((-m_panY + effH / 2.0) / m_zoom));
+            const int boxX = std::clamp(centerX - 100, 0, std::max(0, m_layerStack.width() - 200));
+            const int boxY = std::clamp(centerY - 50, 0, std::max(0, m_layerStack.height() - 100));
+            if (m_tool != TextTool) {
+                m_tool = TextTool;
+                emit currentToolChanged();
+                emit toolChanged();
+            }
+            beginTextBox(boxX, boxY);
+            setTextContent(mime->text());
+            emit textBoxChanged();
+            update();
+        }
+        return;
+    }
+
     const int activeIdx = m_layerStack.activeIndex();
     if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
         return;
     }
     auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
     if (!layer.isVisible()) {
-        return;
+        layer.setVisible(true);
+        emitLayerChanges();
     }
 
     std::vector<uint8_t> pastePixels;
     int pasteW = 0;
     int pasteH = 0;
 
-    if (auto* cb = QGuiApplication::clipboard()) {
+    if (hasCbImage) {
         const QImage cbImg = cb->image();
-        if (!cbImg.isNull()) {
-            const QImage conv = cbImg.convertToFormat(QImage::Format_RGBA8888);
-            pasteW = conv.width();
-            pasteH = conv.height();
-            pastePixels.resize(static_cast<size_t>(pasteW * pasteH * 4));
-            std::memcpy(pastePixels.data(), conv.constBits(), pastePixels.size());
-        }
+        const QImage conv = cbImg.convertToFormat(QImage::Format_RGBA8888);
+        pasteW = conv.width();
+        pasteH = conv.height();
+        pastePixels.resize(static_cast<size_t>(pasteW * pasteH * 4));
+        std::memcpy(pastePixels.data(), conv.constBits(), pastePixels.size());
     }
 
     if (pastePixels.empty()) {
@@ -1713,9 +1750,17 @@ void GoldenCanvasItem::pasteSelection() {
     if (m_hasSelection && m_selectionRect.isValid()) {
         dstX = m_selectionRect.x();
         dstY = m_selectionRect.y();
-    } else {
+    } else if (m_lastCutPos.x() >= 0 && m_lastCutPos.y() >= 0) {
         dstX = m_lastCutPos.x();
         dstY = m_lastCutPos.y();
+        m_lastCutPos = QPoint(-1, -1);
+    } else {
+        const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
+        const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
+        const int centerX = static_cast<int>(std::round((-m_panX + effW / 2.0) / m_zoom));
+        const int centerY = static_cast<int>(std::round((-m_panY + effH / 2.0) / m_zoom));
+        dstX = std::clamp(centerX - pasteW / 2, 0, std::max(0, m_layerStack.width() - pasteW));
+        dstY = std::clamp(centerY - pasteH / 2, 0, std::max(0, m_layerStack.height() - pasteH));
     }
 
     const auto before = layer.canvas().rawData();
@@ -1725,6 +1770,10 @@ void GoldenCanvasItem::pasteSelection() {
     m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
 
     setSelection(dstX, dstY, pasteW, pasteH);
+    m_tool = SelectTool;
+    emit currentToolChanged();
+    emit toolChanged();
+
     m_layerStack.invalidate();
     syncCacheFull();
     emitLayerChanges();
@@ -1733,6 +1782,65 @@ void GoldenCanvasItem::pasteSelection() {
     emit historyChanged();
     setIsModified(true);
     update();
+}
+
+bool GoldenCanvasItem::insertImageAsSelection(const QString& filePath, qreal workspaceWidth, qreal workspaceHeight) {
+    QString cleanPath = filePath.trimmed();
+    if (cleanPath.startsWith(QStringLiteral("file://"))) {
+        cleanPath = QUrl(cleanPath).toLocalFile();
+    }
+    QImage img(cleanPath);
+    if (img.isNull()) {
+        return false;
+    }
+    const QImage conv = img.convertToFormat(QImage::Format_RGBA8888);
+    if (conv.isNull()) {
+        return false;
+    }
+    const int imgW = conv.width();
+    const int imgH = conv.height();
+
+    const int activeIdx = m_layerStack.activeIndex();
+    if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
+        return false;
+    }
+    auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
+    if (!layer.isVisible()) {
+        layer.setVisible(true);
+        emitLayerChanges();
+    }
+
+    const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
+    const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
+    const int centerX = static_cast<int>(std::round((-m_panX + effW / 2.0) / m_zoom));
+    const int centerY = static_cast<int>(std::round((-m_panY + effH / 2.0) / m_zoom));
+    const int dstX = std::clamp(centerX - imgW / 2, 0, std::max(0, m_layerStack.width() - imgW));
+    const int dstY = std::clamp(centerY - imgH / 2, 0, std::max(0, m_layerStack.height() - imgH));
+
+    std::vector<uint8_t> blockPixels(static_cast<size_t>(imgW * imgH * 4));
+    std::memcpy(blockPixels.data(), conv.constBits(), blockPixels.size());
+
+    const auto before = layer.canvas().rawData();
+    golden::pasteBlock(layer.canvas(), dstX, dstY, imgW, imgH, blockPixels, true);
+    const auto after = layer.canvas().rawData();
+
+    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(before, after, activeIdx));
+
+    setSelection(dstX, dstY, imgW, imgH);
+    m_tool = SelectTool;
+    emit currentToolChanged();
+    emit toolChanged();
+
+    m_layerStack.invalidate();
+    syncCacheFull();
+    updateDisplayImage();
+    emitLayerChanges();
+    emit canUndoChanged();
+    emit canRedoChanged();
+    emit historyChanged();
+    setIsModified(true);
+    update();
+    return true;
 }
 
 void GoldenCanvasItem::deleteSelection() {
@@ -1929,16 +2037,21 @@ void GoldenCanvasItem::setIsModified(bool mod) {
 }
 
 bool GoldenCanvasItem::openFile(const QString& filePath) {
+    QString cleanPath = filePath.trimmed();
+    if (cleanPath.startsWith(QStringLiteral("file://"))) {
+        cleanPath = QUrl(cleanPath).toLocalFile();
+    }
+
     QString err;
-    if (filePath.endsWith(QStringLiteral(".ora"), Qt::CaseInsensitive)) {
+    if (cleanPath.endsWith(QStringLiteral(".ora"), Qt::CaseInsensitive)) {
         golden::LayerStack loadedStack(1, 1);
-        if (!golden_app::loadLayerStackFromOra(loadedStack, filePath, &err)) {
+        if (!golden_app::loadLayerStackFromOra(loadedStack, cleanPath, &err)) {
             return false;
         }
         m_layerStack = std::move(loadedStack);
     } else {
         golden::Canvas loadedCanvas(1, 1);
-        if (!golden_app::loadCanvasFromImage(loadedCanvas, filePath, &err)) {
+        if (!golden_app::loadCanvasFromImage(loadedCanvas, cleanPath, &err)) {
             return false;
         }
         m_layerStack = golden::LayerStack(loadedCanvas.width(), loadedCanvas.height(), {0, 0, 0, 0});
@@ -1951,12 +2064,13 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
     resetEffectPreview();
     cancelCrop();
     clearSelection();
+    m_lastCutPos = QPoint(-1, -1);
     m_hasLastPaintedPoint = false;
     m_undoStack.clear();
 
     setWidth(m_layerStack.width());
     setHeight(m_layerStack.height());
-    m_currentFilePath = filePath;
+    m_currentFilePath = cleanPath;
     m_isModified = false;
 
     syncCacheFull();
@@ -1968,6 +2082,10 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
     emit canUndoChanged();
     emit canRedoChanged();
     emitLayerChanges();
+
+    fitToWindow(m_lastWorkspaceWidth > 0 ? m_lastWorkspaceWidth : 1280.0,
+                m_lastWorkspaceHeight > 0 ? m_lastWorkspaceHeight : 800.0);
+
     update();
     return true;
 }
@@ -2018,6 +2136,7 @@ void GoldenCanvasItem::newDocument(int width, int height) {
     resetEffectPreview();
     cancelCrop();
     clearSelection();
+    m_lastCutPos = QPoint(-1, -1);
     m_hasLastPaintedPoint = false;
     m_showCanvas = true;
     m_canvasTransparent = false;
@@ -2052,11 +2171,14 @@ std::shared_ptr<FileDialogProvider> GoldenCanvasItem::fileDialogProvider() {
 }
 
 QString GoldenCanvasItem::getOpenFileNameNative(const QString& title, const QString& filter) {
+    const QString effectiveFilter = filter.isEmpty()
+        ? QStringLiteral("Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Todos os ficheiros (*)")
+        : filter;
     if (s_fileDialogProvider) {
-        return s_fileDialogProvider->getOpenFileName(title, filter);
+        return s_fileDialogProvider->getOpenFileName(title, effectiveFilter);
     }
     DefaultFileDialogProvider defaultProv;
-    return defaultProv.getOpenFileName(title, filter);
+    return defaultProv.getOpenFileName(title, effectiveFilter);
 }
 
 QString GoldenCanvasItem::getSaveFileNameNative(const QString& title, const QString& defaultName, const QString& filter) {

@@ -4,6 +4,8 @@
 #include <QQuickWindow>
 #include <QTest>
 #include <QWheelEvent>
+#include <QClipboard>
+#include <QTemporaryDir>
 #include "check.h"
 #include <iostream>
 
@@ -704,6 +706,84 @@ int main(int argc, char* argv[]) {
     QTest::keyClick(window, Qt::Key_Delete);
     QCoreApplication::processEvents();
     CHECK(!canvasItem->hasSelection());
+
+    // 6. Testes do diálogo de cor no QML
+    {
+        auto* activeColorMouseArea = window->findChild<QQuickItem*>("activeColorMouseArea");
+        CHECK(activeColorMouseArea != nullptr);
+        auto* btnAddColor = window->findChild<QQuickItem*>("btnAddColor");
+        CHECK(btnAddColor != nullptr);
+        auto* dlg = window->findChild<QQuickItem*>("colorDialog");
+        CHECK(dlg != nullptr);
+
+        const QPoint pActiveColor = activeColorMouseArea->mapToScene(QPointF(activeColorMouseArea->width() / 2, activeColorMouseArea->height() / 2)).toPoint();
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pActiveColor);
+        QCoreApplication::processEvents();
+        CHECK(dlg->isVisible());
+        CHECK(dlg->property("addToPalette").toBool() == false);
+        QMetaObject::invokeMethod(dlg, "close");
+        QCoreApplication::processEvents();
+        CHECK(!dlg->isVisible());
+
+        const QPoint pAddColor = btnAddColor->mapToScene(QPointF(btnAddColor->width() / 2, btnAddColor->height() / 2)).toPoint();
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pAddColor);
+        QCoreApplication::processEvents();
+        CHECK(dlg->isVisible());
+        CHECK(dlg->property("addToPalette").toBool() == true);
+        QMetaObject::invokeMethod(dlg, "close");
+        QCoreApplication::processEvents();
+        CHECK(!dlg->isVisible());
+    }
+
+    // 7. Abertura de foto com enquadramento visual fitToWindow
+    QTemporaryDir tempDir;
+    CHECK(tempDir.isValid());
+    const QString photoPath = tempDir.path() + "/foto_grande.png";
+    {
+        QImage bigImg(1920, 1080, QImage::Format_ARGB32);
+        bigImg.fill(QColor(50, 100, 150));
+        CHECK(bigImg.save(photoPath, "PNG"));
+    }
+    CHECK(canvasItem->openFile(photoPath));
+    CHECK(canvasItem->canvasWidth() == 1920);
+    CHECK(canvasItem->canvasHeight() == 1080);
+    CHECK(canvasItem->zoom() < 1.0);
+
+    // 8. Inserir imagem como selecao na camada ativa (insertImageAsSelection)
+    const QString stampPath = tempDir.path() + "/sel_imagem.png";
+    {
+        QImage stampImg(40, 30, QImage::Format_ARGB32);
+        stampImg.fill(QColor(255, 0, 0));
+        CHECK(stampImg.save(stampPath, "PNG"));
+    }
+    CHECK(canvasItem->insertImageAsSelection(stampPath, 1280, 800));
+    CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+    CHECK(canvasItem->hasSelection());
+    CHECK(canvasItem->selectionRect().width() == 40);
+    CHECK(canvasItem->selectionRect().height() == 30);
+    CHECK(canvasItem->canUndo());
+
+    // 9. Colar (pasteSelection) com imagem e com texto
+    {
+        QImage clipImg(32, 32, QImage::Format_ARGB32);
+        clipImg.fill(QColor(0, 255, 0));
+        QGuiApplication::clipboard()->setImage(clipImg);
+        QCoreApplication::processEvents();
+        canvasItem->pasteSelection(1280, 800);
+        CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+        CHECK(canvasItem->hasSelection());
+        CHECK(canvasItem->selectionRect().width() == 32);
+        CHECK(canvasItem->selectionRect().height() == 32);
+    }
+
+    {
+        QGuiApplication::clipboard()->setText("Texto colado de teste");
+        QCoreApplication::processEvents();
+        canvasItem->pasteSelection(1280, 800);
+        CHECK(canvasItem->currentTool() == GoldenCanvasItem::TextTool);
+        CHECK(canvasItem->textBoxActive());
+        CHECK(canvasItem->textContent() == "Texto colado de teste");
+    }
 
     return 0;
 }

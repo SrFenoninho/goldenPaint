@@ -104,7 +104,7 @@ Rectangle {
                     anchors.leftMargin: 18
                     anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split("/").pop() : "Sem título") + "   Golden Paint"
+                    text: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split("/").pop() : "Sem título") + " - Golden Paint"
                     font.pixelSize: 12
                     color: "#222222"
                     elide: Text.ElideMiddle
@@ -276,7 +276,7 @@ Rectangle {
                     Item { Layout.fillHeight: true }
 
                     Text {
-                        text: "\ue2ca"
+                        text: "\uea0e"
                         font.family: phosphorFont.name
                         font.pixelSize: 34
                         color: "#1B365D"
@@ -337,7 +337,7 @@ Rectangle {
                     Item { Layout.fillHeight: true }
 
                     Text {
-                        text: "\ue466"
+                        text: "\uec62"
                         font.family: phosphorFont.name
                         font.pixelSize: 34
                         color: "#1B365D"

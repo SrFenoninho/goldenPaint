@@ -53,7 +53,7 @@ ColumnLayout {
             objectName: "btnPaste"
             text: "Colar"
             Layout.fillWidth: true
-            onClicked: canvasItem.pasteSelection()
+            onClicked: canvasItem.pasteSelection(workspace.width, workspace.height)
         }
 
         Button {

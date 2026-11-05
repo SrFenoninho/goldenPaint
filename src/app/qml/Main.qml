@@ -21,6 +21,7 @@ ApplicationWindow {
     palette.highlight: "#0078D7"
     palette.highlightedText: "#FFFFFF"
 
+    property alias colorDialog: colorDialog
     property int activeTab: 0
     property bool menuOpen: false
     property bool historyBarOpen: false
@@ -69,7 +70,7 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Ctrl+V"]
-        onActivated: canvasItem.pasteSelection()
+        onActivated: canvasItem.pasteSelection(workspace.width, workspace.height)
     }
 
     Shortcut {
@@ -247,9 +248,10 @@ ApplicationWindow {
             dialogConfirmUnsaved.open()
         } else {
             var file = canvasItem.getOpenFileNameNative("Abrir",
-                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Todos os ficheiros (*)")
             if (file && file !== "") {
                 canvasItem.openFile(file)
+                canvasItem.fitToWindow(workspace.width, workspace.height)
                 menuOpen = false
             }
         }
@@ -257,10 +259,9 @@ ApplicationWindow {
 
     function triggerInsert() {
         var file = canvasItem.getOpenFileNameNative("Inserir imagem",
-            "Imagens suportadas (*.png *.jpg *.jpeg *.svg);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Vetoriais SVG (*.svg)")
+            "Imagens (*.png *.jpg *.jpeg *.bmp *.webp *.svg);;Todos os ficheiros (*)")
         if (file && file !== "") {
-            if (canvasItem.insertExternalImage(file)) {
-                window.activeTab = 5
+            if (canvasItem.insertImageAsSelection(file, workspace.width, workspace.height)) {
                 menuOpen = false
             }
         }
@@ -313,9 +314,10 @@ ApplicationWindow {
             menuOpen = false
         } else if (pendingAction === "open") {
             var file = canvasItem.getOpenFileNameNative("Abrir",
-                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Todos os ficheiros (*)")
             if (file && file !== "") {
                 canvasItem.openFile(file)
+                canvasItem.fitToWindow(workspace.width, workspace.height)
                 menuOpen = false
             }
         }

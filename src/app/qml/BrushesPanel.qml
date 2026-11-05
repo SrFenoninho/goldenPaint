@@ -609,7 +609,7 @@ ColumnLayout {
                     cursorShape: Qt.PointingHandCursor
                     ToolTip.visible: containsMouse
                     ToolTip.text: "Alterar cor ativa"
-                    onClicked: colorDialog.open(canvasItem.activeColor, false)
+                    onClicked: window.colorDialog.open(canvasItem.activeColor, false)
                 }
             }
 
@@ -674,7 +674,7 @@ ColumnLayout {
                 font.pixelSize: 18
                 ToolTip.visible: hovered
                 ToolTip.text: "Adicionar cor personalizavel"
-                onClicked: colorDialog.open(canvasItem.activeColor, true)
+                onClicked: window.colorDialog.open(canvasItem.activeColor, true)
             }
         }
     }

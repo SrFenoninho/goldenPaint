@@ -329,16 +329,22 @@ void testSelectionEdgeCasesAndHiddenLayer() {
         item.setSelection(10, 10, 30, 30);
         CHECK(item.hasSelection());
 
-        // Tentar mover, cortar, apagar e colar na camada escondida
+        // Tentar mover, cortar e apagar na camada escondida
         item.moveSelection(5, 5);
         item.cutSelection();
         item.deleteSelection();
-        item.pasteSelection();
 
-        // Nenhuma operacao de selecao pode ter empurrado novos comandos para o historico
+        // Nenhuma operacao de selecao de mover/cortar/apagar pode ter empurrado novos comandos para o historico
         // Desfazer uma unica vez reverte a visibilidade e o historico fica vazio
         item.undo();
         CHECK(!item.canUndo());
+
+        // Colar na camada ativa oculta torna a camada visivel e permite colar
+        item.setLayerVisibility(0, false);
+        CHECK(!item.layerStack().layer(0).isVisible());
+        item.pasteSelection();
+        CHECK(item.layerStack().layer(0).isVisible());
+        CHECK(item.canUndo());
     }
 }
 

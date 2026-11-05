@@ -13,6 +13,7 @@ int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
     app.setApplicationDisplayName("Golden Paint");
     app.setApplicationName("Golden Paint");
+    app.setDesktopFileName(QStringLiteral("io.github.golden_paint.GoldenPaint"));
     setupGoldenPaintApplication(app);
 
     const QStringList args = app.arguments();

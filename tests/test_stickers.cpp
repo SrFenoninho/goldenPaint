@@ -342,11 +342,11 @@ void testStickersUiAndExternalImages() {
     CHECK(btnMenuInsert != nullptr && btnMenuInsert->isVisible());
     clickItem(win, btnMenuInsert);
     CHECK(!insertModal->isVisible());
-    CHECK(canvas->stickerBoxActive());
-    // Conta: PNG 32x32 centrado em 200x160 => ((200-32)/2, (160-32)/2) = (84, 64).
-    CHECK(canvas->stickerBoxRect() == QRect(84, 64, 32, 32));
-    canvas->commitActiveSticker();
-    CHECK(canvas->pixelColor(100, 80) == QColor(20, 100, 220, 255));
+    CHECK(canvas->hasSelection());
+    CHECK(canvas->selectionRect().width() == 32);
+    CHECK(canvas->selectionRect().height() == 32);
+    const QRect sr = canvas->selectionRect();
+    CHECK(canvas->pixelColor(sr.center().x(), sr.center().y()) == QColor(20, 100, 220, 255));
     GoldenCanvasItem::setFileDialogProvider(nullptr);
 
     // Validar modal de insercao isolado

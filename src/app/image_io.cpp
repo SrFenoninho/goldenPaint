@@ -3,6 +3,7 @@
 #include <QFileInfo>
 #include <QImage>
 #include <QImageReader>
+#include <QUrl>
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -24,7 +25,12 @@ ImageFormat detectFormat(const QString& filePath) {
 }
 
 bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QString* errorMessage) {
-    const QFileInfo fi(filePath);
+    QString cleanPath = filePath.trimmed();
+    if (cleanPath.startsWith(QStringLiteral("file://"))) {
+        cleanPath = QUrl(cleanPath).toLocalFile();
+    }
+
+    const QFileInfo fi(cleanPath);
     if (!fi.exists()) {
         if (errorMessage) {
             *errorMessage = QStringLiteral("Ficheiro inexistente");
@@ -39,8 +45,23 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
         return false;
     }
 
-    QImageReader reader(filePath);
+    QImageReader reader(cleanPath);
+    reader.setAutoTransform(true);
     if (!reader.canRead()) {
+        QImage fallback;
+        if (fallback.load(cleanPath)) {
+            const QImage rgba = fallback.convertToFormat(QImage::Format_RGBA8888);
+            if (rgba.isNull()) {
+                if (errorMessage) {
+                    *errorMessage = QStringLiteral("Falha ao converter para formato RGBA");
+                }
+                return false;
+            }
+            golden::Canvas newCanvas(rgba.width(), rgba.height());
+            std::memcpy(newCanvas.rawData().data(), rgba.constBits(), static_cast<size_t>(rgba.sizeInBytes()));
+            canvas = std::move(newCanvas);
+            return true;
+        }
         if (errorMessage) {
             *errorMessage = QStringLiteral("Formato inválido ou corrompido");
         }
@@ -66,12 +87,14 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
         }
     }
 
-    const QImage loaded = reader.read();
+    QImage loaded = reader.read();
     if (loaded.isNull()) {
-        if (errorMessage) {
-            *errorMessage = QStringLiteral("Falha ao descodificar imagem");
+        if (!loaded.load(cleanPath)) {
+            if (errorMessage) {
+                *errorMessage = QStringLiteral("Falha ao descodificar imagem");
+            }
+            return false;
         }
-        return false;
     }
 
     // Suporta qualquer formato de origem (cinzentos, indexada, 16 bits, etc.) convertendo para RGBA8888
@@ -98,7 +121,12 @@ bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, in
         return false;
     }
 
-    const ImageFormat fmt = detectFormat(filePath);
+    QString cleanPath = filePath.trimmed();
+    if (cleanPath.startsWith(QStringLiteral("file://"))) {
+        cleanPath = QUrl(cleanPath).toLocalFile();
+    }
+
+    const ImageFormat fmt = detectFormat(cleanPath);
     if (fmt == ImageFormat::Unknown) {
         if (errorMessage) {
             *errorMessage = QStringLiteral("Formato de ficheiro desconhecido");
@@ -108,7 +136,7 @@ bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, in
 
     if (fmt == ImageFormat::Png) {
         const QImage img(canvas.rawData().data(), canvas.width(), canvas.height(), canvas.width() * 4, QImage::Format_RGBA8888);
-        if (!img.save(filePath, "PNG")) {
+        if (!img.save(cleanPath, "PNG")) {
             if (errorMessage) {
                 *errorMessage = QStringLiteral("Erro de escrita ao gravar PNG");
             }
@@ -145,7 +173,7 @@ bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, in
             }
         }
 
-        if (!flatImg.save(filePath, "JPG", jpegQuality)) {
+        if (!flatImg.save(cleanPath, "JPG", jpegQuality)) {
             if (errorMessage) {
                 *errorMessage = QStringLiteral("Erro de escrita ao gravar JPG");
             }

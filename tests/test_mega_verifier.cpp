@@ -1,5 +1,6 @@
 #include <QFile>
 #include <QGuiApplication>
+#include <QClipboard>
 #include <QPainter>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
@@ -791,7 +792,85 @@ int main(int argc, char* argv[]) {
         CHECK(hScrollBar->property("position").toDouble() > posBeforeDrag);
     }
 
-    std::cout << "test_mega_verifier: todas as 19 verificacoes integradas passaram com sucesso\n";
+    // 20. Diálogo de cores, abertura de foto com fitToWindow, inserção e colagem
+    {
+        auto* activeColorMouseArea = window->findChild<QQuickItem*>("activeColorMouseArea");
+        CHECK(activeColorMouseArea != nullptr);
+        auto* btnAddColor = window->findChild<QQuickItem*>("btnAddColor");
+        CHECK(btnAddColor != nullptr);
+        auto* colorDialog = window->findChild<QQuickItem*>("colorDialog");
+        CHECK(colorDialog != nullptr);
+
+        const QPoint pActiveColor = activeColorMouseArea->mapToScene(QPointF(activeColorMouseArea->width() / 2, activeColorMouseArea->height() / 2)).toPoint();
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pActiveColor);
+        QCoreApplication::processEvents();
+        CHECK(colorDialog->isVisible());
+        CHECK(colorDialog->property("addToPalette").toBool() == false);
+        QMetaObject::invokeMethod(colorDialog, "close");
+        QCoreApplication::processEvents();
+        CHECK(!colorDialog->isVisible());
+
+        const QPoint pAddColor = btnAddColor->mapToScene(QPointF(btnAddColor->width() / 2, btnAddColor->height() / 2)).toPoint();
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pAddColor);
+        QCoreApplication::processEvents();
+        CHECK(colorDialog->isVisible());
+        CHECK(colorDialog->property("addToPalette").toBool() == true);
+        QMetaObject::invokeMethod(colorDialog, "close");
+        QCoreApplication::processEvents();
+        CHECK(!colorDialog->isVisible());
+
+        // Abertura de foto com enquadramento visual fitToWindow
+        QTemporaryDir tmpDir;
+        CHECK(tmpDir.isValid());
+        const QString photoPath = tmpDir.path() + QStringLiteral("/foto_mega_grande.png");
+        {
+            QImage bigImg(1920, 1080, QImage::Format_ARGB32);
+            bigImg.fill(QColor(50, 100, 150));
+            CHECK(bigImg.save(photoPath, "PNG"));
+        }
+        CHECK(canvasItem->openFile(photoPath));
+        CHECK(canvasItem->canvasWidth() == 1920);
+        CHECK(canvasItem->canvasHeight() == 1080);
+        CHECK(canvasItem->zoom() < 1.0);
+
+        // Inserir imagem como selecao na camada ativa (insertImageAsSelection)
+        const QString stampPath = tmpDir.path() + QStringLiteral("/sel_mega_imagem.png");
+        {
+            QImage stampImg(40, 30, QImage::Format_ARGB32);
+            stampImg.fill(QColor(255, 0, 0));
+            CHECK(stampImg.save(stampPath, "PNG"));
+        }
+        CHECK(canvasItem->insertImageAsSelection(stampPath, 1280, 800));
+        CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+        CHECK(canvasItem->hasSelection());
+        CHECK(canvasItem->selectionRect().width() == 40);
+        CHECK(canvasItem->selectionRect().height() == 30);
+        CHECK(canvasItem->canUndo());
+
+        // Colar (pasteSelection) com imagem e com texto
+        {
+            QImage clipImg(32, 32, QImage::Format_ARGB32);
+            clipImg.fill(QColor(0, 255, 0));
+            QGuiApplication::clipboard()->setImage(clipImg);
+            QCoreApplication::processEvents();
+            canvasItem->pasteSelection(1280, 800);
+            CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
+            CHECK(canvasItem->hasSelection());
+            CHECK(canvasItem->selectionRect().width() == 32);
+            CHECK(canvasItem->selectionRect().height() == 32);
+        }
+
+        {
+            QGuiApplication::clipboard()->setText(QStringLiteral("Texto colado de teste mega"));
+            QCoreApplication::processEvents();
+            canvasItem->pasteSelection(1280, 800);
+            CHECK(canvasItem->currentTool() == GoldenCanvasItem::TextTool);
+            CHECK(canvasItem->textBoxActive());
+            CHECK(canvasItem->textContent() == QStringLiteral("Texto colado de teste mega"));
+        }
+    }
+
+    std::cout << "test_mega_verifier: todas as 20 verificacoes integradas passaram com sucesso\n";
     return 0;
 }
 

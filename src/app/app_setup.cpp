@@ -3,6 +3,8 @@
 #include <QPalette>
 #include <QColor>
 #include <QIcon>
+#include <QImage>
+#include <QPixmap>
 
 #include "canvas_item.h"
 
@@ -12,7 +14,19 @@ void setupGoldenPaintApplication(QApplication& app) {
     app.setApplicationName("Golden Paint");
     app.setApplicationDisplayName("Golden Paint");
     app.setOrganizationName("golden_paint");
-    app.setWindowIcon(QIcon(QStringLiteral(":/assets/GoldenPaint.png")));
+    app.setDesktopFileName(QStringLiteral("io.github.golden_paint.GoldenPaint"));
+
+    const QImage baseImg(QStringLiteral(":/assets/GoldenPaint.png"));
+    if (!baseImg.isNull()) {
+        QIcon appIcon;
+        const int iconSizes[] = {16, 22, 24, 32, 48, 64, 128, 256, 512, 1024};
+        for (int s : iconSizes) {
+            appIcon.addPixmap(QPixmap::fromImage(baseImg.scaled(s, s, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
+        }
+        app.setWindowIcon(appIcon);
+    } else {
+        app.setWindowIcon(QIcon(QStringLiteral(":/assets/GoldenPaint.png")));
+    }
 
     QPalette pal;
     const QColor windowColor("#F0F2F3");

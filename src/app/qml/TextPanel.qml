@@ -362,7 +362,7 @@ ColumnLayout {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: colorDialog.openWithColor(canvasItem.activeColor)
+                    onClicked: window.colorDialog.openWithColor(canvasItem.activeColor)
                 }
             }
 
