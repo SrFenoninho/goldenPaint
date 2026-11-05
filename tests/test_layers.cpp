@@ -35,7 +35,7 @@ void testAddAndDuplicateLayer() {
     CHECK(stack.duplicateLayer(1));
     CHECK(stack.layerCount() == 3);
     CHECK(stack.activeIndex() == 2);
-    CHECK(stack.activeLayer().name() == "Linhas (Cópia)");
+    CHECK(stack.activeLayer().name() == "Linhas (cópia)");
 }
 
 void testMemoryCeilingAndLimits() {
@@ -439,7 +439,7 @@ void testDuplicateCopiesPixelsAndBufferIndependence() {
 
     CHECK(stack.duplicateLayer(1));
     CHECK(stack.layerCount() == 3);
-    CHECK(stack.layer(2).name() == "Original (Cópia)");
+    CHECK(stack.layer(2).name() == "Original (cópia)");
     CHECK((stack.layer(2).canvas().pixel(3, 4) == golden::Color{12, 34, 56, 255}));
 
     // Alterar o duplicado nao altera o original
@@ -572,6 +572,7 @@ void testBlendModesIndependent30Cases() {
             case golden::BlendMode::Overlay: expected = c.overlay; break;
             case golden::BlendMode::Darken: expected = c.darken; break;
             case golden::BlendMode::Lighten: expected = c.lighten; break;
+            case golden::BlendMode::Difference: break;
             }
 
             golden::Color actual = stack.compositePixel(0, 0);

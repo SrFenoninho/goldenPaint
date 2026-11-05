@@ -133,7 +133,7 @@ Rectangle {
                 id: btnMenuNew
                 objectName: "btnMenuNew"
                 text: "Novo"
-                iconGlyph: "\ue23a"
+                iconGlyph: "\ue236"
                 onClicked: window.triggerNew()
             }
 
@@ -165,7 +165,7 @@ Rectangle {
                 id: btnMenuSaveAs
                 objectName: "btnMenuSaveAs"
                 text: "Guardar como"
-                iconGlyph: "\ue24a"
+                iconGlyph: "\ueaf4"
                 activeEntry: menuOverlay.activeSection === "saveAs"
                 onClicked: menuOverlay.activeSection = "saveAs"
             }
@@ -276,7 +276,7 @@ Rectangle {
                     Item { Layout.fillHeight: true }
 
                     Text {
-                        text: "\ue2c6"
+                        text: "\ue2ca"
                         font.family: phosphorFont.name
                         font.pixelSize: 34
                         color: "#1B365D"
@@ -337,7 +337,7 @@ Rectangle {
                     Item { Layout.fillHeight: true }
 
                     Text {
-                        text: "\ue46e"
+                        text: "\ue466"
                         font.family: phosphorFont.name
                         font.pixelSize: 34
                         color: "#1B365D"

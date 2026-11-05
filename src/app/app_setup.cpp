@@ -1,0 +1,62 @@
+#include "app_setup.h"
+#include <QQuickStyle>
+#include <QPalette>
+#include <QColor>
+
+#include "canvas_item.h"
+
+void setupGoldenPaintApplication(QApplication& app) {
+    QQuickStyle::setStyle("Basic");
+
+    app.setApplicationName("golden_paint");
+    app.setOrganizationName("golden_paint");
+
+    QPalette pal;
+    const QColor windowColor("#F0F2F3");
+    const QColor windowTextColor("#222222");
+    const QColor baseColor("#FFFFFF");
+    const QColor alternateBaseColor("#F5F5F5");
+    const QColor textColor("#222222");
+    const QColor buttonColor("#FFFFFF");
+    const QColor buttonTextColor("#222222");
+    const QColor toolTipBaseColor("#FFFFFF");
+    const QColor toolTipTextColor("#222222");
+    const QColor placeholderTextColor("#757575");
+    const QColor highlightColor("#0078D7");
+    const QColor highlightedTextColor("#FFFFFF");
+    const QColor disabledTextColor("#9E9E9E");
+
+    const QPalette::ColorGroup groups[] = { QPalette::Active, QPalette::Inactive };
+    for (auto grp : groups) {
+        pal.setColor(grp, QPalette::Window, windowColor);
+        pal.setColor(grp, QPalette::WindowText, windowTextColor);
+        pal.setColor(grp, QPalette::Base, baseColor);
+        pal.setColor(grp, QPalette::AlternateBase, alternateBaseColor);
+        pal.setColor(grp, QPalette::Text, textColor);
+        pal.setColor(grp, QPalette::Button, buttonColor);
+        pal.setColor(grp, QPalette::ButtonText, buttonTextColor);
+        pal.setColor(grp, QPalette::ToolTipBase, toolTipBaseColor);
+        pal.setColor(grp, QPalette::ToolTipText, toolTipTextColor);
+        pal.setColor(grp, QPalette::PlaceholderText, placeholderTextColor);
+        pal.setColor(grp, QPalette::Highlight, highlightColor);
+        pal.setColor(grp, QPalette::HighlightedText, highlightedTextColor);
+    }
+
+    pal.setColor(QPalette::Disabled, QPalette::Window, windowColor);
+    pal.setColor(QPalette::Disabled, QPalette::WindowText, disabledTextColor);
+    pal.setColor(QPalette::Disabled, QPalette::Base, baseColor);
+    pal.setColor(QPalette::Disabled, QPalette::AlternateBase, alternateBaseColor);
+    pal.setColor(QPalette::Disabled, QPalette::Text, disabledTextColor);
+    pal.setColor(QPalette::Disabled, QPalette::Button, buttonColor);
+    pal.setColor(QPalette::Disabled, QPalette::ButtonText, disabledTextColor);
+    pal.setColor(QPalette::Disabled, QPalette::ToolTipBase, toolTipBaseColor);
+    pal.setColor(QPalette::Disabled, QPalette::ToolTipText, disabledTextColor);
+    pal.setColor(QPalette::Disabled, QPalette::PlaceholderText, disabledTextColor);
+    pal.setColor(QPalette::Disabled, QPalette::Highlight, highlightColor);
+    pal.setColor(QPalette::Disabled, QPalette::HighlightedText, highlightedTextColor);
+
+    QApplication::setPalette(pal);
+
+    registerGoldenPaintTypes();
+}
+

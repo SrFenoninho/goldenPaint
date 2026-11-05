@@ -16,6 +16,10 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
 add_library(golden_ui STATIC
+    app_setup.h
+    app_setup.cpp
+    file_dialog_provider.h
+    file_dialog_provider.cpp
     canvas_item.h
     canvas_item.cpp
     image_io.h
@@ -50,7 +54,7 @@ add_executable(golden_paint WIN32
     main.cpp
 )
 
-target_link_libraries(golden_paint PRIVATE golden_ui)
+target_link_libraries(golden_paint PRIVATE golden_ui Qt6::Widgets)
 
 add_executable(gera_folha_contacto
     ${CMAKE_SOURCE_DIR}/tools/gera_folha_contacto.cpp

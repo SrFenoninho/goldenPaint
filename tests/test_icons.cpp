@@ -138,6 +138,48 @@ int main(int argc, char* argv[]) {
     // Conta: O numero total de botoes inspecionados na arvore deve ser superior a 15 (medido: >= 18).
     CHECK(buttonCount >= 15);
 
+    // 5. Validacao dos 8 glifos e geometria do MainMenuOverlay
+    const auto checkNavGlyph = [window](const char* objName, const QString& expectedGlyph) {
+        auto* item = window->findChild<QObject*>(objName);
+        CHECK(item != nullptr);
+        const QString glyph = item->property("iconGlyph").toString();
+        CHECK(glyph == expectedGlyph);
+    };
+
+    checkNavGlyph("btnMenuBack", QString(QChar(0xE058)));
+    checkNavGlyph("btnMenuNew", QString(QChar(0xE236)));
+    checkNavGlyph("btnMenuOpen", QString(QChar(0xE256)));
+    checkNavGlyph("btnMenuInsert", QString(QChar(0xE20C)));
+    checkNavGlyph("btnMenuSave", QString(QChar(0xE248)));
+    checkNavGlyph("btnMenuSaveAs", QString(QChar(0xEAF4)));
+
+    auto* btnSaveAsImage = window->findChild<QQuickItem*>("btnSaveAsImage");
+    CHECK(btnSaveAsImage != nullptr);
+    CHECK(btnSaveAsImage->width() == 112);
+    CHECK(btnSaveAsImage->height() == 112);
+
+    auto* btnSaveAsProject = window->findChild<QQuickItem*>("btnSaveAsProject");
+    CHECK(btnSaveAsProject != nullptr);
+    CHECK(btnSaveAsProject->width() == 112);
+    CHECK(btnSaveAsProject->height() == 112);
+
+    // Encontrar os textos de icone interiores nos cartoes de 112x112
+    const auto findInnerGlyphText = [](QQuickItem* parentItem) -> QString {
+        const auto children = parentItem->findChildren<QQuickItem*>();
+        for (auto* child : children) {
+            if (child->inherits("QQuickText")) {
+                const QString t = child->property("text").toString();
+                if (t.size() == 1 && t.at(0).unicode() >= 0xE000) {
+                    return t;
+                }
+            }
+        }
+        return QString();
+    };
+
+    CHECK(findInnerGlyphText(btnSaveAsImage) == QString(QChar(0xE2CA)));
+    CHECK(findInnerGlyphText(btnSaveAsProject) == QString(QChar(0xE466)));
+
     std::cout << "test_icons: todos os icones Phosphor validados com sucesso (" << buttonCount << " botoes verificados)\n";
     return 0;
 }

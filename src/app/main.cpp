@@ -1,72 +1,58 @@
-#include <QGuiApplication>
+#include <QApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QQuickItem>
-#include <QQuickStyle>
-#include <QPalette>
-#include <QColor>
 #include <QDir>
 #include <QImage>
+#include <iostream>
 
+#include "app_setup.h"
 #include "canvas_item.h"
 
 int main(int argc, char* argv[]) {
-    // Forcar estilo Basic para nao herdar temas escuros do ambiente de trabalho
-    QQuickStyle::setStyle("Basic");
+    QApplication app(argc, argv);
+    setupGoldenPaintApplication(app);
 
-    QGuiApplication app(argc, argv);
-    app.setApplicationName("golden_paint");
-    app.setOrganizationName("golden_paint");
+    const QStringList args = app.arguments();
 
-    // Paleta clara completa e uniforme em todos os grupos
-    QPalette pal;
-    const QColor windowColor("#F0F2F3");
-    const QColor windowTextColor("#222222");
-    const QColor baseColor("#FFFFFF");
-    const QColor alternateBaseColor("#F5F5F5");
-    const QColor textColor("#222222");
-    const QColor buttonColor("#FFFFFF");
-    const QColor buttonTextColor("#222222");
-    const QColor toolTipBaseColor("#FFFFFF");
-    const QColor toolTipTextColor("#222222");
-    const QColor placeholderTextColor("#757575");
-    const QColor highlightColor("#0078D7");
-    const QColor highlightedTextColor("#FFFFFF");
-    const QColor disabledTextColor("#9E9E9E");
+    if (args.contains(QStringLiteral("--self-test"))) {
+        auto mock = std::make_shared<MockFileDialogProvider>();
+        GoldenCanvasItem::setFileDialogProvider(mock);
 
-    const QPalette::ColorGroup groups[] = { QPalette::Active, QPalette::Inactive };
-    for (auto grp : groups) {
-        pal.setColor(grp, QPalette::Window, windowColor);
-        pal.setColor(grp, QPalette::WindowText, windowTextColor);
-        pal.setColor(grp, QPalette::Base, baseColor);
-        pal.setColor(grp, QPalette::AlternateBase, alternateBaseColor);
-        pal.setColor(grp, QPalette::Text, textColor);
-        pal.setColor(grp, QPalette::Button, buttonColor);
-        pal.setColor(grp, QPalette::ButtonText, buttonTextColor);
-        pal.setColor(grp, QPalette::ToolTipBase, toolTipBaseColor);
-        pal.setColor(grp, QPalette::ToolTipText, toolTipTextColor);
-        pal.setColor(grp, QPalette::PlaceholderText, placeholderTextColor);
-        pal.setColor(grp, QPalette::Highlight, highlightColor);
-        pal.setColor(grp, QPalette::HighlightedText, highlightedTextColor);
+        QQmlApplicationEngine engine;
+        engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+        if (engine.rootObjects().isEmpty()) {
+            return 1;
+        }
+        auto* win = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+        if (!win) {
+            return 1;
+        }
+        win->show();
+        QCoreApplication::processEvents();
+
+        win->setProperty("menuOpen", true);
+        QCoreApplication::processEvents();
+
+        const char* menuButtons[] = {
+            "btnMenuBack", "btnMenuNew", "btnMenuOpen", "btnMenuInsert",
+            "btnMenuSave", "btnMenuSaveAs", "btnSaveAsImage", "btnSaveAsProject"
+        };
+        for (const char* bName : menuButtons) {
+            auto* btn = win->findChild<QQuickItem*>(bName);
+            if (!btn) {
+                std::cerr << "Botao do menu nao encontrado no auto-teste: " << bName << "\n";
+                return 1;
+            }
+            QMetaObject::invokeMethod(btn, "clicked");
+            QCoreApplication::processEvents();
+        }
+
+        win->setProperty("menuOpen", false);
+        QCoreApplication::processEvents();
+        GoldenCanvasItem::setFileDialogProvider(nullptr);
+        return 0;
     }
-
-    // Grupo Disabled
-    pal.setColor(QPalette::Disabled, QPalette::Window, windowColor);
-    pal.setColor(QPalette::Disabled, QPalette::WindowText, disabledTextColor);
-    pal.setColor(QPalette::Disabled, QPalette::Base, baseColor);
-    pal.setColor(QPalette::Disabled, QPalette::AlternateBase, alternateBaseColor);
-    pal.setColor(QPalette::Disabled, QPalette::Text, disabledTextColor);
-    pal.setColor(QPalette::Disabled, QPalette::Button, buttonColor);
-    pal.setColor(QPalette::Disabled, QPalette::ButtonText, disabledTextColor);
-    pal.setColor(QPalette::Disabled, QPalette::ToolTipBase, toolTipBaseColor);
-    pal.setColor(QPalette::Disabled, QPalette::ToolTipText, disabledTextColor);
-    pal.setColor(QPalette::Disabled, QPalette::PlaceholderText, disabledTextColor);
-    pal.setColor(QPalette::Disabled, QPalette::Highlight, highlightColor);
-    pal.setColor(QPalette::Disabled, QPalette::HighlightedText, highlightedTextColor);
-
-    QGuiApplication::setPalette(pal);
-
-    registerGoldenPaintTypes();
 
     QQmlApplicationEngine engine;
     QObject::connect(
@@ -78,7 +64,6 @@ int main(int argc, char* argv[]) {
 
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
 
-    const QStringList args = app.arguments();
     const bool doGrab = args.contains(QStringLiteral("--screenshot")) || qEnvironmentVariableIsSet("GOLDEN_GRAB_SCREENSHOTS");
     if (doGrab) {
         QString outDir = qEnvironmentVariable("P3D_GOLDEN");

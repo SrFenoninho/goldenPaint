@@ -19,6 +19,8 @@ const char* blendModeToString(BlendMode mode) {
         return "svg:darken";
     case BlendMode::Lighten:
         return "svg:lighten";
+    case BlendMode::Difference:
+        return "svg:difference";
     }
     return "svg:src-over";
 }
@@ -38,6 +40,9 @@ BlendMode blendModeFromString(const std::string& str) {
     }
     if (str == "svg:lighten") {
         return BlendMode::Lighten;
+    }
+    if (str == "svg:difference") {
+        return BlendMode::Difference;
     }
     return BlendMode::Normal;
 }

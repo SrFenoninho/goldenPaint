@@ -7,9 +7,15 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QPointer>
+#include <QQuickItem>
 #include <QQuickPaintedItem>
+#include <QSGSimpleTextureNode>
+#include <QSGTexture>
 #include <QVariantList>
 #include <QVariantMap>
+#include <memory>
+
+#include "file_dialog_provider.h"
 
 #include "golden/brush.h"
 #include "golden/canvas.h"
@@ -25,7 +31,7 @@
 
 void registerGoldenPaintTypes();
 
-class GoldenCanvasItem : public QQuickPaintedItem {
+class GoldenCanvasItem : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT
 
@@ -296,6 +302,14 @@ public:
     Q_INVOKABLE QString getOpenFileNameNative(const QString& title = QString(), const QString& filter = QString());
     Q_INVOKABLE QString getSaveFileNameNative(const QString& title = QString(), const QString& defaultName = QString(), const QString& filter = QString());
 
+    static void setFileDialogProvider(std::shared_ptr<FileDialogProvider> provider);
+    static std::shared_ptr<FileDialogProvider> fileDialogProvider();
+
+    Q_INVOKABLE qreal canvasToDeviceX(qreal x) const;
+    Q_INVOKABLE qreal canvasToDeviceY(qreal y) const;
+    Q_INVOKABLE qreal deviceToCanvasX(qreal sx) const;
+    Q_INVOKABLE qreal deviceToCanvasY(qreal sy) const;
+
     Q_INVOKABLE QColor pixelColor(int x, int y) const;
     const golden::LayerStack& layerStack() const { return m_layerStack; }
 
@@ -382,7 +396,13 @@ public:
     Q_INVOKABLE bool applyActiveEffect();
     Q_INVOKABLE void resetEffectPreview();
 
-    void paint(QPainter* painter) override;
+    void paint(QPainter* painter);
+    void updateDisplayImage();
+    using QQuickItem::update;
+    void update(const QRect&) { QQuickItem::update(); }
+
+protected:
+    QSGNode* updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* updatePaintNodeData) override;
 
 signals:
     void canvasWidthChanged();
@@ -481,6 +501,7 @@ private:
     bool m_isModified{false};
 
     QImage m_cachedImage;
+    QImage m_displayImage;
     bool m_lastStrokeRecomposedFull{false};
     QRect m_lastUpdatedRegion;
     int m_lastCompositePixelCount{0};

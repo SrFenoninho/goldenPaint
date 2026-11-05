@@ -1,5 +1,6 @@
 #include "ora_io.h"
 #include "canvas_item.h"
+#include <QQuickWindow>
 static bool isBrushTool(int tool) {
     return tool == GoldenCanvasItem::BrushTool ||
            (tool >= GoldenCanvasItem::MarkerTool && tool <= GoldenCanvasItem::SprayCanTool);
@@ -54,15 +55,16 @@ void registerGoldenPaintTypes() {
 }
 
 GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
-    : QQuickPaintedItem(parent),
+    : QQuickItem(parent),
       m_layerStack(800, 600, {255, 255, 255, 255}),
       m_undoStack(m_layerStack),
-      m_cachedImage(800, 600, QImage::Format_RGBA8888) {
+      m_cachedImage(800, 600, QImage::Format_RGBA8888),
+      m_displayImage(800, 600, QImage::Format_RGBA8888) {
     setWidth(m_layerStack.width());
     setHeight(m_layerStack.height());
+    setFlag(ItemHasContents, true);
     setAntialiasing(false);
     setSmooth(false);
-    setMipmap(false);
 
     m_eraser.setUseMyPaint(false);
     m_rightEraser.setUseMyPaint(false);
@@ -152,7 +154,6 @@ void GoldenCanvasItem::updateZoomLimits() {
     const qreal clamped = std::clamp(m_zoom, minZoom(), maxZoom());
     if (!qFuzzyCompare(m_zoom, clamped)) {
         m_zoom = clamped;
-        setMipmap(m_zoom < 1.0);
         emit zoomChanged();
         update();
     }
@@ -166,7 +167,6 @@ void GoldenCanvasItem::setZoom(qreal z) {
     const qreal clamped = std::clamp(z, minZoom(), maxZoom());
     if (!qFuzzyCompare(m_zoom, clamped)) {
         m_zoom = clamped;
-        setMipmap(m_zoom < 1.0);
         emit zoomChanged();
         update();
     }
@@ -181,8 +181,10 @@ qreal GoldenCanvasItem::panX() const {
 }
 
 void GoldenCanvasItem::setPanX(qreal x) {
-    if (!qFuzzyCompare(m_panX, x)) {
-        m_panX = x;
+    const qreal dpr = window() ? window()->devicePixelRatio() : 1.0;
+    const qreal aligned = std::round(x * dpr) / dpr;
+    if (!qFuzzyCompare(m_panX, aligned)) {
+        m_panX = aligned;
         emit panXChanged();
         update();
     }
@@ -193,8 +195,10 @@ qreal GoldenCanvasItem::panY() const {
 }
 
 void GoldenCanvasItem::setPanY(qreal y) {
-    if (!qFuzzyCompare(m_panY, y)) {
-        m_panY = y;
+    const qreal dpr = window() ? window()->devicePixelRatio() : 1.0;
+    const qreal aligned = std::round(y * dpr) / dpr;
+    if (!qFuzzyCompare(m_panY, aligned)) {
+        m_panY = aligned;
         emit panYChanged();
         update();
     }
@@ -722,7 +726,7 @@ bool GoldenCanvasItem::setLayerBlendMode(int index, int blendMode) {
         return false;
     }
     const golden::BlendMode oldMode = m_layerStack.layer(static_cast<size_t>(index)).blendMode();
-    const golden::BlendMode newMode = static_cast<golden::BlendMode>(std::clamp(blendMode, 0, 5));
+    const golden::BlendMode newMode = static_cast<golden::BlendMode>(std::clamp(blendMode, 0, 6));
     if (oldMode == newMode) {
         return true;
     }
@@ -1367,7 +1371,6 @@ void GoldenCanvasItem::setZoomAnchored(qreal newZoom, qreal anchorX, qreal ancho
     m_zoom = clampedZoom;
     m_panX = anchorX - docX * m_zoom;
     m_panY = anchorY - docY * m_zoom;
-    setMipmap(m_zoom < 1.0);
 
     emit zoomChanged();
     emit panXChanged();
@@ -1385,7 +1388,6 @@ void GoldenCanvasItem::fitToWindow(qreal workspaceWidth, qreal workspaceHeight) 
     m_zoom = targetZoom;
     m_panX = (workspaceWidth - m_layerStack.width() * m_zoom) / 2.0;
     m_panY = (workspaceHeight - m_layerStack.height() * m_zoom) / 2.0;
-    setMipmap(m_zoom < 1.0);
 
     emit zoomChanged();
     emit panXChanged();
@@ -2039,26 +2041,50 @@ void GoldenCanvasItem::newDocument(int width, int height) {
     update();
 }
 
+static std::shared_ptr<FileDialogProvider> s_fileDialogProvider = nullptr;
+
+void GoldenCanvasItem::setFileDialogProvider(std::shared_ptr<FileDialogProvider> provider) {
+    s_fileDialogProvider = std::move(provider);
+}
+
+std::shared_ptr<FileDialogProvider> GoldenCanvasItem::fileDialogProvider() {
+    return s_fileDialogProvider;
+}
+
 QString GoldenCanvasItem::getOpenFileNameNative(const QString& title, const QString& filter) {
-    if (QGuiApplication::platformName() == QStringLiteral("offscreen")) {
-        return QString();
+    if (s_fileDialogProvider) {
+        return s_fileDialogProvider->getOpenFileName(title, filter);
     }
-    const QString dlgTitle = title.isEmpty() ? QStringLiteral("Abrir ficheiro") : title;
-    const QString dlgFilter = filter.isEmpty()
-        ? QStringLiteral("Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
-        : filter;
-    return QFileDialog::getOpenFileName(nullptr, dlgTitle, QString(), dlgFilter);
+    DefaultFileDialogProvider defaultProv;
+    return defaultProv.getOpenFileName(title, filter);
 }
 
 QString GoldenCanvasItem::getSaveFileNameNative(const QString& title, const QString& defaultName, const QString& filter) {
-    if (QGuiApplication::platformName() == QStringLiteral("offscreen")) {
-        return QString();
+    if (s_fileDialogProvider) {
+        return s_fileDialogProvider->getSaveFileName(title, defaultName, filter);
     }
-    const QString dlgTitle = title.isEmpty() ? QStringLiteral("Guardar ficheiro") : title;
-    const QString dlgFilter = filter.isEmpty()
-        ? QStringLiteral("Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
-        : filter;
-    return QFileDialog::getSaveFileName(nullptr, dlgTitle, defaultName, dlgFilter);
+    DefaultFileDialogProvider defaultProv;
+    return defaultProv.getSaveFileName(title, defaultName, filter);
+}
+
+qreal GoldenCanvasItem::canvasToDeviceX(qreal x) const {
+    const qreal dpr = window() ? window()->devicePixelRatio() : 1.0;
+    return std::round((m_panX + x * m_zoom) * dpr) / dpr;
+}
+
+qreal GoldenCanvasItem::canvasToDeviceY(qreal y) const {
+    const qreal dpr = window() ? window()->devicePixelRatio() : 1.0;
+    return std::round((m_panY + y * m_zoom) * dpr) / dpr;
+}
+
+qreal GoldenCanvasItem::deviceToCanvasX(qreal sx) const {
+    if (m_zoom <= 0.0) return 0.0;
+    return (sx - m_panX) / m_zoom;
+}
+
+qreal GoldenCanvasItem::deviceToCanvasY(qreal sy) const {
+    if (m_zoom <= 0.0) return 0.0;
+    return (sy - m_panY) / m_zoom;
 }
 
 QColor GoldenCanvasItem::pixelColor(int x, int y) const {
@@ -2066,121 +2092,197 @@ QColor GoldenCanvasItem::pixelColor(int x, int y) const {
     return QColor(c.r, c.g, c.b, c.a);
 }
 
-void GoldenCanvasItem::paint(QPainter* painter) {
+void GoldenCanvasItem::updateDisplayImage() {
     const int w = m_layerStack.width();
     const int h = m_layerStack.height();
-
-    if (m_zoom >= 1.0) {
-        painter->setRenderHint(QPainter::Antialiasing, false);
-        painter->setRenderHint(QPainter::SmoothPixmapTransform, false);
-    } else {
-        painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+    if (w <= 0 || h <= 0) {
+        return;
     }
-
-    static QPixmap checkerPixmap;
-    if (checkerPixmap.isNull()) {
-        checkerPixmap = QPixmap(32, 32);
-        QPainter cp(&checkerPixmap);
-        cp.fillRect(0, 0, 16, 16, QColor("#FFFFFF"));
-        cp.fillRect(16, 0, 16, 16, QColor("#E4E6E8"));
-        cp.fillRect(0, 16, 16, 16, QColor("#E4E6E8"));
-        cp.fillRect(16, 16, 16, 16, QColor("#FFFFFF"));
-    }
-    if (!m_canvasTransparent) {
-        painter->fillRect(0, 0, w, h, QColor("#FFFFFF"));
-    } else {
-        QBrush checkerBrush(checkerPixmap);
-        QTransform brushTransform;
-        brushTransform.scale(1.0 / m_zoom, 1.0 / m_zoom);
-        checkerBrush.setTransform(brushTransform);
-        painter->fillRect(0, 0, w, h, checkerBrush);
+    if (m_displayImage.size() != QSize(w, h)) {
+        m_displayImage = QImage(w, h, QImage::Format_RGBA8888);
     }
 
     if (m_cachedImage.size() != QSize(w, h)) {
         syncCacheFull();
     }
 
+    const golden::Canvas* compCanvas = &m_layerStack.composite();
+    golden::Canvas effCanvas(w, h, {0, 0, 0, 0});
     if (m_effectPreset != 0 && m_effectIntensity > 0) {
-        golden::Canvas pvComp = m_layerStack.composite();
+        effCanvas = m_layerStack.composite();
         golden::applyEffect(
-            pvComp,
+            effCanvas,
             static_cast<golden::EffectPreset>(std::clamp(m_effectPreset, 0, golden::kEffectPresetCount - 1)),
             static_cast<float>(m_effectIntensity) / 100.0f);
-        QImage pvImg(pvComp.rawData().data(), w, h, w * 4, QImage::Format_RGBA8888);
-        painter->drawImage(0, 0, pvImg);
-    } else {
-        painter->drawImage(0, 0, m_cachedImage);
+        compCanvas = &effCanvas;
     }
 
-    if (m_shapeBoxActive && !isActiveLayerHidden() && m_shapeBoxRect.isValid()) {
-        golden::ShapeParams sp = currentShapeParams();
-        const float halfDiag = 0.5f * std::hypot(sp.width, sp.height);
-        const float margin = std::max(8.0f, sp.strokeWidth * 4.0f + 8.0f);
-        const float cx = sp.x + sp.width * 0.5f;
-        const float cy = sp.y + sp.height * 0.5f;
-        const int x0 = static_cast<int>(std::floor(cx - halfDiag - margin));
-        const int y0 = static_cast<int>(std::floor(cy - halfDiag - margin));
-        const int x1 = static_cast<int>(std::ceil(cx + halfDiag + margin));
-        const int y1 = static_cast<int>(std::ceil(cy + halfDiag + margin));
-        const golden::Rect pvRect = golden::intersectWithCanvas(
-            {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)}, w, h);
-        if (!pvRect.isEmpty()) {
-            sp.x -= static_cast<float>(pvRect.x);
-            sp.y -= static_cast<float>(pvRect.y);
-            const auto pvRgba = golden::renderShapeToRgba(pvRect.width, pvRect.height, sp);
-            if (!pvRgba.empty()) {
-                QImage pvImg(pvRgba.data(), pvRect.width, pvRect.height, pvRect.width * 4, QImage::Format_RGBA8888);
-                painter->drawImage(pvRect.x, pvRect.y, pvImg);
+    const uint8_t* srcRaw = compCanvas->rawData().data();
+    uint8_t* dstRaw = m_displayImage.bits();
+
+    if (!m_canvasTransparent) {
+        for (int i = 0; i < w * h; ++i) {
+            const int idx = i * 4;
+            const uint8_t sa = srcRaw[idx + 3];
+            if (sa == 255) {
+                dstRaw[idx + 0] = srcRaw[idx + 0];
+                dstRaw[idx + 1] = srcRaw[idx + 1];
+                dstRaw[idx + 2] = srcRaw[idx + 2];
+                dstRaw[idx + 3] = 255;
+            } else if (sa == 0) {
+                dstRaw[idx + 0] = 255;
+                dstRaw[idx + 1] = 255;
+                dstRaw[idx + 2] = 255;
+                dstRaw[idx + 3] = 255;
+            } else {
+                const float a = sa / 255.0f;
+                dstRaw[idx + 0] = static_cast<uint8_t>(std::round(srcRaw[idx + 0] * a + 255.0f * (1.0f - a)));
+                dstRaw[idx + 1] = static_cast<uint8_t>(std::round(srcRaw[idx + 1] * a + 255.0f * (1.0f - a)));
+                dstRaw[idx + 2] = static_cast<uint8_t>(std::round(srcRaw[idx + 2] * a + 255.0f * (1.0f - a)));
+                dstRaw[idx + 3] = 255;
+            }
+        }
+    } else {
+        const int cell = std::clamp(std::min(w, h) / 16, 1, 16);
+        const uint8_t colWhite = 255;
+        const uint8_t colGrayR = 0xE4, colGrayG = 0xE6, colGrayB = 0xE8;
+
+        for (int y = 0; y < h; ++y) {
+            const int cy = y / cell;
+            const int rowIdx = y * w * 4;
+            for (int x = 0; x < w; ++x) {
+                const int cx = x / cell;
+                const bool isWhite = ((cx + cy) % 2 == 0);
+                const uint8_t bgR = isWhite ? colWhite : colGrayR;
+                const uint8_t bgG = isWhite ? colWhite : colGrayG;
+                const uint8_t bgB = isWhite ? colWhite : colGrayB;
+
+                const int idx = rowIdx + x * 4;
+                const uint8_t sa = srcRaw[idx + 3];
+                if (sa == 255) {
+                    dstRaw[idx + 0] = srcRaw[idx + 0];
+                    dstRaw[idx + 1] = srcRaw[idx + 1];
+                    dstRaw[idx + 2] = srcRaw[idx + 2];
+                    dstRaw[idx + 3] = 255;
+                } else if (sa == 0) {
+                    dstRaw[idx + 0] = bgR;
+                    dstRaw[idx + 1] = bgG;
+                    dstRaw[idx + 2] = bgB;
+                    dstRaw[idx + 3] = 255;
+                } else {
+                    const float a = sa / 255.0f;
+                    dstRaw[idx + 0] = static_cast<uint8_t>(std::round(srcRaw[idx + 0] * a + bgR * (1.0f - a)));
+                    dstRaw[idx + 1] = static_cast<uint8_t>(std::round(srcRaw[idx + 1] * a + bgG * (1.0f - a)));
+                    dstRaw[idx + 2] = static_cast<uint8_t>(std::round(srcRaw[idx + 2] * a + bgB * (1.0f - a)));
+                    dstRaw[idx + 3] = 255;
+                }
             }
         }
     }
 
-    if (m_stickerBoxActive && !isActiveLayerHidden() && m_stickerBoxRect.isValid() && m_stickerOpacity > 0) {
-        const float sw = static_cast<float>(std::max(1, m_stickerBoxRect.width()));
-        const float sh = static_cast<float>(std::max(1, m_stickerBoxRect.height()));
-        const float halfDiag = 0.5f * std::hypot(sw, sh) + 4.0f;
-        const float cx = static_cast<float>(m_stickerBoxRect.x()) + sw * 0.5f;
-        const float cy = static_cast<float>(m_stickerBoxRect.y()) + sh * 0.5f;
-        const int x0 = static_cast<int>(std::floor(cx - halfDiag));
-        const int y0 = static_cast<int>(std::floor(cy - halfDiag));
-        const int x1 = static_cast<int>(std::ceil(cx + halfDiag));
-        const int y1 = static_cast<int>(std::ceil(cy + halfDiag));
-        const golden::Rect pvRect = golden::intersectWithCanvas(
-            {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)}, w, h);
-        if (!pvRect.isEmpty()) {
-            golden::Canvas pvCanvas(pvRect.width, pvRect.height, {0, 0, 0, 0});
-            golden::stampTransformedBuffer(
-                pvCanvas,
-                m_activeStickerCanvas.rawData().data(),
-                m_activeStickerCanvas.width(),
-                m_activeStickerCanvas.height(),
-                static_cast<float>(m_stickerBoxRect.x() - pvRect.x),
-                static_cast<float>(m_stickerBoxRect.y() - pvRect.y),
-                sw,
-                sh,
-                static_cast<float>(m_stickerRotation),
-                m_stickerFlipH,
-                m_stickerFlipV,
-                static_cast<float>(m_stickerOpacity) / 100.0f);
-            QImage pvImg(pvCanvas.rawData().data(), pvRect.width, pvRect.height, pvRect.width * 4, QImage::Format_RGBA8888);
-            painter->drawImage(pvRect.x, pvRect.y, pvImg);
+    if ((m_shapeBoxActive && !isActiveLayerHidden() && m_shapeBoxRect.isValid()) ||
+        (m_stickerBoxActive && !isActiveLayerHidden() && m_stickerBoxRect.isValid() && m_stickerOpacity > 0) ||
+        (m_isMovingSelection && !m_floatingSelectionImage.isNull())) {
+        QPainter p(&m_displayImage);
+        p.setRenderHint(QPainter::Antialiasing, false);
+
+        if (m_shapeBoxActive && !isActiveLayerHidden() && m_shapeBoxRect.isValid()) {
+            golden::ShapeParams sp = currentShapeParams();
+            const float halfDiag = 0.5f * std::hypot(sp.width, sp.height);
+            const float margin = std::max(8.0f, sp.strokeWidth * 4.0f + 8.0f);
+            const float cx = sp.x + sp.width * 0.5f;
+            const float cy = sp.y + sp.height * 0.5f;
+            const int x0 = static_cast<int>(std::floor(cx - halfDiag - margin));
+            const int y0 = static_cast<int>(std::floor(cy - halfDiag - margin));
+            const int x1 = static_cast<int>(std::ceil(cx + halfDiag + margin));
+            const int y1 = static_cast<int>(std::ceil(cy + halfDiag + margin));
+            const golden::Rect pvRect = golden::intersectWithCanvas(
+                {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)}, w, h);
+            if (!pvRect.isEmpty()) {
+                sp.x -= static_cast<float>(pvRect.x);
+                sp.y -= static_cast<float>(pvRect.y);
+                const auto pvRgba = golden::renderShapeToRgba(pvRect.width, pvRect.height, sp);
+                if (!pvRgba.empty()) {
+                    QImage pvImg(pvRgba.data(), pvRect.width, pvRect.height, pvRect.width * 4, QImage::Format_RGBA8888);
+                    p.drawImage(pvRect.x, pvRect.y, pvImg);
+                }
+            }
         }
+
+        if (m_stickerBoxActive && !isActiveLayerHidden() && m_stickerBoxRect.isValid() && m_stickerOpacity > 0) {
+            const float sw = static_cast<float>(std::max(1, m_stickerBoxRect.width()));
+            const float sh = static_cast<float>(std::max(1, m_stickerBoxRect.height()));
+            const float halfDiag = 0.5f * std::hypot(sw, sh) + 4.0f;
+            const float cx = static_cast<float>(m_stickerBoxRect.x()) + sw * 0.5f;
+            const float cy = static_cast<float>(m_stickerBoxRect.y()) + sh * 0.5f;
+            const int x0 = static_cast<int>(std::floor(cx - halfDiag));
+            const int y0 = static_cast<int>(std::floor(cy - halfDiag));
+            const int x1 = static_cast<int>(std::ceil(cx + halfDiag));
+            const int y1 = static_cast<int>(std::ceil(cy + halfDiag));
+            const golden::Rect pvRect = golden::intersectWithCanvas(
+                {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)}, w, h);
+            if (!pvRect.isEmpty()) {
+                golden::Canvas pvCanvas(pvRect.width, pvRect.height, {0, 0, 0, 0});
+                golden::stampTransformedBuffer(
+                    pvCanvas,
+                    m_activeStickerCanvas.rawData().data(),
+                    m_activeStickerCanvas.width(),
+                    m_activeStickerCanvas.height(),
+                    static_cast<float>(m_stickerBoxRect.x() - pvRect.x),
+                    static_cast<float>(m_stickerBoxRect.y() - pvRect.y),
+                    sw,
+                    sh,
+                    static_cast<float>(m_stickerRotation),
+                    m_stickerFlipH,
+                    m_stickerFlipV,
+                    static_cast<float>(m_stickerOpacity) / 100.0f);
+                QImage pvImg(pvCanvas.rawData().data(), pvRect.width, pvRect.height, pvRect.width * 4, QImage::Format_RGBA8888);
+                p.drawImage(pvRect.x, pvRect.y, pvImg);
+            }
+        }
+
+        if (m_isMovingSelection && !m_floatingSelectionImage.isNull()) {
+            p.drawImage(m_selectionRect.topLeft(), m_floatingSelectionImage);
+        }
+        p.end();
+    }
+}
+
+QSGNode* GoldenCanvasItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData*) {
+    const int cw = m_layerStack.width();
+    const int ch = m_layerStack.height();
+    if (cw <= 0 || ch <= 0 || width() <= 0 || height() <= 0) {
+        delete oldNode;
+        return nullptr;
     }
 
-    if (m_isMovingSelection && !m_floatingSelectionImage.isNull()) {
-        painter->save();
-        if (m_canvasTransparent) {
-            QBrush chkBrush(checkerPixmap);
-            QTransform bt;
-            bt.scale(1.0 / m_zoom, 1.0 / m_zoom);
-            chkBrush.setTransform(bt);
-            painter->fillRect(m_initialMoveRect, chkBrush);
-        } else {
-            painter->fillRect(m_initialMoveRect, QColor("#FFFFFF"));
-        }
-        painter->drawImage(m_selectionRect.topLeft(), m_floatingSelectionImage);
-        painter->restore();
+    QSGSimpleTextureNode* node = static_cast<QSGSimpleTextureNode*>(oldNode);
+    if (!node) {
+        node = new QSGSimpleTextureNode();
     }
+
+    updateDisplayImage();
+
+    QSGTexture* texture = window()->createTextureFromImage(m_displayImage);
+    texture->setFiltering(m_zoom >= 1.0 ? QSGTexture::Nearest : QSGTexture::Linear);
+    texture->setMipmapFiltering(QSGTexture::None);
+
+    node->setTexture(texture);
+    node->setOwnsTexture(true);
+    node->setRect(0, 0, width(), height());
+
+    return node;
+}
+
+void GoldenCanvasItem::paint(QPainter* painter) {
+    const int w = m_layerStack.width();
+    const int h = m_layerStack.height();
+    if (w <= 0 || h <= 0) {
+        return;
+    }
+
+    updateDisplayImage();
+    painter->drawImage(0, 0, m_displayImage);
 
     if (m_isLassoSelecting && m_lassoPoints.size() >= 2) {
         painter->save();
@@ -3647,10 +3749,10 @@ void GoldenViewportOverlay::paint(QPainter* painter) {
 
     const int viewW = static_cast<int>(std::ceil(width()));
     const int viewH = static_cast<int>(std::ceil(height()));
-    const int canvasScrX0 = std::clamp(static_cast<int>(std::round(panX)), 0, viewW);
-    const int canvasScrY0 = std::clamp(static_cast<int>(std::round(panY)), 0, viewH);
-    const int canvasScrX1 = std::clamp(static_cast<int>(std::round(panX + cw * zoom)), 0, viewW);
-    const int canvasScrY1 = std::clamp(static_cast<int>(std::round(panY + ch * zoom)), 0, viewH);
+    const int canvasScrX0 = std::clamp(static_cast<int>(std::round(m_canvas->canvasToDeviceX(0))), 0, viewW);
+    const int canvasScrY0 = std::clamp(static_cast<int>(std::round(m_canvas->canvasToDeviceY(0))), 0, viewH);
+    const int canvasScrX1 = std::clamp(static_cast<int>(std::round(m_canvas->canvasToDeviceX(cw))), 0, viewW);
+    const int canvasScrY1 = std::clamp(static_cast<int>(std::round(m_canvas->canvasToDeviceY(ch))), 0, viewH);
 
     if (m_canvas->pixelGridVisible() && canvasScrX0 < canvasScrX1 && canvasScrY0 < canvasScrY1) {
         QPen gridPen(QColor(128, 128, 128, 75));
@@ -3661,7 +3763,7 @@ void GoldenViewportOverlay::paint(QPainter* painter) {
         const int ixStart = std::max(0, static_cast<int>(std::floor((0.0 - panX) / zoom)));
         const int ixEnd = std::min(cw, static_cast<int>(std::ceil((width() - panX) / zoom)));
         for (int ix = ixStart; ix <= ixEnd; ++ix) {
-            const int xScreen = static_cast<int>(std::round(panX + ix * zoom));
+            const int xScreen = static_cast<int>(std::round(m_canvas->canvasToDeviceX(ix)));
             if (xScreen >= canvasScrX0 && xScreen <= canvasScrX1) {
                 painter->drawLine(xScreen, canvasScrY0, xScreen, canvasScrY1 - 1);
             }
@@ -3670,7 +3772,7 @@ void GoldenViewportOverlay::paint(QPainter* painter) {
         const int iyStart = std::max(0, static_cast<int>(std::floor((0.0 - panY) / zoom)));
         const int iyEnd = std::min(ch, static_cast<int>(std::ceil((height() - panY) / zoom)));
         for (int iy = iyStart; iy <= iyEnd; ++iy) {
-            const int yScreen = static_cast<int>(std::round(panY + iy * zoom));
+            const int yScreen = static_cast<int>(std::round(m_canvas->canvasToDeviceY(iy)));
             if (yScreen >= canvasScrY0 && yScreen <= canvasScrY1) {
                 painter->drawLine(canvasScrX0, yScreen, canvasScrX1 - 1, yScreen);
             }

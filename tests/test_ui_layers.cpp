@@ -419,6 +419,120 @@ int main(int argc, char* argv[]) {
     CHECK(canvasItem->layerCount() == 64);
     CHECK(canvasItem->layersList().size() == 64);
 
+    // 12. Auditoria integral das 12 operacoes de camadas (Parte 5)
+    // 12.1. Novo documento e teste de duplicar com nome exato "Nome (cópia)"
+    canvasItem->newDocument(64, 64);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->layerCount() == 1);
+    CHECK(canvasItem->activeLayerName() == "Fundo");
+    canvasItem->duplicateActiveLayer();
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->layerCount() == 2);
+    CHECK(canvasItem->activeLayerIndex() == 1);
+    CHECK(canvasItem->activeLayerName() == "Fundo (cópia)");
+
+    // 12.2. Teste matematico estrito dos 5 modos de mistura: Normal, Multiplicar, Ecra, Sobrepor, Diferenca
+    // Preenche a camada 0 com cor de base Cb = (100, 150, 200, 255)
+    canvasItem->selectLayer(0);
+    canvasItem->setCurrentTool(GoldenCanvasItem::FloodFillTool);
+    canvasItem->setActiveColor(QColor(100, 150, 200, 255));
+    canvasItem->startStroke(10.0, 10.0);
+    canvasItem->endStroke();
+    QCoreApplication::processEvents();
+
+    // Preenche a camada 1 com cor do topo Ct = (80, 180, 50, 255)
+    canvasItem->selectLayer(1);
+    canvasItem->setActiveColor(QColor(80, 180, 50, 255));
+    canvasItem->startStroke(10.0, 10.0);
+    canvasItem->endStroke();
+    QCoreApplication::processEvents();
+
+    // Modo 0: Normal -> Ct
+    canvasItem->setLayerBlendMode(1, 0);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(10, 10) == QColor(80, 180, 50, 255));
+
+    // Modo 1: Multiplicar -> (Cb * Ct) / 255: R = (100*80)/255 = 31, G = (150*180)/255 = 106, B = (200*50)/255 = 39
+    canvasItem->setLayerBlendMode(1, 1);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(10, 10) == QColor(31, 106, 39, 255));
+
+    // Modo 2: Ecra -> 255 - ((255-Cb)*(255-Ct))/255: R = 255 - (155*175)/255 = 149, G = 255 - (105*75)/255 = 224, B = 255 - (55*205)/255 = 211
+    canvasItem->setLayerBlendMode(1, 2);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(10, 10) == QColor(149, 224, 211, 255));
+
+    // Modo 3: Sobrepor
+    // Cb < 128 (R=100): 2*Cb*Ct/255 = 2*100*80/255 = 63
+    // Cb >= 128 (G=150): 255 - 2*(255-150)*(255-180)/255 = 255 - 2*105*75/255 = 193
+    // Cb >= 128 (B=200): 255 - 2*(255-200)*(255-50)/255 = 255 - 2*55*205/255 = 167
+    canvasItem->setLayerBlendMode(1, 3);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(10, 10) == QColor(63, 193, 167, 255));
+
+    // Modo 6: Diferenca -> |Cb - Ct|: R = |100 - 80| = 20, G = |150 - 180| = 30, B = |200 - 50| = 150
+    canvasItem->setLayerBlendMode(1, 6);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(10, 10) == QColor(20, 30, 150, 255));
+
+    // 12.3. Sequencia mista de 20 operacoes e verificacao byte a byte de Undo/Redo
+    canvasItem->newDocument(32, 32);
+    QCoreApplication::processEvents();
+
+    for (int step = 0; step < 20; ++step) {
+        switch (step % 5) {
+        case 0:
+            canvasItem->addLayer();
+            break;
+        case 1:
+            canvasItem->setActiveColor(QColor((step * 37) % 256, (step * 73) % 256, (step * 109) % 256, 255));
+            canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+            canvasItem->startStroke(step, step);
+            canvasItem->endStroke();
+            break;
+        case 2:
+            canvasItem->setLayerOpacity(canvasItem->activeLayerIndex(), 50 + (step * 2));
+            break;
+        case 3:
+            canvasItem->setLayerBlendMode(canvasItem->activeLayerIndex(), step % 7);
+            break;
+        case 4:
+            if (canvasItem->layerCount() > 1) {
+                canvasItem->moveActiveLayerDown();
+            } else {
+                canvasItem->duplicateActiveLayer();
+            }
+            break;
+        }
+        QCoreApplication::processEvents();
+    }
+
+    const auto stateAfter20 = canvasItem->layerStack().composite().rawData();
+
+    // Desfazer as 20 operacoes
+    for (int i = 0; i < 20; ++i) {
+        if (canvasItem->canUndo()) {
+            canvasItem->undo();
+            QCoreApplication::processEvents();
+        }
+    }
+
+    // Refazer as 20 operacoes
+    for (int i = 0; i < 20; ++i) {
+        if (canvasItem->canRedo()) {
+            canvasItem->redo();
+            QCoreApplication::processEvents();
+        }
+    }
+
+    const auto stateAfterRedo = canvasItem->layerStack().composite().rawData();
+    CHECK(stateAfterRedo == stateAfter20);
+
+    // 12.4. Validacao do modal de aviso de achatamento (dialogConfirmFlatten)
+    auto* dialogConfirmFlatten = window->findChild<QQuickItem*>("dialogConfirmFlatten");
+    CHECK(dialogConfirmFlatten != nullptr);
+    CHECK(canvasItem->layerCount() > 1);
+
     std::cout << "test_ui_layers: testes de interface de camadas concluidos com sucesso\n";
     return 0;
 }

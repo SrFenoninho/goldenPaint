@@ -11,7 +11,8 @@ enum class BlendMode {
     Screen,
     Overlay,
     Darken,
-    Lighten
+    Lighten,
+    Difference
 };
 
 const char* blendModeToString(BlendMode mode);

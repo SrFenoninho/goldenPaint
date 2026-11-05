@@ -33,7 +33,7 @@ ColumnLayout {
             objectName: "layerBlendModeCombo"
             Layout.fillWidth: true
             Layout.preferredHeight: 36
-            model: ["Normal", "Multiplicar", "Ecrã", "Sobrepor", "Escurecer", "Clarear"]
+            model: ["Normal", "Multiplicar", "Ecrã", "Sobrepor", "Escurecer", "Clarear", "Diferença"]
             currentIndex: canvasItem.activeLayerBlendMode
             onActivated: function(index) {
                 canvasItem.activeLayerBlendMode = index
