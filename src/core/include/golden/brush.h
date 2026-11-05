@@ -65,13 +65,10 @@ private:
 
     mutable bool m_strokeActive{false};
     mutable std::vector<uint8_t> m_strokeVisited;
+    mutable std::vector<uint8_t> m_strokeBaseRaw;
+    mutable std::vector<Point> m_strokeCenterPoints;
     mutable int m_strokeCanvasW{0};
     mutable int m_strokeCanvasH{0};
-    mutable bool m_hasPendingPixel{false};
-    mutable Point m_pendingPoint{0, 0};
-    mutable Color m_pendingSavedColor{0, 0, 0, 0};
-    mutable bool m_pendingMarkedVisited{false};
-    mutable Point m_prevCommittedPoint{0, 0};
 };
 
 class SimpleBrush : public Brush {

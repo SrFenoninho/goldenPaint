@@ -167,8 +167,26 @@ ColumnLayout {
             from: 0
             to: 100
             stepSize: 1
-            value: canvasItem.stickerOpacity
-            onMoved: canvasItem.stickerOpacity = Math.round(value)
+            live: true
+
+            function applyValue() {
+                canvasItem.stickerOpacity = Math.round(value)
+            }
+
+            onMoved: applyValue()
+            onValueChanged: {
+                if (pressed) {
+                    applyValue()
+                }
+            }
+
+            Binding {
+                target: sliderStickerOpacity
+                property: "value"
+                value: canvasItem.stickerOpacity
+                when: !sliderStickerOpacity.pressed
+                restoreMode: Binding.RestoreBindingOrValue
+            }
         }
 
         RowLayout {

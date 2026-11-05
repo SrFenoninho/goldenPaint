@@ -177,8 +177,14 @@ static void testIconsHierarchyAndLicenses(QQmlApplicationEngine& engine) {
     CHECK(inspectedButtons >= 15);
 
     auto* sliderZoom = window->findChild<QQuickItem*>("sliderZoom");
+    auto* canvasItem = window->findChild<GoldenCanvasItem*>("canvasItem");
     CHECK(sliderZoom != nullptr);
-    CHECK(std::abs(sliderZoom->property("to").toDouble() - 25600.0) < 0.1);
+    CHECK(canvasItem != nullptr);
+    // Conta: sliderZoom usa escala logaritmica normalizada [0.0, 1.0] entre minZoom e maxZoom.
+    CHECK(std::abs(sliderZoom->property("from").toDouble() - 0.0) < 1e-6);
+    CHECK(std::abs(sliderZoom->property("to").toDouble() - 1.0) < 1e-6);
+    CHECK(canvasItem->minZoom() >= 0.01 && canvasItem->minZoom() <= 1.0);
+    CHECK(canvasItem->maxZoom() >= 16.0);
 
 }
 

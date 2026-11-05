@@ -110,8 +110,26 @@ ColumnLayout {
             from: 0
             to: 100
             stepSize: 1
-            value: canvasItem.effectIntensity
-            onMoved: canvasItem.effectIntensity = Math.round(value)
+            live: true
+
+            function applyValue() {
+                canvasItem.effectIntensity = Math.round(value)
+            }
+
+            onMoved: applyValue()
+            onValueChanged: {
+                if (pressed) {
+                    applyValue()
+                }
+            }
+
+            Binding {
+                target: sliderEffectIntensity
+                property: "value"
+                value: canvasItem.effectIntensity
+                when: !sliderEffectIntensity.pressed
+                restoreMode: Binding.RestoreBindingOrValue
+            }
         }
     }
 

@@ -39,6 +39,7 @@ static golden::BrushType brushTypeForTool(int tool) {
 #include <QSvgRenderer>
 #endif
 #include <QPalette>
+#include <QSet>
 #include <QTextDocument>
 #include <QTextOption>
 #include <QUrl>
@@ -49,6 +50,7 @@ static golden::BrushType brushTypeForTool(int tool) {
 void registerGoldenPaintTypes() {
     Q_INIT_RESOURCE(qml);
     qmlRegisterType<GoldenCanvasItem>("GoldenPaint", 1, 0, "GoldenCanvasItem");
+    qmlRegisterType<GoldenViewportOverlay>("GoldenPaint", 1, 0, "GoldenViewportOverlay");
 }
 
 GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
@@ -64,7 +66,12 @@ GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
 
     m_eraser.setUseMyPaint(false);
     m_rightEraser.setUseMyPaint(false);
+    m_brush.setSize(m_brushSize);
+    m_eraser.setSize(m_eraserSize);
     m_brush.setPixelPerfect(m_pixelPerfectStroke);
+    m_brush.setPixelSquareTip(m_pixelSquareTip);
+    m_eraser.setPixelSquareTip(m_pixelSquareTip);
+    m_rightEraser.setPixelSquareTip(m_pixelSquareTip);
 
     m_palette = QVariantList{
         QStringLiteral("#ffffff"),
@@ -104,12 +111,59 @@ int GoldenCanvasItem::canvasHeight() const {
     return m_layerStack.height();
 }
 
+qreal GoldenCanvasItem::viewportWidth() const {
+    return m_viewportWidth;
+}
+
+void GoldenCanvasItem::setViewportWidth(qreal w) {
+    if (w > 0.0 && !qFuzzyCompare(m_viewportWidth, w)) {
+        m_viewportWidth = w;
+        emit viewportSizeChanged();
+        updateZoomLimits();
+    }
+}
+
+qreal GoldenCanvasItem::viewportHeight() const {
+    return m_viewportHeight;
+}
+
+void GoldenCanvasItem::setViewportHeight(qreal h) {
+    if (h > 0.0 && !qFuzzyCompare(m_viewportHeight, h)) {
+        m_viewportHeight = h;
+        emit viewportSizeChanged();
+        updateZoomLimits();
+    }
+}
+
+qreal GoldenCanvasItem::minZoom() const {
+    const qreal fitZ = std::min(
+        m_viewportWidth / std::max(1, canvasWidth()),
+        m_viewportHeight / std::max(1, canvasHeight()));
+    return std::clamp(fitZ * 0.25, 0.01, 1.0);
+}
+
+qreal GoldenCanvasItem::maxZoom() const {
+    const qreal minView = std::max(64.0, std::min(m_viewportWidth, m_viewportHeight));
+    return std::max(16.0, std::floor(minView * 0.85));
+}
+
+void GoldenCanvasItem::updateZoomLimits() {
+    emit zoomLimitsChanged();
+    const qreal clamped = std::clamp(m_zoom, minZoom(), maxZoom());
+    if (!qFuzzyCompare(m_zoom, clamped)) {
+        m_zoom = clamped;
+        setMipmap(m_zoom < 1.0);
+        emit zoomChanged();
+        update();
+    }
+}
+
 qreal GoldenCanvasItem::zoom() const {
     return m_zoom;
 }
 
 void GoldenCanvasItem::setZoom(qreal z) {
-    const qreal clamped = std::clamp(z, 0.01, 256.0);
+    const qreal clamped = std::clamp(z, minZoom(), maxZoom());
     if (!qFuzzyCompare(m_zoom, clamped)) {
         m_zoom = clamped;
         setMipmap(m_zoom < 1.0);
@@ -261,6 +315,31 @@ void GoldenCanvasItem::setPixelPerfectStroke(bool enabled) {
         m_pixelPerfectStroke = enabled;
         m_brush.setPixelPerfect(m_pixelPerfectStroke);
         emit pixelPerfectStrokeChanged();
+    }
+}
+
+bool GoldenCanvasItem::pixelSquareTip() const {
+    return m_pixelSquareTip;
+}
+
+void GoldenCanvasItem::setPixelSquareTip(bool square) {
+    if (m_pixelSquareTip != square) {
+        m_pixelSquareTip = square;
+        m_brush.setPixelSquareTip(m_pixelSquareTip);
+        m_eraser.setPixelSquareTip(m_pixelSquareTip);
+        m_rightEraser.setPixelSquareTip(m_pixelSquareTip);
+        emit pixelSquareTipChanged();
+    }
+}
+
+bool GoldenCanvasItem::shiftPressed() const {
+    return m_shiftPressed;
+}
+
+void GoldenCanvasItem::setShiftPressed(bool pressed) {
+    if (m_shiftPressed != pressed) {
+        m_shiftPressed = pressed;
+        emit shiftPressedChanged();
     }
 }
 
@@ -805,6 +884,7 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
         m_brush.setSize(m_brushSize);
         m_brush.setOpacity(static_cast<float>(m_brushOpacity) / 100.0f);
         m_brush.setPixelPerfect(m_pixelPerfectStroke);
+        m_brush.setPixelSquareTip(m_pixelSquareTip);
         const golden::Rect dirty = m_brush.beginStroke(m_layerStack.activeLayer().canvas(), m_lastPoint);
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
@@ -822,6 +902,8 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
         update(m_lastUpdatedRegion);
     } else if (m_tool == EraserTool) {
         m_eraser.setEraseColor({0, 0, 0, 0});
+        m_eraser.setSize(m_eraserSize);
+        m_eraser.setPixelSquareTip(m_pixelSquareTip);
         const golden::Rect dirty = m_eraser.beginStroke(m_layerStack.activeLayer().canvas(), m_lastPoint);
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
@@ -923,9 +1005,12 @@ void GoldenCanvasItem::continueStroke(qreal x, qreal y) {
         m_brush.setSize(m_brushSize);
         m_brush.setOpacity(static_cast<float>(m_brushOpacity) / 100.0f);
         m_brush.setPixelPerfect(m_pixelPerfectStroke);
+        m_brush.setPixelSquareTip(m_pixelSquareTip);
         dirty = m_brush.continueStroke(m_layerStack.activeLayer().canvas(), curPoint, dtime);
     } else if (m_tool == EraserTool) {
         m_eraser.setEraseColor({0, 0, 0, 0});
+        m_eraser.setSize(m_eraserSize);
+        m_eraser.setPixelSquareTip(m_pixelSquareTip);
         dirty = m_eraser.continueStroke(m_layerStack.activeLayer().canvas(), curPoint, dtime);
     } else {
         return;
@@ -1028,6 +1113,8 @@ void GoldenCanvasItem::endStroke() {
             m_hasLastPaintedPoint = true;
         } else if (m_tool == EraserTool) {
             tailDirty = m_eraser.endStroke(m_layerStack.activeLayer().canvas());
+            m_lastPaintedPoint = m_lastPoint;
+            m_hasLastPaintedPoint = true;
         }
         if (!tailDirty.isEmpty()) {
             const golden::Rect valid = m_layerStack.renderCompositeRegion(tailDirty);
@@ -1076,11 +1163,64 @@ void GoldenCanvasItem::strokeLineFromLast(qreal x, qreal y) {
     m_brush.setSize(m_brushSize);
     m_brush.setOpacity(static_cast<float>(m_brushOpacity) / 100.0f);
     m_brush.setPixelPerfect(m_pixelPerfectStroke);
+    m_brush.setPixelSquareTip(m_pixelSquareTip);
 
     const golden::Point target{ix, iy};
     const golden::Rect dirty = m_brush.paintLine(m_layerStack.activeLayer().canvas(), m_lastPaintedPoint, target);
     m_lastPaintedPoint = target;
     m_lastPoint = target;
+
+    if (!dirty.isEmpty()) {
+        const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
+        const int w = m_layerStack.width();
+        const auto& compRaw = m_layerStack.composite().rawData();
+        for (int row = valid.y; row < valid.y + valid.height; ++row) {
+            const size_t offset = (static_cast<size_t>(row) * w + valid.x) * 4;
+            std::memcpy(m_cachedImage.scanLine(row) + valid.x * 4, compRaw.data() + offset, valid.width * 4);
+        }
+        m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == static_cast<size_t>(w * m_layerStack.height()));
+        m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+        m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+        emit lastStrokeChanged();
+        update(m_lastUpdatedRegion);
+    }
+
+    const auto after = m_layerStack.activeLayer().canvas().rawData();
+    if (after != before) {
+        m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
+            m_layerStack.width(), m_layerStack.height(), before, after, static_cast<size_t>(m_layerStack.activeIndex())));
+        m_isModified = true;
+        emit isModifiedChanged();
+        emit canUndoChanged();
+        emit canRedoChanged();
+        emit historyChanged();
+        emit layersChanged();
+    }
+}
+
+void GoldenCanvasItem::eraseLineFromLast(qreal x, qreal y) {
+    if ((!isBrushTool(m_tool) && m_tool != EraserTool) || isActiveLayerHidden() || m_cropActive) {
+        return;
+    }
+    const int ix = static_cast<int>(std::floor(x));
+    const int iy = static_cast<int>(std::floor(y));
+    if (!m_hasLastPaintedPoint) {
+        startRightErase(x, y);
+        endRightErase();
+        return;
+    }
+
+    const auto before = m_layerStack.activeLayer().canvas().rawData();
+    m_rightEraser.setUseMyPaint(false);
+    m_rightEraser.setEraseColor({0, 0, 0, 0});
+    m_rightEraser.setSize(m_tool == EraserTool ? m_eraserSize : m_brushSize);
+    m_rightEraser.setPixelSquareTip(m_pixelSquareTip);
+
+    const golden::Point target{ix, iy};
+    const golden::Rect dirty = m_rightEraser.paintLine(m_layerStack.activeLayer().canvas(), m_lastPaintedPoint, target);
+    m_lastPaintedPoint = target;
+    m_lastPoint = target;
+    m_hasLastPaintedPoint = true;
 
     if (!dirty.isEmpty()) {
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
@@ -1131,6 +1271,8 @@ void GoldenCanvasItem::startRightErase(qreal x, qreal y) {
     m_rightEraser.setUseMyPaint(false);
     m_rightEraser.setEraseColor({0, 0, 0, 0});
     m_rightEraser.setSize(m_tool == EraserTool ? m_eraserSize : m_brushSize);
+    m_rightEraser.setPixelSquareTip(m_pixelSquareTip);
+    m_lastPoint = {ix, iy};
 
     const golden::Rect dirty = m_rightEraser.beginStroke(m_layerStack.activeLayer().canvas(), {ix, iy});
     const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
@@ -1154,6 +1296,8 @@ void GoldenCanvasItem::continueRightErase(qreal x, qreal y) {
     const int ix = static_cast<int>(std::floor(x));
     const int iy = static_cast<int>(std::floor(y));
     m_rightEraser.setSize(m_tool == EraserTool ? m_eraserSize : m_brushSize);
+    m_rightEraser.setPixelSquareTip(m_pixelSquareTip);
+    m_lastPoint = {ix, iy};
 
     const golden::Rect dirty = m_rightEraser.continueStroke(m_layerStack.activeLayer().canvas(), {ix, iy}, 0.016);
     const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
@@ -1176,6 +1320,8 @@ void GoldenCanvasItem::endRightErase() {
     }
     m_isRightErasing = false;
     m_rightEraser.endStroke(m_layerStack.activeLayer().canvas());
+    m_lastPaintedPoint = m_lastPoint;
+    m_hasLastPaintedPoint = true;
     const auto after = m_layerStack.activeLayer().canvas().rawData();
     if (after != m_rightEraseStartData) {
         m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
@@ -1197,21 +1343,19 @@ void GoldenCanvasItem::updateHoverPixel(qreal x, qreal y) {
         m_hasHoverPixel = true;
         m_hoverX = ix;
         m_hoverY = iy;
-        if (m_zoom >= 2.0 && (m_tool == PixelPenTool || m_tool == EraserTool)) {
-            update();
-        }
+        emit hoverChanged();
     }
 }
 
 void GoldenCanvasItem::clearHoverPixel() {
     if (m_hasHoverPixel) {
         m_hasHoverPixel = false;
-        update();
+        emit hoverChanged();
     }
 }
 
 void GoldenCanvasItem::setZoomAnchored(qreal newZoom, qreal anchorX, qreal anchorY) {
-    const qreal clampedZoom = std::clamp(newZoom, 0.01, 256.0);
+    const qreal clampedZoom = std::clamp(newZoom, minZoom(), maxZoom());
     if (qFuzzyCompare(m_zoom, clampedZoom)) {
         return;
     }
@@ -1237,7 +1381,7 @@ void GoldenCanvasItem::fitToWindow(qreal workspaceWidth, qreal workspaceHeight) 
     }
     const qreal scaleX = workspaceWidth / m_layerStack.width();
     const qreal scaleY = workspaceHeight / m_layerStack.height();
-    const qreal targetZoom = std::clamp(std::min(scaleX, scaleY), 0.01, 256.0);
+    const qreal targetZoom = std::clamp(std::min(scaleX, scaleY), minZoom(), maxZoom());
     m_zoom = targetZoom;
     m_panX = (workspaceWidth - m_layerStack.width() * m_zoom) / 2.0;
     m_panY = (workspaceHeight - m_layerStack.height() * m_zoom) / 2.0;
@@ -1326,6 +1470,7 @@ bool GoldenCanvasItem::resizeOrResampleCanvas(int newWidth, int newHeight, bool 
     syncCacheFull();
     emit canvasWidthChanged();
     emit canvasHeightChanged();
+    updateZoomLimits();
     emit isModifiedChanged();
     emit canUndoChanged();
     emit canRedoChanged();
@@ -1363,6 +1508,7 @@ void GoldenCanvasItem::rotateCanvas90(bool clockwise) {
 
     emit canvasWidthChanged();
     emit canvasHeightChanged();
+    updateZoomLimits();
     emit canUndoChanged();
     emit canRedoChanged();
     setIsModified(true);
@@ -1683,6 +1829,7 @@ void GoldenCanvasItem::undo() {
             setHeight(m_layerStack.height());
             emit canvasWidthChanged();
             emit canvasHeightChanged();
+            updateZoomLimits();
         }
         m_isModified = true;
         m_layerStack.invalidate();
@@ -1702,6 +1849,7 @@ void GoldenCanvasItem::redo() {
             setHeight(m_layerStack.height());
             emit canvasWidthChanged();
             emit canvasHeightChanged();
+            updateZoomLimits();
         }
         m_isModified = true;
         m_layerStack.invalidate();
@@ -1728,6 +1876,7 @@ void GoldenCanvasItem::goToHistoryIndex(int index) {
                 setHeight(m_layerStack.height());
                 emit canvasWidthChanged();
                 emit canvasHeightChanged();
+                updateZoomLimits();
             }
         }
     } else if (diff > 0) {
@@ -1741,6 +1890,7 @@ void GoldenCanvasItem::goToHistoryIndex(int index) {
                 setHeight(m_layerStack.height());
                 emit canvasWidthChanged();
                 emit canvasHeightChanged();
+                updateZoomLimits();
             }
         }
     }
@@ -1812,6 +1962,7 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
     emit isModifiedChanged();
     emit canvasWidthChanged();
     emit canvasHeightChanged();
+    updateZoomLimits();
     emit canUndoChanged();
     emit canRedoChanged();
     emitLayerChanges();
@@ -1881,6 +2032,7 @@ void GoldenCanvasItem::newDocument(int width, int height) {
     emit isModifiedChanged();
     emit canvasWidthChanged();
     emit canvasHeightChanged();
+    updateZoomLimits();
     emit canUndoChanged();
     emit canRedoChanged();
     emitLayerChanges();
@@ -2080,17 +2232,6 @@ void GoldenCanvasItem::paint(QPainter* painter) {
                 painter->drawRect(p.x() - handleSize / 2, p.y() - handleSize / 2, handleSize, handleSize);
             }
         }
-        painter->restore();
-    }
-
-    if (m_hasHoverPixel && m_zoom >= 2.0 && (m_tool == PixelPenTool || m_tool == EraserTool)) {
-        const int sz = (m_tool == EraserTool) ? m_eraserSize : m_brushSize;
-        painter->save();
-        QPen hoverPen(QColor("#0078D7"));
-        hoverPen.setWidthF(1.0 / m_zoom);
-        painter->setPen(hoverPen);
-        painter->setBrush(Qt::NoBrush);
-        painter->drawRect(QRectF(m_hoverX - sz / 2, m_hoverY - sz / 2, sz, sz));
         painter->restore();
     }
 }
@@ -2557,6 +2698,7 @@ bool GoldenCanvasItem::applyCrop() {
     emit cropChanged();
     emit canvasWidthChanged();
     emit canvasHeightChanged();
+    updateZoomLimits();
     emit canUndoChanged();
     emit canRedoChanged();
     emit layersChanged();
@@ -3444,4 +3586,276 @@ void GoldenCanvasItem::resetEffectPreview() {
         emit effectOptionsChanged();
         update();
     }
+}
+
+GoldenViewportOverlay::GoldenViewportOverlay(QQuickItem* parent)
+    : QQuickPaintedItem(parent) {
+    setAntialiasing(false);
+    setSmooth(false);
+    setMipmap(false);
+}
+
+GoldenCanvasItem* GoldenViewportOverlay::canvas() const {
+    return m_canvas;
+}
+
+void GoldenViewportOverlay::setCanvas(GoldenCanvasItem* c) {
+    if (m_canvas == c) {
+        return;
+    }
+    if (m_canvas) {
+        disconnect(m_canvas, nullptr, this, nullptr);
+    }
+    m_canvas = c;
+    if (m_canvas) {
+        auto refresh = [this]() { update(); };
+        connect(m_canvas, &GoldenCanvasItem::zoomChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::panXChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::panYChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::canvasWidthChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::canvasHeightChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::currentToolChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::brushSizeChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::eraserSizeChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::pixelSquareTipChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::activeColorChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::hoverChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::shiftPressedChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::showCanvasChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::lastStrokeChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::historyChanged, this, refresh);
+    }
+    emit canvasChanged();
+    update();
+}
+
+void GoldenViewportOverlay::paint(QPainter* painter) {
+    if (!m_canvas || !m_canvas->showCanvas()) {
+        return;
+    }
+    const qreal zoom = m_canvas->zoom();
+    const qreal panX = m_canvas->panX();
+    const qreal panY = m_canvas->panY();
+    const int cw = m_canvas->canvasWidth();
+    const int ch = m_canvas->canvasHeight();
+    if (zoom <= 0.0 || cw <= 0 || ch <= 0 || width() <= 0.0 || height() <= 0.0) {
+        return;
+    }
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, false);
+
+    const int viewW = static_cast<int>(std::ceil(width()));
+    const int viewH = static_cast<int>(std::ceil(height()));
+    const int canvasScrX0 = std::clamp(static_cast<int>(std::round(panX)), 0, viewW);
+    const int canvasScrY0 = std::clamp(static_cast<int>(std::round(panY)), 0, viewH);
+    const int canvasScrX1 = std::clamp(static_cast<int>(std::round(panX + cw * zoom)), 0, viewW);
+    const int canvasScrY1 = std::clamp(static_cast<int>(std::round(panY + ch * zoom)), 0, viewH);
+
+    if (m_canvas->pixelGridVisible() && canvasScrX0 < canvasScrX1 && canvasScrY0 < canvasScrY1) {
+        QPen gridPen(QColor(128, 128, 128, 75));
+        gridPen.setWidth(1);
+        gridPen.setCosmetic(true);
+        painter->setPen(gridPen);
+
+        const int ixStart = std::max(0, static_cast<int>(std::floor((0.0 - panX) / zoom)));
+        const int ixEnd = std::min(cw, static_cast<int>(std::ceil((width() - panX) / zoom)));
+        for (int ix = ixStart; ix <= ixEnd; ++ix) {
+            const int xScreen = static_cast<int>(std::round(panX + ix * zoom));
+            if (xScreen >= canvasScrX0 && xScreen <= canvasScrX1) {
+                painter->drawLine(xScreen, canvasScrY0, xScreen, canvasScrY1 - 1);
+            }
+        }
+
+        const int iyStart = std::max(0, static_cast<int>(std::floor((0.0 - panY) / zoom)));
+        const int iyEnd = std::min(ch, static_cast<int>(std::ceil((height() - panY) / zoom)));
+        for (int iy = iyStart; iy <= iyEnd; ++iy) {
+            const int yScreen = static_cast<int>(std::round(panY + iy * zoom));
+            if (yScreen >= canvasScrY0 && yScreen <= canvasScrY1) {
+                painter->drawLine(canvasScrX0, yScreen, canvasScrX1 - 1, yScreen);
+            }
+        }
+    }
+
+    const int tool = m_canvas->currentTool();
+    if (m_canvas->shiftPressed() &&
+        m_canvas->hasLastPaintedPoint() &&
+        m_canvas->hasHoverPixel() &&
+        isBrushTool(tool) &&
+        !m_canvas->isPainting()) {
+        const QPoint from = m_canvas->lastPaintedPoint();
+        const QPoint to(m_canvas->hoverX(), m_canvas->hoverY());
+        QColor pvCol = m_canvas->activeColor();
+        pvCol.setAlpha(135);
+        const int sz = m_canvas->brushSize();
+        const int half = (sz <= 1) ? 0 : (sz / 2);
+
+        if (tool == GoldenCanvasItem::PixelPenTool) {
+            const bool sqTip = m_canvas->pixelSquareTip();
+            QSet<quint64> visited;
+            int x = from.x();
+            int y = from.y();
+            const int dx = std::abs(to.x() - x);
+            const int dy = -std::abs(to.y() - y);
+            const int sx = x < to.x() ? 1 : -1;
+            const int sy = y < to.y() ? 1 : -1;
+            int err = dx + dy;
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(pvCol);
+            while (true) {
+                for (int ty = 0; ty < sz; ++ty) {
+                    for (int tx = 0; tx < sz; ++tx) {
+                        if (sz > 1 && !sqTip) {
+                            const int cx2 = 2 * tx + 1 - sz;
+                            const int cy2 = 2 * ty + 1 - sz;
+                            if (cx2 * cx2 + cy2 * cy2 > sz * sz) {
+                                continue;
+                            }
+                        }
+                        const int px = x - half + tx;
+                        const int py = y - half + ty;
+                        if (px < 0 || px >= cw || py < 0 || py >= ch) {
+                            continue;
+                        }
+                        const quint64 key = (static_cast<quint64>(static_cast<uint32_t>(px)) << 32) |
+                                            static_cast<uint32_t>(py);
+                        if (visited.contains(key)) {
+                            continue;
+                        }
+                        visited.insert(key);
+                        const int sx0 = static_cast<int>(std::round(panX + px * zoom));
+                        const int sy0 = static_cast<int>(std::round(panY + py * zoom));
+                        const int sx1 = static_cast<int>(std::round(panX + (px + 1) * zoom));
+                        const int sy1 = static_cast<int>(std::round(panY + (py + 1) * zoom));
+                        if (sx1 > 0 && sx0 < viewW && sy1 > 0 && sy0 < viewH) {
+                            painter->fillRect(sx0, sy0, std::max(1, sx1 - sx0), std::max(1, sy1 - sy0), pvCol);
+                        }
+                    }
+                }
+                if (x == to.x() && y == to.y()) {
+                    break;
+                }
+                const int e2 = 2 * err;
+                if (e2 >= dy) {
+                    err += dy;
+                    x += sx;
+                }
+                if (e2 <= dx) {
+                    err += dx;
+                    y += sy;
+                }
+            }
+        } else {
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            QPen linePen(pvCol, std::max(1.0, sz * zoom), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+            painter->setPen(linePen);
+            painter->drawLine(
+                QPointF(panX + (from.x() + 0.5) * zoom, panY + (from.y() + 0.5) * zoom),
+                QPointF(panX + (to.x() + 0.5) * zoom, panY + (to.y() + 0.5) * zoom));
+            painter->restore();
+        }
+    }
+
+    if (m_canvas->hasHoverPixel() && (isBrushTool(tool) || tool == GoldenCanvasItem::EraserTool)) {
+        const int hx = m_canvas->hoverX();
+        const int hy = m_canvas->hoverY();
+        const int sz = (tool == GoldenCanvasItem::EraserTool) ? m_canvas->eraserSize() : m_canvas->brushSize();
+        const int half = (sz <= 1) ? 0 : (sz / 2);
+
+        QPen outerPen(QColor(0, 0, 0, 190));
+        outerPen.setWidth(1);
+        outerPen.setCosmetic(true);
+        QPen innerPen(QColor(255, 255, 255, 210));
+        innerPen.setWidth(1);
+        innerPen.setCosmetic(true);
+        painter->setBrush(Qt::NoBrush);
+
+        if (tool == GoldenCanvasItem::PixelPenTool || tool == GoldenCanvasItem::EraserTool) {
+            if (m_canvas->pixelSquareTip() || sz <= 1) {
+                const int x0 = static_cast<int>(std::round(panX + (hx - half) * zoom));
+                const int y0 = static_cast<int>(std::round(panY + (hy - half) * zoom));
+                const int x1 = static_cast<int>(std::round(panX + (hx - half + sz) * zoom));
+                const int y1 = static_cast<int>(std::round(panY + (hy - half + sz) * zoom));
+                const int rw = std::max(2, x1 - x0);
+                const int rh = std::max(2, y1 - y0);
+                painter->setPen(outerPen);
+                painter->drawRect(x0, y0, rw - 1, rh - 1);
+                if (rw >= 4 && rh >= 4) {
+                    painter->setPen(innerPen);
+                    painter->drawRect(x0 + 1, y0 + 1, rw - 3, rh - 3);
+                }
+            } else {
+                auto inTip = [&](int tx, int ty) -> bool {
+                    if (tx < 0 || tx >= sz || ty < 0 || ty >= sz) {
+                        return false;
+                    }
+                    const int cx2 = 2 * tx + 1 - sz;
+                    const int cy2 = 2 * ty + 1 - sz;
+                    return (cx2 * cx2 + cy2 * cy2) <= (sz * sz);
+                };
+
+                painter->setPen(innerPen);
+                for (int ty = 0; ty < sz; ++ty) {
+                    for (int tx = 0; tx < sz; ++tx) {
+                        if (!inTip(tx, ty)) continue;
+                        const int xL = static_cast<int>(std::round(panX + (hx - half + tx) * zoom));
+                        const int xR = static_cast<int>(std::round(panX + (hx - half + tx + 1) * zoom));
+                        const int yT = static_cast<int>(std::round(panY + (hy - half + ty) * zoom));
+                        const int yB = static_cast<int>(std::round(panY + (hy - half + ty + 1) * zoom));
+                        if (!inTip(tx, ty - 1) && (yB - yT >= 3)) {
+                            painter->drawLine(xL, yT + 1, xR - 1, yT + 1);
+                        }
+                        if (!inTip(tx, ty + 1) && (yB - yT >= 3)) {
+                            painter->drawLine(xL, yB - 2, xR - 1, yB - 2);
+                        }
+                        if (!inTip(tx - 1, ty) && (xR - xL >= 3)) {
+                            painter->drawLine(xL + 1, yT, xL + 1, yB - 1);
+                        }
+                        if (!inTip(tx + 1, ty) && (xR - xL >= 3)) {
+                            painter->drawLine(xR - 2, yT, xR - 2, yB - 1);
+                        }
+                    }
+                }
+
+                painter->setPen(outerPen);
+                for (int ty = 0; ty < sz; ++ty) {
+                    for (int tx = 0; tx < sz; ++tx) {
+                        if (!inTip(tx, ty)) continue;
+                        const int xL = static_cast<int>(std::round(panX + (hx - half + tx) * zoom));
+                        const int xR = static_cast<int>(std::round(panX + (hx - half + tx + 1) * zoom));
+                        const int yT = static_cast<int>(std::round(panY + (hy - half + ty) * zoom));
+                        const int yB = static_cast<int>(std::round(panY + (hy - half + ty + 1) * zoom));
+                        if (!inTip(tx, ty - 1)) {
+                            painter->drawLine(xL, yT, xR - 1, yT);
+                        }
+                        if (!inTip(tx, ty + 1)) {
+                            painter->drawLine(xL, yB - 1, xR - 1, yB - 1);
+                        }
+                        if (!inTip(tx - 1, ty)) {
+                            painter->drawLine(xL, yT, xL, yB - 1);
+                        }
+                        if (!inTip(tx + 1, ty)) {
+                            painter->drawLine(xR - 1, yT, xR - 1, yB - 1);
+                        }
+                    }
+                }
+            }
+        } else {
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            const qreal cx = panX + (hx + 0.5) * zoom;
+            const qreal cy = panY + (hy + 0.5) * zoom;
+            const qreal diam = std::max(3.0, sz * zoom);
+            painter->setPen(outerPen);
+            painter->drawEllipse(QRectF(cx - diam * 0.5, cy - diam * 0.5, diam, diam));
+            if (diam >= 5.0) {
+                painter->setPen(innerPen);
+                painter->drawEllipse(QRectF(cx - diam * 0.5 + 1.0, cy - diam * 0.5 + 1.0, diam - 2.0, diam - 2.0));
+            }
+            painter->restore();
+        }
+    }
+
+    painter->restore();
 }

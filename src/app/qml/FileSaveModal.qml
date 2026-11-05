@@ -8,11 +8,15 @@ Rectangle {
     anchors.fill: parent
     color: "#80000000"
     visible: false
-    z: 20
+    z: 200
+
+    function openWithDefault(defName) {
+        inputSavePath.text = (defName && defName !== "") ? defName : (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath : "projeto.ora")
+        visible = true
+    }
 
     function open() {
-        inputSavePath.text = canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath : "projeto.ora"
-        visible = true
+        openWithDefault(canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath : "projeto.ora")
     }
 
     function close() {

@@ -422,12 +422,32 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
 
     const bool useIntegerPrimitive =
         (std::abs(params.rotationDeg) <= 1e-4f) &&
-        (!params.hasStroke || params.strokeWidth <= 1.5f) &&
         (params.type == ShapeType::Line || params.type == ShapeType::Rectangle || params.type == ShapeType::Ellipse);
 
     if (useIntegerPrimitive) {
         const int offX = static_cast<int>(std::lround(offsetX));
         const int offY = static_cast<int>(std::lround(offsetY));
+        const int sw = std::max(1, static_cast<int>(std::lround(params.strokeWidth)));
+        const int halfSw = sw / 2;
+
+        auto stampStrokeMask = [&](std::vector<uint8_t>& strokeMask, int cx, int cy, bool flipX, bool flipY) {
+            for (int dy = 0; dy < sw; ++dy) {
+                for (int dx = 0; dx < sw; ++dx) {
+                    if (sw >= 3) {
+                        const int cx2 = 2 * dx + 1 - sw;
+                        const int cy2 = 2 * dy + 1 - sw;
+                        if (cx2 * cx2 + cy2 * cy2 > sw * sw) {
+                            continue;
+                        }
+                    }
+                    const int px = flipX ? (cx + halfSw - dx) : (cx - halfSw + dx);
+                    const int py = flipY ? (cy + halfSw - dy) : (cy - halfSw + dy);
+                    if (px >= 0 && px < surfaceWidth && py >= 0 && py < surfaceHeight) {
+                        strokeMask[static_cast<size_t>(py) * static_cast<size_t>(surfaceWidth) + static_cast<size_t>(px)] = 1;
+                    }
+                }
+            }
+        };
 
         if (params.type == ShapeType::Line) {
             if (!canStroke) {
@@ -440,13 +460,14 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
             const int x1 = static_cast<int>(std::lround(q1.x)) - offX;
             const int y1 = static_cast<int>(std::lround(q1.y)) - offY;
 
+            std::vector<uint8_t> strokeMask(static_cast<size_t>(surfaceWidth) * static_cast<size_t>(surfaceHeight), 0);
             const int dx = std::abs(x1 - x0);
             const int dy = -std::abs(y1 - y0);
             const int sx = x0 < x1 ? 1 : -1;
             const int sy = y0 < y1 ? 1 : -1;
             int err = dx + dy;
             while (true) {
-                putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x0, y0, strokePixel);
+                stampStrokeMask(strokeMask, x0, y0, false, false);
                 if (x0 == x1 && y0 == y1) {
                     break;
                 }
@@ -458,6 +479,13 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
                 if (e2 <= dx) {
                     err += dx;
                     y0 += sy;
+                }
+            }
+            for (int y = 0; y < surfaceHeight; ++y) {
+                for (int x = 0; x < surfaceWidth; ++x) {
+                    if (strokeMask[static_cast<size_t>(y) * static_cast<size_t>(surfaceWidth) + static_cast<size_t>(x)]) {
+                        putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x, y, strokePixel);
+                    }
                 }
             }
             return rgba;
@@ -481,19 +509,27 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
                 }
             }
             if (canStroke) {
+                const int topEnd = std::min(ry1, ry0 + sw - 1);
+                const int botStart = std::max(ry0, ry1 - sw + 1);
+                const int leftEnd = std::min(rx1, rx0 + sw - 1);
+                const int rightStart = std::max(rx0, rx1 - sw + 1);
                 const int cy0 = std::max(0, ry0);
                 const int cy1 = std::min(surfaceHeight - 1, ry1);
                 const int cx0 = std::max(0, rx0);
                 const int cx1 = std::min(surfaceWidth - 1, rx1);
                 for (int y = cy0; y <= cy1; ++y) {
-                    if (y == ry0 || y == ry1) {
+                    if (y <= topEnd || y >= botStart) {
                         for (int x = cx0; x <= cx1; ++x) {
                             putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x, y, strokePixel);
                         }
                     } else {
-                        putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, rx0, y, strokePixel);
-                        if (rx1 != rx0) {
-                            putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, rx1, y, strokePixel);
+                        const int lx1 = std::min(cx1, leftEnd);
+                        for (int x = cx0; x <= lx1; ++x) {
+                            putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x, y, strokePixel);
+                        }
+                        const int rxStart = std::max({cx0, rightStart, lx1 + 1});
+                        for (int x = rxStart; x <= cx1; ++x) {
+                            putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x, y, strokePixel);
                         }
                     }
                 }
@@ -509,24 +545,41 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
             const int origX1 = origX0 + rw - 1;
             const int origY1 = origY0 + rh - 1;
 
-            std::vector<uint8_t> outline(static_cast<size_t>(rw) * static_cast<size_t>(rh), 0);
+            std::vector<uint8_t> strokeMask(static_cast<size_t>(surfaceWidth) * static_cast<size_t>(surfaceHeight), 0);
             std::vector<int> minXRow(static_cast<size_t>(rh), rw);
             std::vector<int> maxXRow(static_cast<size_t>(rh), -1);
 
-            auto markPt = [&](int wx, int wy) {
+            auto markFillRow = [&](int wx, int wy) {
                 const int lx = wx - origX0;
                 const int ly = wy - origY0;
                 if (lx >= 0 && lx < rw && ly >= 0 && ly < rh) {
-                    outline[static_cast<size_t>(ly) * static_cast<size_t>(rw) + static_cast<size_t>(lx)] = 1;
                     minXRow[static_cast<size_t>(ly)] = std::min(minXRow[static_cast<size_t>(ly)], lx);
                     maxXRow[static_cast<size_t>(ly)] = std::max(maxXRow[static_cast<size_t>(ly)], lx);
+                }
+            };
+
+            auto markSymmetricQuad = [&](int xLeft, int xRight, int yTop, int yBot) {
+                markFillRow(xLeft, yTop);
+                markFillRow(xRight, yTop);
+                markFillRow(xLeft, yBot);
+                markFillRow(xRight, yBot);
+                if (canStroke) {
+                    stampStrokeMask(strokeMask, xLeft, yTop, false, false);
+                    stampStrokeMask(strokeMask, xRight, yTop, true, false);
+                    stampStrokeMask(strokeMask, xLeft, yBot, false, true);
+                    stampStrokeMask(strokeMask, xRight, yBot, true, true);
                 }
             };
 
             if (rw == 1 || rh == 1) {
                 for (int ly = 0; ly < rh; ++ly) {
                     for (int lx = 0; lx < rw; ++lx) {
-                        markPt(origX0 + lx, origY0 + ly);
+                        const int wx = origX0 + lx;
+                        const int wy = origY0 + ly;
+                        markFillRow(wx, wy);
+                        if (canStroke) {
+                            stampStrokeMask(strokeMask, wx, wy, false, false);
+                        }
                     }
                 }
             } else {
@@ -546,10 +599,7 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
                 b1 = 8 * b * b;
 
                 do {
-                    markPt(x1, y0);
-                    markPt(x0, y0);
-                    markPt(x0, y1);
-                    markPt(x1, y1);
+                    markSymmetricQuad(x0, x1, y1, y0);
                     const int64_t e2 = 2 * err;
                     if (e2 <= dy) {
                         y0++;
@@ -566,10 +616,9 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
                 } while (x0 <= x1);
 
                 while (y0 - y1 <= b) {
-                    markPt(x0 - 1, y0);
-                    markPt(x1 + 1, y0++);
-                    markPt(x0 - 1, y1);
-                    markPt(x1 + 1, y1--);
+                    markSymmetricQuad(x0 - 1, x1 + 1, y1, y0);
+                    y0++;
+                    y1--;
                 }
             }
 
@@ -583,10 +632,10 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
                 }
             }
             if (canStroke) {
-                for (int ly = 0; ly < rh; ++ly) {
-                    for (int lx = 0; lx < rw; ++lx) {
-                        if (outline[static_cast<size_t>(ly) * static_cast<size_t>(rw) + static_cast<size_t>(lx)]) {
-                            putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, origX0 + lx, origY0 + ly, strokePixel);
+                for (int y = 0; y < surfaceHeight; ++y) {
+                    for (int x = 0; x < surfaceWidth; ++x) {
+                        if (strokeMask[static_cast<size_t>(y) * static_cast<size_t>(surfaceWidth) + static_cast<size_t>(x)]) {
+                            putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x, y, strokePixel);
                         }
                     }
                 }

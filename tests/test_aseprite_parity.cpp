@@ -130,6 +130,44 @@ void testPixelPerfectLCornerAndTips() {
         CHECK(sqCount == 16);
         CHECK(circCount == 12);
     }
+
+    // L-corner generalizado para size = 3 e size = 6 (pontas quadrada e circular, opacidade 100% e 50% Simple Ink)
+    const int thickSizes[] = {3, 6};
+    for (int sz : thickSizes) {
+        for (bool sqTip : {true, false}) {
+            for (float opac : {1.0f, 0.5f}) {
+                // Trajetoria com canto em L: (10,10) -> (11,10) -> (11,11) deve ser identica byte a byte a (10,10) -> (11,11) direto
+                golden::Canvas cStair(32, 32, white);
+                golden::Brush bStair(golden::BrushType::PixelPen, {0, 0, 0, 255}, sz, opac);
+                bStair.setPixelPerfect(true);
+                bStair.setPixelSquareTip(sqTip);
+                bStair.beginStroke(cStair, {10, 10});
+                bStair.continueStroke(cStair, {11, 10}, 0.01);
+                bStair.continueStroke(cStair, {11, 11}, 0.01);
+                bStair.endStroke(cStair);
+
+                golden::Canvas cDiag(32, 32, white);
+                golden::Brush bDiag(golden::BrushType::PixelPen, {0, 0, 0, 255}, sz, opac);
+                bDiag.setPixelPerfect(true);
+                bDiag.setPixelSquareTip(sqTip);
+                bDiag.beginStroke(cDiag, {10, 10});
+                bDiag.continueStroke(cDiag, {11, 11}, 0.01);
+                bDiag.endStroke(cDiag);
+
+                CHECK(cStair.rawData() == cDiag.rawData());
+
+                if (opac < 1.0f) {
+                    // Conta: Opacidade 0.5 => sa = 128/255 => sobre branco (255,255,255,255) resulta exatamente em (127,127,127,255) sem dupla mistura.
+                    for (int y = 0; y < 32; ++y) {
+                        for (int x = 0; x < 32; ++x) {
+                            const golden::Color px = cStair.pixel(x, y);
+                            CHECK((px == white || px == golden::Color{127, 127, 127, 255}));
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 // 2. Simple Ink sem sobreposicao dupla e composicao Porter-Duff src-over
@@ -235,6 +273,33 @@ void testDiscreteEraserGrid(GoldenCanvasItem* canvasItem) {
         }
         CHECK(erased == 9);
         CHECK(ringIntact == 16);
+    }
+
+    {
+        // Ponta circular na borracha discreta: N=4 apaga 12 pixeis (16 - 4 cantos)
+        golden::Canvas cSq(20, 20, {30, 140, 220, 255});
+        golden::Eraser erSq(4, {0, 0, 0, 0});
+        erSq.setUseMyPaint(false);
+        erSq.setPixelSquareTip(true);
+        erSq.paintPoint(cSq, {10, 10});
+
+        golden::Canvas cCi(20, 20, {30, 140, 220, 255});
+        golden::Eraser erCi(4, {0, 0, 0, 0});
+        erCi.setUseMyPaint(false);
+        erCi.setPixelSquareTip(false);
+        erCi.paintPoint(cCi, {10, 10});
+
+        int erasedSq = 0;
+        int erasedCi = 0;
+        for (int y = 0; y < 20; ++y) {
+            for (int x = 0; x < 20; ++x) {
+                if (cSq.pixel(x, y).a == 0) ++erasedSq;
+                if (cCi.pixel(x, y).a == 0) ++erasedCi;
+            }
+        }
+        // Conta: N=4 quadrada = 4*4 = 16; N=4 circular = 16 - 4 = 12.
+        CHECK(erasedSq == 16);
+        CHECK(erasedCi == 12);
     }
 }
 
@@ -533,6 +598,108 @@ void testPixelPerfectShapes() {
             }
         }
     }
+
+    // 7d. Espessura inteira sw = 1, 4, 10 em Line, Rectangle e Ellipse sem antialiasing
+    {
+        const int widths[] = {1, 4, 10};
+        int prevLineCov = 0;
+        int prevRectCov = 0;
+        int prevEllipseCov = 0;
+        for (int sw : widths) {
+            golden::Canvas cLine(80, 60, white);
+            golden::ShapeParams pL;
+            pL.type = golden::ShapeType::Line;
+            pL.useExplicitPoints = true;
+            pL.p0 = {15.0f, 30.0f};
+            pL.p1 = {60.0f, 30.0f};
+            pL.hasStroke = true;
+            pL.strokeColor = strokeCol;
+            pL.strokeWidth = static_cast<float>(sw);
+            pL.pixelPerfect = true;
+            golden::stampShape(cLine, pL);
+
+            int covL = 0;
+            for (int y = 0; y < 60; ++y) {
+                for (int x = 0; x < 80; ++x) {
+                    const auto px = cLine.pixel(x, y);
+                    CHECK(px == white || px == strokeCol);
+                    if (px == strokeCol) ++covL;
+                }
+            }
+            CHECK(covL > prevLineCov);
+            prevLineCov = covL;
+
+            golden::Canvas cRect(80, 60, white);
+            golden::ShapeParams pR;
+            pR.type = golden::ShapeType::Rectangle;
+            pR.x = 15.0f;
+            pR.y = 10.0f;
+            pR.width = 40.0f;
+            pR.height = 30.0f;
+            pR.hasStroke = true;
+            pR.strokeColor = strokeCol;
+            pR.strokeWidth = static_cast<float>(sw);
+            pR.hasFill = true;
+            pR.fillColor = fillCol;
+            pR.pixelPerfect = true;
+            golden::stampShape(cRect, pR);
+
+            int covR = 0;
+            int fillR = 0;
+            for (int y = 0; y < 60; ++y) {
+                for (int x = 0; x < 80; ++x) {
+                    const auto px = cRect.pixel(x, y);
+                    CHECK(px == white || px == strokeCol || px == fillCol);
+                    if (px == strokeCol) ++covR;
+                    if (px == fillCol) ++fillR;
+                }
+            }
+            // Conta: Caixa 40x30 = 1200 pixeis; interior = (40 - 2*sw) * (30 - 2*sw); contorno = 1200 - interior.
+            const int expectedFill = (40 - 2 * sw) * (30 - 2 * sw);
+            const int expectedStroke = 40 * 30 - expectedFill;
+            CHECK(fillR == expectedFill);
+            CHECK(covR == expectedStroke);
+            CHECK(covR > prevRectCov);
+            prevRectCov = covR;
+
+            golden::Canvas cEl(80, 70, white);
+            golden::ShapeParams pE;
+            pE.type = golden::ShapeType::Ellipse;
+            pE.x = 15.0f;
+            pE.y = 15.0f;
+            pE.width = 41.0f;
+            pE.height = 31.0f;
+            pE.hasStroke = true;
+            pE.strokeColor = strokeCol;
+            pE.strokeWidth = static_cast<float>(sw);
+            pE.pixelPerfect = true;
+            golden::stampShape(cEl, pE);
+
+            int covE = 0;
+            for (int y = 0; y < 70; ++y) {
+                for (int x = 0; x < 80; ++x) {
+                    const auto px = cEl.pixel(x, y);
+                    CHECK(px == white || px == strokeCol);
+                    if (px == strokeCol) ++covE;
+                }
+            }
+            CHECK(covE > prevEllipseCov);
+            prevEllipseCov = covE;
+
+            // Simetria de 4 quadrantes na elipse com espessura sw em torno de (cx = 35, cy = 30)
+            for (int dy = 0; dy <= 25; ++dy) {
+                for (int dx = 0; dx <= 28; ++dx) {
+                    const auto q00 = cEl.pixel(35 - dx, 30 - dy);
+                    const auto q10 = cEl.pixel(35 + dx, 30 - dy);
+                    const auto q01 = cEl.pixel(35 - dx, 30 + dy);
+                    const auto q11 = cEl.pixel(35 + dx, 30 + dy);
+                    CHECK(q00 == q10);
+                    CHECK(q00 == q01);
+                    CHECK(q00 == q11);
+                }
+            }
+        }
+    }
 }
 
 // 8. Fluxo de trabalho UI real (QTest em Main.qml: Shift+Clique, Alt+Clique, Botao Direito e Atalhos)
@@ -656,6 +823,96 @@ void testRealQmlAsepriteWorkflow(QQuickWindow* window, GoldenCanvasItem* canvasI
 
     canvasItem->undo();
     CHECK(canvasItem->pixelColor(35, 30) == QColor(220, 30, 40, 255));
+
+    // 8e. Shift + Clique Direito: apaga em linha reta desde o ultimo ponto num unico passo de Undo
+    canvasItem->setEraserSize(1);
+    QTest::mouseClick(window, Qt::RightButton, Qt::NoModifier, scenePt(22, 30));
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(22, 30).alpha() == 0);
+
+    QTest::mouseClick(window, Qt::RightButton, Qt::ShiftModifier, scenePt(48, 30));
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(35, 30).alpha() == 0);
+    CHECK(canvasItem->pixelColor(48, 30).alpha() == 0);
+
+    // Um unico undo restaura a linha reta apagada mantendo (22, 30) apagado pelo clique anterior
+    canvasItem->undo();
+    CHECK(canvasItem->pixelColor(22, 30).alpha() == 0);
+    CHECK(canvasItem->pixelColor(35, 30) == QColor(220, 30, 40, 255));
+
+    // 8f. Botoes de ponta Quadrada / Circular e GoldenViewportOverlay (grelha 4x vs 12x e pre-visualizacao Shift)
+    window->setProperty("activeTab", 0);
+    canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+    QCoreApplication::processEvents();
+
+    auto* btnTipSquare = window->findChild<QQuickItem*>("btnTipSquare");
+    auto* btnTipCircle = window->findChild<QQuickItem*>("btnTipCircle");
+    CHECK(btnTipSquare != nullptr && btnTipSquare->isVisible());
+    CHECK(btnTipCircle != nullptr && btnTipCircle->isVisible());
+
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                      btnTipCircle->mapToScene(QPointF(btnTipCircle->width() / 2, btnTipCircle->height() / 2)).toPoint());
+    QCoreApplication::processEvents();
+    CHECK(!canvasItem->pixelSquareTip());
+
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                      btnTipSquare->mapToScene(QPointF(btnTipSquare->width() / 2, btnTipSquare->height() / 2)).toPoint());
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelSquareTip());
+
+    auto* overlay = window->findChild<GoldenViewportOverlay*>("viewportOverlay");
+    CHECK(overlay != nullptr);
+
+    canvasItem->newDocument(16, 16);
+    canvasItem->setPanX(0.0);
+    canvasItem->setPanY(0.0);
+    canvasItem->clearHoverPixel();
+    canvasItem->setShiftPressed(false);
+
+    // Renderizar overlay a 4x: sem grelha de pixeis (imagem 100% transparente)
+    canvasItem->setZoom(4.0);
+    {
+        QImage ov4(64, 64, QImage::Format_ARGB32);
+        ov4.fill(Qt::transparent);
+        QPainter p4(&ov4);
+        overlay->paint(&p4);
+        p4.end();
+        CHECK(qAlpha(ov4.pixel(16, 8)) == 0);
+    }
+
+    // Renderizar overlay a 12x: grelha nitida de 1 px em x=12, y=6, e interior x=6 transparente
+    canvasItem->setZoom(12.0);
+    {
+        QImage ov12(96, 96, QImage::Format_ARGB32);
+        ov12.fill(Qt::transparent);
+        QPainter p12(&ov12);
+        overlay->paint(&p12);
+        p12.end();
+        CHECK(qAlpha(ov12.pixel(12, 6)) > 0);
+        CHECK(qAlpha(ov12.pixel(6, 6)) == 0);
+    }
+
+    // Pre-visualizacao ao vivo com Shift entre lastPaintedPoint (1, 2) e hover (5, 2)
+    canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+    canvasItem->setBrushSize(1);
+    canvasItem->setActiveColor(QColor(255, 0, 0, 255));
+    canvasItem->startStroke(1.0, 2.0);
+    canvasItem->endStroke();
+    canvasItem->updateHoverPixel(5.0, 2.0);
+    canvasItem->setShiftPressed(true);
+    {
+        QImage ovShift(96, 96, QImage::Format_ARGB32);
+        ovShift.fill(Qt::transparent);
+        QPainter pS(&ovShift);
+        overlay->paint(&pS);
+        pS.end();
+        // Conta: Pixel (3, 2) a zoom 12x ocupa [36..47]x[24..35], centro em (42, 30) tem pre-visualizacao vermelha translucida.
+        const QRgb midPreview = ovShift.pixel(42, 30);
+        CHECK(qAlpha(midPreview) > 0);
+        CHECK(qRed(midPreview) > 200);
+    }
+    canvasItem->setShiftPressed(false);
+    canvasItem->clearHoverPixel();
 }
 
 // 9. Verificacao do Marco M4 (LICENSE MIT, THIRD_PARTY, manifestos de empacotamento e CI de release)

@@ -11,7 +11,7 @@ Rectangle {
     radius: 4
     height: 32
     width: labelHiddenLayer.implicitWidth + 24
-    z: 5
+    z: 10
 
     Text {
         id: labelHiddenLayer

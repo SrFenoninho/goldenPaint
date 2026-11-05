@@ -6,92 +6,356 @@ Rectangle {
     id: menuOverlay
     objectName: "menuOverlay"
     anchors.fill: parent
-    color: "#80000000"
+    color: "#EDEFF2"
     visible: window.menuOpen
-    z: 10
+    z: 100
+
+    property string activeSection: "saveAs"
+
+    onVisibleChanged: {
+        if (visible) {
+            activeSection = "saveAs"
+        }
+    }
 
     MouseArea {
         anchors.fill: parent
-        onClicked: window.menuOpen = false
+    }
+
+    component MenuNavButton : Button {
+        id: navEntry
+        property string iconGlyph: ""
+        property bool activeEntry: false
+        flat: true
+        padding: 0
+        implicitHeight: 44
+        Layout.fillWidth: true
+        Layout.preferredHeight: 44
+
+        background: Rectangle {
+            color: navEntry.activeEntry ? "#E2E6EC" : (navEntry.hovered ? "#DFE3E8" : "transparent")
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: 4
+                color: "#0078D7"
+                visible: navEntry.activeEntry
+            }
+        }
+
+        contentItem: RowLayout {
+            spacing: 14
+
+            Item { Layout.preferredWidth: 18 }
+
+            Text {
+                text: navEntry.iconGlyph
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                color: "#1F2328"
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            Text {
+                text: navEntry.text
+                font.pixelSize: 14
+                font.bold: navEntry.activeEntry
+                color: "#1F2328"
+                verticalAlignment: Text.AlignVCenter
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+            }
+
+            Item { Layout.preferredWidth: 12 }
+        }
     }
 
     Rectangle {
         id: menuPanel
         objectName: "menuPanel"
-        width: 400
+        width: Math.max(260, Math.round(parent.width * 0.2083))
         height: parent.height
-        color: "#363941"
+        color: "#EDEFF2"
         anchors.left: parent.left
+        anchors.top: parent.top
 
-        MouseArea {
-            anchors.fill: parent
+        Rectangle {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 1
+            color: "#D5D9E0"
         }
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 20
-            spacing: 16
+            anchors.rightMargin: 1
+            spacing: 0
 
-            RowLayout {
-                Button {
-                    id: btnMenuBack
-                    objectName: "btnMenuBack"
-                    text: "← Regressar"
-                    onClicked: window.menuOpen = false
+            Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 40
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 18
+                    anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split("/").pop() : "Sem título") + "   golden_paint"
+                    font.pixelSize: 12
+                    color: "#222222"
+                    elide: Text.ElideMiddle
                 }
-                Item { Layout.fillWidth: true }
             }
 
-            Text {
-                text: "Menu principal"
-                color: "#ffffff"
-                font.bold: true
-                font.pixelSize: 18
+            MenuNavButton {
+                id: btnMenuBack
+                objectName: "btnMenuBack"
+                text: "Anterior"
+                iconGlyph: "\ue058"
+                onClicked: window.menuOpen = false
             }
 
-            Button {
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 6
+                Layout.bottomMargin: 6
+                height: 1
+                color: "#D5D9E0"
+            }
+
+            MenuNavButton {
                 id: btnMenuNew
                 objectName: "btnMenuNew"
                 text: "Novo"
-                Layout.fillWidth: true
+                iconGlyph: "\ue23a"
                 onClicked: window.triggerNew()
             }
 
-            Button {
+            MenuNavButton {
                 id: btnMenuOpen
                 objectName: "btnMenuOpen"
                 text: "Abrir"
-                Layout.fillWidth: true
+                iconGlyph: "\ue256"
                 onClicked: window.triggerOpen()
             }
 
-            Button {
+            MenuNavButton {
                 id: btnMenuInsert
                 objectName: "btnMenuInsert"
                 text: "Inserir"
-                Layout.fillWidth: true
-                onClicked: fileInsertModal.openFor("insert")
+                iconGlyph: "\ue20c"
+                onClicked: window.triggerInsert()
             }
 
-            Button {
+            MenuNavButton {
                 id: btnMenuSave
                 objectName: "btnMenuSave"
                 text: "Guardar"
-                Layout.fillWidth: true
+                iconGlyph: "\ue248"
                 onClicked: window.triggerSave()
             }
 
-            Button {
+            MenuNavButton {
                 id: btnMenuSaveAs
                 objectName: "btnMenuSaveAs"
                 text: "Guardar como"
+                iconGlyph: "\ue24a"
+                activeEntry: menuOverlay.activeSection === "saveAs"
+                onClicked: menuOverlay.activeSection = "saveAs"
+            }
+
+            Rectangle {
                 Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 6
+                Layout.bottomMargin: 6
+                height: 1
+                color: "#D5D9E0"
+            }
+
+            Item { Layout.fillHeight: true }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 18
+                Layout.rightMargin: 16
+                Layout.bottomMargin: 16
+                spacing: 8
+
+                Rectangle {
+                    width: 16
+                    height: 16
+                    radius: 8
+                    color: "transparent"
+                    border.color: "#2F3640"
+                    border.width: 1.5
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "i"
+                        font.pixelSize: 10
+                        font.bold: true
+                        color: "#2F3640"
+                    }
+                }
+
+                Text {
+                    text: "golden_paint v1.0.0 (MIT)"
+                    font.pixelSize: 12
+                    color: "#2F3640"
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: menuRightPane
+        objectName: "menuRightPane"
+        anchors.left: menuPanel.right
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        color: "#F6F7F9"
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 56
+            anchors.topMargin: 48
+            anchors.rightMargin: 48
+            anchors.bottomMargin: 32
+            spacing: 0
+            visible: menuOverlay.activeSection === "saveAs"
+
+            Text {
+                text: "Guardar como cópia"
+                font.pixelSize: 22
+                color: "#1B365D"
+            }
+
+            Item { Layout.preferredHeight: 4 }
+
+            Text {
+                text: "Escolher um formato de ficheiro"
+                font.pixelSize: 13
+                color: "#2F3640"
+            }
+
+            Item { Layout.preferredHeight: 16 }
+
+            Button {
+                id: btnSaveAsImage
+                objectName: "btnSaveAsImage"
+                text: "Imagem"
+                flat: true
+                padding: 8
+                implicitWidth: 112
+                implicitHeight: 112
+                Layout.preferredWidth: 112
+                Layout.preferredHeight: 112
+                onClicked: window.triggerSaveAsImage()
+
+                background: Rectangle {
+                    radius: 4
+                    color: btnSaveAsImage.hovered ? "#F0F4F8" : "#FFFFFF"
+                    border.color: btnSaveAsImage.hovered ? "#0078D7" : "#D5D9E0"
+                    border.width: 1
+                }
+
+                contentItem: ColumnLayout {
+                    spacing: 8
+
+                    Item { Layout.fillHeight: true }
+
+                    Text {
+                        text: "\ue2c6"
+                        font.family: phosphorFont.name
+                        font.pixelSize: 34
+                        color: "#1B365D"
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+
+                    Text {
+                        text: btnSaveAsImage.text
+                        font.pixelSize: 13
+                        color: "#222222"
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            Item { Layout.preferredHeight: 32 }
+
+            Text {
+                text: "Guardar como projeto do golden_paint"
+                font.pixelSize: 22
+                color: "#1B365D"
+            }
+
+            Item { Layout.preferredHeight: 4 }
+
+            Text {
+                text: "Poderá editar este projeto com camadas mais tarde"
+                font.pixelSize: 13
+                color: "#2F3640"
+            }
+
+            Item { Layout.preferredHeight: 16 }
+
+            Button {
+                id: btnSaveAsProject
+                objectName: "btnSaveAsProject"
+                text: "Projeto (.ora)"
+                flat: true
+                padding: 8
+                implicitWidth: 112
+                implicitHeight: 112
+                Layout.preferredWidth: 112
+                Layout.preferredHeight: 112
                 onClicked: window.triggerSaveAs()
+
+                background: Rectangle {
+                    radius: 4
+                    color: btnSaveAsProject.hovered ? "#F0F4F8" : "#FFFFFF"
+                    border.color: btnSaveAsProject.hovered ? "#0078D7" : "#D5D9E0"
+                    border.width: 1
+                }
+
+                contentItem: ColumnLayout {
+                    spacing: 8
+
+                    Item { Layout.fillHeight: true }
+
+                    Text {
+                        text: "\ue46e"
+                        font.family: phosphorFont.name
+                        font.pixelSize: 34
+                        color: "#1B365D"
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+
+                    Text {
+                        text: btnSaveAsProject.text
+                        font.pixelSize: 12
+                        color: "#222222"
+                        Layout.alignment: Qt.AlignHCenter
+                    }
+
+                    Item { Layout.fillHeight: true }
+                }
             }
 
             Item { Layout.fillHeight: true }
         }
     }
 }
-
-// Diálogo de confirmação de alterações pendentes

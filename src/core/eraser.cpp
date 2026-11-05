@@ -63,6 +63,13 @@ Rect Eraser::paintPoint(Canvas& canvas, Point p) const {
     const int half = m_size / 2;
     for (int dy = 0; dy < m_size; ++dy) {
         for (int dx = 0; dx < m_size; ++dx) {
+            if (!m_pixelSquareTip) {
+                const int cx2 = 2 * dx + 1 - m_size;
+                const int cy2 = 2 * dy + 1 - m_size;
+                if (cx2 * cx2 + cy2 * cy2 > m_size * m_size) {
+                    continue;
+                }
+            }
             canvas.setPixel(p.x - half + dx, p.y - half + dy, m_eraseColor);
         }
     }

@@ -18,6 +18,9 @@ public:
     bool useMyPaint() const { return m_useMyPaint; }
     void setUseMyPaint(bool u) { m_useMyPaint = u; }
 
+    bool pixelSquareTip() const { return m_pixelSquareTip; }
+    void setPixelSquareTip(bool sq) { m_pixelSquareTip = sq; }
+
     Rect paintPoint(Canvas& canvas, Point p) const;
     Rect paintLine(Canvas& canvas, Point from, Point to) const;
 
@@ -30,6 +33,7 @@ private:
     Color m_eraseColor;
     mutable Point m_lastStrokePoint{0, 0};
     bool m_useMyPaint{true};
+    bool m_pixelSquareTip{true};
 };
 
 } // namespace golden

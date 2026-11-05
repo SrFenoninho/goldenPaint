@@ -130,9 +130,27 @@ ColumnLayout {
             from: 1
             to: 100
             stepSize: 1
-            value: canvasItem.shapeStrokeWidth
+            live: true
             enabled: canvasItem.shapeHasStroke
-            onMoved: canvasItem.shapeStrokeWidth = Math.round(value)
+
+            function applyValue() {
+                canvasItem.shapeStrokeWidth = Math.round(value)
+            }
+
+            onMoved: applyValue()
+            onValueChanged: {
+                if (pressed) {
+                    applyValue()
+                }
+            }
+
+            Binding {
+                target: sliderShapeStrokeWidth
+                property: "value"
+                value: canvasItem.shapeStrokeWidth
+                when: !sliderShapeStrokeWidth.pressed
+                restoreMode: Binding.RestoreBindingOrValue
+            }
         }
     }
 
@@ -146,9 +164,27 @@ ColumnLayout {
             from: 0
             to: 100
             stepSize: 1
-            value: canvasItem.shapeStrokeOpacity
+            live: true
             enabled: canvasItem.shapeHasStroke
-            onMoved: canvasItem.shapeStrokeOpacity = Math.round(value)
+
+            function applyValue() {
+                canvasItem.shapeStrokeOpacity = Math.round(value)
+            }
+
+            onMoved: applyValue()
+            onValueChanged: {
+                if (pressed) {
+                    applyValue()
+                }
+            }
+
+            Binding {
+                target: sliderShapeStrokeOpacity
+                property: "value"
+                value: canvasItem.shapeStrokeOpacity
+                when: !sliderShapeStrokeOpacity.pressed
+                restoreMode: Binding.RestoreBindingOrValue
+            }
         }
     }
 
@@ -171,9 +207,27 @@ ColumnLayout {
             from: 0
             to: 100
             stepSize: 1
-            value: canvasItem.shapeFillOpacity
+            live: true
             enabled: canvasItem.shapeHasFill && canvasItem.shapeType >= 4
-            onMoved: canvasItem.shapeFillOpacity = Math.round(value)
+
+            function applyValue() {
+                canvasItem.shapeFillOpacity = Math.round(value)
+            }
+
+            onMoved: applyValue()
+            onValueChanged: {
+                if (pressed) {
+                    applyValue()
+                }
+            }
+
+            Binding {
+                target: sliderShapeFillOpacity
+                property: "value"
+                value: canvasItem.shapeFillOpacity
+                when: !sliderShapeFillOpacity.pressed
+                restoreMode: Binding.RestoreBindingOrValue
+            }
         }
     }
 

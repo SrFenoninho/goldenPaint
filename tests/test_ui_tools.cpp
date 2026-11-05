@@ -267,17 +267,19 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
     CHECK(std::abs(canvasItem->zoom() - 1.0) < 0.001);
 
-    // Limites de ampliacao: 0.01x a 256.0x
+    // Limites dinamicos de ampliacao: [minZoom, maxZoom]
+    const qreal expectedMinZ = canvasItem->minZoom();
+    const qreal expectedMaxZ = canvasItem->maxZoom();
+    CHECK(expectedMinZ >= 0.01 && expectedMinZ <= 1.0);
+    CHECK(expectedMaxZ >= 16.0);
+
     canvasItem->setZoom(0.0001);
-    // Conta: Limite inferior definido na tarefa zoom-01 e 0.01x (1%).
-    CHECK(std::abs(canvasItem->zoom() - 0.01) < 0.001);
+    CHECK(std::abs(canvasItem->zoom() - expectedMinZ) < 0.001);
 
-    canvasItem->setZoom(500.0);
-    // Conta: Limite superior definido na tarefa zoom-01 e 256.0x (25600%).
-    CHECK(std::abs(canvasItem->zoom() - 256.0) < 0.001);
+    canvasItem->setZoom(5000.0);
+    CHECK(std::abs(canvasItem->zoom() - expectedMaxZ) < 0.001);
 
-    
-    // Validação estrita de setZoomAnchored e panBy no GoldenCanvasItem
+    // Validacao estrita de setZoomAnchored e panBy no GoldenCanvasItem
     const qreal curPanX = canvasItem->panX();
     const qreal curPanY = canvasItem->panY();
     canvasItem->panBy(50.0, 30.0);
@@ -285,11 +287,9 @@ int main(int argc, char* argv[]) {
     CHECK(std::abs(canvasItem->panY() - (curPanY + 30.0)) < 0.001);
 
     canvasItem->setZoomAnchored(0.0001, 100, 100);
-    // Conta: Limite inferior definido na tarefa zoom-01 e 0.01x (1%).
-    CHECK(std::abs(canvasItem->zoom() - 0.01) < 0.001);
-    canvasItem->setZoomAnchored(500.0, 100, 100);
-    // Conta: Limite superior definido na tarefa zoom-01 e 256.0x (25600%).
-    CHECK(std::abs(canvasItem->zoom() - 256.0) < 0.001);
+    CHECK(std::abs(canvasItem->zoom() - expectedMinZ) < 0.001);
+    canvasItem->setZoomAnchored(5000.0, 100, 100);
+    CHECK(std::abs(canvasItem->zoom() - expectedMaxZ) < 0.001);
 
     canvasItem->setZoom(1.0);
     canvasItem->setPanX(0.0);
@@ -416,33 +416,61 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
     CHECK(canvasItem->canvasWidth() == 800 && canvasItem->canvasHeight() == 600);
 
-    // 11. Teste de interface com a roda do rato (com e sem Ctrl)
-    const qreal zoomBeforeWheel = canvasItem->zoom();
-    const QPoint wheelPos = toWindowPoint(200, 200);
+    // 11. Teste de roda/touchpad: vertical faz zoom ancorado sem Ctrl; horizontal faz zero pan
+    canvasItem->setZoom(1.0);
+    canvasItem->setPanX(40.0);
+    canvasItem->setPanY(30.0);
+    QCoreApplication::processEvents();
 
-    // Roda sem Ctrl: zoom permanece inalterado
+    auto* workspaceItem = window->findChild<QQuickItem*>("workspace");
+    CHECK(workspaceItem != nullptr);
+    const QPoint wheelPos = toWindowPoint(200, 200);
+    const QPointF anchorWs = workspaceItem->mapFromScene(QPointF(wheelPos));
+    const qreal docAnchorX = (anchorWs.x() - canvasItem->panX()) / canvasItem->zoom();
+    const qreal docAnchorY = (anchorWs.y() - canvasItem->panY()) / canvasItem->zoom();
+
+    // Roda vertical sem Ctrl amplia 1.25x ancorado ao cursor: 1.0 * 1.25 = 1.25
     QWheelEvent wheelNoCtrl(QPointF(wheelPos), QPointF(wheelPos), QPoint(), QPoint(0, 120),
                             Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
     QCoreApplication::sendEvent(window, &wheelNoCtrl);
     QCoreApplication::processEvents();
-    CHECK(std::abs(canvasItem->zoom() - zoomBeforeWheel) < 0.001);
+    CHECK(std::abs(canvasItem->zoom() - 1.25) < 0.001);
+    CHECK(std::abs(((anchorWs.x() - canvasItem->panX()) / canvasItem->zoom()) - docAnchorX) < 0.5);
+    CHECK(std::abs(((anchorWs.y() - canvasItem->panY()) / canvasItem->zoom()) - docAnchorY) < 0.5);
 
-    // Roda com Ctrl para a frente: amplia
-    QWheelEvent wheelForward(QPointF(wheelPos), QPointF(wheelPos), QPoint(), QPoint(0, 120),
-                             Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false);
-    QCoreApplication::sendEvent(window, &wheelForward);
+    // Deslize horizontal no touchpad (angleDelta.x = 120, y = 0): zero pan e zero zoom
+    const qreal panXBeforeHoriz = canvasItem->panX();
+    const qreal panYBeforeHoriz = canvasItem->panY();
+    const qreal zoomBeforeHoriz = canvasItem->zoom();
+    QWheelEvent wheelHoriz(QPointF(wheelPos), QPointF(wheelPos), QPoint(), QPoint(120, 0),
+                           Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(window, &wheelHoriz);
     QCoreApplication::processEvents();
-    CHECK(canvasItem->zoom() > zoomBeforeWheel);
+    CHECK(std::abs(canvasItem->panX() - panXBeforeHoriz) < 1e-5);
+    CHECK(std::abs(canvasItem->panY() - panYBeforeHoriz) < 1e-5);
+    CHECK(std::abs(canvasItem->zoom() - zoomBeforeHoriz) < 1e-5);
 
-    // Roda com Ctrl para trás: reduz
-    const qreal zoomedIn = canvasItem->zoom();
+    // Roda vertical para tras reduz: 1.25 * 0.8 = 1.0
     QWheelEvent wheelBackward(QPointF(wheelPos), QPointF(wheelPos), QPoint(), QPoint(0, -120),
-                              Qt::NoButton, Qt::ControlModifier, Qt::NoScrollPhase, false);
+                              Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
     QCoreApplication::sendEvent(window, &wheelBackward);
     QCoreApplication::processEvents();
-    CHECK(canvasItem->zoom() < zoomedIn);
+    CHECK(std::abs(canvasItem->zoom() - 1.0) < 0.001);
 
-    // 12. Menu principal e diálogos de confirmação de alterações
+    // ScrollBar desloca a tela quando ampliada
+    canvasItem->setZoom(4.0);
+    QCoreApplication::processEvents();
+    auto* hScrollBar = window->findChild<QQuickItem*>("workspaceHScrollBar");
+    CHECK(hScrollBar != nullptr);
+    CHECK(hScrollBar->isVisible());
+    const qreal panXBeforeScroll = canvasItem->panX();
+    canvasItem->panBy(-120.0, 0.0);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->panX() < panXBeforeScroll);
+    canvasItem->resetView(workspaceItem->width(), workspaceItem->height());
+    QCoreApplication::processEvents();
+
+    // 12. Menu principal de bastidores (duas colunas estilo Paint 3D) e diálogos de confirmação
     auto* btnMenu = window->findChild<QQuickItem*>("btnMenu");
     CHECK(btnMenu != nullptr);
     const QPoint btnMenuPos = btnMenu->mapToScene(QPointF(btnMenu->width() / 2, btnMenu->height() / 2)).toPoint();
@@ -450,9 +478,13 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
 
     auto* menuPanel = window->findChild<QQuickItem*>("menuPanel");
+    auto* menuRightPane = window->findChild<QQuickItem*>("menuRightPane");
     CHECK(menuPanel != nullptr);
+    CHECK(menuRightPane != nullptr);
     CHECK(window->property("menuOpen").toBool());
-    CHECK(menuPanel->width() == 400);
+    // Conta: Largura proporcional da coluna esquerda = max(260, round(window->width() * 0.2083)).
+    const int expectedMenuW = std::max(260, static_cast<int>(std::lround(window->width() * 0.2083)));
+    CHECK(std::abs(menuPanel->width() - expectedMenuW) <= 1.0);
 
     // Botão de regresso fecha o menu sem perder o trabalho
     auto* btnMenuBack = window->findChild<QQuickItem*>("btnMenuBack");

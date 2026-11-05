@@ -86,7 +86,7 @@ ColumnLayout {
         }
 
         Text {
-            text: "Opacidade: " + Math.round(layerOpacitySlider.value) + " %"
+            text: "Opacidade: " + canvasItem.activeLayerOpacity + " %"
             font.pixelSize: 12
             color: "#222222"
         }
@@ -98,9 +98,25 @@ ColumnLayout {
             from: 0
             to: 100
             stepSize: 1
-            value: canvasItem.activeLayerOpacity
-            onMoved: {
+            live: true
+
+            function applyValue() {
                 canvasItem.activeLayerOpacity = Math.round(value)
+            }
+
+            onMoved: applyValue()
+            onValueChanged: {
+                if (pressed) {
+                    applyValue()
+                }
+            }
+
+            Binding {
+                target: layerOpacitySlider
+                property: "value"
+                value: canvasItem.activeLayerOpacity
+                when: !layerOpacitySlider.pressed
+                restoreMode: Binding.RestoreBindingOrValue
             }
         }
     }

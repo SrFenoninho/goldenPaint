@@ -10,14 +10,31 @@
 void testZoomLimits(GoldenCanvasItem& item) {
     CHECK(std::abs(item.zoom() - 1.0) < 0.0001);
 
-    // Conta: Limite inferior definido na tarefa e 0.01x (0.01).
+    // Conta: Vista padrao 960x720 e tela 800x600 => fitZ = min(960/800, 720/600) = 1.2;
+    // minZoom = clamp(1.2 * 0.25, 0.01, 1.0) = 0.30; maxZoom = floor(720 * 0.85) = 612.0.
+    CHECK(std::abs(item.minZoom() - 0.30) < 0.0001);
+    CHECK(std::abs(item.maxZoom() - 612.0) < 0.0001);
+
     item.setZoom(0.0001);
-    CHECK(std::abs(item.zoom() - 0.01) < 0.0001);
+    CHECK(std::abs(item.zoom() - item.minZoom()) < 0.0001);
 
-    // Conta: Limite superior definido na tarefa e 256.0x (256.0).
-    item.setZoom(500.0);
-    CHECK(std::abs(item.zoom() - 256.0) < 0.0001);
+    item.setZoom(5000.0);
+    CHECK(std::abs(item.zoom() - item.maxZoom()) < 0.0001);
 
+    // Conta: Redimensionar vista para 500x400 e tela para 2000x1000 =>
+    // fitZ = min(500/2000, 400/1000) = 0.25 => minZoom = 0.0625; maxZoom = floor(400 * 0.85) = 340.0.
+    item.setViewportWidth(500.0);
+    item.setViewportHeight(400.0);
+    item.resizeCanvas(2000, 1000);
+    CHECK(std::abs(item.minZoom() - 0.0625) < 0.0001);
+    CHECK(std::abs(item.maxZoom() - 340.0) < 0.0001);
+    // O zoom anterior (612.0) foi re-limitado automaticamente para 340.0.
+    CHECK(std::abs(item.zoom() - 340.0) < 0.0001);
+
+    // Repor vista e documento padrao
+    item.setViewportWidth(960.0);
+    item.setViewportHeight(720.0);
+    item.newDocument(800, 600);
     item.setZoom(1.0);
     CHECK(std::abs(item.zoom() - 1.0) < 0.0001);
 }

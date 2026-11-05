@@ -28,23 +28,21 @@ Implementar de raiz em `libgolden` (`src/core/`, sob licença MIT) os sete algor
 - **Máscara de píxeis visitados por traço:** Durante um traço interativo (`beginStroke`, `continueStroke`, `endStroke`), mantém-se um vetor booleano `m_strokeVisited` de dimensão `largura * altura`. Cada célula `(x, y)` atingida pelo carimbo recebe `blendPixel` no máximo uma vez por traço, evitando escurecimento duplo em cruzamentos ou inversões de direção. Em chamadas isoladas a `paintLine` com opacidade parcial fora de um traço interativo, aplica-se uma máscara local temporária com o mesmo efeito.
 - **Geometria da ponta para tamanho `N > 1`:** Quando `pixelSquareTip` é verdadeiro (omissão), o carimbo preenche o quadrado inteiro centrado `[p.x - N/2 .. p.x - N/2 + N - 1]`. Quando é falso, preenche o disco inteiro simétrico definido para `dx, dy` em `[0 .. N - 1]` pela inequação inteira `(2 * dx + 1 - N)^2 + (2 * dy + 1 - N)^2 <= N^2`.
 
-### 2. Filtro Pixel-Perfect de remoção de cantos em L em tempo real
+### 2. Filtro Pixel-Perfect de remoção de cantos em L em tempo real para qualquer espessura (`m_size >= 1`)
 
-Ativo para `BrushType::PixelPen` com `m_pixelPerfect == true` e `m_size == 1` ao longo de `beginStroke`, `continueStroke` e `endStroke`:
+Ativo para `BrushType::PixelPen` com `m_pixelPerfect == true` e qualquer `m_size >= 1` (ponta quadrada ou circular, opaca ou semitransparente) ao longo de `beginStroke`, `continueStroke` e `endStroke`:
 
-- **Estado por traço:** O ponto comprometido anterior `A = m_prevCommittedPoint`, o indicador `m_hasPendingPixel`, o ponto pendente `B = m_pendingPoint` e a cor original da tela `m_pendingSavedColor` antes da escrita tentativa em `B`.
-- **Início (`beginStroke`):** Guarda-se o estado inicial, pinta-se `p` via máscara de visitados, regista-se `m_prevCommittedPoint = p` e `m_hasPendingPixel = false`.
-- **Progressão (`continueStroke`):** Percorrem-se os pontos inteiros de Bresenham entre o último ponto recebido e o novo ponto, ignorando coordenadas consecutivas repetidas. Para cada novo ponto `C`:
-  - Se `m_hasPendingPixel == false` e `C != A`: guarda-se a cor atual de `C` em `m_pendingSavedColor`, pinta-se `C` (se ainda não visitado) e define-se `B = C` como pendente.
-  - Se `m_hasPendingPixel == true`: verifica-se a condição exata de canto ortogonal em L entre `(A, B, C)`:
-    `((B.x == A.x || B.y == A.y) && (C.x == B.x || C.y == B.y) && |C.x - A.x| == 1 && |C.y - A.y| == 1)`.
-  - Quando `(A, B, C)` forma um canto em L, restaura-se o píxel `B` para `m_pendingSavedColor` (e liberta-se a marca de visitado de `B` caso tenha sido marcada apenas por essa tentativa), inclui-se `B` no retângulo sujo devolvido, guarda-se a cor atual de `C`, pinta-se `C` e mantém-se `A` comprometido com `C` como novo pendente.
-  - Caso contrário, `B` passa a comprometido (`m_prevCommittedPoint = B`) e `C` passa a novo pendente.
-- **Fim (`endStroke`):** O último píxel pendente permanece gravado na camada e limpa-se o estado transitório do traço.
+- **Estado por traço:** Cópia base da camada no início do traço (`m_strokeBaseRaw`), máscara booleana de píxeis visitados (`m_strokeVisited`) e sequência de centros de carimbo (`m_strokeCenterPoints`).
+- **Início (`beginStroke`):** Guarda-se `m_strokeBaseRaw = canvas.rawData()`, inicializa-se `m_strokeVisited` a zeros, regista-se `m_strokeCenterPoints = {p}` e carimba-se `p`.
+- **Progressão (`continueStroke`):** Percorrem-se os passos inteiros 8-conexos de Bresenham entre o último ponto recebido e o novo ponto, ignorando coordenadas consecutivas repetidas. Para cada novo passo `s`:
+  - Adiciona-se `s` a `m_strokeCenterPoints`.
+  - Se `m_pixelPerfect == true` e os últimos três centros `(A, B, C)` formam um canto ortogonal em L (`(|B.x - A.x| + |B.y - A.y| == 1) && (|C.x - B.x| + |C.y - B.y| == 1) && |C.x - A.x| == 1 && |C.y - A.y| == 1`), remove-se `B` de `m_strokeCenterPoints`, calcula-se a caixa local de reparação `repairRect = [B.x - m_size .. B.x + m_size] x [B.y - m_size .. B.y + m_size]` intersetada com a tela, restauram-se os píxeis e as marcas de `m_strokeVisited` dentro de `repairRect` a partir de `m_strokeBaseRaw`, e re-carimbam-se todos os centros de `m_strokeCenterPoints` cuja ponta interseta `repairRect` restringindo a escrita a `repairRect`.
+  - Caso contrário, carimba-se apenas `s` usando `m_strokeVisited` (`Simple Ink`).
+- **Fim (`endStroke`):** Libertam-se `m_strokeVisited`, `m_strokeBaseRaw` e `m_strokeCenterPoints`.
 
-### 3. Borracha discreta na grelha inteira
+### 3. Borracha discreta na grelha inteira (ponta quadrada ou circular)
 
-Quando `Eraser::useMyPaint()` é `false` (modo predefinido na interface gráfica do `golden_paint`), `paintPoint` escreve `m_eraseColor` sem meios-tons no quadrado inteiro centrado `[p.x - N/2 .. p.x - N/2 + N - 1]`, e `paintLine` percorre o segmento discreto com o algoritmo inteiro de Bresenham ponto a ponto. O construtor de `golden::Eraser` conserva `m_useMyPaint = true` por compatibilidade com os testes dedicados do motor artístico `libmypaint`.
+Quando `Eraser::useMyPaint()` é `false` (modo predefinido na interface gráfica do `golden_paint`), `paintPoint` escreve `m_eraseColor` sem meios-tons no quadrado inteiro centrado `[p.x - N/2 .. p.x - N/2 + N - 1]` quando `pixelSquareTip()` é verdadeiro, ou no disco inteiro `(2 * dx + 1 - N)^2 + (2 * dy + 1 - N)^2 <= N^2` quando `pixelSquareTip()` é falso e `N > 1`. `paintLine` percorre o segmento discreto com o algoritmo inteiro de Bresenham ponto a ponto. O construtor de `golden::Eraser` conserva `m_useMyPaint = true` por compatibilidade com os testes dedicados do motor artístico `libmypaint`.
 
 ### 4. Varrimento de balde com tolerância por canal e máscara de visitados
 
@@ -67,11 +65,11 @@ Quando `nearestNeighbor == true` em `Canvas::resample` e `LayerStack::resample`,
 
 Com `ShapeParams::pixelPerfect == true`:
 
-- Sem rotação (`|rotationDeg| <= 1e-4`) e com `strokeWidth <= 1.5`:
-  - `Line`: algoritmo inteiro de Bresenham entre as extremidades arredondadas.
-  - `Rectangle`: contorno inteiro de 1 píxel nas quatro arestas da caixa `[round(x) .. round(x + w) - 1, round(y) .. round(y + h) - 1]` e preenchimento inteiro interior.
-  - `Ellipse`: algoritmo inteiro de ponto médio simétrico nos quatro quadrantes inscrito na caixa inteira `[round(x), round(y), round(w), round(h)]`, tratando caixas de paridade par e ímpar, com preenchimento por linhas horizontais entre os extremos de cada ordenada antes do contorno.
-- Nos restantes tipos de forma, espessuras superiores ou rotações não nulas: a superfície RGBA gerada por PlutoVG é quantizada por limiar `alfa >= 128` para a opacidade exata pretendida ou `0`, eliminando toda a suavização subpíxel nas arestas.
+- Sem rotação (`|rotationDeg| <= 1e-4`), para qualquer espessura inteira `sw = max(1, round(strokeWidth))`:
+  - `Line`: algoritmo inteiro de Bresenham entre as extremidades arredondadas, carimbando uma máscara inteira centrada de diâmetro `sw` (quadrada quando `sw <= 2`, disco inteiro `(2 * dx + 1 - sw)^2 + (2 * dy + 1 - sw)^2 <= sw^2` quando `sw >= 3`) numa máscara binária sem dupla mistura.
+  - `Rectangle`: moldura inteira exata de espessura `sw` dentro da caixa `[round(x) .. round(x + w) - 1, round(y) .. round(y + h) - 1]` após o preenchimento inteiro interior.
+  - `Ellipse`: algoritmo inteiro de ponto médio simétrico nos quatro quadrantes inscrito na caixa inteira `[round(x), round(y), round(w), round(h)]`, carimbando simetricamente a máscara inteira de diâmetro `sw` em cada ponto do contorno após o preenchimento por linhas horizontais.
+- Nos restantes tipos de forma ou rotações não nulas: a superfície RGBA gerada por PlutoVG é quantizada por limiar `alfa >= 128` para a opacidade exata pretendida ou `0`, eliminando toda a suavização subpíxel nas arestas.
 
 ## Consequências
 

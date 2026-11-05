@@ -8,7 +8,7 @@ Rectangle {
     anchors.fill: parent
     color: "#80000000"
     visible: false
-    z: 20
+    z: 200
 
     function open() {
         visible = true

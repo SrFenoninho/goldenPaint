@@ -1,12 +1,18 @@
 #include <QFile>
 #include <QGuiApplication>
+#include <QPainter>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QQuickItem>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QWheelEvent>
 #include <iostream>
 #include <cmath>
 
 #include "canvas_item.h"
+#include "golden/brush.h"
+#include "golden/eraser.h"
 #include "golden/shapes.h"
 #include "check.h"
 
@@ -415,7 +421,372 @@ int main(int argc, char* argv[]) {
         CHECK(QFile::exists(root + QStringLiteral("/.github/workflows/release.yml")));
     }
 
-    std::cout << "test_mega_verifier: todas as 14 verificacoes integradas passaram com sucesso\n";
+    window->show();
+    QCoreApplication::processEvents();
+
+    // 15. Espessura monotonica (2, 8, 20, 40 px) nas 9 ferramentas, Formas Pixel-Perfect (1, 4, 10) e sliderSize bidirecional
+    {
+        const golden::BrushType allBrushes[8] = {
+            golden::BrushType::Marker,
+            golden::BrushType::Calligraphy,
+            golden::BrushType::OilBrush,
+            golden::BrushType::Watercolor,
+            golden::BrushType::PixelPen,
+            golden::BrushType::GraphitePencil,
+            golden::BrushType::Crayon,
+            golden::BrushType::SprayCan
+        };
+        const int testSizes[4] = {2, 8, 20, 40};
+
+        for (auto bt : allBrushes) {
+            int prevCov = 0;
+            int prevH = 0;
+            for (int sz : testSizes) {
+                golden::Canvas c(200, 140, {255, 255, 255, 255});
+                golden::Brush b(bt, {10, 20, 30, 255}, sz, 1.0f);
+                b.setUseMyPaint(true);
+                b.paintLine(c, {30, 70}, {170, 70});
+
+                int cov = 0;
+                int minY = 140;
+                int maxY = -1;
+                for (int y = 0; y < 140; ++y) {
+                    for (int x = 0; x < 200; ++x) {
+                        if (c.pixel(x, y) != golden::Color{255, 255, 255, 255}) {
+                            ++cov;
+                            minY = std::min(minY, y);
+                            maxY = std::max(maxY, y);
+                        }
+                    }
+                }
+                const int effH = (maxY >= minY) ? (maxY - minY + 1) : 0;
+                CHECK(cov > prevCov);
+                CHECK(effH > prevH);
+                prevCov = cov;
+                prevH = effH;
+            }
+        }
+
+        // 9.a ferramenta: Borracha (motor discreto e motor MyPaint)
+        for (bool mp : {false, true}) {
+            int prevCov = 0;
+            int prevH = 0;
+            for (int sz : testSizes) {
+                golden::Canvas c(200, 140, {20, 80, 160, 255});
+                golden::Eraser er(sz, {0, 0, 0, 0});
+                er.setUseMyPaint(mp);
+                er.paintLine(c, {30, 70}, {170, 70});
+
+                int cov = 0;
+                int minY = 140;
+                int maxY = -1;
+                for (int y = 0; y < 140; ++y) {
+                    for (int x = 0; x < 200; ++x) {
+                        if (c.pixel(x, y).a < 255) {
+                            ++cov;
+                            minY = std::min(minY, y);
+                            maxY = std::max(maxY, y);
+                        }
+                    }
+                }
+                const int effH = (maxY >= minY) ? (maxY - minY + 1) : 0;
+                CHECK(cov > prevCov);
+                CHECK(effH > prevH);
+                prevCov = cov;
+                prevH = effH;
+            }
+        }
+
+        // Formas Pixel-Perfect com strokeWidth = 1, 4, 10
+        int prevShapeStroke = 0;
+        for (int sw : {1, 4, 10}) {
+            golden::Canvas c(80, 60, {255, 255, 255, 255});
+            golden::ShapeParams sp;
+            sp.type = golden::ShapeType::Rectangle;
+            sp.x = 10.0f;
+            sp.y = 10.0f;
+            sp.width = 40.0f;
+            sp.height = 30.0f;
+            sp.hasStroke = true;
+            sp.strokeColor = {0, 0, 0, 255};
+            sp.strokeWidth = static_cast<float>(sw);
+            sp.pixelPerfect = true;
+            golden::stampShape(c, sp);
+
+            int cnt = 0;
+            for (int y = 0; y < 60; ++y) {
+                for (int x = 0; x < 80; ++x) {
+                    if (c.pixel(x, y) == golden::Color{0, 0, 0, 255}) ++cnt;
+                }
+            }
+            // Conta: Moldura 40x30 de espessura sw = 1200 - (40 - 2*sw)*(30 - 2*sw).
+            CHECK(cnt == (1200 - (40 - 2 * sw) * (30 - 2 * sw)));
+            CHECK(cnt > prevShapeStroke);
+            prevShapeStroke = cnt;
+        }
+
+        // Sincronizacao bidirecional de sliderSize em QML apos clique, arrasto, troca de ferramenta e teclas [ / ]
+        window->setProperty("activeTab", 0);
+        canvasItem->setCurrentTool(GoldenCanvasItem::MarkerTool);
+        canvasItem->setBrushSize(12);
+        canvasItem->setEraserSize(35);
+        QCoreApplication::processEvents();
+
+        auto* sliderSize = window->findChild<QQuickItem*>("sliderSize");
+        CHECK(sliderSize != nullptr && sliderSize->isVisible());
+        CHECK(std::abs(sliderSize->property("value").toDouble() - 12.0) < 0.01);
+
+        // Clique na pista e arrasto manual (que sem Binding quebraria a sincronizacao)
+        const QPoint pMid = sliderSize->mapToScene(QPointF(sliderSize->width() * 0.5, sliderSize->height() * 0.5)).toPoint();
+        const QPoint pRight = sliderSize->mapToScene(QPointF(sliderSize->width() * 0.8, sliderSize->height() * 0.5)).toPoint();
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, pMid);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->brushSize() >= 40 && canvasItem->brushSize() <= 60);
+
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pMid);
+        QTest::mouseMove(window, pRight);
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pRight);
+        QCoreApplication::processEvents();
+        const int draggedBrushSize = canvasItem->brushSize();
+        CHECK(draggedBrushSize >= 70);
+
+        // Mudar para Eraser tem de atualizar a pega de sliderSize para eraserSize (35) mesmo apos arrastos!
+        canvasItem->setCurrentTool(GoldenCanvasItem::EraserTool);
+        QCoreApplication::processEvents();
+        CHECK(std::abs(sliderSize->property("value").toDouble() - 35.0) < 0.01);
+
+        // Teclas [ e ] atualizam eraserSize e a pega visual de sliderSize
+        QTest::keyClick(window, Qt::Key_BracketRight);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->eraserSize() == 36);
+        CHECK(std::abs(sliderSize->property("value").toDouble() - 36.0) < 0.01);
+
+        // Voltar a PixelPen sincroniza sliderSize para draggedBrushSize e [ reduz 1
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        QCoreApplication::processEvents();
+        CHECK(std::abs(sliderSize->property("value").toDouble() - draggedBrushSize) < 0.01);
+        QTest::keyClick(window, Qt::Key_BracketLeft);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->brushSize() == draggedBrushSize - 1);
+        CHECK(std::abs(sliderSize->property("value").toDouble() - (draggedBrushSize - 1)) < 0.01);
+    }
+
+    // 16. Limites dinamicos minZoom / maxZoom (16x16, 800x600, 1920x1080) e sliderZoom logaritmico
+    {
+        auto* workspace = window->findChild<QQuickItem*>("workspace");
+        auto* sliderZoom = window->findChild<QQuickItem*>("sliderZoom");
+        CHECK(workspace != nullptr && sliderZoom != nullptr);
+
+        const qreal vw = workspace->width();
+        const qreal vh = workspace->height();
+        // Conta: maxZoom = max(16.0, floor(max(64.0, min(vw, vh)) * 0.85)).
+        const qreal expectedMax = std::max(16.0, std::floor(std::max(64.0, std::min(vw, vh)) * 0.85));
+
+        struct DocCase { int w; int h; };
+        for (const auto& dc : {DocCase{16, 16}, DocCase{800, 600}, DocCase{1920, 1080}}) {
+            canvasItem->newDocument(dc.w, dc.h);
+            QCoreApplication::processEvents();
+
+            const qreal fitZ = std::min(vw / dc.w, vh / dc.h);
+            const qreal expectedMin = std::clamp(fitZ * 0.25, 0.01, 1.0);
+            CHECK(std::abs(canvasItem->minZoom() - expectedMin) < 0.001);
+            CHECK(std::abs(canvasItem->maxZoom() - expectedMax) < 0.001);
+
+            // No maxZoom, 1 pixel da tela ocupa exatamente expectedMax pixeis de ecra
+            canvasItem->setZoom(canvasItem->maxZoom());
+            QCoreApplication::processEvents();
+            CHECK(std::abs(1.0 * canvasItem->zoom() - expectedMax) < 0.001);
+            CHECK(std::abs(sliderZoom->property("value").toDouble() - 1.0) < 0.001);
+
+            // No minZoom, sliderZoom vale 0.0
+            canvasItem->setZoom(canvasItem->minZoom());
+            QCoreApplication::processEvents();
+            CHECK(std::abs(sliderZoom->property("value").toDouble() - 0.0) < 0.001);
+
+            // A meio da escala logaritmica (t = 0.5), zoom = sqrt(minZoom * maxZoom) => sliderZoom = 0.5
+            const qreal geomMean = std::sqrt(expectedMin * expectedMax);
+            canvasItem->setZoom(geomMean);
+            QCoreApplication::processEvents();
+            CHECK(std::abs(sliderZoom->property("value").toDouble() - 0.5) < 0.01);
+        }
+        canvasItem->newDocument(800, 600);
+        canvasItem->resetView(vw, vh);
+        QCoreApplication::processEvents();
+    }
+
+    // 17. PixelPen L-corner para size = 1, 3, 6, GoldenViewportOverlay (4x vs 12x) e Shift + Clique Direito
+    {
+        for (int sz : {1, 3, 6}) {
+            golden::Canvas c1(32, 32, {255, 255, 255, 255});
+            golden::Brush b1(golden::BrushType::PixelPen, {0, 0, 0, 255}, sz, 0.5f);
+            b1.setPixelPerfect(true);
+            b1.beginStroke(c1, {10, 10});
+            b1.continueStroke(c1, {11, 10}, 0.01);
+            b1.continueStroke(c1, {11, 11}, 0.01);
+            b1.endStroke(c1);
+
+            golden::Canvas c2(32, 32, {255, 255, 255, 255});
+            golden::Brush b2(golden::BrushType::PixelPen, {0, 0, 0, 255}, sz, 0.5f);
+            b2.setPixelPerfect(true);
+            b2.beginStroke(c2, {10, 10});
+            b2.continueStroke(c2, {11, 11}, 0.01);
+            b2.endStroke(c2);
+
+            CHECK(c1.rawData() == c2.rawData());
+        }
+
+        auto* overlay = window->findChild<GoldenViewportOverlay*>("viewportOverlay");
+        CHECK(overlay != nullptr);
+        canvasItem->newDocument(32, 32);
+        canvasItem->setPanX(0.0);
+        canvasItem->setPanY(0.0);
+        canvasItem->clearHoverPixel();
+        canvasItem->setShiftPressed(false);
+
+        canvasItem->setZoom(4.0);
+        {
+            QImage img4(64, 64, QImage::Format_ARGB32);
+            img4.fill(Qt::transparent);
+            QPainter p(&img4);
+            overlay->paint(&p);
+            p.end();
+            CHECK(qAlpha(img4.pixel(16, 10)) == 0);
+        }
+
+        canvasItem->setZoom(12.0);
+        {
+            QImage img12(96, 96, QImage::Format_ARGB32);
+            img12.fill(Qt::transparent);
+            QPainter p(&img12);
+            overlay->paint(&p);
+            p.end();
+            CHECK(qAlpha(img12.pixel(12, 6)) > 0);
+            CHECK(qAlpha(img12.pixel(6, 6)) == 0);
+        }
+
+        // Shift + Clique Direito (eraseLineFromLast) num unico passo de Undo
+        canvasItem->setZoom(1.0);
+        canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+        canvasItem->setBrushOpacity(100);
+        canvasItem->setBrushSize(9);
+        canvasItem->setActiveColor(QColor(20, 40, 200, 255));
+        canvasItem->startStroke(20.0, 20.0);
+        canvasItem->endStroke();
+        canvasItem->setBrushSize(1);
+        canvasItem->startRightErase(17.0, 20.0);
+        canvasItem->endRightErase();
+        CHECK(canvasItem->pixelColor(20, 20) == QColor(20, 40, 200, 255));
+        canvasItem->eraseLineFromLast(23.0, 20.0);
+        CHECK(canvasItem->pixelColor(20, 20).alpha() == 0);
+        canvasItem->undo();
+        CHECK(canvasItem->pixelColor(20, 20) == QColor(20, 40, 200, 255));
+        CHECK(canvasItem->pixelColor(17, 20).alpha() == 0);
+    }
+
+    // 18. Geometria de ZoomControls e MainMenuOverlay (cartoes Imagem e Projeto)
+    {
+        auto* zoomControls = window->findChild<QQuickItem*>("zoomControls");
+        CHECK(zoomControls != nullptr);
+        CHECK(std::abs(zoomControls->width() - 296.0) < 0.5);
+        CHECK(std::abs(zoomControls->height() - 36.0) < 0.5);
+
+        for (const char* childName : {"btnZoomOut", "sliderZoom", "btnZoomIn", "btnZoomReset"}) {
+            auto* ch = window->findChild<QQuickItem*>(childName);
+            CHECK(ch != nullptr);
+            const QPointF relTopLeft = ch->mapToItem(zoomControls, QPointF(0.0, 0.0));
+            CHECK(relTopLeft.y() >= 0.0);
+            CHECK(relTopLeft.y() + ch->height() <= zoomControls->height() + 0.5);
+        }
+
+        QTemporaryDir tmpDir;
+        CHECK(tmpDir.isValid());
+
+        window->setProperty("menuOpen", true);
+        QCoreApplication::processEvents();
+
+        auto* menuPanel = window->findChild<QQuickItem*>("menuPanel");
+        auto* menuRightPane = window->findChild<QQuickItem*>("menuRightPane");
+        auto* btnSaveAsImage = window->findChild<QQuickItem*>("btnSaveAsImage");
+        auto* btnSaveAsProject = window->findChild<QQuickItem*>("btnSaveAsProject");
+        auto* fileSaveModal = window->findChild<QQuickItem*>("fileSaveModal");
+        auto* inputSavePath = window->findChild<QQuickItem*>("inputSavePath");
+        auto* btnSaveConfirm = window->findChild<QQuickItem*>("btnSaveConfirm");
+
+        CHECK(menuPanel != nullptr && menuPanel->isVisible());
+        CHECK(menuRightPane != nullptr && menuRightPane->isVisible());
+        CHECK(btnSaveAsImage != nullptr && btnSaveAsImage->isVisible());
+        CHECK(btnSaveAsProject != nullptr && btnSaveAsProject->isVisible());
+
+        // Gravar copia PNG atraves do cartao btnSaveAsImage
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                          btnSaveAsImage->mapToScene(QPointF(btnSaveAsImage->width() * 0.5, btnSaveAsImage->height() * 0.5)).toPoint());
+        QCoreApplication::processEvents();
+        CHECK(fileSaveModal != nullptr && fileSaveModal->isVisible());
+        CHECK(inputSavePath->property("text").toString().endsWith(QStringLiteral(".png")));
+
+        const QString outPng = tmpDir.path() + QStringLiteral("/copia_menu.png");
+        inputSavePath->setProperty("text", outPng);
+        QCoreApplication::processEvents();
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                          btnSaveConfirm->mapToScene(QPointF(btnSaveConfirm->width() * 0.5, btnSaveConfirm->height() * 0.5)).toPoint());
+        QCoreApplication::processEvents();
+        CHECK(QFile::exists(outPng));
+        CHECK(!window->property("menuOpen").toBool());
+    }
+
+    // 19. Touchpad / Roda (vertical = zoom sem pan; horizontal = zero pan) e ScrollBar / MiddleButton
+    {
+        auto* workspace = window->findChild<QQuickItem*>("workspace");
+        auto* hScrollBar = window->findChild<QQuickItem*>("workspaceHScrollBar");
+        CHECK(workspace != nullptr && hScrollBar != nullptr);
+
+        canvasItem->newDocument(800, 600);
+        canvasItem->resetView(workspace->width(), workspace->height());
+        QCoreApplication::processEvents();
+
+        const QPoint centerScene = canvasItem->mapToScene(QPointF(400.0, 300.0)).toPoint();
+        const QPointF anchorWs = workspace->mapFromScene(QPointF(centerScene));
+        const qreal docX0 = (anchorWs.x() - canvasItem->panX()) / canvasItem->zoom();
+        const qreal docY0 = (anchorWs.y() - canvasItem->panY()) / canvasItem->zoom();
+
+        // Scroll vertical suave estilo touchpad (angleDelta.y = 60 => 1.25^0.5)
+        QWheelEvent evTouchZoom(QPointF(centerScene), QPointF(centerScene), QPoint(), QPoint(0, 60),
+                                Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(window, &evTouchZoom);
+        QCoreApplication::processEvents();
+        // Conta: 1.0 * 1.25^(60/120) = sqrt(1.25) = 1.1180339887.
+        CHECK(std::abs(canvasItem->zoom() - std::sqrt(1.25)) < 0.001);
+        CHECK(std::abs(((anchorWs.x() - canvasItem->panX()) / canvasItem->zoom()) - docX0) < 0.5);
+        CHECK(std::abs(((anchorWs.y() - canvasItem->panY()) / canvasItem->zoom()) - docY0) < 0.5);
+
+        // Scroll horizontal no touchpad (angleDelta.x = -90, y = 0): zero pan, zero zoom
+        const qreal pxBefore = canvasItem->panX();
+        const qreal pyBefore = canvasItem->panY();
+        const qreal zBefore = canvasItem->zoom();
+        QWheelEvent evTouchHoriz(QPointF(centerScene), QPointF(centerScene), QPoint(), QPoint(-90, 0),
+                                 Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(window, &evTouchHoriz);
+        QCoreApplication::processEvents();
+        CHECK(std::abs(canvasItem->panX() - pxBefore) < 1e-5);
+        CHECK(std::abs(canvasItem->panY() - pyBefore) < 1e-5);
+        CHECK(std::abs(canvasItem->zoom() - zBefore) < 1e-5);
+
+        // Arrasto com MiddleButton move panX/panY e sincroniza hScrollBar.position
+        canvasItem->setZoom(4.0);
+        QCoreApplication::processEvents();
+        CHECK(hScrollBar->isVisible());
+        const double posBeforeDrag = hScrollBar->property("position").toDouble();
+
+        const QPoint m0 = workspace->mapToScene(QPointF(200.0, 200.0)).toPoint();
+        const QPoint m1 = workspace->mapToScene(QPointF(100.0, 200.0)).toPoint();
+        QTest::mousePress(window, Qt::MiddleButton, Qt::NoModifier, m0);
+        QTest::mouseMove(window, m1);
+        QTest::mouseRelease(window, Qt::MiddleButton, Qt::NoModifier, m1);
+        QCoreApplication::processEvents();
+        CHECK(hScrollBar->property("position").toDouble() > posBeforeDrag);
+    }
+
+    std::cout << "test_mega_verifier: todas as 19 verificacoes integradas passaram com sucesso\n";
     return 0;
 }
 

@@ -373,13 +373,31 @@ ColumnLayout {
             Layout.fillWidth: true
             from: 1
             to: 100
-            value: canvasItem.currentTool === GoldenCanvasItem.EraserTool ? canvasItem.eraserSize : canvasItem.brushSize
-            onMoved: {
+            stepSize: 1
+            live: true
+
+            function applyValue() {
+                var v = Math.round(value)
                 if (canvasItem.currentTool === GoldenCanvasItem.EraserTool) {
-                    canvasItem.eraserSize = Math.round(value);
+                    canvasItem.eraserSize = v
                 } else {
-                    canvasItem.brushSize = Math.round(value);
+                    canvasItem.brushSize = v
                 }
+            }
+
+            onMoved: applyValue()
+            onValueChanged: {
+                if (pressed) {
+                    applyValue()
+                }
+            }
+
+            Binding {
+                target: sliderSize
+                property: "value"
+                value: canvasItem.currentTool === GoldenCanvasItem.EraserTool ? canvasItem.eraserSize : canvasItem.brushSize
+                when: !sliderSize.pressed
+                restoreMode: Binding.RestoreBindingOrValue
             }
         }
 
@@ -401,9 +419,97 @@ ColumnLayout {
             Layout.fillWidth: true
             from: 0
             to: 100
-            value: canvasItem.brushOpacity
+            stepSize: 1
+            live: true
             visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
-            onMoved: canvasItem.brushOpacity = Math.round(value)
+
+            function applyValue() {
+                canvasItem.brushOpacity = Math.round(value)
+            }
+
+            onMoved: applyValue()
+            onValueChanged: {
+                if (pressed) {
+                    applyValue()
+                }
+            }
+
+            Binding {
+                target: sliderOpacity
+                property: "value"
+                value: canvasItem.brushOpacity
+                when: !sliderOpacity.pressed
+                restoreMode: Binding.RestoreBindingOrValue
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
+            visible: canvasItem.currentTool === GoldenCanvasItem.PixelPenTool || canvasItem.currentTool === GoldenCanvasItem.EraserTool
+
+            Text {
+                text: "Ponta:"
+                font.pixelSize: 12
+                font.bold: true
+                color: "#222222"
+            }
+
+            Button {
+                id: btnTipSquare
+                objectName: "btnTipSquare"
+                text: "Quadrada"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 28
+                implicitHeight: 28
+                padding: 4
+                highlighted: canvasItem.pixelSquareTip
+                onClicked: canvasItem.pixelSquareTip = true
+
+                background: Rectangle {
+                    radius: 4
+                    color: canvasItem.pixelSquareTip ? "#0078D7" : (btnTipSquare.hovered ? "#EAECEF" : "#FFFFFF")
+                    border.color: canvasItem.pixelSquareTip ? "#0078D7" : "#CCCCCC"
+                    border.width: 1
+                }
+
+                contentItem: Text {
+                    text: btnTipSquare.text
+                    font.pixelSize: 12
+                    font.bold: canvasItem.pixelSquareTip
+                    color: canvasItem.pixelSquareTip ? "#FFFFFF" : "#222222"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+
+            Button {
+                id: btnTipCircle
+                objectName: "btnTipCircle"
+                text: "Circular"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 28
+                implicitHeight: 28
+                padding: 4
+                highlighted: !canvasItem.pixelSquareTip
+                onClicked: canvasItem.pixelSquareTip = false
+
+                background: Rectangle {
+                    radius: 4
+                    color: !canvasItem.pixelSquareTip ? "#0078D7" : (btnTipCircle.hovered ? "#EAECEF" : "#FFFFFF")
+                    border.color: !canvasItem.pixelSquareTip ? "#0078D7" : "#CCCCCC"
+                    border.width: 1
+                }
+
+                contentItem: Text {
+                    text: btnTipCircle.text
+                    font.pixelSize: 12
+                    font.bold: !canvasItem.pixelSquareTip
+                    color: !canvasItem.pixelSquareTip ? "#FFFFFF" : "#222222"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
         }
 
         CheckBox {
@@ -435,8 +541,26 @@ ColumnLayout {
             from: 0
             to: 255
             stepSize: 1
-            value: canvasItem.fillTolerance
-            onMoved: canvasItem.fillTolerance = Math.round(value)
+            live: true
+
+            function applyValue() {
+                canvasItem.fillTolerance = Math.round(value)
+            }
+
+            onMoved: applyValue()
+            onValueChanged: {
+                if (pressed) {
+                    applyValue()
+                }
+            }
+
+            Binding {
+                target: sliderFillTolerance
+                property: "value"
+                value: canvasItem.fillTolerance
+                when: !sliderFillTolerance.pressed
+                restoreMode: Binding.RestoreBindingOrValue
+            }
         }
 
         CheckBox {

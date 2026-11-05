@@ -6,6 +6,7 @@
 #include <QImage>
 #include <QPainter>
 #include <QPixmap>
+#include <QPointer>
 #include <QQuickPaintedItem>
 #include <QVariantList>
 #include <QVariantMap>
@@ -30,6 +31,10 @@ class GoldenCanvasItem : public QQuickPaintedItem {
 
     Q_PROPERTY(int canvasWidth READ canvasWidth NOTIFY canvasWidthChanged)
     Q_PROPERTY(int canvasHeight READ canvasHeight NOTIFY canvasHeightChanged)
+    Q_PROPERTY(qreal viewportWidth READ viewportWidth WRITE setViewportWidth NOTIFY viewportSizeChanged)
+    Q_PROPERTY(qreal viewportHeight READ viewportHeight WRITE setViewportHeight NOTIFY viewportSizeChanged)
+    Q_PROPERTY(qreal minZoom READ minZoom NOTIFY zoomLimitsChanged)
+    Q_PROPERTY(qreal maxZoom READ maxZoom NOTIFY zoomLimitsChanged)
     Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomChanged)
     Q_PROPERTY(bool pixelGridVisible READ pixelGridVisible NOTIFY zoomChanged)
     Q_PROPERTY(qreal panX READ panX WRITE setPanX NOTIFY panXChanged)
@@ -46,6 +51,8 @@ class GoldenCanvasItem : public QQuickPaintedItem {
     Q_PROPERTY(int brushOpacity READ brushOpacity WRITE setBrushOpacity NOTIFY brushOpacityChanged)
     Q_PROPERTY(int eraserSize READ eraserSize WRITE setEraserSize NOTIFY eraserSizeChanged)
     Q_PROPERTY(bool pixelPerfectStroke READ pixelPerfectStroke WRITE setPixelPerfectStroke NOTIFY pixelPerfectStrokeChanged)
+    Q_PROPERTY(bool pixelSquareTip READ pixelSquareTip WRITE setPixelSquareTip NOTIFY pixelSquareTipChanged)
+    Q_PROPERTY(bool shiftPressed READ shiftPressed WRITE setShiftPressed NOTIFY shiftPressedChanged)
     Q_PROPERTY(int fillTolerance READ fillTolerance WRITE setFillTolerance NOTIFY fillToleranceChanged)
     Q_PROPERTY(bool fillContiguous READ fillContiguous WRITE setFillContiguous NOTIFY fillContiguousChanged)
     Q_PROPERTY(bool shapePixelPerfect READ shapePixelPerfect WRITE setShapePixelPerfect NOTIFY shapeOptionsChanged)
@@ -134,6 +141,12 @@ public:
 
     int canvasWidth() const;
     int canvasHeight() const;
+    qreal viewportWidth() const;
+    void setViewportWidth(qreal w);
+    qreal viewportHeight() const;
+    void setViewportHeight(qreal h);
+    qreal minZoom() const;
+    qreal maxZoom() const;
     qreal zoom() const;
     void setZoom(qreal z);
     bool pixelGridVisible() const;
@@ -163,6 +176,19 @@ public:
 
     bool pixelPerfectStroke() const;
     void setPixelPerfectStroke(bool enabled);
+
+    bool pixelSquareTip() const;
+    void setPixelSquareTip(bool square);
+
+    bool shiftPressed() const;
+    void setShiftPressed(bool pressed);
+
+    bool hasHoverPixel() const { return m_hasHoverPixel; }
+    int hoverX() const { return m_hoverX; }
+    int hoverY() const { return m_hoverY; }
+    bool hasLastPaintedPoint() const { return m_hasLastPaintedPoint; }
+    QPoint lastPaintedPoint() const { return QPoint(m_lastPaintedPoint.x, m_lastPaintedPoint.y); }
+    bool isPainting() const { return m_isPainting || m_isRightErasing; }
 
     int fillTolerance() const;
     void setFillTolerance(int tolerance);
@@ -197,6 +223,7 @@ public:
     Q_INVOKABLE void continueStroke(qreal x, qreal y);
     Q_INVOKABLE void endStroke();
     Q_INVOKABLE void strokeLineFromLast(qreal x, qreal y);
+    Q_INVOKABLE void eraseLineFromLast(qreal x, qreal y);
     Q_INVOKABLE void quickEyedropper(qreal x, qreal y);
     Q_INVOKABLE void startRightErase(qreal x, qreal y);
     Q_INVOKABLE void continueRightErase(qreal x, qreal y);
@@ -360,6 +387,8 @@ public:
 signals:
     void canvasWidthChanged();
     void canvasHeightChanged();
+    void viewportSizeChanged();
+    void zoomLimitsChanged();
     void zoomChanged();
     void panXChanged();
     void panYChanged();
@@ -374,6 +403,9 @@ signals:
     void brushOpacityChanged();
     void eraserSizeChanged();
     void pixelPerfectStrokeChanged();
+    void pixelSquareTipChanged();
+    void shiftPressedChanged();
+    void hoverChanged();
     void fillToleranceChanged();
     void fillContiguousChanged();
     void resampleNearestNeighborChanged();
@@ -401,6 +433,7 @@ private:
     };
 
     void emitLayerChanges();
+    void updateZoomLimits();
     void syncCacheFull();
     void refreshTextBoxHeight();
     void ensureStickerCatalogLoaded() const;
@@ -413,6 +446,8 @@ private:
     golden::Eraser m_rightEraser;
     golden::UndoStack m_undoStack;
 
+    qreal m_viewportWidth{960.0};
+    qreal m_viewportHeight{720.0};
     qreal m_zoom{1.0};
     qreal m_panX{80.0};
     qreal m_panY{70.0};
@@ -423,6 +458,8 @@ private:
     int m_brushOpacity{100};
     int m_eraserSize{10};
     bool m_pixelPerfectStroke{true};
+    bool m_pixelSquareTip{true};
+    bool m_shiftPressed{false};
     int m_fillTolerance{0};
     bool m_fillContiguous{true};
     bool m_shapePixelPerfect{false};
@@ -512,4 +549,24 @@ private:
     int m_effectPreset{0};
     int m_effectIntensity{100};
     mutable QVariantList m_effectPresetsCache;
+};
+
+class GoldenViewportOverlay : public QQuickPaintedItem {
+    Q_OBJECT
+    QML_ELEMENT
+    Q_PROPERTY(GoldenCanvasItem* canvas READ canvas WRITE setCanvas NOTIFY canvasChanged)
+
+public:
+    explicit GoldenViewportOverlay(QQuickItem* parent = nullptr);
+
+    GoldenCanvasItem* canvas() const;
+    void setCanvas(GoldenCanvasItem* c);
+
+    void paint(QPainter* painter) override;
+
+signals:
+    void canvasChanged();
+
+private:
+    QPointer<GoldenCanvasItem> m_canvas;
 };

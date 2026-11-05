@@ -135,6 +135,15 @@ int main(int argc, char* argv[]) {
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnSaveAsPos);
     QCoreApplication::processEvents();
 
+    auto* btnSaveAsImage = window->findChild<QQuickItem*>("btnSaveAsImage");
+    auto* btnSaveAsProject = window->findChild<QQuickItem*>("btnSaveAsProject");
+    CHECK(btnSaveAsImage != nullptr && btnSaveAsImage->isVisible());
+    CHECK(btnSaveAsProject != nullptr && btnSaveAsProject->isVisible());
+
+    const QPoint btnSaveProjectPos = btnSaveAsProject->mapToScene(QPointF(btnSaveAsProject->width() / 2, btnSaveAsProject->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, btnSaveProjectPos);
+    QCoreApplication::processEvents();
+
     CHECK(fileSaveModal->isVisible());
     const QString testOraPath = dirPath + "/projeto_interface.ora";
     inputSavePath->setProperty("text", testOraPath);

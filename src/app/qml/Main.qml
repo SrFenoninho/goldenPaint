@@ -257,6 +257,19 @@ ApplicationWindow {
         }
     }
 
+    function triggerInsert() {
+        var file = canvasItem.getOpenFileNameNative("Inserir imagem",
+            "Imagens suportadas (*.png *.jpg *.jpeg *.svg);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Vetoriais SVG (*.svg)")
+        if (file && file !== "") {
+            if (canvasItem.insertExternalImage(file)) {
+                window.activeTab = 5
+                menuOpen = false
+            }
+        } else {
+            fileInsertModal.openFor("insert")
+        }
+    }
+
     function triggerSave() {
         if (canvasItem.currentFilePath !== "") {
             canvasItem.saveFile(canvasItem.currentFilePath)
@@ -268,13 +281,37 @@ ApplicationWindow {
 
     function triggerSaveAs() {
         var defName = canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath : "projeto.ora"
-        var file = canvasItem.getSaveFileNameNative("Guardar como", defName,
-            "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+        if (!defName.toLowerCase().endsWith(".ora")) {
+            var dotIdx = defName.lastIndexOf(".")
+            defName = (dotIdx > 0 ? defName.substring(0, dotIdx) : defName) + ".ora"
+        }
+        var file = canvasItem.getSaveFileNameNative("Guardar como projeto", defName,
+            "OpenRaster (*.ora);;Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg)")
         if (file && file !== "") {
             canvasItem.saveFile(file)
             menuOpen = false
         } else {
-            fileSaveModal.open()
+            fileSaveModal.openWithDefault(defName)
+        }
+    }
+
+    function triggerSaveAsImage() {
+        var baseName = "imagem.png"
+        if (canvasItem.currentFilePath !== "") {
+            var dotIdx = canvasItem.currentFilePath.lastIndexOf(".")
+            baseName = (dotIdx > 0 ? canvasItem.currentFilePath.substring(0, dotIdx) : canvasItem.currentFilePath) + ".png"
+        }
+        var file = canvasItem.getSaveFileNameNative("Guardar como imagem", baseName,
+            "Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+        if (file && file !== "") {
+            if (canvasItem.layerCount > 1 && !file.toLowerCase().endsWith(".ora")) {
+                dialogConfirmFlatten.targetPath = file
+                dialogConfirmFlatten.open()
+            } else if (canvasItem.saveFile(file)) {
+                menuOpen = false
+            }
+        } else {
+            fileSaveModal.openWithDefault(baseName)
         }
     }
 
@@ -631,8 +668,26 @@ ApplicationWindow {
                     from: 0
                     to: Math.max(1, canvasItem.historyCount)
                     stepSize: 1
-                    value: canvasItem.historyIndex
-                    onMoved: canvasItem.goToHistoryIndex(Math.round(value))
+                    live: true
+
+                    function applyValue() {
+                        canvasItem.goToHistoryIndex(Math.round(value))
+                    }
+
+                    onMoved: applyValue()
+                    onValueChanged: {
+                        if (pressed) {
+                            applyValue()
+                        }
+                    }
+
+                    Binding {
+                        target: sliderHistory
+                        property: "value"
+                        value: canvasItem.historyIndex
+                        when: !sliderHistory.pressed
+                        restoreMode: Binding.RestoreBindingOrValue
+                    }
                 }
 
                 Text {
@@ -662,6 +717,7 @@ ApplicationWindow {
             // Área de trabalho central
             Rectangle {
                 id: workspace
+                objectName: "workspace"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 color: "#B5B8B6"
@@ -671,11 +727,31 @@ ApplicationWindow {
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
                         window.spacePressed = true
+                    } else if (event.key === Qt.Key_Shift && !event.isAutoRepeat) {
+                        canvasItem.shiftPressed = true
                     }
                 }
                 Keys.onReleased: function(event) {
                     if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
                         window.spacePressed = false
+                    } else if (event.key === Qt.Key_Shift && !event.isAutoRepeat) {
+                        canvasItem.shiftPressed = false
+                    }
+                }
+
+                PinchHandler {
+                    id: workspacePinchHandler
+                    target: null
+                    property real startZoom: 1.0
+                    onActiveChanged: {
+                        if (active) {
+                            startZoom = canvasItem.zoom
+                        }
+                    }
+                    onActiveScaleChanged: {
+                        if (active) {
+                            canvasItem.setZoomAnchored(startZoom * activeScale, centroid.position.x, centroid.position.y)
+                        }
                     }
                 }
 
@@ -711,15 +787,11 @@ ApplicationWindow {
                     }
 
                     onWheel: function(wheel) {
-                        if (wheel.modifiers & Qt.ControlModifier) {
-                            var factor = wheel.angleDelta.y > 0 ? 1.25 : 0.8
+                        if (wheel.angleDelta.y !== 0) {
+                            var factor = Math.pow(1.25, wheel.angleDelta.y / 120.0)
                             canvasItem.setZoomAnchored(canvasItem.zoom * factor, wheel.x, wheel.y)
-                        } else if ((wheel.modifiers & Qt.ShiftModifier) || wheel.angleDelta.x !== 0) {
-                            var hDelta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
-                            canvasItem.panBy(hDelta, 0)
-                        } else {
-                            canvasItem.panBy(0, wheel.angleDelta.y)
                         }
+                        wheel.accepted = true
                     }
                 }
 
@@ -758,6 +830,8 @@ ApplicationWindow {
                         id: canvasItem
                         objectName: "canvasItem"
                         anchors.fill: parent
+                        viewportWidth: workspace.width
+                        viewportHeight: workspace.height
                         smooth: false
                         antialiasing: false
 
@@ -794,8 +868,13 @@ ApplicationWindow {
                                 }
                                 if (mouse.button === Qt.RightButton) {
                                     if (isBrushLikeTool(canvasItem.currentTool) || canvasItem.currentTool === GoldenCanvasItem.EraserTool) {
-                                        isRightErasing = true
-                                        canvasItem.startRightErase(Math.floor(mouse.x), Math.floor(mouse.y))
+                                        if (mouse.modifiers & Qt.ShiftModifier) {
+                                            isRightErasing = false
+                                            canvasItem.eraseLineFromLast(Math.floor(mouse.x), Math.floor(mouse.y))
+                                        } else {
+                                            isRightErasing = true
+                                            canvasItem.startRightErase(Math.floor(mouse.x), Math.floor(mouse.y))
+                                        }
                                     }
                                     return
                                 }
@@ -816,6 +895,7 @@ ApplicationWindow {
                             }
 
                             onPositionChanged: function(mouse) {
+                                canvasItem.shiftPressed = (mouse.modifiers & Qt.ShiftModifier) !== 0
                                 canvasItem.updateHoverPixel(Math.floor(mouse.x), Math.floor(mouse.y))
                                 if (isPanning) {
                                     var p = canvasMouseArea.mapToItem(workspace, mouse.x, mouse.y)
@@ -853,16 +933,12 @@ ApplicationWindow {
                             onExited: canvasItem.clearHoverPixel()
 
                             onWheel: function(wheel) {
-                                if (wheel.modifiers & Qt.ControlModifier) {
-                                    var factor = wheel.angleDelta.y > 0 ? 1.25 : 0.8
+                                if (wheel.angleDelta.y !== 0) {
+                                    var factor = Math.pow(1.25, wheel.angleDelta.y / 120.0)
                                     var p = canvasMouseArea.mapToItem(workspace, wheel.x, wheel.y)
                                     canvasItem.setZoomAnchored(canvasItem.zoom * factor, p.x, p.y)
-                                } else if ((wheel.modifiers & Qt.ShiftModifier) || wheel.angleDelta.x !== 0) {
-                                    var hDelta = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x
-                                    canvasItem.panBy(hDelta, 0)
-                                } else {
-                                    canvasItem.panBy(0, wheel.angleDelta.y)
                                 }
+                                wheel.accepted = true
                             }
                         }
                     }
@@ -1536,6 +1612,15 @@ ApplicationWindow {
                     }
                 }
 
+                GoldenViewportOverlay {
+                    id: viewportOverlay
+                    objectName: "viewportOverlay"
+                    anchors.fill: parent
+                    z: 5
+                    enabled: false
+                    canvas: canvasItem
+                }
+
                 // Indicador informativo de camada oculta modular
                 HiddenLayerBanner {}
 
@@ -1545,6 +1630,7 @@ ApplicationWindow {
                 ScrollBar {
                     id: vScrollBar
                     objectName: "workspaceVScrollBar"
+                    z: 10
                     hoverEnabled: true
                     active: true
                     orientation: Qt.Vertical
@@ -1553,18 +1639,22 @@ ApplicationWindow {
                     anchors.top: parent.top
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
-                    visible: (canvasItem.canvasHeight * canvasItem.zoom) > workspace.height
-                    size: Math.min(1.0, workspace.height / Math.max(1, canvasItem.canvasHeight * canvasItem.zoom))
-                    position: {
-                        var totalH = canvasItem.canvasHeight * canvasItem.zoom + workspace.height
-                        var pos = (-canvasItem.panY + workspace.height * 0.5) / totalH
-                        return Math.max(0.0, Math.min(1.0 - size, pos))
-                    }
+                    anchors.bottomMargin: hScrollBar.visible ? 12 : 0
+                    readonly property real scaledH: canvasItem.canvasHeight * canvasItem.zoom
+                    readonly property real totalH: scaledH + workspace.height
+                    visible: scaledH > workspace.height || Math.abs(canvasItem.panY - (workspace.height - scaledH) * 0.5) > 2
+                    size: Math.min(1.0, workspace.height / Math.max(1.0, totalH))
                     onPositionChanged: {
                         if (pressed) {
-                            var totalH = canvasItem.canvasHeight * canvasItem.zoom + workspace.height
-                            canvasItem.panY = -(position * totalH - workspace.height * 0.5)
+                            canvasItem.panY = workspace.height * 0.5 - position * totalH
                         }
+                    }
+                    Binding {
+                        target: vScrollBar
+                        property: "position"
+                        value: Math.max(0.0, Math.min(1.0 - vScrollBar.size, (workspace.height * 0.5 - canvasItem.panY) / Math.max(1.0, vScrollBar.totalH)))
+                        when: !vScrollBar.pressed
+                        restoreMode: Binding.RestoreBindingOrValue
                     }
                     background: Rectangle {
                         color: "#E0E0E0"
@@ -1579,6 +1669,7 @@ ApplicationWindow {
                 ScrollBar {
                     id: hScrollBar
                     objectName: "workspaceHScrollBar"
+                    z: 10
                     hoverEnabled: true
                     active: true
                     orientation: Qt.Horizontal
@@ -1586,19 +1677,23 @@ ApplicationWindow {
                     policy: ScrollBar.AsNeeded
                     anchors.left: parent.left
                     anchors.right: parent.right
+                    anchors.rightMargin: vScrollBar.visible ? 12 : 0
                     anchors.bottom: parent.bottom
-                    visible: (canvasItem.canvasWidth * canvasItem.zoom) > workspace.width
-                    size: Math.min(1.0, workspace.width / Math.max(1, canvasItem.canvasWidth * canvasItem.zoom))
-                    position: {
-                        var totalW = canvasItem.canvasWidth * canvasItem.zoom + workspace.width
-                        var pos = (-canvasItem.panX + workspace.width * 0.5) / totalW
-                        return Math.max(0.0, Math.min(1.0 - size, pos))
-                    }
+                    readonly property real scaledW: canvasItem.canvasWidth * canvasItem.zoom
+                    readonly property real totalW: scaledW + workspace.width
+                    visible: scaledW > workspace.width || Math.abs(canvasItem.panX - (workspace.width - scaledW) * 0.5) > 2
+                    size: Math.min(1.0, workspace.width / Math.max(1.0, totalW))
                     onPositionChanged: {
                         if (pressed) {
-                            var totalW = canvasItem.canvasWidth * canvasItem.zoom + workspace.width
-                            canvasItem.panX = -(position * totalW - workspace.width * 0.5)
+                            canvasItem.panX = workspace.width * 0.5 - position * totalW
                         }
+                    }
+                    Binding {
+                        target: hScrollBar
+                        property: "position"
+                        value: Math.max(0.0, Math.min(1.0 - hScrollBar.size, (workspace.width * 0.5 - canvasItem.panX) / Math.max(1.0, hScrollBar.totalW)))
+                        when: !hScrollBar.pressed
+                        restoreMode: Binding.RestoreBindingOrValue
                     }
                     background: Rectangle {
                         color: "#E0E0E0"

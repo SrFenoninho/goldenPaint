@@ -357,7 +357,32 @@ bool MyPaintEngine::loadPreset(BrushType type, const std::string& mybJson) {
         m_impl->brushes[type] = b;
     }
     mypaint_brush_reset(b);
-    return mypaint_brush_from_string(b, mybJson.c_str());
+    const bool ok = mypaint_brush_from_string(b, mybJson.c_str());
+    if (ok) {
+        for (int inp = 0; inp < MYPAINT_BRUSH_INPUTS_COUNT; ++inp) {
+            mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, static_cast<MyPaintBrushInput>(inp), 0);
+        }
+        const float aa = mypaint_brush_get_base_value(b, MYPAINT_BRUSH_SETTING_ANTI_ALIASING);
+        if (aa > 0.5f) {
+            mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_ANTI_ALIASING, 0.5f);
+        }
+        if (type == BrushType::Marker || type == BrushType::SimpleBrush) {
+            for (int inp = 0; inp < MYPAINT_BRUSH_INPUTS_COUNT; ++inp) {
+                mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_ELLIPTICAL_DAB_RATIO, static_cast<MyPaintBrushInput>(inp), 0);
+            }
+            mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_ELLIPTICAL_DAB_RATIO, 1.8f);
+            mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_SLOW_TRACKING, 0.4f);
+        } else if (type == BrushType::OilBrush) {
+            mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_SMUDGE, 0.25f);
+        } else if (type == BrushType::Crayon) {
+            for (int inp = 0; inp < MYPAINT_BRUSH_INPUTS_COUNT; ++inp) {
+                mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_OFFSET_BY_RANDOM, static_cast<MyPaintBrushInput>(inp), 0);
+            }
+            mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OFFSET_BY_RANDOM, 0.35f);
+            mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OPAQUE, 0.65f);
+        }
+    }
+    return ok;
 }
 
 bool MyPaintEngine::loadEraserPreset(const std::string& mybJson) {
@@ -365,7 +390,13 @@ bool MyPaintEngine::loadEraserPreset(const std::string& mybJson) {
         m_impl->eraserBrush = mypaint_brush_new();
     }
     mypaint_brush_reset(m_impl->eraserBrush);
-    return mypaint_brush_from_string(m_impl->eraserBrush, mybJson.c_str());
+    const bool ok = mypaint_brush_from_string(m_impl->eraserBrush, mybJson.c_str());
+    if (ok) {
+        for (int inp = 0; inp < MYPAINT_BRUSH_INPUTS_COUNT; ++inp) {
+            mypaint_brush_set_mapping_n(m_impl->eraserBrush, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, static_cast<MyPaintBrushInput>(inp), 0);
+        }
+    }
+    return ok;
 }
 
 Rect MyPaintEngine::beginStroke(Canvas& canvas, BrushType type, float x, float y, int size, float opacity, Color color) {
@@ -379,7 +410,8 @@ Rect MyPaintEngine::beginStroke(Canvas& canvas, BrushType type, float x, float y
     mypaint_surface_begin_atomic(&m_impl->surface.parent);
 
     const float radius = std::max(0.5f, static_cast<float>(size) * 0.5f);
-    const float effectiveOpaque = std::clamp(opacity * (static_cast<float>(color.a) / 255.0f), 0.0f, 1.0f);
+    const float presetOpaque = (type == BrushType::Crayon) ? 0.65f : 1.0f;
+    const float effectiveOpaque = std::clamp(presetOpaque * opacity * (static_cast<float>(color.a) / 255.0f), 0.0f, 1.0f);
     mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, std::log(radius));
     mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OPAQUE, effectiveOpaque);
 

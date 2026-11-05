@@ -8,7 +8,7 @@ Rectangle {
     anchors.fill: parent
     color: "#80000000"
     visible: false
-    z: 25
+    z: 210
 
     property string targetPath: ""
 
