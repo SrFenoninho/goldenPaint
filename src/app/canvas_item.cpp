@@ -1717,17 +1717,37 @@ void GoldenCanvasItem::pasteSelection(qreal workspaceWidth, qreal workspaceHeigh
                 const int imgH = conv.height();
                 const int activeIdx = m_layerStack.activeIndex();
                 if (activeIdx >= 0 && activeIdx < static_cast<int>(m_layerStack.layerCount())) {
+                    const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
+                    const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
+                    const bool expanded = (imgW > m_layerStack.width() || imgH > m_layerStack.height());
+                    if (expanded) {
+                        const int newW = std::max(m_layerStack.width(), imgW);
+                        const int newH = std::max(m_layerStack.height(), imgH);
+                        if (newW != m_layerStack.width() || newH != m_layerStack.height()) {
+                            resizeCanvas(newW, newH);
+                            setWidth(newW);
+                            setHeight(newH);
+                            emit canvasWidthChanged();
+                            emit canvasHeightChanged();
+                            fitToWindow(effW, effH);
+                        }
+                    }
                     auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
                     if (!layer.isVisible()) {
                         layer.setVisible(true);
                         emitLayerChanges();
                     }
-                    const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
-                    const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
-                    const int centerX = static_cast<int>(std::round((-m_panX + effW / 2.0) / m_zoom));
-                    const int centerY = static_cast<int>(std::round((-m_panY + effH / 2.0) / m_zoom));
-                    const int dstX = std::clamp(centerX - imgW / 2, 0, std::max(0, m_layerStack.width() - imgW));
-                    const int dstY = std::clamp(centerY - imgH / 2, 0, std::max(0, m_layerStack.height() - imgH));
+                    int dstX = 0;
+                    int dstY = 0;
+                    if (expanded) {
+                        dstX = std::max(0, (m_layerStack.width() - imgW) / 2);
+                        dstY = std::max(0, (m_layerStack.height() - imgH) / 2);
+                    } else {
+                        const int centerX = static_cast<int>(std::round((-m_panX + effW / 2.0) / m_zoom));
+                        const int centerY = static_cast<int>(std::round((-m_panY + effH / 2.0) / m_zoom));
+                        dstX = std::clamp(centerX - imgW / 2, 0, std::max(0, m_layerStack.width() - imgW));
+                        dstY = std::clamp(centerY - imgH / 2, 0, std::max(0, m_layerStack.height() - imgH));
+                    }
 
                     std::vector<uint8_t> blockPixels(static_cast<size_t>(imgW * imgH * 4));
                     std::memcpy(blockPixels.data(), conv.constBits(), blockPixels.size());
@@ -1787,11 +1807,6 @@ void GoldenCanvasItem::pasteSelection(qreal workspaceWidth, qreal workspaceHeigh
     if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
         return;
     }
-    auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
-    if (!layer.isVisible()) {
-        layer.setVisible(true);
-        emitLayerChanges();
-    }
 
     std::vector<uint8_t> pastePixels;
     int pasteW = 0;
@@ -1815,9 +1830,34 @@ void GoldenCanvasItem::pasteSelection(qreal workspaceWidth, qreal workspaceHeigh
         pasteH = m_clipboardH;
     }
 
+    const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
+    const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
+    const bool expanded = (pasteW > m_layerStack.width() || pasteH > m_layerStack.height());
+    if (expanded) {
+        const int newW = std::max(m_layerStack.width(), pasteW);
+        const int newH = std::max(m_layerStack.height(), pasteH);
+        if (newW != m_layerStack.width() || newH != m_layerStack.height()) {
+            resizeCanvas(newW, newH);
+            setWidth(newW);
+            setHeight(newH);
+            emit canvasWidthChanged();
+            emit canvasHeightChanged();
+            fitToWindow(effW, effH);
+        }
+    }
+
+    auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
+    if (!layer.isVisible()) {
+        layer.setVisible(true);
+        emitLayerChanges();
+    }
+
     int dstX = 0;
     int dstY = 0;
-    if (m_hasSelection && m_selectionRect.isValid()) {
+    if (expanded) {
+        dstX = std::max(0, (m_layerStack.width() - pasteW) / 2);
+        dstY = std::max(0, (m_layerStack.height() - pasteH) / 2);
+    } else if (m_hasSelection && m_selectionRect.isValid()) {
         dstX = m_selectionRect.x();
         dstY = m_selectionRect.y();
     } else if (m_lastCutPos.x() >= 0 && m_lastCutPos.y() >= 0) {
@@ -1825,8 +1865,6 @@ void GoldenCanvasItem::pasteSelection(qreal workspaceWidth, qreal workspaceHeigh
         dstY = m_lastCutPos.y();
         m_lastCutPos = QPoint(-1, -1);
     } else {
-        const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
-        const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
         const int centerX = static_cast<int>(std::round((-m_panX + effW / 2.0) / m_zoom));
         const int centerY = static_cast<int>(std::round((-m_panY + effH / 2.0) / m_zoom));
         dstX = std::clamp(centerX - pasteW / 2, 0, std::max(0, m_layerStack.width() - pasteW));
@@ -1879,18 +1917,40 @@ bool GoldenCanvasItem::insertImageAsSelection(const QString& filePath, qreal wor
     if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
         return false;
     }
+
+    const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
+    const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
+    const bool expanded = (imgW > m_layerStack.width() || imgH > m_layerStack.height());
+    if (expanded) {
+        const int newW = std::max(m_layerStack.width(), imgW);
+        const int newH = std::max(m_layerStack.height(), imgH);
+        if (newW != m_layerStack.width() || newH != m_layerStack.height()) {
+            resizeCanvas(newW, newH);
+            setWidth(newW);
+            setHeight(newH);
+            emit canvasWidthChanged();
+            emit canvasHeightChanged();
+            fitToWindow(effW, effH);
+        }
+    }
+
     auto& layer = m_layerStack.layer(static_cast<size_t>(activeIdx));
     if (!layer.isVisible()) {
         layer.setVisible(true);
         emitLayerChanges();
     }
 
-    const qreal effW = workspaceWidth > 0.0 ? workspaceWidth : (m_lastWorkspaceWidth > 0.0 ? m_lastWorkspaceWidth : 1280.0);
-    const qreal effH = workspaceHeight > 0.0 ? workspaceHeight : (m_lastWorkspaceHeight > 0.0 ? m_lastWorkspaceHeight : 800.0);
-    const int centerX = static_cast<int>(std::round((-m_panX + effW / 2.0) / m_zoom));
-    const int centerY = static_cast<int>(std::round((-m_panY + effH / 2.0) / m_zoom));
-    const int dstX = std::clamp(centerX - imgW / 2, 0, std::max(0, m_layerStack.width() - imgW));
-    const int dstY = std::clamp(centerY - imgH / 2, 0, std::max(0, m_layerStack.height() - imgH));
+    int dstX = 0;
+    int dstY = 0;
+    if (expanded) {
+        dstX = std::max(0, (m_layerStack.width() - imgW) / 2);
+        dstY = std::max(0, (m_layerStack.height() - imgH) / 2);
+    } else {
+        const int centerX = static_cast<int>(std::round((-m_panX + effW / 2.0) / m_zoom));
+        const int centerY = static_cast<int>(std::round((-m_panY + effH / 2.0) / m_zoom));
+        dstX = std::clamp(centerX - imgW / 2, 0, std::max(0, m_layerStack.width() - imgW));
+        dstY = std::clamp(centerY - imgH / 2, 0, std::max(0, m_layerStack.height() - imgH));
+    }
 
     std::vector<uint8_t> blockPixels(static_cast<size_t>(imgW * imgH * 4));
     std::memcpy(blockPixels.data(), conv.constBits(), blockPixels.size());
@@ -2124,6 +2184,7 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
             return false;
         }
         m_layerStack = std::move(loadedStack);
+        m_layerStack.invalidate();
     } else {
         golden::Canvas loadedCanvas(1, 1);
         if (!golden_app::loadCanvasFromImage(loadedCanvas, cleanPath, &err)) {
@@ -2131,6 +2192,7 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
         }
         m_layerStack = golden::LayerStack(loadedCanvas.width(), loadedCanvas.height(), {0, 0, 0, 0});
         m_layerStack.layer(0).canvas().restore(loadedCanvas.width(), loadedCanvas.height(), loadedCanvas.rawData());
+        m_layerStack.invalidate();
     }
 
     cancelTextBox();
@@ -2148,7 +2210,9 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
     m_currentFilePath = cleanPath;
     m_isModified = false;
 
+    m_layerStack.invalidate();
     syncCacheFull();
+    updateDisplayImage();
     emit currentFilePathChanged();
     emit isModifiedChanged();
     emit canvasWidthChanged();
@@ -2498,10 +2562,13 @@ void GoldenCanvasItem::paint(QPainter* painter) {
 
     if (m_hasSelection && m_selectionRect.isValid()) {
         painter->save();
-        QPen pen(Qt::DashLine);
-        pen.setColor(QColor(0, 120, 215));
-        pen.setWidth(1);
-        painter->setPen(pen);
+        const qreal penW = std::max(1.0, 1.5 / m_zoom);
+        const qreal hSize = std::max(6.0, 8.0 / m_zoom);
+
+        // Contorno exterior branco solido para destacar sobre fundos escuros
+        QPen outerPen(QColor(255, 255, 255));
+        outerPen.setWidthF(penW * 2.0);
+        painter->setPen(outerPen);
         painter->setBrush(Qt::NoBrush);
         if (!m_lassoPolygon.empty()) {
             QPolygon poly;
@@ -2512,23 +2579,38 @@ void GoldenCanvasItem::paint(QPainter* painter) {
             painter->drawPolygon(poly);
         } else {
             painter->drawRect(m_selectionRect);
-            const int handleSize = 8;
-            const QPoint pts[8] = {
+        }
+
+        // Contorno interior azul tracejado
+        QPen innerPen(QColor(0, 120, 215), penW, Qt::DashLine);
+        painter->setPen(innerPen);
+        painter->setBrush(Qt::NoBrush);
+        if (!m_lassoPolygon.empty()) {
+            QPolygon poly;
+            poly.reserve(static_cast<int>(m_lassoPolygon.size()));
+            for (const auto& pt : m_lassoPolygon) {
+                poly.append(QPoint(pt.x, pt.y));
+            }
+            painter->drawPolygon(poly);
+        } else {
+            painter->drawRect(m_selectionRect);
+
+            // 8 Alcas de canto e centro
+            const QPointF pts[8] = {
                 m_selectionRect.topLeft(),
                 m_selectionRect.topRight(),
                 m_selectionRect.bottomLeft(),
                 m_selectionRect.bottomRight(),
-                QPoint(m_selectionRect.center().x(), m_selectionRect.top()),
-                QPoint(m_selectionRect.center().x(), m_selectionRect.bottom()),
-                QPoint(m_selectionRect.left(), m_selectionRect.center().y()),
-                QPoint(m_selectionRect.right(), m_selectionRect.center().y())
+                QPointF(m_selectionRect.center().x(), m_selectionRect.top()),
+                QPointF(m_selectionRect.center().x(), m_selectionRect.bottom()),
+                QPointF(m_selectionRect.left(), m_selectionRect.center().y()),
+                QPointF(m_selectionRect.right(), m_selectionRect.center().y())
             };
-            QPen handlePen(QColor(0, 120, 215));
-            handlePen.setWidthF(1.0 / m_zoom);
+            QPen handlePen(QColor(0, 120, 215), penW);
             painter->setPen(handlePen);
-            painter->setBrush(QColor("#FFFFFF"));
+            painter->setBrush(QColor(255, 255, 255));
             for (const auto& p : pts) {
-                painter->drawRect(p.x() - handleSize / 2, p.y() - handleSize / 2, handleSize, handleSize);
+                painter->drawRect(QRectF(p.x() - hSize / 2.0, p.y() - hSize / 2.0, hSize, hSize));
             }
         }
         painter->restore();

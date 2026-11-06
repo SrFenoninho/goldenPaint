@@ -872,5 +872,40 @@ int main(int argc, char* argv[]) {
         CHECK(canvasItem->canvasHeight() == 4000);
     }
 
+    // 13. Colar imagem maior do que a tela expande a tela sem corte
+    {
+        canvasItem->newDocument(400, 300);
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->canvasWidth() == 400);
+        CHECK(canvasItem->canvasHeight() == 300);
+
+        QImage bigClip(1000, 800, QImage::Format_ARGB32);
+        bigClip.fill(QColor(12, 34, 56));
+        QGuiApplication::clipboard()->setImage(bigClip);
+        QCoreApplication::processEvents();
+
+        canvasItem->pasteSelection(1280, 800);
+        QCoreApplication::processEvents();
+
+        CHECK(canvasItem->canvasWidth() >= 1000);
+        CHECK(canvasItem->canvasHeight() >= 800);
+        CHECK(canvasItem->hasSelection());
+        CHECK(canvasItem->selectionRect().width() == 1000);
+        CHECK(canvasItem->selectionRect().height() == 800);
+    }
+
+    // 14. Abertura com openFile preserva cores exatas dos pixeis
+    {
+        const QString solidPngPath = tempDir.path() + "/solid_red.png";
+        {
+            QImage solidImg(100, 100, QImage::Format_ARGB32);
+            solidImg.fill(QColor(255, 0, 0, 255));
+            CHECK(solidImg.save(solidPngPath, "PNG"));
+        }
+        CHECK(canvasItem->openFile(solidPngPath));
+        QCoreApplication::processEvents();
+        CHECK(canvasItem->pixelColor(50, 50) == QColor(255, 0, 0, 255));
+    }
+
     return 0;
 }
