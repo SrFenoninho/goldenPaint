@@ -172,19 +172,8 @@
             "inputs": {}
         }, 
         "opaque": {
-            "base_value": 2.0, 
-            "inputs": {
-                "random": [
-                    [
-                        0.0, 
-                        1.0
-                    ], 
-                    [
-                        1.0, 
-                        1.0
-                    ]
-                ]
-            }
+            "base_value": 1.0, 
+            "inputs": {}
         }, 
         "opaque_linearize": {
             "base_value": 0.9, 

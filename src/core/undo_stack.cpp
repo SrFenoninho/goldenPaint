@@ -14,6 +14,11 @@ Rect computeBoundingRect(int width, int height,
   if (width <= 0 || height <= 0 || before.size() != after.size()) {
     return {0, 0, 0, 0};
   }
+  const uint64_t expectedBytes =
+      static_cast<uint64_t>(width) * static_cast<uint64_t>(height) * 4ULL;
+  if (before.size() < expectedBytes) {
+    return {0, 0, 0, 0};
+  }
 
   int minX = INT_MAX;
   int minY = INT_MAX;
@@ -22,7 +27,7 @@ Rect computeBoundingRect(int width, int height,
 
   for (int y = 0; y < height; ++y) {
     for (int x = 0; x < width; ++x) {
-      const size_t offset = (static_cast<size_t>(y) * width + x) * 4;
+      const size_t offset = (static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)) * 4ULL;
       if (before[offset] != after[offset] ||
           before[offset + 1] != after[offset + 1] ||
           before[offset + 2] != after[offset + 2] ||
@@ -44,7 +49,8 @@ Rect computeBoundingRect(int width, int height,
 
 std::vector<uint8_t>
 extractSubRect(int canvasWidth, const std::vector<uint8_t> &pixels, Rect rect) {
-  if (canvasWidth <= 0 || rect.width <= 0 || rect.height <= 0 || rect.x < 0 || rect.y < 0) {
+  if (canvasWidth <= 0 || rect.width <= 0 || rect.height <= 0 || rect.x < 0 ||
+      rect.y < 0 || rect.x > canvasWidth - rect.width) {
     return {};
   }
 
@@ -145,20 +151,24 @@ void PaintStrokeCommand::redo(Canvas &canvas) {
 }
 
 void PaintStrokeCommand::undo(LayerStack &stack) {
-  if (m_layerIndex < stack.layerCount()) {
-    undo(stack.layer(m_layerIndex).canvas());
-  } else {
-    undo(stack.activeLayer().canvas());
+  if (m_layerIndex >= stack.layerCount()) {
+    return;
   }
+  if (m_rect.isEmpty() && m_before.empty()) {
+    return;
+  }
+  undo(stack.layer(m_layerIndex).canvas());
   stack.invalidate(m_rect);
 }
 
 void PaintStrokeCommand::redo(LayerStack &stack) {
-  if (m_layerIndex < stack.layerCount()) {
-    redo(stack.layer(m_layerIndex).canvas());
-  } else {
-    redo(stack.activeLayer().canvas());
+  if (m_layerIndex >= stack.layerCount()) {
+    return;
   }
+  if (m_rect.isEmpty() && m_after.empty()) {
+    return;
+  }
+  redo(stack.layer(m_layerIndex).canvas());
   stack.invalidate(m_rect);
 }
 
@@ -231,13 +241,15 @@ AddLayerCommand::AddLayerCommand(size_t index, Layer layer, int oldActiveIndex)
       m_oldActiveIndex(oldActiveIndex) {}
 
 void AddLayerCommand::undo(LayerStack &stack) {
-  stack.removeLayer(m_index);
-  stack.setActiveIndex(m_oldActiveIndex);
+  if (stack.removeLayer(m_index)) {
+    stack.setActiveIndex(m_oldActiveIndex);
+  }
 }
 
 void AddLayerCommand::redo(LayerStack &stack) {
-  stack.insertLayer(m_index, m_layer);
-  stack.setActiveIndex(static_cast<int>(m_index));
+  if (stack.insertLayer(m_index, m_layer)) {
+    stack.setActiveIndex(static_cast<int>(m_index));
+  }
 }
 
 size_t AddLayerCommand::memorySize() const {
@@ -251,8 +263,9 @@ RemoveLayerCommand::RemoveLayerCommand(size_t index, Layer removedLayer,
       m_oldActiveIndex(oldActiveIndex) {}
 
 void RemoveLayerCommand::undo(LayerStack &stack) {
-  stack.insertLayer(m_index, m_layer);
-  stack.setActiveIndex(m_oldActiveIndex);
+  if (stack.insertLayer(m_index, m_layer)) {
+    stack.setActiveIndex(m_oldActiveIndex);
+  }
 }
 
 void RemoveLayerCommand::redo(LayerStack &stack) { stack.removeLayer(m_index); }
@@ -268,13 +281,15 @@ DuplicateLayerCommand::DuplicateLayerCommand(size_t duplicateIndex, Layer layer,
       m_oldActiveIndex(oldActiveIndex) {}
 
 void DuplicateLayerCommand::undo(LayerStack &stack) {
-  stack.removeLayer(m_duplicateIndex);
-  stack.setActiveIndex(m_oldActiveIndex);
+  if (stack.removeLayer(m_duplicateIndex)) {
+    stack.setActiveIndex(m_oldActiveIndex);
+  }
 }
 
 void DuplicateLayerCommand::redo(LayerStack &stack) {
-  stack.insertLayer(m_duplicateIndex, m_layer);
-  stack.setActiveIndex(static_cast<int>(m_duplicateIndex));
+  if (stack.insertLayer(m_duplicateIndex, m_layer)) {
+    stack.setActiveIndex(static_cast<int>(m_duplicateIndex));
+  }
 }
 
 size_t DuplicateLayerCommand::memorySize() const {
@@ -398,9 +413,11 @@ MergeLayerDownCommand::MergeLayerDownCommand(size_t topIndex, Layer savedBottom,
 
 void MergeLayerDownCommand::undo(LayerStack &stack) {
   if (m_topIndex > 0 && m_topIndex - 1 < stack.layerCount()) {
-    stack.layer(m_topIndex - 1) = m_savedBottom;
-    stack.insertLayer(m_topIndex, m_savedTop);
-    stack.setActiveIndex(m_oldActiveIndex);
+    if (stack.insertLayer(m_topIndex, m_savedTop)) {
+      stack.layer(m_topIndex - 1) = m_savedBottom;
+      stack.setActiveIndex(m_oldActiveIndex);
+      stack.invalidate();
+    }
   }
 }
 
@@ -411,35 +428,116 @@ void MergeLayerDownCommand::redo(LayerStack &stack) {
 size_t MergeLayerDownCommand::memorySize() const {
   return sizeof(MergeLayerDownCommand) +
          m_savedBottom.canvas().rawData().size() +
-         m_savedTop.canvas().rawData().size();
+         m_savedTop.canvas().rawData().size() +
+         m_savedBottom.name().capacity() +
+         m_savedTop.name().capacity();
 }
+
+namespace {
+
+bool isLosslessCanvasTransform(CanvasTransformCommand::Type type) {
+  return type == CanvasTransformCommand::Type::Rotate90CW ||
+         type == CanvasTransformCommand::Type::Rotate90CCW ||
+         type == CanvasTransformCommand::Type::FlipHorizontal ||
+         type == CanvasTransformCommand::Type::FlipVertical;
+}
+
+} // namespace
+
+CanvasTransformCommand::CanvasTransformCommand(Type type)
+    : m_type(type), m_oldWidth(0), m_oldHeight(0), m_newWidth(0), m_newHeight(0) {}
 
 CanvasTransformCommand::CanvasTransformCommand(
     Type type, int oldWidth, int oldHeight,
     std::vector<std::vector<uint8_t>> oldPixels, int newWidth, int newHeight,
     std::vector<std::vector<uint8_t>> newPixels)
     : m_type(type), m_oldWidth(oldWidth), m_oldHeight(oldHeight),
-      m_oldPixels(std::move(oldPixels)), m_newWidth(newWidth),
-      m_newHeight(newHeight), m_newPixels(std::move(newPixels)) {}
+      m_oldPixels(isLosslessCanvasTransform(type) ? std::vector<std::vector<uint8_t>>{} : std::move(oldPixels)),
+      m_newWidth(newWidth), m_newHeight(newHeight),
+      m_newPixels(isLosslessCanvasTransform(type) ? std::vector<std::vector<uint8_t>>{} : std::move(newPixels)) {}
 
 void CanvasTransformCommand::undo(Canvas &canvas) {
-  if (!m_oldPixels.empty()) {
-    canvas.restore(m_oldWidth, m_oldHeight, m_oldPixels[0]);
+  switch (m_type) {
+  case Type::Rotate90CW:
+    canvas.rotate90(false);
+    return;
+  case Type::Rotate90CCW:
+    canvas.rotate90(true);
+    return;
+  case Type::FlipHorizontal:
+    canvas.flip(true);
+    return;
+  case Type::FlipVertical:
+    canvas.flip(false);
+    return;
+  default:
+    if (!m_oldPixels.empty()) {
+      canvas.restore(m_oldWidth, m_oldHeight, m_oldPixels[0]);
+    }
+    return;
   }
 }
 
 void CanvasTransformCommand::redo(Canvas &canvas) {
-  if (!m_newPixels.empty()) {
-    canvas.restore(m_newWidth, m_newHeight, m_newPixels[0]);
+  switch (m_type) {
+  case Type::Rotate90CW:
+    canvas.rotate90(true);
+    return;
+  case Type::Rotate90CCW:
+    canvas.rotate90(false);
+    return;
+  case Type::FlipHorizontal:
+    canvas.flip(true);
+    return;
+  case Type::FlipVertical:
+    canvas.flip(false);
+    return;
+  default:
+    if (!m_newPixels.empty()) {
+      canvas.restore(m_newWidth, m_newHeight, m_newPixels[0]);
+    }
+    return;
   }
 }
 
 void CanvasTransformCommand::undo(LayerStack &stack) {
-  stack.restoreDimensions(m_oldWidth, m_oldHeight, m_oldPixels);
+  switch (m_type) {
+  case Type::Rotate90CW:
+    stack.rotate90(false);
+    return;
+  case Type::Rotate90CCW:
+    stack.rotate90(true);
+    return;
+  case Type::FlipHorizontal:
+    stack.flip(true);
+    return;
+  case Type::FlipVertical:
+    stack.flip(false);
+    return;
+  default:
+    stack.restoreDimensions(m_oldWidth, m_oldHeight, m_oldPixels);
+    return;
+  }
 }
 
 void CanvasTransformCommand::redo(LayerStack &stack) {
-  stack.restoreDimensions(m_newWidth, m_newHeight, m_newPixels);
+  switch (m_type) {
+  case Type::Rotate90CW:
+    stack.rotate90(true);
+    return;
+  case Type::Rotate90CCW:
+    stack.rotate90(false);
+    return;
+  case Type::FlipHorizontal:
+    stack.flip(true);
+    return;
+  case Type::FlipVertical:
+    stack.flip(false);
+    return;
+  default:
+    stack.restoreDimensions(m_newWidth, m_newHeight, m_newPixels);
+    return;
+  }
 }
 
 size_t CanvasTransformCommand::memorySize() const {
@@ -459,8 +557,14 @@ UndoStack::UndoStack(LayerStack &stack, size_t maxMemoryBytes)
 
 void UndoStack::enforceBudget() {
   while (m_memoryUsage > m_maxMemoryBytes && m_undoList.size() > 1) {
-    m_memoryUsage -= m_undoList.front()->memorySize();
+    const size_t cmdSize = m_undoList.front()->memorySize();
+    m_memoryUsage = (cmdSize <= m_memoryUsage) ? (m_memoryUsage - cmdSize) : 0;
     m_undoList.pop_front();
+  }
+  while (m_memoryUsage > m_maxMemoryBytes && !m_redoList.empty()) {
+    const size_t cmdSize = m_redoList.front()->memorySize();
+    m_memoryUsage = (cmdSize <= m_memoryUsage) ? (m_memoryUsage - cmdSize) : 0;
+    m_redoList.erase(m_redoList.begin());
   }
 }
 

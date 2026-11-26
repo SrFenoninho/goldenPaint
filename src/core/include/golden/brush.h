@@ -42,6 +42,8 @@ public:
     bool pixelSquareTip() const { return m_pixelSquareTip; }
     void setPixelSquareTip(bool sq) { m_pixelSquareTip = sq; }
 
+    void setTouchedMask(std::vector<uint8_t>* mask, int width, int height) const;
+
     void resetRng(uint32_t seed = 0x12345678) const;
 
     Rect stroke_to(Canvas& target, int x0, int y0, int x1, int y1) const;
@@ -69,9 +71,13 @@ private:
     mutable int m_recentCount{0};
     mutable Point m_prevFreshPoint{0, 0};
     mutable Color m_prevFreshBackup{0, 0, 0, 0};
+    mutable uint8_t m_prevFreshTouchBackup{0};
     mutable bool m_prevFreshValid{false};
     mutable int m_strokeCanvasW{0};
     mutable int m_strokeCanvasH{0};
+    mutable std::vector<uint8_t>* m_touchedMask{nullptr};
+    mutable int m_touchedMaskW{0};
+    mutable int m_touchedMaskH{0};
 };
 
 class SimpleBrush : public Brush {

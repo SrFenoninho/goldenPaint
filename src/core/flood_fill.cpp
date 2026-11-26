@@ -23,9 +23,13 @@ Rect floodFill(Canvas& canvas, Point start, Color fillColor, int tolerance, bool
         return {0, 0, 0, 0};
     }
 
+    if (fillColor.a == 0) {
+        return {0, 0, 0, 0};
+    }
+
     const int tol = std::clamp(tolerance, 0, 255);
     const Color targetColor = canvas.pixel(start.x, start.y);
-    if (tol == 0 && contiguous && targetColor == fillColor) {
+    if (tol == 0 && fillColor.a == 255 && targetColor == fillColor) {
         return {0, 0, 0, 0};
     }
 
@@ -37,25 +41,52 @@ Rect floodFill(Canvas& canvas, Point start, Color fillColor, int tolerance, bool
 
     auto matchesTarget = [&](int x, int y) -> bool {
         const size_t offset = (static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)) * 4ULL;
+        const uint8_t pa = raw[offset + 3];
+        if (targetColor.a == 0 && pa == 0) {
+            return true;
+        }
         const int dr = std::abs(static_cast<int>(raw[offset]) - static_cast<int>(targetColor.r));
         const int dg = std::abs(static_cast<int>(raw[offset + 1]) - static_cast<int>(targetColor.g));
         const int db = std::abs(static_cast<int>(raw[offset + 2]) - static_cast<int>(targetColor.b));
-        const int da = std::abs(static_cast<int>(raw[offset + 3]) - static_cast<int>(targetColor.a));
+        const int da = std::abs(static_cast<int>(pa) - static_cast<int>(targetColor.a));
         return std::max({dr, dg, db, da}) <= tol;
     };
 
     auto setPixelDirect = [&](int x, int y) {
         const size_t offset = (static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)) * 4ULL;
-        if (raw[offset] == fillColor.r &&
-            raw[offset + 1] == fillColor.g &&
-            raw[offset + 2] == fillColor.b &&
-            raw[offset + 3] == fillColor.a) {
+        uint8_t outR = fillColor.r;
+        uint8_t outG = fillColor.g;
+        uint8_t outB = fillColor.b;
+        uint8_t outA = fillColor.a;
+
+        if (fillColor.a < 255) {
+            const uint32_t invA = 255U - static_cast<uint32_t>(fillColor.a);
+            const uint32_t dstContribA = (static_cast<uint32_t>(raw[offset + 3]) * invA + 127U) / 255U;
+            const uint32_t blendedA = static_cast<uint32_t>(fillColor.a) + dstContribA;
+            if (blendedA == 0) {
+                outR = outG = outB = outA = 0;
+            } else {
+                const uint32_t halfA = blendedA / 2U;
+                outR = static_cast<uint8_t>(std::min<uint32_t>(
+                    255U, (static_cast<uint32_t>(fillColor.r) * fillColor.a + static_cast<uint32_t>(raw[offset]) * dstContribA + halfA) / blendedA));
+                outG = static_cast<uint8_t>(std::min<uint32_t>(
+                    255U, (static_cast<uint32_t>(fillColor.g) * fillColor.a + static_cast<uint32_t>(raw[offset + 1]) * dstContribA + halfA) / blendedA));
+                outB = static_cast<uint8_t>(std::min<uint32_t>(
+                    255U, (static_cast<uint32_t>(fillColor.b) * fillColor.a + static_cast<uint32_t>(raw[offset + 2]) * dstContribA + halfA) / blendedA));
+                outA = static_cast<uint8_t>(std::min<uint32_t>(255U, blendedA));
+            }
+        }
+
+        if (raw[offset] == outR &&
+            raw[offset + 1] == outG &&
+            raw[offset + 2] == outB &&
+            raw[offset + 3] == outA) {
             return;
         }
-        raw[offset] = fillColor.r;
-        raw[offset + 1] = fillColor.g;
-        raw[offset + 2] = fillColor.b;
-        raw[offset + 3] = fillColor.a;
+        raw[offset] = outR;
+        raw[offset + 1] = outG;
+        raw[offset + 2] = outB;
+        raw[offset + 3] = outA;
 
         minX = std::min(minX, x);
         minY = std::min(minY, y);

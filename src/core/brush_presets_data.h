@@ -866,19 +866,8 @@ inline const char* watercolor_json = R"MYPAINT_JSON({
             "inputs": {}
         }, 
         "opaque": {
-            "base_value": 2.0, 
-            "inputs": {
-                "random": [
-                    [
-                        0.0, 
-                        1.0
-                    ], 
-                    [
-                        1.0, 
-                        1.0
-                    ]
-                ]
-            }
+            "base_value": 1.0, 
+            "inputs": {}
         }, 
         "opaque_linearize": {
             "base_value": 0.9, 
@@ -1646,22 +1635,11 @@ inline const char* crayon_json = R"MYPAINT_JSON({
             "inputs": {}
         }, 
         "opaque": {
-            "base_value": 0.2, 
-            "inputs": {
-                "pressure": [
-                    [
-                        0.0, 
-                        0.0
-                    ], 
-                    [
-                        1.0, 
-                        0.4
-                    ]
-                ]
-            }
+            "base_value": 0.65, 
+            "inputs": {}
         }, 
         "opaque_linearize": {
-            "base_value": 0.0, 
+            "base_value": 0.9, 
             "inputs": {}
         }, 
         "opaque_multiply": {

@@ -32,7 +32,7 @@ Rect computeStrokeBounds(int canvasWidth, int canvasHeight, Point from, Point to
 } // namespace
 
 Eraser::Eraser(int size, Color eraseColor)
-    : m_size(std::max(1, size)), m_eraseColor(eraseColor) {
+    : m_size(std::clamp(size, 1, 100)), m_eraseColor(eraseColor) {
 }
 
 int Eraser::size() const {
@@ -40,7 +40,7 @@ int Eraser::size() const {
 }
 
 void Eraser::setSize(int size) {
-    m_size = std::max(1, size);
+    m_size = std::clamp(size, 1, 100);
 }
 
 Color Eraser::eraseColor() const {
@@ -53,7 +53,7 @@ void Eraser::setEraseColor(Color color) {
 
 Rect Eraser::paintPoint(Canvas& canvas, Point p) const {
     if (m_useMyPaint) {
-        return MyPaintEngine::instance().erasePoint(canvas, p, m_size);
+        return MyPaintEngine::instance().erasePoint(canvas, p, m_size, m_eraseColor, m_pixelSquareTip);
     }
     if (m_size <= 1) {
         canvas.setPixel(p.x, p.y, m_eraseColor);
@@ -78,7 +78,7 @@ Rect Eraser::paintPoint(Canvas& canvas, Point p) const {
 
 Rect Eraser::paintLine(Canvas& canvas, Point from, Point to) const {
     if (m_useMyPaint) {
-        return MyPaintEngine::instance().eraseLine(canvas, from, to, m_size);
+        return MyPaintEngine::instance().eraseLine(canvas, from, to, m_size, m_eraseColor, m_pixelSquareTip);
     }
     const int dx = std::abs(to.x - from.x);
     const int dy = -std::abs(to.y - from.y);
@@ -109,7 +109,8 @@ Rect Eraser::beginStroke(Canvas& canvas, Point p) const {
     m_lastStrokePoint = p;
     if (m_useMyPaint) {
         return MyPaintEngine::instance().beginEraseStroke(
-            canvas, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, m_size);
+            canvas, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f,
+            m_size, m_eraseColor, m_pixelSquareTip);
     }
     return paintPoint(canvas, p);
 }

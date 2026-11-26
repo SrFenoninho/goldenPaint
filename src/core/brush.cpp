@@ -123,8 +123,16 @@ void Brush::setOpacity(float opacity) {
     m_opacity = std::clamp(opacity, 0.0f, 1.0f);
 }
 
+void Brush::setTouchedMask(std::vector<uint8_t>* mask, int width, int height) const {
+    m_touchedMask = mask;
+    m_touchedMaskW = mask ? width : 0;
+    m_touchedMaskH = mask ? height : 0;
+    MyPaintEngine::instance().setTouchMask(mask, m_touchedMaskW, m_touchedMaskH);
+}
+
 void Brush::resetRng(uint32_t seed) const {
     m_rngState = (seed != 0) ? seed : 0x12345678;
+    MyPaintEngine::instance().resetRng(m_type, m_rngState);
 }
 
 Rect Brush::stroke_to(Canvas& target, int x0, int y0, int x1, int y1) const {
@@ -140,8 +148,17 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
     }
     const uint8_t effectiveAlpha = static_cast<uint8_t>(std::clamp(std::round(static_cast<float>(m_color.a) * m_opacity), 0.0f, 255.0f));
     if (effectiveAlpha == 0) {
-        return computeStrokeBounds(canvas.width(), canvas.height(), p, p, m_size);
+        return {0, 0, 0, 0};
     }
+
+    auto markTouched = [&](int px, int py) {
+        if (m_touchedMask && px >= 0 && px < m_touchedMaskW && py >= 0 && py < m_touchedMaskH) {
+            const size_t idx = static_cast<size_t>(py) * static_cast<size_t>(m_touchedMaskW) + static_cast<size_t>(px);
+            if (idx < m_touchedMask->size()) {
+                (*m_touchedMask)[idx] = 1;
+            }
+        }
+    };
 
     if (m_size <= 1) {
         if (m_type == BrushType::PixelPen && m_strokeActive && !m_strokeVisited.empty()) {
@@ -150,10 +167,12 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                 if (!m_strokeVisited[idx]) {
                     m_strokeVisited[idx] = 1;
                     blendPixel(canvas, p.x, p.y, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+                    markTouched(p.x, p.y);
                 }
             }
         } else {
             blendPixel(canvas, p.x, p.y, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+            markTouched(p.x, p.y);
         }
         return computeStrokeBounds(canvas.width(), canvas.height(), p, p, m_size);
     }
@@ -167,6 +186,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
             for (int dx = -rCeil; dx <= rCeil; ++dx) {
                 if (static_cast<float>(dx * dx + dy * dy) <= (radius * radius)) {
                     blendPixel(canvas, p.x + dx, p.y + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+                    markTouched(p.x + dx, p.y + dy);
                 }
             }
         }
@@ -180,6 +200,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                 if (static_cast<float>(dx * dx + dy * dy) <= (radius * radius)) {
                     if (std::abs(dx + dy) <= bladeHalf) {
                         blendPixel(canvas, p.x + dx, p.y + dy, {m_color.r, m_color.g, m_color.b, a});
+                        markTouched(p.x + dx, p.y + dy);
                     }
                 }
             }
@@ -193,6 +214,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                 if (static_cast<float>(dx * dx + dy * dy) <= (radius * radius)) {
                     if (std::abs(static_cast<float>(dx - dy)) <= (w * 1.414f)) {
                         blendPixel(canvas, p.x + dx, p.y + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+                        markTouched(p.x + dx, p.y + dy);
                     }
                 }
             }
@@ -206,6 +228,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                     const bool isGroove = (((p.x + dx + p.y + dy) % 3) == 0);
                     const uint8_t a = isGroove ? static_cast<uint8_t>(static_cast<float>(effectiveAlpha) * 0.4f) : effectiveAlpha;
                     blendPixel(canvas, p.x + dx, p.y + dy, {m_color.r, m_color.g, m_color.b, a});
+                    if (a > 0) markTouched(p.x + dx, p.y + dy);
                 }
             }
         }
@@ -220,6 +243,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                     const float f = (u > 0.7f) ? (0.35f + 0.55f * ((u - 0.7f) / 0.3f)) : 0.35f;
                     const uint8_t a = static_cast<uint8_t>(std::clamp(std::round(static_cast<float>(effectiveAlpha) * f), 1.0f, 255.0f));
                     blendPixel(canvas, p.x + dx, p.y + dy, {m_color.r, m_color.g, m_color.b, a});
+                    markTouched(p.x + dx, p.y + dy);
                 }
             }
         }
@@ -249,6 +273,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                     m_strokeVisited[idx] = 1;
                 }
                 blendPixel(canvas, px, py, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+                markTouched(px, py);
             }
         }
         break;
@@ -263,6 +288,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                     if ((xorshift32(m_rngState) % 100) < prob) {
                         const uint8_t a = static_cast<uint8_t>(std::clamp(std::round(static_cast<float>(effectiveAlpha) * 0.8f), 1.0f, 255.0f));
                         blendPixel(canvas, p.x + dx, p.y + dy, {m_color.r, m_color.g, m_color.b, a});
+                        markTouched(p.x + dx, p.y + dy);
                     }
                 }
             }
@@ -275,6 +301,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                 if (static_cast<float>(dx * dx + dy * dy) <= (radius * radius)) {
                     if ((((p.x + dx) ^ (p.y + dy)) & 1) == 0 && (xorshift32(m_rngState) % 100) < 65) {
                         blendPixel(canvas, p.x + dx, p.y + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+                        markTouched(p.x + dx, p.y + dy);
                     }
                 }
             }
@@ -290,6 +317,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
             const int32_t dx = static_cast<int32_t>((distFp * g_sprayTables.cosTable[r1 % 10000] + (1LL << 30)) >> 31);
             const int32_t dy = static_cast<int32_t>((distFp * g_sprayTables.sinTable[r1 % 10000] + (1LL << 30)) >> 31);
             blendPixel(canvas, p.x + dx, p.y + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+            markTouched(p.x + dx, p.y + dy);
         }
         break;
     }
@@ -425,14 +453,19 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
             }
         };
 
+        const bool hasTouchMask = (m_touchedMask != nullptr &&
+                                   m_touchedMaskW == m_strokeCanvasW &&
+                                   m_touchedMaskH == m_strokeCanvasH &&
+                                   m_touchedMask->size() == static_cast<size_t>(m_strokeCanvasW) * static_cast<size_t>(m_strokeCanvasH));
+
         auto stampCenter = [&](Point pt) {
             if (m_size <= 1) {
                 if (pt.x < 0 || pt.x >= m_strokeCanvasW || pt.y < 0 || pt.y >= m_strokeCanvasH) {
                     m_prevFreshValid = false;
                     return;
                 }
+                const size_t idx = static_cast<size_t>(pt.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(pt.x);
                 if (hasVisited) {
-                    const size_t idx = static_cast<size_t>(pt.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(pt.x);
                     if (m_strokeVisited[idx]) {
                         m_prevFreshValid = false;
                         return;
@@ -442,10 +475,14 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
                 if (usePixelPerfect) {
                     m_prevFreshPoint = pt;
                     m_prevFreshBackup = canvas.pixel(pt.x, pt.y);
+                    m_prevFreshTouchBackup = hasTouchMask ? (*m_touchedMask)[idx] : 0;
                     m_prevFreshValid = true;
                 }
                 if (effectiveAlpha > 0) {
                     blendPixel(canvas, pt.x, pt.y, srcCol);
+                    if (hasTouchMask) {
+                        (*m_touchedMask)[idx] = 1;
+                    }
                 }
                 return;
             }
@@ -469,8 +506,8 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
                             continue;
                         }
                     }
+                    const size_t idx = static_cast<size_t>(py) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(px);
                     if (hasVisited) {
-                        const size_t idx = static_cast<size_t>(py) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(px);
                         if (m_strokeVisited[idx]) {
                             continue;
                         }
@@ -478,6 +515,9 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
                     }
                     if (effectiveAlpha > 0) {
                         blendPixel(canvas, px, py, srcCol);
+                        if (hasTouchMask) {
+                            (*m_touchedMask)[idx] = 1;
+                        }
                     }
                 }
             }
@@ -522,9 +562,12 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
                 if (isLCorner) {
                     if (m_prevFreshValid && m_prevFreshPoint == b &&
                         b.x >= 0 && b.x < m_strokeCanvasW && b.y >= 0 && b.y < m_strokeCanvasH) {
+                        const size_t bIdx = static_cast<size_t>(b.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(b.x);
                         canvas.setPixel(b.x, b.y, m_prevFreshBackup);
+                        if (hasTouchMask) {
+                            (*m_touchedMask)[bIdx] = m_prevFreshTouchBackup;
+                        }
                         if (hasVisited) {
-                            const size_t bIdx = static_cast<size_t>(b.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(b.x);
                             m_strokeVisited[bIdx] = 0;
                         }
                         expandDirty(b.x, b.y, b.x, b.y);

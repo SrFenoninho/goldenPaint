@@ -243,6 +243,9 @@ mypaint_brush_get_total_stroke_painting_time(MyPaintBrush *self);
 void
 mypaint_brush_set_print_inputs(MyPaintBrush *self, gboolean enabled);
 
+void
+mypaint_brush_set_rng_seed(MyPaintBrush *self, long seed);
+
 /*!
  * Initialize a brush with default values for all settings.
  *

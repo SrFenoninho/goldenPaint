@@ -56,8 +56,24 @@ void compositeOver(uint8_t *dst, const uint8_t *src, float layerOpacity,
         a_o;
     dst[c] = static_cast<uint8_t>(std::clamp(std::round(co), 0.0f, 255.0f));
   }
-  dst[3] =
+  const uint8_t outAlpha =
       static_cast<uint8_t>(std::clamp(std::round(a_o * 255.0f), 0.0f, 255.0f));
+  if (outAlpha == 0) {
+    dst[0] = dst[1] = dst[2] = dst[3] = 0;
+  } else {
+    dst[3] = outAlpha;
+  }
+}
+
+bool exceedsMemoryLimit(int width, int height, size_t layerCount,
+                        size_t maxBytes) {
+  if (width <= 0 || height <= 0 || layerCount == 0) {
+    return false;
+  }
+  const size_t maxBytesPerLayer = maxBytes / layerCount;
+  const size_t maxPixelsPerLayer = maxBytesPerLayer / 4ULL;
+  return static_cast<size_t>(width) >
+         maxPixelsPerLayer / static_cast<size_t>(height);
 }
 
 } // namespace
@@ -251,25 +267,97 @@ bool LayerStack::mergeDown(size_t index) {
 
   Layer &botLayer = m_layers[index - 1];
   const Layer &topLayer = m_layers[index];
+  const bool topActive = topLayer.isVisible() && topLayer.opacity() > 0.0f;
 
-  if (topLayer.isVisible() && topLayer.opacity() > 0.0f) {
+  if (!botLayer.isVisible()) {
+    if (topActive) {
+      botLayer.canvas() = topLayer.canvas();
+      botLayer.setVisible(true);
+      botLayer.setOpacity(topLayer.opacity());
+      botLayer.setBlendMode(topLayer.blendMode());
+    }
+  } else if (topActive) {
     const float botOpacity = botLayer.opacity();
     const size_t totalPixels = static_cast<size_t>(m_width) * static_cast<size_t>(m_height);
-    if (botOpacity < 1.0f) {
+    const auto &topData = topLayer.canvas().rawData();
+
+    if (botLayer.blendMode() != BlendMode::Normal) {
+      if (index - 1 == 0) {
+        if (botOpacity < 1.0f) {
+          auto &botData = botLayer.canvas().rawData();
+          for (size_t i = 0; i < totalPixels; ++i) {
+            const uint8_t newA = static_cast<uint8_t>(
+                std::clamp(std::round(static_cast<float>(botData[i * 4 + 3]) * botOpacity), 0.0f, 255.0f));
+            if (newA == 0) {
+              botData[i * 4 + 0] = botData[i * 4 + 1] = botData[i * 4 + 2] = botData[i * 4 + 3] = 0;
+            } else {
+              botData[i * 4 + 3] = newA;
+            }
+          }
+          botLayer.setOpacity(1.0f);
+        }
+        auto &botData = botLayer.canvas().rawData();
+        for (size_t i = 0; i < totalPixels; ++i) {
+          compositeOver(&botData[i * 4], &topData[i * 4], topLayer.opacity(), topLayer.blendMode());
+        }
+        botLayer.setBlendMode(BlendMode::Normal);
+      } else {
+        std::vector<uint8_t> belowData(totalPixels * 4ULL, 0);
+        for (size_t li = 0; li + 1 < index; ++li) {
+          const auto &l = m_layers[li];
+          if (!l.isVisible() || l.opacity() <= 0.0f) {
+            continue;
+          }
+          const auto &srcData = l.canvas().rawData();
+          for (size_t i = 0; i < totalPixels; ++i) {
+            compositeOver(&belowData[i * 4ULL], &srcData[i * 4ULL], l.opacity(), l.blendMode());
+          }
+        }
+        auto &botData = botLayer.canvas().rawData();
+        const BlendMode botMode = botLayer.blendMode();
+        for (size_t i = 0; i < totalPixels; ++i) {
+          const size_t off = i * 4ULL;
+          const bool botHas = (botData[off + 3] > 0 && botOpacity > 0.0f);
+          const bool topHas = (topData[off + 3] > 0);
+          if (!botHas && !topHas) {
+            botData[off + 0] = botData[off + 1] = botData[off + 2] = botData[off + 3] = 0;
+            continue;
+          }
+          uint8_t px[4] = {belowData[off], belowData[off + 1], belowData[off + 2], belowData[off + 3]};
+          if (botHas) {
+            compositeOver(px, &botData[off], botOpacity, botMode);
+          }
+          if (topHas) {
+            compositeOver(px, &topData[off], topLayer.opacity(), topLayer.blendMode());
+          }
+          botData[off + 0] = px[0];
+          botData[off + 1] = px[1];
+          botData[off + 2] = px[2];
+          botData[off + 3] = px[3];
+        }
+        botLayer.setOpacity(1.0f);
+        botLayer.setBlendMode(BlendMode::Normal);
+      }
+    } else {
+      if (botOpacity < 1.0f) {
+        auto &botData = botLayer.canvas().rawData();
+        for (size_t i = 0; i < totalPixels; ++i) {
+          const uint8_t newA = static_cast<uint8_t>(
+              std::clamp(std::round(static_cast<float>(botData[i * 4 + 3]) * botOpacity), 0.0f, 255.0f));
+          if (newA == 0) {
+            botData[i * 4 + 0] = botData[i * 4 + 1] = botData[i * 4 + 2] = botData[i * 4 + 3] = 0;
+          } else {
+            botData[i * 4 + 3] = newA;
+          }
+        }
+        botLayer.setOpacity(1.0f);
+      }
+
       auto &botData = botLayer.canvas().rawData();
       for (size_t i = 0; i < totalPixels; ++i) {
-        const float a = static_cast<float>(botData[i * 4 + 3]) * botOpacity;
-        botData[i * 4 + 3] =
-            static_cast<uint8_t>(std::clamp(std::round(a), 0.0f, 255.0f));
+        compositeOver(&botData[i * 4], &topData[i * 4], topLayer.opacity(),
+                      topLayer.blendMode());
       }
-      botLayer.setOpacity(1.0f);
-    }
-
-    auto &botData = botLayer.canvas().rawData();
-    const auto &topData = topLayer.canvas().rawData();
-    for (size_t i = 0; i < totalPixels; ++i) {
-      compositeOver(&botData[i * 4], &topData[i * 4], topLayer.opacity(),
-                    topLayer.blendMode());
     }
   }
 
@@ -289,19 +377,25 @@ bool LayerStack::resize(int newWidth, int newHeight, Color background) {
   if (newWidth <= 0 || newHeight <= 0) {
     return false;
   }
-  const size_t newBytesPerLayer =
-      static_cast<size_t>(newWidth) * static_cast<size_t>(newHeight) * 4ULL;
-  if (m_layers.size() * newBytesPerLayer > m_maxMemoryBytes) {
+  if (exceedsMemoryLimit(newWidth, newHeight, m_layers.size(), m_maxMemoryBytes)) {
     m_lastError = "Limite de memória de camadas atingido (1 GiB)";
     return false;
   }
+  std::vector<Canvas> staged;
+  staged.reserve(m_layers.size());
   for (size_t i = 0; i < m_layers.size(); ++i) {
+    Canvas copy = m_layers[i].canvas();
     const Color bg = (i == 0) ? background : Color{0, 0, 0, 0};
-    m_layers[i].resize(newWidth, newHeight, bg);
+    copy.resize(newWidth, newHeight, bg);
+    staged.push_back(std::move(copy));
+  }
+  Canvas nextCache(newWidth, newHeight, {0, 0, 0, 0});
+  for (size_t i = 0; i < m_layers.size(); ++i) {
+    m_layers[i].canvas() = std::move(staged[i]);
   }
   m_width = newWidth;
   m_height = newHeight;
-  m_compositeCache.resize(newWidth, newHeight, {0, 0, 0, 0});
+  m_compositeCache = std::move(nextCache);
   invalidate();
   return true;
 }
@@ -312,20 +406,26 @@ bool LayerStack::crop(const Rect &rect) {
     m_lastError = "Retângulo de recorte inválido ou fora dos limites da tela";
     return false;
   }
-  const size_t newBytesPerLayer =
-      static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height) * 4ULL;
-  if (m_layers.size() * newBytesPerLayer > m_maxMemoryBytes) {
+  if (exceedsMemoryLimit(rect.width, rect.height, m_layers.size(), m_maxMemoryBytes)) {
     m_lastError = "Limite de memória de camadas atingido (1 GiB)";
     return false;
   }
-  for (auto &layer : m_layers) {
-    if (!layer.canvas().crop(rect)) {
+  std::vector<Canvas> staged;
+  staged.reserve(m_layers.size());
+  for (const auto &layer : m_layers) {
+    Canvas copy = layer.canvas();
+    if (!copy.crop(rect)) {
       return false;
     }
+    staged.push_back(std::move(copy));
+  }
+  Canvas nextCache(rect.width, rect.height, {0, 0, 0, 0});
+  for (size_t i = 0; i < m_layers.size(); ++i) {
+    m_layers[i].canvas() = std::move(staged[i]);
   }
   m_width = rect.width;
   m_height = rect.height;
-  m_compositeCache.resize(m_width, m_height, {0, 0, 0, 0});
+  m_compositeCache = std::move(nextCache);
   invalidate();
   return true;
 }
@@ -335,20 +435,26 @@ bool LayerStack::resample(int newWidth, int newHeight, bool nearestNeighbor) {
     m_lastError = "Dimensões inválidas para reamostragem";
     return false;
   }
-  const size_t newBytesPerLayer =
-      static_cast<size_t>(newWidth) * static_cast<size_t>(newHeight) * 4ULL;
-  if (m_layers.size() * newBytesPerLayer > m_maxMemoryBytes) {
+  if (exceedsMemoryLimit(newWidth, newHeight, m_layers.size(), m_maxMemoryBytes)) {
     m_lastError = "Limite de memória de camadas atingido (1 GiB)";
     return false;
   }
-  for (auto &layer : m_layers) {
-    if (!layer.canvas().resample(newWidth, newHeight, nearestNeighbor)) {
+  std::vector<Canvas> staged;
+  staged.reserve(m_layers.size());
+  for (const auto &layer : m_layers) {
+    Canvas copy = layer.canvas();
+    if (!copy.resample(newWidth, newHeight, nearestNeighbor)) {
       return false;
     }
+    staged.push_back(std::move(copy));
+  }
+  Canvas nextCache(newWidth, newHeight, {0, 0, 0, 0});
+  for (size_t i = 0; i < m_layers.size(); ++i) {
+    m_layers[i].canvas() = std::move(staged[i]);
   }
   m_width = newWidth;
   m_height = newHeight;
-  m_compositeCache.resize(m_width, m_height, {0, 0, 0, 0});
+  m_compositeCache = std::move(nextCache);
   invalidate();
   return true;
 }
@@ -398,20 +504,30 @@ void LayerStack::flip(bool horizontal) {
 }
 
 void LayerStack::renderComposite(Canvas &target) const {
+  const size_t totalPixels =
+      static_cast<size_t>(m_width) * static_cast<size_t>(m_height);
+  if (m_width <= 0 || m_height <= 0 || target.width() != m_width ||
+      target.height() != m_height ||
+      target.rawData().size() < totalPixels * 4ULL) {
+    m_lastCompositePixelCount = 0;
+    return;
+  }
   target.clear({0, 0, 0, 0});
   auto &dstData = target.rawData();
-  const size_t totalPixels = static_cast<size_t>(m_width) * m_height;
 
   for (const auto &layer : m_layers) {
     if (!layer.isVisible() || layer.opacity() <= 0.0f) {
       continue;
     }
     const auto &srcData = layer.canvas().rawData();
+    if (srcData.size() < totalPixels * 4ULL) {
+      continue;
+    }
     const float opacity = layer.opacity();
     const BlendMode mode = layer.blendMode();
 
     for (size_t i = 0; i < totalPixels; ++i) {
-      compositeOver(&dstData[i * 4], &srcData[i * 4], opacity, mode);
+      compositeOver(&dstData[i * 4ULL], &srcData[i * 4ULL], opacity, mode);
     }
   }
   m_lastCompositePixelCount = totalPixels;
@@ -419,9 +535,16 @@ void LayerStack::renderComposite(Canvas &target) const {
 
 void LayerStack::renderCompositeWithOverride(Canvas &target, size_t overrideIndex,
                                              const Canvas &overrideCanvas) const {
+  const size_t totalPixels =
+      static_cast<size_t>(m_width) * static_cast<size_t>(m_height);
+  if (m_width <= 0 || m_height <= 0 || target.width() != m_width ||
+      target.height() != m_height ||
+      target.rawData().size() < totalPixels * 4ULL) {
+    m_lastCompositePixelCount = 0;
+    return;
+  }
   target.clear({0, 0, 0, 0});
   auto &dstData = target.rawData();
-  const size_t totalPixels = static_cast<size_t>(m_width) * static_cast<size_t>(m_height);
   const bool validOverride =
       overrideCanvas.width() == m_width && overrideCanvas.height() == m_height &&
       overrideCanvas.rawData().size() == totalPixels * 4ULL;
@@ -433,6 +556,9 @@ void LayerStack::renderCompositeWithOverride(Canvas &target, size_t overrideInde
     }
     const auto &srcData =
         (li == overrideIndex && validOverride) ? overrideCanvas.rawData() : layer.canvas().rawData();
+    if (srcData.size() < totalPixels * 4ULL) {
+      continue;
+    }
     const float opacity = layer.opacity();
     const BlendMode mode = layer.blendMode();
 
@@ -440,6 +566,7 @@ void LayerStack::renderCompositeWithOverride(Canvas &target, size_t overrideInde
       compositeOver(&dstData[i * 4ULL], &srcData[i * 4ULL], opacity, mode);
     }
   }
+  m_lastCompositePixelCount = totalPixels;
 }
 
 Canvas LayerStack::renderComposite() const {

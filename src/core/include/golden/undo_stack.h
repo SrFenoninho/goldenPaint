@@ -202,6 +202,8 @@ public:
         Resample
     };
 
+    explicit CanvasTransformCommand(Type type);
+
     CanvasTransformCommand(Type type, int oldWidth, int oldHeight,
                            std::vector<std::vector<uint8_t>> oldPixels,
                            int newWidth, int newHeight,

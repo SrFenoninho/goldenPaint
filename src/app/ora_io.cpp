@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QImageReader>
 #include <QLocale>
 #include <QRandomGenerator>
 #include <QUrl>
@@ -15,9 +16,12 @@
 #include <QXmlStreamWriter>
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
-#include <vector>
 #include <filesystem>
+#include <limits>
+#include <string>
+#include <vector>
 
 namespace golden_app {
 
@@ -37,16 +41,78 @@ struct ParsedLayer {
     float opacity{1.0f};
     bool visible{true};
     golden::BlendMode mode{golden::BlendMode::Normal};
-    int x{0};
-    int y{0};
+    int64_t x{0};
+    int64_t y{0};
 };
 
 struct StackGroupState {
     float opacity{1.0f};
     bool visible{true};
-    int x{0};
-    int y{0};
+    int64_t x{0};
+    int64_t y{0};
 };
+
+struct ZipCloser {
+    zip_t* handle{nullptr};
+    ~ZipCloser() { close(); }
+    void close() {
+        if (handle) {
+            zip_close(handle);
+            handle = nullptr;
+        }
+    }
+};
+
+std::filesystem::path toFsPath(const QString& path) {
+#ifdef _WIN32
+    return std::filesystem::path(path.toStdWString());
+#else
+    const QByteArray utf8 = path.toUtf8();
+    return std::filesystem::path(std::string(utf8.constData(), static_cast<size_t>(utf8.size())));
+#endif
+}
+
+bool exceedsMemoryBudget(int width, int height, size_t layerCount, uint64_t maxBytes) {
+    if (width <= 0 || height <= 0 || layerCount == 0) {
+        return true;
+    }
+    const uint64_t maxBytesPerLayer = maxBytes / static_cast<uint64_t>(layerCount);
+    const uint64_t maxPixelsPerLayer = maxBytesPerLayer / 4ULL;
+    return static_cast<uint64_t>(width) > maxPixelsPerLayer / static_cast<uint64_t>(height);
+}
+
+bool decodeSafePng(const QByteArray& pngData, uint64_t maxBytes, QImage& outRgba, QString* errorMessage) {
+    QByteArray copy = pngData;
+    QBuffer buf(&copy);
+    if (!buf.open(QIODevice::ReadOnly)) {
+        if (errorMessage) *errorMessage = QStringLiteral("Falha ao abrir buffer PNG");
+        return false;
+    }
+    QImageReader reader(&buf, "PNG");
+    const QSize declaredSize = reader.size();
+    if (declaredSize.isValid()) {
+        if (declaredSize.width() <= 0 || declaredSize.height() <= 0 ||
+            exceedsMemoryBudget(declaredSize.width(), declaredSize.height(), 1, maxBytes)) {
+            if (errorMessage) *errorMessage = QStringLiteral("Tamanho do documento excede o teto de memória de 1 GiB");
+            return false;
+        }
+    }
+    QImage raw = reader.read();
+    if (raw.isNull() || raw.width() <= 0 || raw.height() <= 0) {
+        if (errorMessage) *errorMessage = QStringLiteral("Imagem PNG corrompida");
+        return false;
+    }
+    if (exceedsMemoryBudget(raw.width(), raw.height(), 1, maxBytes)) {
+        if (errorMessage) *errorMessage = QStringLiteral("Tamanho do documento excede o teto de memória de 1 GiB");
+        return false;
+    }
+    outRgba = raw.convertToFormat(QImage::Format_RGBA8888);
+    if (outRgba.isNull() || outRgba.width() <= 0 || outRgba.height() <= 0) {
+        if (errorMessage) *errorMessage = QStringLiteral("Falha ao converter imagem PNG para RGBA8888");
+        return false;
+    }
+    return true;
+}
 
 QString normalizeLocalPath(const QString& rawPath) {
     QString cleanPath = rawPath.trimmed();
@@ -102,7 +168,14 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
         return false;
     }
     const zip_int64_t mimeIdx = zip_file_add(zip, "mimetype", mimeSrc, ZIP_FL_OVERWRITE);
-    if (mimeIdx < 0 || zip_set_file_compression(zip, mimeIdx, ZIP_CM_STORE, 0) < 0) {
+    if (mimeIdx < 0) {
+        zip_source_free(mimeSrc);
+        zip_discard(zip);
+        QFile::remove(tempPath);
+        if (errorMessage) *errorMessage = QStringLiteral("Falha ao configurar compressão de mimetype");
+        return false;
+    }
+    if (zip_set_file_compression(zip, mimeIdx, ZIP_CM_STORE, 0) < 0) {
         zip_discard(zip);
         QFile::remove(tempPath);
         if (errorMessage) *errorMessage = QStringLiteral("Falha ao configurar compressão de mimetype");
@@ -178,8 +251,7 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
         }
     }
 
-    // 4. mergedimage.png (composição de todas as camadas visíveis)
-    const auto& comp = const_cast<golden::LayerStack&>(stack).composite();
+    const auto& comp = stack.composite();
     QImage compImg(comp.rawData().data(), comp.width(), comp.height(), comp.width() * 4, QImage::Format_RGBA8888);
 
     QByteArray mergedBytes;
@@ -197,13 +269,13 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
     const auto& mergedRef = bufferPool.back();
     zip_source_t* mergedSrc = zip_source_buffer(zip, mergedRef.constData(), static_cast<zip_uint64_t>(mergedRef.size()), 0);
     if (!mergedSrc || zip_file_add(zip, "mergedimage.png", mergedSrc, ZIP_FL_OVERWRITE) < 0) {
+        if (mergedSrc) zip_source_free(mergedSrc);
         zip_discard(zip);
         QFile::remove(tempPath);
         if (errorMessage) *errorMessage = QStringLiteral("Falha ao adicionar mergedimage.png");
         return false;
     }
 
-    // 5. Thumbnails/thumbnail.png (máximo 256 píxeis na maior dimensão preservando proporções)
     QImage thumbImg = (compImg.width() > 256 || compImg.height() > 256)
         ? compImg.scaled(256, 256, Qt::KeepAspectRatio, Qt::SmoothTransformation)
         : compImg;
@@ -222,6 +294,7 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
     const auto& thumbRef = bufferPool.back();
     zip_source_t* thumbSrc = zip_source_buffer(zip, thumbRef.constData(), static_cast<zip_uint64_t>(thumbRef.size()), 0);
     if (!thumbSrc || zip_file_add(zip, "Thumbnails/thumbnail.png", thumbSrc, ZIP_FL_OVERWRITE) < 0) {
+        if (thumbSrc) zip_source_free(thumbSrc);
         zip_discard(zip);
         QFile::remove(tempPath);
         if (errorMessage) *errorMessage = QStringLiteral("Falha ao adicionar Thumbnails/thumbnail.png");
@@ -236,8 +309,7 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
     }
 
     std::error_code ec;
-    std::filesystem::rename(std::filesystem::path(tempPath.toStdWString()),
-                            std::filesystem::path(cleanPath.toStdWString()), ec);
+    std::filesystem::rename(toFsPath(tempPath), toFsPath(cleanPath), ec);
     if (ec) {
         QFile::remove(tempPath);
         if (errorMessage) {
@@ -263,7 +335,8 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
     }
 
     int err = 0;
-    zip_t* zip = zip_open(cleanPath.toUtf8().constData(), ZIP_RDONLY, &err);
+    ZipCloser zipGuard{zip_open(cleanPath.toUtf8().constData(), ZIP_RDONLY, &err)};
+    zip_t* zip = zipGuard.handle;
     if (!zip) {
         if (errorMessage) *errorMessage = QStringLiteral("Formato inválido ou corrompido");
         return false;
@@ -271,53 +344,51 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
 
     const zip_int64_t numEntries = zip_get_num_entries(zip, 0);
     if (numEntries <= 0) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Arquivo ZIP sem entradas");
         return false;
     }
 
-    // 1. Verificação do mimetype no índice 0
     const char* firstEntry = zip_get_name(zip, 0, 0);
     if (!firstEntry || std::strcmp(firstEntry, "mimetype") != 0) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Entrada mimetype ausente ou fora do índice 0");
         return false;
     }
 
+    constexpr zip_uint64_t ExpectedMimeLen = 16;
     zip_stat_t st0;
     zip_stat_init(&st0);
-    if (zip_stat_index(zip, 0, 0, &st0) != 0 || st0.comp_method != ZIP_CM_STORE) {
-        zip_close(zip);
+    if (zip_stat_index(zip, 0, 0, &st0) != 0 || (st0.valid & ZIP_STAT_SIZE) == 0 ||
+        st0.comp_method != ZIP_CM_STORE) {
         if (errorMessage) *errorMessage = QStringLiteral("Entrada mimetype comprimida com método não permitido");
+        return false;
+    }
+    if (st0.size != ExpectedMimeLen) {
+        if (errorMessage) *errorMessage = QStringLiteral("Conteúdo de mimetype inválido");
         return false;
     }
 
     zip_file_t* zfMime = zip_fopen_index(zip, 0, 0);
     if (!zfMime) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Falha ao abrir entrada mimetype");
         return false;
     }
 
-    QByteArray mimeContent;
-    mimeContent.resize(static_cast<qsizetype>(st0.size));
-    const zip_int64_t bytesRead = zip_fread(zfMime, mimeContent.data(), st0.size);
+    QByteArray mimeContent(static_cast<qsizetype>(ExpectedMimeLen), Qt::Uninitialized);
+    const zip_int64_t bytesRead = zip_fread(zfMime, mimeContent.data(), ExpectedMimeLen);
     zip_fclose(zfMime);
 
-    if (bytesRead != static_cast<zip_int64_t>(st0.size) || mimeContent != "image/openraster") {
-        zip_close(zip);
+    if (bytesRead != static_cast<zip_int64_t>(ExpectedMimeLen) || mimeContent != "image/openraster") {
         if (errorMessage) *errorMessage = QStringLiteral("Conteúdo de mimetype inválido");
         return false;
     }
 
-    // 2. Proteção contra caminhos perigosos e zip bomb
+    constexpr uint64_t MaxUncompressedAllowed = 1536ULL * 1024ULL * 1024ULL;
     uint64_t totalUncompressedSize = 0;
     for (zip_int64_t i = 0; i < numEntries; ++i) {
         const char* entryName = zip_get_name(zip, i, 0);
         if (!entryName) continue;
         const QString nameStr = QString::fromUtf8(entryName);
         if (nameStr.contains(QStringLiteral("..")) || nameStr.startsWith('/') || nameStr.startsWith('\\')) {
-            zip_close(zip);
             if (errorMessage) *errorMessage = QStringLiteral("Arquivo contém caminhos inseguros ou absolutos");
             return false;
         }
@@ -325,78 +396,83 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
         zip_stat_t entryStat;
         zip_stat_init(&entryStat);
         if (zip_stat_index(zip, i, 0, &entryStat) == 0 && (entryStat.valid & ZIP_STAT_SIZE)) {
+            if (entryStat.size > MaxUncompressedAllowed - totalUncompressedSize) {
+                if (errorMessage) *errorMessage = QStringLiteral("Arquivo excede limite seguro de descompressão");
+                return false;
+            }
             totalUncompressedSize += entryStat.size;
         }
     }
 
-    constexpr uint64_t MaxUncompressedAllowed = 1536ULL * 1024ULL * 1024ULL; // 1.5 GiB
-    if (totalUncompressedSize > MaxUncompressedAllowed) {
-        zip_close(zip);
-        if (errorMessage) *errorMessage = QStringLiteral("Arquivo excede limite seguro de descompressão");
-        return false;
-    }
-
-    // 3. Localizar stack.xml
     const zip_int64_t xmlIdx = zip_name_locate(zip, "stack.xml", 0);
     if (xmlIdx < 0) {
-        // Tolerância da especificação: se existir mergedimage.png, abrir como camada única
         const zip_int64_t mergedIdx = zip_name_locate(zip, "mergedimage.png", 0);
         if (mergedIdx >= 0) {
             zip_stat_t mergedStat;
             zip_stat_init(&mergedStat);
-            zip_stat_index(zip, mergedIdx, 0, &mergedStat);
+            if (zip_stat_index(zip, mergedIdx, 0, &mergedStat) == 0 &&
+                (mergedStat.valid & ZIP_STAT_SIZE) != 0 &&
+                mergedStat.size > 0 && mergedStat.size <= MaxUncompressedAllowed) {
+                zip_file_t* zfMerged = zip_fopen_index(zip, mergedIdx, 0);
+                if (zfMerged) {
+                    QByteArray mergedData(static_cast<qsizetype>(mergedStat.size), Qt::Uninitialized);
+                    const zip_int64_t mergedRead = zip_fread(zfMerged, mergedData.data(), mergedStat.size);
+                    zip_fclose(zfMerged);
+                    zipGuard.close();
 
-            zip_file_t* zfMerged = zip_fopen_index(zip, mergedIdx, 0);
-            if (zfMerged) {
-                QByteArray mergedData;
-                mergedData.resize(static_cast<qsizetype>(mergedStat.size));
-                zip_fread(zfMerged, mergedData.data(), mergedStat.size);
-                zip_fclose(zfMerged);
-                zip_close(zip);
-
-                QImage mergedImg;
-                if (mergedImg.loadFromData(mergedData, "PNG")) {
-                    QImage rgba = mergedImg.convertToFormat(QImage::Format_RGBA8888);
-                    golden::LayerStack singleStack(rgba.width(), rgba.height(), {0, 0, 0, 0});
-                    std::memcpy(singleStack.layer(0).canvas().rawData().data(), rgba.constBits(), static_cast<size_t>(rgba.sizeInBytes()));
-                    singleStack.renameLayer(0, "Composição");
-                    singleStack.invalidate();
-                    stack = std::move(singleStack);
-                    return true;
+                    if (mergedRead == static_cast<zip_int64_t>(mergedStat.size)) {
+                        QImage rgba;
+                        QString pngErr;
+                        if (decodeSafePng(mergedData, golden::LayerStack::DEFAULT_MAX_MEMORY, rgba, &pngErr)) {
+                            golden::LayerStack singleStack(rgba.width(), rgba.height(), {0, 0, 0, 0});
+                            auto& dstRaw = singleStack.layer(0).canvas().rawData();
+                            const size_t rowBytes = static_cast<size_t>(rgba.width()) * 4ULL;
+                            for (int y = 0; y < rgba.height(); ++y) {
+                                std::memcpy(dstRaw.data() + static_cast<size_t>(y) * rowBytes,
+                                            rgba.constScanLine(y), rowBytes);
+                            }
+                            singleStack.renameLayer(0, "Composição");
+                            singleStack.invalidate();
+                            stack = std::move(singleStack);
+                            return true;
+                        }
+                        if (errorMessage && !pngErr.isEmpty()) {
+                            *errorMessage = pngErr;
+                            return false;
+                        }
+                    }
                 }
             }
         }
 
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Manifesto stack.xml inexistente");
         return false;
     }
 
     zip_stat_t xmlStat;
     zip_stat_init(&xmlStat);
-    zip_stat_index(zip, xmlIdx, 0, &xmlStat);
+    if (zip_stat_index(zip, xmlIdx, 0, &xmlStat) != 0 || (xmlStat.valid & ZIP_STAT_SIZE) == 0) {
+        if (errorMessage) *errorMessage = QStringLiteral("Falha ao ler metadados de stack.xml");
+        return false;
+    }
 
-    constexpr uint64_t MaxXmlSize = 10ULL * 1024ULL * 1024ULL; // 10 MB
+    constexpr uint64_t MaxXmlSize = 10ULL * 1024ULL * 1024ULL;
     if (xmlStat.size > MaxXmlSize) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Manifesto stack.xml com tamanho desmesurado");
         return false;
     }
 
     zip_file_t* zfXml = zip_fopen_index(zip, xmlIdx, 0);
     if (!zfXml) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Falha ao abrir stack.xml");
         return false;
     }
 
-    QByteArray xmlBytes;
-    xmlBytes.resize(static_cast<qsizetype>(xmlStat.size));
+    QByteArray xmlBytes(static_cast<qsizetype>(xmlStat.size), Qt::Uninitialized);
     const zip_int64_t xmlRead = zip_fread(zfXml, xmlBytes.data(), xmlStat.size);
     zip_fclose(zfXml);
 
     if (xmlRead != static_cast<zip_int64_t>(xmlStat.size)) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Falha ao ler dados de stack.xml");
         return false;
     }
@@ -431,8 +507,8 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
                 if (visStr == QStringLiteral("hidden")) {
                     grp.visible = false;
                 }
-                grp.x += attrs.value(QStringLiteral("x")).toInt();
-                grp.y += attrs.value(QStringLiteral("y")).toInt();
+                grp.x += attrs.value(QStringLiteral("x")).toLongLong();
+                grp.y += attrs.value(QStringLiteral("y")).toLongLong();
 
                 groupStack.push_back(grp);
             } else if (name == QLatin1String("layer")) {
@@ -455,8 +531,8 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
                 const QString compOp = attrs.value(QStringLiteral("composite-op")).toString();
                 pl.mode = svgToBlendMode(compOp);
 
-                pl.x = attrs.value(QStringLiteral("x")).toInt();
-                pl.y = attrs.value(QStringLiteral("y")).toInt();
+                pl.x = attrs.value(QStringLiteral("x")).toLongLong();
+                pl.y = attrs.value(QStringLiteral("y")).toLongLong();
 
                 if (!groupStack.empty()) {
                     const auto& grp = groupStack.back();
@@ -476,97 +552,95 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
     }
 
     if (reader.hasError()) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Sintaxe XML mal formada em stack.xml");
         return false;
     }
 
     if (imageW <= 0 || imageH <= 0) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Dimensões de tela inválidas em stack.xml");
         return false;
     }
 
     if (parsedLayers.empty()) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Nenhuma camada declarada em stack.xml");
         return false;
     }
 
-    // Validação estrita de limites antes de alocar
     if (parsedLayers.size() > golden::LayerStack::MAX_LAYERS_LIMIT) {
-        zip_close(zip);
         if (errorMessage) *errorMessage = QStringLiteral("Número de camadas excede o limite máximo de 64");
         return false;
     }
 
-    const uint64_t memoryNeeded = static_cast<uint64_t>(imageW) * static_cast<uint64_t>(imageH) * 4ULL * parsedLayers.size();
-    if (memoryNeeded > golden::LayerStack::DEFAULT_MAX_MEMORY) {
-        zip_close(zip);
+    if (exceedsMemoryBudget(imageW, imageH, parsedLayers.size(), golden::LayerStack::DEFAULT_MAX_MEMORY)) {
         if (errorMessage) *errorMessage = QStringLiteral("Tamanho do documento excede o teto de memória de 1 GiB");
         return false;
     }
 
-    // 5. Carregamento das imagens PNG de cada camada
     std::vector<golden::Layer> loadedLayers;
     loadedLayers.reserve(parsedLayers.size());
 
     for (const auto& pl : parsedLayers) {
         const zip_int64_t layerIdx = zip_name_locate(zip, pl.src.toUtf8().constData(), 0);
         if (layerIdx < 0) {
-            zip_close(zip);
             if (errorMessage) *errorMessage = QStringLiteral("Ficheiro de camada não encontrado no arquivo: %1").arg(pl.src);
             return false;
         }
 
         zip_stat_t layerStat;
         zip_stat_init(&layerStat);
-        zip_stat_index(zip, layerIdx, 0, &layerStat);
+        if (zip_stat_index(zip, layerIdx, 0, &layerStat) != 0 ||
+            (layerStat.valid & ZIP_STAT_SIZE) == 0 ||
+            layerStat.size > MaxUncompressedAllowed) {
+            if (errorMessage) *errorMessage = QStringLiteral("Metadados de camada inválidos: %1").arg(pl.src);
+            return false;
+        }
 
         zip_file_t* zfLayer = zip_fopen_index(zip, layerIdx, 0);
         if (!zfLayer) {
-            zip_close(zip);
             if (errorMessage) *errorMessage = QStringLiteral("Falha ao abrir imagem de camada: %1").arg(pl.src);
             return false;
         }
 
-        QByteArray layerBytes;
-        layerBytes.resize(static_cast<qsizetype>(layerStat.size));
+        QByteArray layerBytes(static_cast<qsizetype>(layerStat.size), Qt::Uninitialized);
         const zip_int64_t layerRead = zip_fread(zfLayer, layerBytes.data(), layerStat.size);
         zip_fclose(zfLayer);
 
         if (layerRead != static_cast<zip_int64_t>(layerStat.size)) {
-            zip_close(zip);
             if (errorMessage) *errorMessage = QStringLiteral("Falha ao ler dados da camada: %1").arg(pl.src);
             return false;
         }
 
-        QImage rawImg;
-        if (!rawImg.loadFromData(layerBytes, "PNG")) {
-            zip_close(zip);
-            if (errorMessage) *errorMessage = QStringLiteral("Imagem PNG de camada corrompida: %1").arg(pl.src);
+        QImage rgbaImg;
+        QString pngErr;
+        if (!decodeSafePng(layerBytes, golden::LayerStack::DEFAULT_MAX_MEMORY, rgbaImg, &pngErr)) {
+            if (errorMessage) {
+                *errorMessage = pngErr.isEmpty()
+                    ? QStringLiteral("Imagem PNG de camada corrompida: %1").arg(pl.src)
+                    : pngErr;
+            }
             return false;
         }
 
-        const QImage rgbaImg = rawImg.convertToFormat(QImage::Format_RGBA8888);
-
-        // Copia os píxeis para o canvas da camada tendo em conta deslocamentos x e y
         golden::Canvas layerCanvas(imageW, imageH, {0, 0, 0, 0});
-        const int srcW = rgbaImg.width();
-        const int srcH = rgbaImg.height();
-        const int startX = std::max(0, pl.x);
-        const int startY = std::max(0, pl.y);
-        const int endX = std::min(imageW, pl.x + srcW);
-        const int endY = std::min(imageH, pl.y + srcH);
+        const int64_t srcW = rgbaImg.width();
+        const int64_t srcH = rgbaImg.height();
+        const int64_t startX64 = std::max<int64_t>(0, pl.x);
+        const int64_t startY64 = std::max<int64_t>(0, pl.y);
+        const int64_t endX64 = std::min<int64_t>(imageW, pl.x + srcW);
+        const int64_t endY64 = std::min<int64_t>(imageH, pl.y + srcH);
 
-        if (startX < endX && startY < endY) {
+        if (startX64 < endX64 && startY64 < endY64) {
+            const int startX = static_cast<int>(startX64);
+            const int startY = static_cast<int>(startY64);
+            const int endY = static_cast<int>(endY64);
+            const int copyW = static_cast<int>(endX64 - startX64);
+            const int imgX = static_cast<int>(startX64 - pl.x);
             for (int y = startY; y < endY; ++y) {
-                const int imgY = y - pl.y;
-                const int imgX = startX - pl.x;
-                const int copyW = endX - startX;
-                const uchar* srcLine = rgbaImg.constScanLine(imgY) + imgX * 4;
-                uint8_t* dstLine = layerCanvas.rawData().data() + (static_cast<size_t>(y) * imageW + startX) * 4;
-                std::memcpy(dstLine, srcLine, static_cast<size_t>(copyW) * 4);
+                const int imgY = static_cast<int>(static_cast<int64_t>(y) - pl.y);
+                const uchar* srcLine = rgbaImg.constScanLine(imgY) + static_cast<size_t>(imgX) * 4ULL;
+                uint8_t* dstLine = layerCanvas.rawData().data() +
+                    (static_cast<size_t>(y) * static_cast<size_t>(imageW) + static_cast<size_t>(startX)) * 4ULL;
+                std::memcpy(dstLine, srcLine, static_cast<size_t>(copyW) * 4ULL);
             }
         }
 
@@ -579,16 +653,18 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
         loadedLayers.push_back(std::move(l));
     }
 
-    zip_close(zip);
+    zipGuard.close();
 
-    // 6. Montagem da pilha LayerStack
-    // No stack.xml, a primeira camada é a de cima (topo).
-    // Logo, a última de parsedLayers/loadedLayers é a do fundo (índice 0 da pilha).
     golden::LayerStack newStack(imageW, imageH, {0, 0, 0, 0});
     newStack.layer(0) = std::move(loadedLayers.back());
 
     for (int k = static_cast<int>(loadedLayers.size()) - 2; k >= 0; --k) {
-        newStack.insertLayer(newStack.layerCount(), std::move(loadedLayers[static_cast<size_t>(k)]));
+        if (!newStack.insertLayer(newStack.layerCount(), std::move(loadedLayers[static_cast<size_t>(k)]))) {
+            if (errorMessage) {
+                *errorMessage = QString::fromStdString(newStack.lastError());
+            }
+            return false;
+        }
     }
 
     newStack.setActiveIndex(static_cast<int>(newStack.layerCount() - 1));

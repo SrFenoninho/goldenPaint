@@ -624,6 +624,7 @@ bool GoldenCanvasItem::removeLayer(int index) {
         return false;
     }
     const int oldActive = m_layerStack.activeIndex();
+    const auto beforeMask = m_baseBackgroundMask;
     golden::Layer removed = m_layerStack.layer(static_cast<size_t>(index));
     if (!m_layerStack.removeLayer(static_cast<size_t>(index))) {
         if (!m_layerStack.lastError().empty()) {
@@ -636,7 +637,13 @@ bool GoldenCanvasItem::removeLayer(int index) {
     } else {
         invalidateAllLayerThumbnails();
     }
-    m_undoStack.push(std::make_unique<golden::RemoveLayerCommand>(static_cast<size_t>(index), std::move(removed), oldActive));
+    auto cmd = std::make_unique<golden::RemoveLayerCommand>(static_cast<size_t>(index), std::move(removed), oldActive);
+    if (index == 0) {
+        syncBaseBackgroundMaskFromLayer0Alpha();
+        pushWithMaskSnapshot(std::move(cmd), beforeMask, m_baseBackgroundMask);
+    } else {
+        m_undoStack.push(std::move(cmd));
+    }
 
     m_isModified = true;
     markPixelsDirty();
@@ -688,10 +695,11 @@ bool GoldenCanvasItem::moveLayerUp(int index) {
     if (m_hasFloatingSelection) {
         commitFloatingSelection();
     }
-    if (index + 1 >= static_cast<int>(m_layerStack.layerCount())) {
+    if (index < 0 || index + 1 >= static_cast<int>(m_layerStack.layerCount())) {
         return false;
     }
     const int oldActive = m_layerStack.activeIndex();
+    const auto beforeMask = m_baseBackgroundMask;
     if (!m_layerStack.moveLayerUp(static_cast<size_t>(index))) {
         return false;
     }
@@ -699,7 +707,14 @@ bool GoldenCanvasItem::moveLayerUp(int index) {
         std::swap(m_layerThumbCache[static_cast<size_t>(index)], m_layerThumbCache[static_cast<size_t>(index + 1)]);
     }
     const int newActive = m_layerStack.activeIndex();
-    m_undoStack.push(std::make_unique<golden::ReorderLayerCommand>(static_cast<size_t>(index), static_cast<size_t>(index + 1), oldActive, newActive));
+    auto cmd = std::make_unique<golden::ReorderLayerCommand>(
+        static_cast<size_t>(index), static_cast<size_t>(index + 1), oldActive, newActive);
+    if (index == 0) {
+        syncBaseBackgroundMaskFromLayer0Alpha();
+        pushWithMaskSnapshot(std::move(cmd), beforeMask, m_baseBackgroundMask);
+    } else {
+        m_undoStack.push(std::move(cmd));
+    }
 
     m_isModified = true;
     markPixelsDirty();
@@ -720,6 +735,7 @@ bool GoldenCanvasItem::moveLayerDown(int index) {
         return false;
     }
     const int oldActive = m_layerStack.activeIndex();
+    const auto beforeMask = m_baseBackgroundMask;
     if (!m_layerStack.moveLayerDown(static_cast<size_t>(index))) {
         return false;
     }
@@ -727,7 +743,14 @@ bool GoldenCanvasItem::moveLayerDown(int index) {
         std::swap(m_layerThumbCache[static_cast<size_t>(index)], m_layerThumbCache[static_cast<size_t>(index - 1)]);
     }
     const int newActive = m_layerStack.activeIndex();
-    m_undoStack.push(std::make_unique<golden::ReorderLayerCommand>(static_cast<size_t>(index), static_cast<size_t>(index - 1), oldActive, newActive));
+    auto cmd = std::make_unique<golden::ReorderLayerCommand>(
+        static_cast<size_t>(index), static_cast<size_t>(index - 1), oldActive, newActive);
+    if (index == 1) {
+        syncBaseBackgroundMaskFromLayer0Alpha();
+        pushWithMaskSnapshot(std::move(cmd), beforeMask, m_baseBackgroundMask);
+    } else {
+        m_undoStack.push(std::move(cmd));
+    }
 
     m_isModified = true;
     markPixelsDirty();
@@ -748,6 +771,7 @@ bool GoldenCanvasItem::mergeDown(int index) {
         return false;
     }
     const int oldActive = m_layerStack.activeIndex();
+    const auto beforeMask = m_baseBackgroundMask;
     golden::Layer bot = m_layerStack.layer(static_cast<size_t>(index - 1));
     golden::Layer top = m_layerStack.layer(static_cast<size_t>(index));
     if (!m_layerStack.mergeDown(static_cast<size_t>(index))) {
@@ -759,7 +783,19 @@ bool GoldenCanvasItem::mergeDown(int index) {
     } else {
         invalidateAllLayerThumbnails();
     }
-    m_undoStack.push(std::make_unique<golden::MergeLayerDownCommand>(static_cast<size_t>(index), std::move(bot), std::move(top), oldActive));
+    if (index == 1) {
+        if (!bot.isVisible()) {
+            syncBaseBackgroundMaskFromLayer0Alpha();
+        } else if (top.isVisible() && top.opacity() > 0.0f) {
+            markUserPaintedLayer0Rect(0, 0, m_layerStack.width(), m_layerStack.height(), top.canvas().rawData());
+        }
+        auto cmd = std::make_unique<golden::MergeLayerDownCommand>(
+            static_cast<size_t>(index), std::move(bot), std::move(top), oldActive);
+        pushWithMaskSnapshot(std::move(cmd), beforeMask, m_baseBackgroundMask);
+    } else {
+        m_undoStack.push(std::make_unique<golden::MergeLayerDownCommand>(
+            static_cast<size_t>(index), std::move(bot), std::move(top), oldActive));
+    }
 
     m_isModified = true;
     markPixelsDirty();
@@ -1043,58 +1079,25 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
         m_brush.setPixelPerfect(m_pixelPerfectStroke);
         m_brush.setPixelSquareTip(m_pixelSquareTip);
         auto& activeCanvas = m_layerStack.activeLayer().canvas();
-        const bool probeWhiteOnBg =
-            (m_layerStack.activeIndex() == 0 && !m_canvasTransparent &&
-             m_activeColor.r == 255 && m_activeColor.g == 255 && m_activeColor.b == 255 && m_activeColor.a > 0 &&
-             m_baseBackgroundMask.size() == static_cast<size_t>(activeCanvas.width()) * static_cast<size_t>(activeCanvas.height()));
-        golden::Rect probeBox{0, 0, 0, 0};
-        if (probeWhiteOnBg) {
-            const int pad = m_brushSize + 8;
-            probeBox = golden::intersectWithCanvas(
-                {m_lastPoint.x - pad, m_lastPoint.y - pad, pad * 2 + 1, pad * 2 + 1},
-                activeCanvas.width(), activeCanvas.height());
-            auto& raw = activeCanvas.rawData();
-            const int cw = activeCanvas.width();
-            for (int py = probeBox.y; py < probeBox.y + probeBox.height; ++py) {
-                for (int px = probeBox.x; px < probeBox.x + probeBox.width; ++px) {
-                    const size_t pi = static_cast<size_t>(py) * static_cast<size_t>(cw) + static_cast<size_t>(px);
-                    if (m_baseBackgroundMask[pi] == 1) {
-                        raw[pi * 4ULL + 0] = 0;
-                        raw[pi * 4ULL + 1] = 0;
-                        raw[pi * 4ULL + 2] = 0;
-                        raw[pi * 4ULL + 3] = 255;
-                    }
-                }
-            }
+        const size_t totalPx = static_cast<size_t>(activeCanvas.width()) * static_cast<size_t>(activeCanvas.height());
+        if (m_layerStack.activeIndex() == 0 && !m_canvasTransparent &&
+            m_baseBackgroundMask.size() == totalPx && m_activeColor.a > 0 && m_brushOpacity > 0) {
+            m_strokeTouchMask.assign(totalPx, 0);
+            m_brush.setTouchedMask(&m_strokeTouchMask, activeCanvas.width(), activeCanvas.height());
+        } else {
+            m_strokeTouchMask.clear();
+            m_brush.setTouchedMask(nullptr, 0, 0);
         }
         const golden::Rect dirty = m_brush.beginStroke(activeCanvas, m_lastPoint);
-        if (probeWhiteOnBg && !probeBox.isEmpty()) {
-            auto& raw = activeCanvas.rawData();
-            const int cw = activeCanvas.width();
-            for (int py = probeBox.y; py < probeBox.y + probeBox.height; ++py) {
-                for (int px = probeBox.x; px < probeBox.x + probeBox.width; ++px) {
-                    const size_t pi = static_cast<size_t>(py) * static_cast<size_t>(cw) + static_cast<size_t>(px);
-                    if (m_baseBackgroundMask[pi] == 1) {
-                        if (raw[pi * 4ULL + 0] != 0 || raw[pi * 4ULL + 1] != 0 || raw[pi * 4ULL + 2] != 0) {
-                            m_baseBackgroundMask[pi] = 0;
-                        }
-                        raw[pi * 4ULL + 0] = 255;
-                        raw[pi * 4ULL + 1] = 255;
-                        raw[pi * 4ULL + 2] = 255;
-                        raw[pi * 4ULL + 3] = 255;
-                    }
-                }
-            }
-        }
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
-        const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
         m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
         m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
         m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
         emit lastStrokeChanged();
         markPixelsDirty();
     } else if (m_tool == EraserTool) {
+        m_strokeTouchMask.clear();
         m_eraser.setEraseColor({0, 0, 0, 0});
         m_eraser.setSize(m_eraserSize);
         m_eraser.setPixelSquareTip(m_pixelSquareTip);
@@ -1108,14 +1111,11 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
         emit lastStrokeChanged();
         markPixelsDirty();
     } else if (m_tool == FloodFillTool) {
+        m_strokeTouchMask.clear();
         auto& activeCanvas = m_layerStack.activeLayer().canvas();
         if (m_layerStack.activeIndex() == 0 && !m_canvasTransparent &&
-            m_activeColor.r == 255 && m_activeColor.g == 255 && m_activeColor.b == 255 && m_activeColor.a == 255 &&
-            ix >= 0 && ix < activeCanvas.width() && iy >= 0 && iy < activeCanvas.height()) {
-            const size_t seedIdx = static_cast<size_t>(iy) * static_cast<size_t>(activeCanvas.width()) + static_cast<size_t>(ix);
-            if (seedIdx < m_baseBackgroundMask.size() && m_baseBackgroundMask[seedIdx] == 1) {
-                std::fill(m_baseBackgroundMask.begin(), m_baseBackgroundMask.end(), static_cast<uint8_t>(0));
-            }
+            m_activeColor.r == 255 && m_activeColor.g == 255 && m_activeColor.b == 255 && m_activeColor.a == 255) {
+            markWhiteFloodFillLayer0(ix, iy, m_strokeTouchMask);
         }
         const golden::Rect dirty = golden::floodFill(
             activeCanvas, m_lastPoint, m_activeColor, m_fillTolerance, m_fillContiguous);
@@ -1130,6 +1130,7 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
         }
         endStroke();
     } else if (m_tool == EyeDropperTool) {
+        m_strokeTouchMask.clear();
         const golden::Color c = golden::sampleColor(m_layerStack, m_lastPoint);
         setActiveColor(QColor(c.r, c.g, c.b, c.a));
         m_isPainting = false;
@@ -1215,53 +1216,7 @@ void GoldenCanvasItem::continueStroke(qreal x, qreal y) {
         m_brush.setPixelPerfect(m_pixelPerfectStroke);
         m_brush.setPixelSquareTip(m_pixelSquareTip);
         auto& activeCanvas = m_layerStack.activeLayer().canvas();
-        const bool probeWhiteOnBg =
-            (m_layerStack.activeIndex() == 0 && !m_canvasTransparent &&
-             m_activeColor.r == 255 && m_activeColor.g == 255 && m_activeColor.b == 255 && m_activeColor.a > 0 &&
-             m_baseBackgroundMask.size() == static_cast<size_t>(activeCanvas.width()) * static_cast<size_t>(activeCanvas.height()));
-        golden::Rect probeBox{0, 0, 0, 0};
-        if (probeWhiteOnBg) {
-            const int pad = m_brushSize + 8;
-            const int minX = std::min(m_lastPoint.x, curPoint.x) - pad;
-            const int minY = std::min(m_lastPoint.y, curPoint.y) - pad;
-            const int maxX = std::max(m_lastPoint.x, curPoint.x) + pad;
-            const int maxY = std::max(m_lastPoint.y, curPoint.y) + pad;
-            probeBox = golden::intersectWithCanvas(
-                {minX, minY, maxX - minX + 1, maxY - minY + 1},
-                activeCanvas.width(), activeCanvas.height());
-            auto& raw = activeCanvas.rawData();
-            const int cw = activeCanvas.width();
-            for (int py = probeBox.y; py < probeBox.y + probeBox.height; ++py) {
-                for (int px = probeBox.x; px < probeBox.x + probeBox.width; ++px) {
-                    const size_t pi = static_cast<size_t>(py) * static_cast<size_t>(cw) + static_cast<size_t>(px);
-                    if (m_baseBackgroundMask[pi] == 1) {
-                        raw[pi * 4ULL + 0] = 0;
-                        raw[pi * 4ULL + 1] = 0;
-                        raw[pi * 4ULL + 2] = 0;
-                        raw[pi * 4ULL + 3] = 255;
-                    }
-                }
-            }
-        }
         dirty = m_brush.continueStroke(activeCanvas, curPoint, dtime);
-        if (probeWhiteOnBg && !probeBox.isEmpty()) {
-            auto& raw = activeCanvas.rawData();
-            const int cw = activeCanvas.width();
-            for (int py = probeBox.y; py < probeBox.y + probeBox.height; ++py) {
-                for (int px = probeBox.x; px < probeBox.x + probeBox.width; ++px) {
-                    const size_t pi = static_cast<size_t>(py) * static_cast<size_t>(cw) + static_cast<size_t>(px);
-                    if (m_baseBackgroundMask[pi] == 1) {
-                        if (raw[pi * 4ULL + 0] != 0 || raw[pi * 4ULL + 1] != 0 || raw[pi * 4ULL + 2] != 0) {
-                            m_baseBackgroundMask[pi] = 0;
-                        }
-                        raw[pi * 4ULL + 0] = 255;
-                        raw[pi * 4ULL + 1] = 255;
-                        raw[pi * 4ULL + 2] = 255;
-                        raw[pi * 4ULL + 3] = 255;
-                    }
-                }
-            }
-        }
     } else if (m_tool == EraserTool) {
         m_eraser.setEraseColor({0, 0, 0, 0});
         m_eraser.setSize(m_eraserSize);
@@ -1362,14 +1317,38 @@ void GoldenCanvasItem::endStroke() {
             markPixelsDirty();
         }
     }
+    m_brush.setTouchedMask(nullptr, 0, 0);
 
     const auto strokeEndData = m_layerStack.activeLayer().canvas().rawData();
-    if (strokeEndData != m_strokeStartData) {
-        if (m_layerStack.activeIndex() == 0 && m_tool != EraserTool) {
+    const bool pixelsChanged = (strokeEndData != m_strokeStartData);
+    std::vector<uint8_t> beforeMask;
+    const bool trackMask = (m_layerStack.activeIndex() == 0 && m_tool != EraserTool &&
+                            m_baseBackgroundMask.size() ==
+                                static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height()));
+    if (trackMask) {
+        beforeMask = m_baseBackgroundMask;
+        if (m_strokeTouchMask.size() == m_baseBackgroundMask.size()) {
+            for (size_t i = 0; i < m_baseBackgroundMask.size(); ++i) {
+                if (m_strokeTouchMask[i] != 0) {
+                    m_baseBackgroundMask[i] = 0;
+                }
+            }
+        }
+        if (pixelsChanged) {
             markUserPaintedLayer0FromDiff(m_strokeStartData, strokeEndData);
         }
-        m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
-            m_layerStack.width(), m_layerStack.height(), m_strokeStartData, strokeEndData, static_cast<size_t>(m_layerStack.activeIndex())));
+    }
+    m_strokeTouchMask.clear();
+
+    const bool maskChanged = (trackMask && beforeMask != m_baseBackgroundMask);
+    if (pixelsChanged || maskChanged) {
+        std::unique_ptr<golden::Command> inner;
+        if (pixelsChanged) {
+            inner = std::make_unique<golden::PaintStrokeCommand>(
+                m_layerStack.width(), m_layerStack.height(), m_strokeStartData, strokeEndData,
+                static_cast<size_t>(m_layerStack.activeIndex()));
+        }
+        pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
         invalidateLayerThumbnail(m_layerStack.activeIndex());
         m_isModified = true;
         emit isModifiedChanged();
@@ -1392,7 +1371,8 @@ void GoldenCanvasItem::strokeLineFromLast(qreal x, qreal y) {
         return;
     }
 
-    const auto before = m_layerStack.activeLayer().canvas().rawData();
+    auto& activeCanvas = m_layerStack.activeLayer().canvas();
+    const auto before = activeCanvas.rawData();
     m_brush.setType(brushTypeForTool(m_tool));
     m_brush.setColor(m_activeColor);
     m_brush.setSize(m_brushSize);
@@ -1400,14 +1380,25 @@ void GoldenCanvasItem::strokeLineFromLast(qreal x, qreal y) {
     m_brush.setPixelPerfect(m_pixelPerfectStroke);
     m_brush.setPixelSquareTip(m_pixelSquareTip);
 
+    const size_t totalPx = static_cast<size_t>(activeCanvas.width()) * static_cast<size_t>(activeCanvas.height());
+    const bool trackMask = (m_layerStack.activeIndex() == 0 && !m_canvasTransparent &&
+                            m_baseBackgroundMask.size() == totalPx && m_activeColor.a > 0 && m_brushOpacity > 0);
+    std::vector<uint8_t> touchMask;
+    if (trackMask) {
+        touchMask.assign(totalPx, 0);
+        m_brush.setTouchedMask(&touchMask, activeCanvas.width(), activeCanvas.height());
+    } else {
+        m_brush.setTouchedMask(nullptr, 0, 0);
+    }
+
     const golden::Point target{ix, iy};
-    const golden::Rect dirty = m_brush.paintLine(m_layerStack.activeLayer().canvas(), m_lastPaintedPoint, target);
+    const golden::Rect dirty = m_brush.paintLine(activeCanvas, m_lastPaintedPoint, target);
+    m_brush.setTouchedMask(nullptr, 0, 0);
     m_lastPaintedPoint = target;
     m_lastPoint = target;
 
     if (!dirty.isEmpty()) {
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
-        const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
         m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
         m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
         m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
@@ -1415,13 +1406,31 @@ void GoldenCanvasItem::strokeLineFromLast(qreal x, qreal y) {
         markPixelsDirty();
     }
 
-    const auto after = m_layerStack.activeLayer().canvas().rawData();
-    if (after != before) {
-        if (m_layerStack.activeIndex() == 0) {
+    const auto after = activeCanvas.rawData();
+    const bool pixelsChanged = (after != before);
+    std::vector<uint8_t> beforeMask;
+    if (m_layerStack.activeIndex() == 0 && m_baseBackgroundMask.size() == totalPx) {
+        beforeMask = m_baseBackgroundMask;
+        if (touchMask.size() == totalPx) {
+            for (size_t i = 0; i < totalPx; ++i) {
+                if (touchMask[i] != 0) {
+                    m_baseBackgroundMask[i] = 0;
+                }
+            }
+        }
+        if (pixelsChanged) {
             markUserPaintedLayer0FromDiff(before, after);
         }
-        m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
-            m_layerStack.width(), m_layerStack.height(), before, after, static_cast<size_t>(m_layerStack.activeIndex())));
+    }
+    const bool maskChanged = (!beforeMask.empty() && beforeMask != m_baseBackgroundMask);
+    if (pixelsChanged || maskChanged) {
+        std::unique_ptr<golden::Command> inner;
+        if (pixelsChanged) {
+            inner = std::make_unique<golden::PaintStrokeCommand>(
+                m_layerStack.width(), m_layerStack.height(), before, after,
+                static_cast<size_t>(m_layerStack.activeIndex()));
+        }
+        pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
         invalidateLayerThumbnail(m_layerStack.activeIndex());
         m_isModified = true;
         emit isModifiedChanged();
@@ -1689,11 +1698,7 @@ bool GoldenCanvasItem::resizeOrResampleCanvas(int newWidth, int newHeight, bool 
         after[i] = m_layerStack.layer(i).canvas().rawData();
     }
 
-    const auto cmdType = resample ? golden::CanvasTransformCommand::Type::Resample
-                                  : golden::CanvasTransformCommand::Type::Resize;
-    m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
-        cmdType, oldW, oldH, std::move(before), newWidth, newHeight, std::move(after)));
-
+    const auto beforeMask = m_baseBackgroundMask;
     if (m_baseBackgroundMask.size() == static_cast<size_t>(oldW) * static_cast<size_t>(oldH)) {
         std::vector<uint8_t> nextMask(static_cast<size_t>(newWidth) * static_cast<size_t>(newHeight), 1);
         if (!resample) {
@@ -1706,9 +1711,9 @@ bool GoldenCanvasItem::resizeOrResampleCanvas(int newWidth, int newHeight, bool 
             }
         } else {
             for (int row = 0; row < newHeight; ++row) {
-                const int sy = std::min(oldH - 1, (row * oldH) / newHeight);
+                const int sy = std::min(oldH - 1, static_cast<int>((static_cast<int64_t>(row) * oldH) / newHeight));
                 for (int col = 0; col < newWidth; ++col) {
-                    const int sx = std::min(oldW - 1, (col * oldW) / newWidth);
+                    const int sx = std::min(oldW - 1, static_cast<int>((static_cast<int64_t>(col) * oldW) / newWidth));
                     nextMask[static_cast<size_t>(row) * static_cast<size_t>(newWidth) + static_cast<size_t>(col)] =
                         m_baseBackgroundMask[static_cast<size_t>(sy) * static_cast<size_t>(oldW) + static_cast<size_t>(sx)];
                 }
@@ -1718,6 +1723,12 @@ bool GoldenCanvasItem::resizeOrResampleCanvas(int newWidth, int newHeight, bool 
     } else {
         syncBaseBackgroundMaskFromLayer0Alpha();
     }
+
+    const auto cmdType = resample ? golden::CanvasTransformCommand::Type::Resample
+                                  : golden::CanvasTransformCommand::Type::Resize;
+    auto cmd = std::make_unique<golden::CanvasTransformCommand>(
+        cmdType, oldW, oldH, std::move(before), newWidth, newHeight, std::move(after));
+    pushWithMaskSnapshot(std::move(cmd), beforeMask, m_baseBackgroundMask);
 
     clearSelection();
     m_hasLastPaintedPoint = false;
@@ -1749,25 +1760,14 @@ void GoldenCanvasItem::rotateCanvas90(bool clockwise) {
     }
     const int oldW = m_layerStack.width();
     const int oldH = m_layerStack.height();
-    std::vector<std::vector<uint8_t>> before(m_layerStack.layerCount());
-    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
-        before[i] = m_layerStack.layer(i).canvas().rawData();
-    }
 
     m_layerStack.rotate90(clockwise);
 
     const int newW = m_layerStack.width();
     const int newH = m_layerStack.height();
-    std::vector<std::vector<uint8_t>> after(m_layerStack.layerCount());
-    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
-        after[i] = m_layerStack.layer(i).canvas().rawData();
-    }
 
     auto cmdType = clockwise ? golden::CanvasTransformCommand::Type::Rotate90CW
                              : golden::CanvasTransformCommand::Type::Rotate90CCW;
-    m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
-        cmdType, oldW, oldH, std::move(before), newW, newH, std::move(after)));
-
     if (m_baseBackgroundMask.size() == static_cast<size_t>(oldW) * static_cast<size_t>(oldH)) {
         std::vector<uint8_t> rotMask(static_cast<size_t>(newW) * static_cast<size_t>(newH), 0);
         for (int y = 0; y < oldH; ++y) {
@@ -1782,6 +1782,7 @@ void GoldenCanvasItem::rotateCanvas90(bool clockwise) {
     } else {
         syncBaseBackgroundMaskFromLayer0Alpha();
     }
+    pushLosslessTransform(cmdType);
 
     setWidth(newW);
     setHeight(newH);
@@ -1804,23 +1805,11 @@ void GoldenCanvasItem::flipCanvas(bool horizontal) {
     }
     const int w = m_layerStack.width();
     const int h = m_layerStack.height();
-    std::vector<std::vector<uint8_t>> before(m_layerStack.layerCount());
-    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
-        before[i] = m_layerStack.layer(i).canvas().rawData();
-    }
 
     m_layerStack.flip(horizontal);
 
-    std::vector<std::vector<uint8_t>> after(m_layerStack.layerCount());
-    for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
-        after[i] = m_layerStack.layer(i).canvas().rawData();
-    }
-
     auto cmdType = horizontal ? golden::CanvasTransformCommand::Type::FlipHorizontal
                               : golden::CanvasTransformCommand::Type::FlipVertical;
-    m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
-        cmdType, w, h, std::move(before), w, h, std::move(after)));
-
     if (m_baseBackgroundMask.size() == static_cast<size_t>(w) * static_cast<size_t>(h)) {
         std::vector<uint8_t> flipMask(m_baseBackgroundMask.size(), 0);
         for (int y = 0; y < h; ++y) {
@@ -1835,6 +1824,7 @@ void GoldenCanvasItem::flipCanvas(bool horizontal) {
     } else {
         syncBaseBackgroundMaskFromLayer0Alpha();
     }
+    pushLosslessTransform(cmdType);
 
     invalidateAllLayerThumbnails();
     markPixelsDirty();
@@ -1912,6 +1902,7 @@ void GoldenCanvasItem::discardFloatingSelection() {
     m_floatingPreExpandW = 0;
     m_floatingPreExpandH = 0;
     m_floatingPreExpandLayers.clear();
+    m_floatingPreExpandMask.clear();
     m_isMovingSelection = false;
     m_initialMoveLassoPolygon.clear();
 }
@@ -2009,13 +2000,11 @@ bool GoldenCanvasItem::commitFloatingSelection() {
         }
     }
 
+    const auto beforeMask = m_baseBackgroundMask;
     if (!m_floatingPixels.empty() && m_floatingW > 0 && m_floatingH > 0) {
         golden::pasteBlock(activeCanvas, m_selectionRect.x(), m_selectionRect.y(),
                            m_floatingW, m_floatingH, m_floatingPixels, m_floatingBlend);
         if (targetIdx == 0) {
-            if (m_floatingExpandedCanvas) {
-                syncBaseBackgroundMaskFromLayer0Alpha();
-            }
             markUserPaintedLayer0Rect(m_selectionRect.x(), m_selectionRect.y(),
                                       m_floatingW, m_floatingH, m_floatingPixels);
         }
@@ -2027,16 +2016,23 @@ bool GoldenCanvasItem::commitFloatingSelection() {
         for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
             afterLayers[i] = m_layerStack.layer(i).canvas().rawData();
         }
-        m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
+        auto cmd = std::make_unique<golden::CanvasTransformCommand>(
             golden::CanvasTransformCommand::Type::Resize,
             m_floatingPreExpandW, m_floatingPreExpandH, std::move(m_floatingPreExpandLayers),
-            cw, ch, std::move(afterLayers)));
+            cw, ch, std::move(afterLayers));
+        pushWithMaskSnapshot(std::move(cmd), std::move(m_floatingPreExpandMask), m_baseBackgroundMask);
         pushedUndo = true;
     } else if (!affected.isEmpty()) {
         auto afterPatch = golden::extractBlock(activeCanvas, affected);
-        if (beforePatch != afterPatch) {
-            m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
-                affected, std::move(beforePatch), std::move(afterPatch), static_cast<size_t>(targetIdx)));
+        const bool pixelsChanged = (beforePatch != afterPatch);
+        const bool maskChanged = (targetIdx == 0 && beforeMask != m_baseBackgroundMask);
+        if (pixelsChanged || maskChanged) {
+            std::unique_ptr<golden::Command> inner;
+            if (pixelsChanged) {
+                inner = std::make_unique<golden::PaintStrokeCommand>(
+                    affected, std::move(beforePatch), std::move(afterPatch), static_cast<size_t>(targetIdx));
+            }
+            pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
             pushedUndo = true;
         }
     }
@@ -2074,6 +2070,7 @@ void GoldenCanvasItem::cancelFloatingSelection() {
 
     if (wasExpanded) {
         m_layerStack.restoreDimensions(m_floatingPreExpandW, m_floatingPreExpandH, m_floatingPreExpandLayers);
+        setBaseBackgroundMaskFromUndo(m_floatingPreExpandMask);
         setWidth(m_layerStack.width());
         setHeight(m_layerStack.height());
         invalidateAllLayerThumbnails();
@@ -2235,6 +2232,7 @@ bool GoldenCanvasItem::activateFloatingPaste(int imgW, int imgH, std::vector<uin
     const int oldH = m_layerStack.height();
     const bool expanded = (imgW > oldW || imgH > oldH);
     std::vector<std::vector<uint8_t>> preExpandLayers;
+    std::vector<uint8_t> preExpandMask;
 
     if (expanded) {
         const int newW = std::max(oldW, imgW);
@@ -2243,12 +2241,24 @@ bool GoldenCanvasItem::activateFloatingPaste(int imgW, int imgH, std::vector<uin
         for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
             preExpandLayers[i] = m_layerStack.layer(i).canvas().rawData();
         }
+        preExpandMask = m_baseBackgroundMask;
         const golden::Color bg = m_canvasTransparent ? golden::Color{0, 0, 0, 0} : golden::Color{255, 255, 255, 255};
         if (!m_layerStack.resize(newW, newH, bg)) {
             if (!m_layerStack.lastError().empty()) {
                 setLastError(QString::fromStdString(m_layerStack.lastError()));
             }
             return false;
+        }
+        if (m_baseBackgroundMask.size() == static_cast<size_t>(oldW) * static_cast<size_t>(oldH)) {
+            std::vector<uint8_t> expandedMask(static_cast<size_t>(newW) * static_cast<size_t>(newH), 1);
+            for (int row = 0; row < oldH; ++row) {
+                std::memcpy(expandedMask.data() + static_cast<size_t>(row) * static_cast<size_t>(newW),
+                            m_baseBackgroundMask.data() + static_cast<size_t>(row) * static_cast<size_t>(oldW),
+                            static_cast<size_t>(oldW));
+            }
+            m_baseBackgroundMask = std::move(expandedMask);
+        } else {
+            syncBaseBackgroundMaskFromLayer0Alpha();
         }
         setWidth(newW);
         setHeight(newH);
@@ -2296,6 +2306,7 @@ bool GoldenCanvasItem::activateFloatingPaste(int imgW, int imgH, std::vector<uin
     m_floatingPreExpandW = expanded ? oldW : 0;
     m_floatingPreExpandH = expanded ? oldH : 0;
     m_floatingPreExpandLayers = std::move(preExpandLayers);
+    m_floatingPreExpandMask = std::move(preExpandMask);
     m_hasFloatingSelection = true;
 
     m_selectionRect = QRect(dstX, dstY, imgW, imgH);
@@ -2559,19 +2570,7 @@ void GoldenCanvasItem::undo() {
             const int curH = m_layerStack.height();
             setWidth(curW);
             setHeight(curH);
-            if (prevW > 0 && prevH > 0 &&
-                m_baseBackgroundMask.size() == static_cast<size_t>(prevW) * static_cast<size_t>(prevH)) {
-                std::vector<uint8_t> mapped(static_cast<size_t>(curW) * static_cast<size_t>(curH), 1);
-                for (int row = 0; row < curH; ++row) {
-                    const int sy = std::min(prevH - 1, (row * prevH) / curH);
-                    for (int col = 0; col < curW; ++col) {
-                        const int sx = std::min(prevW - 1, (col * prevW) / curW);
-                        mapped[static_cast<size_t>(row) * static_cast<size_t>(curW) + static_cast<size_t>(col)] =
-                            m_baseBackgroundMask[static_cast<size_t>(sy) * static_cast<size_t>(prevW) + static_cast<size_t>(sx)];
-                    }
-                }
-                m_baseBackgroundMask = std::move(mapped);
-            } else {
+            if (m_baseBackgroundMask.size() != static_cast<size_t>(curW) * static_cast<size_t>(curH)) {
                 syncBaseBackgroundMaskFromLayer0Alpha();
             }
             emit canvasWidthChanged();
@@ -2599,19 +2598,7 @@ void GoldenCanvasItem::redo() {
             const int curH = m_layerStack.height();
             setWidth(curW);
             setHeight(curH);
-            if (prevW > 0 && prevH > 0 &&
-                m_baseBackgroundMask.size() == static_cast<size_t>(prevW) * static_cast<size_t>(prevH)) {
-                std::vector<uint8_t> mapped(static_cast<size_t>(curW) * static_cast<size_t>(curH), 1);
-                for (int row = 0; row < curH; ++row) {
-                    const int sy = std::min(prevH - 1, (row * prevH) / curH);
-                    for (int col = 0; col < curW; ++col) {
-                        const int sx = std::min(prevW - 1, (col * prevW) / curW);
-                        mapped[static_cast<size_t>(row) * static_cast<size_t>(curW) + static_cast<size_t>(col)] =
-                            m_baseBackgroundMask[static_cast<size_t>(sy) * static_cast<size_t>(prevW) + static_cast<size_t>(sx)];
-                    }
-                }
-                m_baseBackgroundMask = std::move(mapped);
-            } else {
+            if (m_baseBackgroundMask.size() != static_cast<size_t>(curW) * static_cast<size_t>(curH)) {
                 syncBaseBackgroundMaskFromLayer0Alpha();
             }
             emit canvasWidthChanged();
@@ -2642,8 +2629,13 @@ void GoldenCanvasItem::goToHistoryIndex(int index) {
             const int prevH = m_layerStack.height();
             m_undoStack.undo();
             if (m_layerStack.width() != prevW || m_layerStack.height() != prevH) {
-                setWidth(m_layerStack.width());
-                setHeight(m_layerStack.height());
+                const int curW = m_layerStack.width();
+                const int curH = m_layerStack.height();
+                setWidth(curW);
+                setHeight(curH);
+                if (m_baseBackgroundMask.size() != static_cast<size_t>(curW) * static_cast<size_t>(curH)) {
+                    syncBaseBackgroundMaskFromLayer0Alpha();
+                }
                 emit canvasWidthChanged();
                 emit canvasHeightChanged();
                 updateZoomLimits();
@@ -2656,8 +2648,13 @@ void GoldenCanvasItem::goToHistoryIndex(int index) {
             const int prevH = m_layerStack.height();
             m_undoStack.redo();
             if (m_layerStack.width() != prevW || m_layerStack.height() != prevH) {
-                setWidth(m_layerStack.width());
-                setHeight(m_layerStack.height());
+                const int curW = m_layerStack.width();
+                const int curH = m_layerStack.height();
+                setWidth(curW);
+                setHeight(curH);
+                if (m_baseBackgroundMask.size() != static_cast<size_t>(curW) * static_cast<size_t>(curH)) {
+                    syncBaseBackgroundMaskFromLayer0Alpha();
+                }
                 emit canvasWidthChanged();
                 emit canvasHeightChanged();
                 updateZoomLimits();
@@ -3152,10 +3149,24 @@ QSGNode* GoldenCanvasItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData
         (m_zoom >= 1.0) ? QSGTexture::Nearest : QSGTexture::Linear;
 
     if (isNewNode || !node->texture() || m_uploadedRevision != m_pixelsRevision) {
+        if (!window()) {
+            delete node;
+            m_uploadedRevision = 0;
+            return nullptr;
+        }
         if (m_displayDirty || m_displayImage.size() != QSize(cw, ch)) {
             updateDisplayImage();
         }
         QSGTexture* texture = window()->createTextureFromImage(m_displayImage);
+        if (!texture) {
+            if (isNewNode || !node->texture()) {
+                delete node;
+                m_uploadedRevision = 0;
+                return nullptr;
+            }
+            node->setRect(0, 0, width(), height());
+            return node;
+        }
         texture->setFiltering(desiredFilter);
         texture->setMipmapFiltering(QSGTexture::None);
         node->setTexture(texture);
@@ -3163,7 +3174,9 @@ QSGNode* GoldenCanvasItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData
         m_uploadedRevision = m_pixelsRevision;
         ++m_textureUploadCount;
     } else if (node->filtering() != desiredFilter) {
-        node->texture()->setFiltering(desiredFilter);
+        if (node->texture()) {
+            node->texture()->setFiltering(desiredFilter);
+        }
         node->setFiltering(desiredFilter);
     }
 
@@ -3467,14 +3480,21 @@ bool GoldenCanvasItem::commitTextBox() {
     bool committed = false;
     if (targetRect.width > 0 && targetRect.height > 0) {
         const auto before = golden::extractBlock(activeCanvas, targetRect);
+        const auto beforeMask = (m_layerStack.activeIndex() == 0) ? m_baseBackgroundMask : std::vector<uint8_t>{};
         golden::pasteBlock(activeCanvas, boxX, boxY, boxW, boxH, rgba, true);
         if (m_layerStack.activeIndex() == 0) {
             markUserPaintedLayer0Rect(boxX, boxY, boxW, boxH, rgba);
         }
         const auto after = golden::extractBlock(activeCanvas, targetRect);
-        if (before != after) {
-            m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
-                targetRect, before, after, static_cast<size_t>(m_layerStack.activeIndex())));
+        const bool pixelsChanged = (before != after);
+        const bool maskChanged = (m_layerStack.activeIndex() == 0 && beforeMask != m_baseBackgroundMask);
+        if (pixelsChanged || maskChanged) {
+            std::unique_ptr<golden::Command> inner;
+            if (pixelsChanged) {
+                inner = std::make_unique<golden::PaintStrokeCommand>(
+                    targetRect, before, after, static_cast<size_t>(m_layerStack.activeIndex()));
+            }
+            pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
             const golden::Rect valid = m_layerStack.renderCompositeRegion(targetRect);
             const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
             m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
@@ -3572,6 +3592,350 @@ private:
     bool m_newTransparent{false};
     std::vector<uint8_t> m_bgMask;
 };
+
+class MaskSnapshotCommand : public golden::Command {
+public:
+    MaskSnapshotCommand(GoldenCanvasItem* owner,
+                        std::unique_ptr<golden::Command> inner,
+                        std::vector<uint8_t> beforeMask,
+                        std::vector<uint8_t> afterMask)
+        : m_owner(owner),
+          m_inner(std::move(inner)),
+          m_beforeMask(std::move(beforeMask)),
+          m_afterMask(std::move(afterMask)) {}
+
+    void undo(golden::LayerStack& stack) override {
+        if (m_inner) {
+            m_inner->undo(stack);
+        }
+        if (m_owner) {
+            m_owner->setBaseBackgroundMaskFromUndo(m_beforeMask);
+        }
+    }
+
+    void redo(golden::LayerStack& stack) override {
+        if (m_inner) {
+            m_inner->redo(stack);
+        }
+        if (m_owner) {
+            m_owner->setBaseBackgroundMaskFromUndo(m_afterMask);
+        }
+    }
+
+    size_t memorySize() const override {
+        return sizeof(*this) + (m_inner ? m_inner->memorySize() : 0) + m_beforeMask.size() + m_afterMask.size();
+    }
+
+private:
+    QPointer<GoldenCanvasItem> m_owner;
+    std::unique_ptr<golden::Command> m_inner;
+    std::vector<uint8_t> m_beforeMask;
+    std::vector<uint8_t> m_afterMask;
+};
+
+class MaskPatchCommand : public golden::Command {
+public:
+    MaskPatchCommand(GoldenCanvasItem* owner,
+                     std::unique_ptr<golden::Command> inner,
+                     golden::Rect rect,
+                     std::vector<uint8_t> beforePatch,
+                     std::vector<uint8_t> afterPatch)
+        : m_owner(owner),
+          m_inner(std::move(inner)),
+          m_rect(rect),
+          m_beforePatch(std::move(beforePatch)),
+          m_afterPatch(std::move(afterPatch)) {}
+
+    void undo(golden::LayerStack& stack) override {
+        if (m_inner) {
+            m_inner->undo(stack);
+        }
+        if (m_owner) {
+            m_owner->applyMaskPatchFromUndo(m_rect, m_beforePatch);
+        }
+    }
+
+    void redo(golden::LayerStack& stack) override {
+        if (m_inner) {
+            m_inner->redo(stack);
+        }
+        if (m_owner) {
+            m_owner->applyMaskPatchFromUndo(m_rect, m_afterPatch);
+        }
+    }
+
+    size_t memorySize() const override {
+        return sizeof(*this) + (m_inner ? m_inner->memorySize() : 0) + m_beforePatch.size() + m_afterPatch.size();
+    }
+
+private:
+    QPointer<GoldenCanvasItem> m_owner;
+    std::unique_ptr<golden::Command> m_inner;
+    golden::Rect m_rect;
+    std::vector<uint8_t> m_beforePatch;
+    std::vector<uint8_t> m_afterPatch;
+};
+
+class MaskLosslessTransformCommand : public golden::Command {
+public:
+    MaskLosslessTransformCommand(GoldenCanvasItem* owner,
+                                 std::unique_ptr<golden::Command> inner,
+                                 golden::CanvasTransformCommand::Type type)
+        : m_owner(owner),
+          m_inner(std::move(inner)),
+          m_type(type) {}
+
+    void undo(golden::LayerStack& stack) override {
+        if (m_inner) {
+            m_inner->undo(stack);
+        }
+        if (m_owner) {
+            m_owner->applyMaskTransformFromUndo(static_cast<int>(m_type), true);
+        }
+    }
+
+    void redo(golden::LayerStack& stack) override {
+        if (m_inner) {
+            m_inner->redo(stack);
+        }
+        if (m_owner) {
+            m_owner->applyMaskTransformFromUndo(static_cast<int>(m_type), false);
+        }
+    }
+
+    size_t memorySize() const override {
+        return sizeof(*this) + (m_inner ? m_inner->memorySize() : 0);
+    }
+
+private:
+    QPointer<GoldenCanvasItem> m_owner;
+    std::unique_ptr<golden::Command> m_inner;
+    golden::CanvasTransformCommand::Type m_type;
+};
+
+void GoldenCanvasItem::setBaseBackgroundMaskFromUndo(const std::vector<uint8_t>& bgMask) {
+    const size_t totalPx = static_cast<size_t>(std::max(0, m_layerStack.width())) *
+                           static_cast<size_t>(std::max(0, m_layerStack.height()));
+    if (bgMask.size() == totalPx) {
+        m_baseBackgroundMask = bgMask;
+    } else {
+        syncBaseBackgroundMaskFromLayer0Alpha();
+    }
+}
+
+void GoldenCanvasItem::applyMaskTransformFromUndo(int transformType, bool isUndo) {
+    const auto type = static_cast<golden::CanvasTransformCommand::Type>(transformType);
+    const int newW = m_layerStack.width();
+    const int newH = m_layerStack.height();
+    const size_t totalPx = static_cast<size_t>(std::max(0, newW)) * static_cast<size_t>(std::max(0, newH));
+    if (m_baseBackgroundMask.size() != totalPx || newW <= 0 || newH <= 0) {
+        syncBaseBackgroundMaskFromLayer0Alpha();
+        return;
+    }
+    if (type == golden::CanvasTransformCommand::Type::Rotate90CW ||
+        type == golden::CanvasTransformCommand::Type::Rotate90CCW) {
+        const bool cw = (type == golden::CanvasTransformCommand::Type::Rotate90CW) ? !isUndo : isUndo;
+        const int oldW = newH;
+        const int oldH = newW;
+        std::vector<uint8_t> rotMask(totalPx, 0);
+        for (int y = 0; y < oldH; ++y) {
+            for (int x = 0; x < oldW; ++x) {
+                const int nx = cw ? (oldH - 1 - y) : y;
+                const int ny = cw ? x : (oldW - 1 - x);
+                rotMask[static_cast<size_t>(ny) * static_cast<size_t>(newW) + static_cast<size_t>(nx)] =
+                    m_baseBackgroundMask[static_cast<size_t>(y) * static_cast<size_t>(oldW) + static_cast<size_t>(x)];
+            }
+        }
+        m_baseBackgroundMask = std::move(rotMask);
+    } else if (type == golden::CanvasTransformCommand::Type::FlipHorizontal ||
+               type == golden::CanvasTransformCommand::Type::FlipVertical) {
+        const bool horiz = (type == golden::CanvasTransformCommand::Type::FlipHorizontal);
+        std::vector<uint8_t> flipMask(totalPx, 0);
+        for (int y = 0; y < newH; ++y) {
+            for (int x = 0; x < newW; ++x) {
+                const int nx = horiz ? (newW - 1 - x) : x;
+                const int ny = horiz ? y : (newH - 1 - y);
+                flipMask[static_cast<size_t>(ny) * static_cast<size_t>(newW) + static_cast<size_t>(nx)] =
+                    m_baseBackgroundMask[static_cast<size_t>(y) * static_cast<size_t>(newW) + static_cast<size_t>(x)];
+            }
+        }
+        m_baseBackgroundMask = std::move(flipMask);
+    }
+}
+
+void GoldenCanvasItem::applyMaskPatchFromUndo(const golden::Rect& rect, const std::vector<uint8_t>& patch) {
+    const int cw = m_layerStack.width();
+    const int ch = m_layerStack.height();
+    const size_t totalPx = static_cast<size_t>(std::max(0, cw)) * static_cast<size_t>(std::max(0, ch));
+    if (rect.isEmpty() || m_baseBackgroundMask.size() != totalPx ||
+        patch.size() < static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height)) {
+        return;
+    }
+    const int x0 = std::max(0, rect.x);
+    const int y0 = std::max(0, rect.y);
+    const int x1 = std::min(cw, rect.x + rect.width);
+    const int y1 = std::min(ch, rect.y + rect.height);
+    for (int py = y0; py < y1; ++py) {
+        const size_t dstOff = static_cast<size_t>(py) * static_cast<size_t>(cw) + static_cast<size_t>(x0);
+        const size_t srcOff = static_cast<size_t>(py - rect.y) * static_cast<size_t>(rect.width) +
+                              static_cast<size_t>(x0 - rect.x);
+        std::memcpy(m_baseBackgroundMask.data() + dstOff, patch.data() + srcOff, static_cast<size_t>(x1 - x0));
+    }
+}
+
+void GoldenCanvasItem::pushWithMaskPatch(std::unique_ptr<golden::Command> inner,
+                                         const std::vector<uint8_t>& beforeMask,
+                                         const std::vector<uint8_t>& afterMask) {
+    const int cw = m_layerStack.width();
+    const int ch = m_layerStack.height();
+    const size_t totalPx = static_cast<size_t>(std::max(0, cw)) * static_cast<size_t>(std::max(0, ch));
+    if (beforeMask.size() != totalPx || afterMask.size() != totalPx || beforeMask == afterMask) {
+        if (inner) {
+            m_undoStack.push(std::move(inner));
+        }
+        return;
+    }
+
+    int minX = cw;
+    int minY = ch;
+    int maxX = -1;
+    int maxY = -1;
+    for (int y = 0; y < ch; ++y) {
+        const size_t rowOff = static_cast<size_t>(y) * static_cast<size_t>(cw);
+        for (int x = 0; x < cw; ++x) {
+            if (beforeMask[rowOff + static_cast<size_t>(x)] != afterMask[rowOff + static_cast<size_t>(x)]) {
+                minX = std::min(minX, x);
+                minY = std::min(minY, y);
+                maxX = std::max(maxX, x);
+                maxY = std::max(maxY, y);
+            }
+        }
+    }
+    if (maxX < minX || maxY < minY) {
+        if (inner) {
+            m_undoStack.push(std::move(inner));
+        }
+        return;
+    }
+
+    const golden::Rect rect{minX, minY, maxX - minX + 1, maxY - minY + 1};
+    const size_t patchSize = static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height);
+    std::vector<uint8_t> beforePatch(patchSize);
+    std::vector<uint8_t> afterPatch(patchSize);
+    for (int row = 0; row < rect.height; ++row) {
+        const size_t srcOff = static_cast<size_t>(rect.y + row) * static_cast<size_t>(cw) + static_cast<size_t>(rect.x);
+        const size_t dstOff = static_cast<size_t>(row) * static_cast<size_t>(rect.width);
+        std::memcpy(beforePatch.data() + dstOff, beforeMask.data() + srcOff, static_cast<size_t>(rect.width));
+        std::memcpy(afterPatch.data() + dstOff, afterMask.data() + srcOff, static_cast<size_t>(rect.width));
+    }
+
+    m_undoStack.push(std::make_unique<MaskPatchCommand>(
+        this, std::move(inner), rect, std::move(beforePatch), std::move(afterPatch)));
+}
+
+void GoldenCanvasItem::pushWithMaskSnapshot(std::unique_ptr<golden::Command> inner,
+                                            std::vector<uint8_t> beforeMask,
+                                            std::vector<uint8_t> afterMask) {
+    m_undoStack.push(std::make_unique<MaskSnapshotCommand>(
+        this, std::move(inner), std::move(beforeMask), std::move(afterMask)));
+}
+
+void GoldenCanvasItem::pushLosslessTransform(golden::CanvasTransformCommand::Type type) {
+    m_undoStack.push(std::make_unique<MaskLosslessTransformCommand>(
+        this, std::make_unique<golden::CanvasTransformCommand>(type), type));
+}
+
+bool GoldenCanvasItem::markWhiteFloodFillLayer0(int startX, int startY, std::vector<uint8_t>& outTouchMask) {
+    if (m_layerStack.layerCount() == 0) {
+        return false;
+    }
+    const auto& canvas = m_layerStack.layer(0).canvas();
+    const int width = canvas.width();
+    const int height = canvas.height();
+    if (startX < 0 || startX >= width || startY < 0 || startY >= height) {
+        return false;
+    }
+    const size_t totalPx = static_cast<size_t>(width) * static_cast<size_t>(height);
+    if (m_baseBackgroundMask.size() != totalPx) {
+        return false;
+    }
+
+    const auto& raw = canvas.rawData();
+    const golden::Color target = canvas.pixel(startX, startY);
+    const int tol = std::clamp(m_fillTolerance, 0, 255);
+    auto matches = [&](int x, int y) -> bool {
+        const size_t off = (static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)) * 4ULL;
+        const int dr = std::abs(static_cast<int>(raw[off]) - static_cast<int>(target.r));
+        const int dg = std::abs(static_cast<int>(raw[off + 1]) - static_cast<int>(target.g));
+        const int db = std::abs(static_cast<int>(raw[off + 2]) - static_cast<int>(target.b));
+        const int da = std::abs(static_cast<int>(raw[off + 3]) - static_cast<int>(target.a));
+        return std::max({dr, dg, db, da}) <= tol;
+    };
+
+    outTouchMask.assign(totalPx, 0);
+    bool touchedAny = false;
+
+    if (!m_fillContiguous) {
+        for (int y = 0; y < height; ++y) {
+            for (int x = 0; x < width; ++x) {
+                if (matches(x, y)) {
+                    const size_t idx = static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x);
+                    outTouchMask[idx] = 1;
+                    if (m_baseBackgroundMask[idx] == 1) {
+                        touchedAny = true;
+                    }
+                }
+            }
+        }
+        return touchedAny;
+    }
+
+    std::vector<uint8_t> visited(totalPx, 0);
+    auto canVisit = [&](int x, int y) -> bool {
+        const size_t idx = static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x);
+        return !visited[idx] && matches(x, y);
+    };
+
+    struct Span { int l, r, y; };
+    std::vector<Span> spans;
+    spans.reserve(256);
+
+    auto scanSpan = [&](int x, int y) {
+        int lx = x;
+        while (lx > 0 && canVisit(lx - 1, y)) --lx;
+        int rx = x;
+        while (rx + 1 < width && canVisit(rx + 1, y)) ++rx;
+        for (int fx = lx; fx <= rx; ++fx) {
+            const size_t idx = static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(fx);
+            visited[idx] = 1;
+            outTouchMask[idx] = 1;
+            if (m_baseBackgroundMask[idx] == 1) {
+                touchedAny = true;
+            }
+        }
+        spans.push_back({lx, rx, y});
+    };
+
+    if (!canVisit(startX, startY)) {
+        return false;
+    }
+    scanSpan(startX, startY);
+
+    while (!spans.empty()) {
+        const Span sp = spans.back();
+        spans.pop_back();
+        const int nextY[2] = {sp.y - 1, sp.y + 1};
+        for (int ny : nextY) {
+            if (ny < 0 || ny >= height) continue;
+            for (int x = sp.l; x <= sp.r; ++x) {
+                if (canVisit(x, ny)) {
+                    scanSpan(x, ny);
+                }
+            }
+        }
+    }
+    return touchedAny;
+}
 
 void GoldenCanvasItem::resetBaseBackgroundMask(uint8_t fillVal) {
     const size_t totalPx = static_cast<size_t>(std::max(0, m_layerStack.width())) *
@@ -3765,6 +4129,7 @@ bool GoldenCanvasItem::applyCrop() {
 
     const bool changed = (r.x != 0 || r.y != 0 || r.width != oldW || r.height != oldH);
     if (changed) {
+        const auto beforeMask = m_baseBackgroundMask;
         if (m_baseBackgroundMask.size() == static_cast<size_t>(oldW) * static_cast<size_t>(oldH)) {
             std::vector<uint8_t> croppedMask(static_cast<size_t>(r.width) * static_cast<size_t>(r.height), 0);
             for (int row = 0; row < r.height; ++row) {
@@ -3780,10 +4145,11 @@ bool GoldenCanvasItem::applyCrop() {
         for (size_t i = 0; i < m_layerStack.layerCount(); ++i) {
             after[i] = m_layerStack.layer(i).canvas().rawData();
         }
-        m_undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
+        auto cmd = std::make_unique<golden::CanvasTransformCommand>(
             golden::CanvasTransformCommand::Type::Crop,
             oldW, oldH, std::move(before),
-            m_layerStack.width(), m_layerStack.height(), std::move(after)));
+            m_layerStack.width(), m_layerStack.height(), std::move(after));
+        pushWithMaskSnapshot(std::move(cmd), beforeMask, m_baseBackgroundMask);
         m_isModified = true;
         emit isModifiedChanged();
     }
@@ -4176,21 +4542,45 @@ bool GoldenCanvasItem::stampActiveShape() {
     auto& activeCanvas = m_layerStack.activeLayer().canvas();
     const golden::ShapeParams sp = currentShapeParams();
     const auto beforeFull = activeCanvas.rawData();
+    const auto beforeMask = (m_layerStack.activeIndex() == 0) ? m_baseBackgroundMask : std::vector<uint8_t>{};
     const golden::Rect dirty = golden::stampShape(activeCanvas, sp);
     if (dirty.isEmpty()) {
         return false;
     }
     const auto afterFull = activeCanvas.rawData();
-    if (beforeFull == afterFull) {
+    const bool pixelsChanged = (beforeFull != afterFull);
+    if (m_layerStack.activeIndex() == 0) {
+        if (!m_canvasTransparent) {
+            golden::Canvas scratch(dirty.width, dirty.height, {0, 0, 0, 0});
+            golden::ShapeParams shifted = sp;
+            shifted.x -= static_cast<float>(dirty.x);
+            shifted.y -= static_cast<float>(dirty.y);
+            shifted.p0.x -= static_cast<float>(dirty.x);
+            shifted.p0.y -= static_cast<float>(dirty.y);
+            shifted.p1.x -= static_cast<float>(dirty.x);
+            shifted.p1.y -= static_cast<float>(dirty.y);
+            shifted.p2.x -= static_cast<float>(dirty.x);
+            shifted.p2.y -= static_cast<float>(dirty.y);
+            shifted.p3.x -= static_cast<float>(dirty.x);
+            shifted.p3.y -= static_cast<float>(dirty.y);
+            golden::stampShape(scratch, shifted);
+            markUserPaintedLayer0Rect(dirty.x, dirty.y, dirty.width, dirty.height, scratch.rawData());
+        } else if (pixelsChanged) {
+            markUserPaintedLayer0FromDiff(beforeFull, afterFull);
+        }
+    }
+    const bool maskChanged = (m_layerStack.activeIndex() == 0 && beforeMask != m_baseBackgroundMask);
+    if (!pixelsChanged && !maskChanged) {
         return false;
     }
-    if (m_layerStack.activeIndex() == 0) {
-        markUserPaintedLayer0FromDiff(beforeFull, afterFull);
-    }
 
-    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
-        activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
-        static_cast<size_t>(m_layerStack.activeIndex())));
+    std::unique_ptr<golden::Command> inner;
+    if (pixelsChanged) {
+        inner = std::make_unique<golden::PaintStrokeCommand>(
+            activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
+            static_cast<size_t>(m_layerStack.activeIndex()));
+    }
+    pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
 
     const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
     const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
@@ -4631,33 +5021,52 @@ bool GoldenCanvasItem::stampActiveSticker() {
     }
     auto& activeCanvas = m_layerStack.activeLayer().canvas();
     const auto beforeFull = activeCanvas.rawData();
+    const auto beforeMask = (m_layerStack.activeIndex() == 0) ? m_baseBackgroundMask : std::vector<uint8_t>{};
+    const float dstX = static_cast<float>(m_stickerBoxRect.x());
+    const float dstY = static_cast<float>(m_stickerBoxRect.y());
+    const float dstW = static_cast<float>(std::max(1, m_stickerBoxRect.width()));
+    const float dstH = static_cast<float>(std::max(1, m_stickerBoxRect.height()));
+    const float rot = static_cast<float>(m_stickerRotation);
+    const float op = static_cast<float>(m_stickerOpacity) / 100.0f;
     const golden::Rect dirty = golden::stampTransformedBuffer(
         activeCanvas,
         m_activeStickerCanvas.rawData().data(),
         m_activeStickerCanvas.width(),
         m_activeStickerCanvas.height(),
-        static_cast<float>(m_stickerBoxRect.x()),
-        static_cast<float>(m_stickerBoxRect.y()),
-        static_cast<float>(std::max(1, m_stickerBoxRect.width())),
-        static_cast<float>(std::max(1, m_stickerBoxRect.height())),
-        static_cast<float>(m_stickerRotation),
-        m_stickerFlipH,
-        m_stickerFlipV,
-        static_cast<float>(m_stickerOpacity) / 100.0f);
+        dstX, dstY, dstW, dstH, rot, m_stickerFlipH, m_stickerFlipV, op);
     if (dirty.isEmpty()) {
         return false;
     }
     const auto afterFull = activeCanvas.rawData();
-    if (beforeFull == afterFull) {
+    const bool pixelsChanged = (beforeFull != afterFull);
+    if (m_layerStack.activeIndex() == 0) {
+        if (!m_canvasTransparent) {
+            golden::Canvas scratch(dirty.width, dirty.height, {0, 0, 0, 0});
+            golden::stampTransformedBuffer(
+                scratch,
+                m_activeStickerCanvas.rawData().data(),
+                m_activeStickerCanvas.width(),
+                m_activeStickerCanvas.height(),
+                dstX - static_cast<float>(dirty.x),
+                dstY - static_cast<float>(dirty.y),
+                dstW, dstH, rot, m_stickerFlipH, m_stickerFlipV, op);
+            markUserPaintedLayer0Rect(dirty.x, dirty.y, dirty.width, dirty.height, scratch.rawData());
+        } else if (pixelsChanged) {
+            markUserPaintedLayer0FromDiff(beforeFull, afterFull);
+        }
+    }
+    const bool maskChanged = (m_layerStack.activeIndex() == 0 && beforeMask != m_baseBackgroundMask);
+    if (!pixelsChanged && !maskChanged) {
         return false;
     }
-    if (m_layerStack.activeIndex() == 0) {
-        markUserPaintedLayer0FromDiff(beforeFull, afterFull);
-    }
 
-    m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
-        activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
-        static_cast<size_t>(m_layerStack.activeIndex())));
+    std::unique_ptr<golden::Command> inner;
+    if (pixelsChanged) {
+        inner = std::make_unique<golden::PaintStrokeCommand>(
+            activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
+            static_cast<size_t>(m_layerStack.activeIndex()));
+    }
+    pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
 
     const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
     const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());

@@ -501,7 +501,18 @@ private:
     void syncBaseBackgroundMaskFromLayer0Alpha();
     void markUserPaintedLayer0FromDiff(const std::vector<uint8_t>& before, const std::vector<uint8_t>& after);
     void markUserPaintedLayer0Rect(int x, int y, int w, int h, const std::vector<uint8_t>& rgba);
+    bool markWhiteFloodFillLayer0(int startX, int startY, std::vector<uint8_t>& outTouchMask);
     void syncCanvasTransparentFromUndo(bool transparent, const std::vector<uint8_t>& bgMask);
+    void setBaseBackgroundMaskFromUndo(const std::vector<uint8_t>& bgMask);
+    void applyMaskTransformFromUndo(int transformType, bool isUndo);
+    void applyMaskPatchFromUndo(const golden::Rect& rect, const std::vector<uint8_t>& patch);
+    void pushWithMaskPatch(std::unique_ptr<golden::Command> inner,
+                           const std::vector<uint8_t>& beforeMask,
+                           const std::vector<uint8_t>& afterMask);
+    void pushWithMaskSnapshot(std::unique_ptr<golden::Command> inner,
+                              std::vector<uint8_t> beforeMask,
+                              std::vector<uint8_t> afterMask);
+    void pushLosslessTransform(golden::CanvasTransformCommand::Type type);
     int shapeControlPointCount() const;
     void initDefaultCurvePointsFromBox();
     void refreshTextBoxHeight();
@@ -510,6 +521,9 @@ private:
     golden::ShapeParams currentShapeParams() const;
 
     friend class ToggleCanvasTransparentCommand;
+    friend class MaskSnapshotCommand;
+    friend class MaskPatchCommand;
+    friend class MaskLosslessTransformCommand;
 
     golden::LayerStack m_layerStack;
     golden::Brush m_brush;
@@ -540,6 +554,7 @@ private:
     QVariantList m_palette;
 
     std::vector<uint8_t> m_strokeStartData;
+    std::vector<uint8_t> m_strokeTouchMask;
     golden::Point m_lastPoint;
     golden::Point m_lastPaintedPoint{0, 0};
     bool m_hasLastPaintedPoint{false};
@@ -579,6 +594,7 @@ private:
     int m_floatingPreExpandW{0};
     int m_floatingPreExpandH{0};
     std::vector<std::vector<uint8_t>> m_floatingPreExpandLayers;
+    std::vector<uint8_t> m_floatingPreExpandMask;
     QRect m_selectionRect;
     std::vector<uint8_t> m_selectionMask;
     std::vector<golden::Point> m_lassoPolygon;

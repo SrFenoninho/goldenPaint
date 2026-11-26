@@ -90,15 +90,25 @@ void pasteBlock(Canvas& canvas, int dstX, int dstY, int blockWidth, int blockHei
                     canvas.setPixel(x, y, src);
                 } else {
                     const Color dst = canvas.pixel(x, y);
-                    const uint32_t invA = 255 - src.a;
-                    const uint32_t outA = src.a + (dst.a * invA) / 255;
+                    const uint32_t invA = 255U - static_cast<uint32_t>(src.a);
+                    const uint32_t dstContribA = (static_cast<uint32_t>(dst.a) * invA + 127U) / 255U;
+                    const uint32_t outA = static_cast<uint32_t>(src.a) + dstContribA;
                     if (outA == 0) {
                         canvas.setPixel(x, y, {0, 0, 0, 0});
                     } else {
-                        const uint32_t outR = (src.r * src.a + dst.r * dst.a * invA / 255) / outA;
-                        const uint32_t outG = (src.g * src.a + dst.g * dst.a * invA / 255) / outA;
-                        const uint32_t outB = (src.b * src.a + dst.b * dst.a * invA / 255) / outA;
-                        canvas.setPixel(x, y, {static_cast<uint8_t>(outR), static_cast<uint8_t>(outG), static_cast<uint8_t>(outB), static_cast<uint8_t>(outA)});
+                        const uint32_t halfA = outA / 2U;
+                        const uint32_t outR = std::min<uint32_t>(
+                            255U, (static_cast<uint32_t>(src.r) * src.a + static_cast<uint32_t>(dst.r) * dstContribA + halfA) / outA);
+                        const uint32_t outG = std::min<uint32_t>(
+                            255U, (static_cast<uint32_t>(src.g) * src.a + static_cast<uint32_t>(dst.g) * dstContribA + halfA) / outA);
+                        const uint32_t outB = std::min<uint32_t>(
+                            255U, (static_cast<uint32_t>(src.b) * src.a + static_cast<uint32_t>(dst.b) * dstContribA + halfA) / outA);
+                        canvas.setPixel(x, y, {
+                            static_cast<uint8_t>(outR),
+                            static_cast<uint8_t>(outG),
+                            static_cast<uint8_t>(outB),
+                            static_cast<uint8_t>(std::min<uint32_t>(255U, outA))
+                        });
                     }
                 }
             } else {

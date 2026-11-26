@@ -161,24 +161,21 @@ void testUndoRedoTransform() {
 
 void testMemoryBudgetEnforcement() {
     golden::LayerStack stack(100, 100, {0, 0, 0, 0});
-    // Orcamento restrito de 500 KB: cada comando guarda 2 copias de 100x100x4 = 80 KB
     golden::UndoStack undoStack(stack, 500 * 1024);
 
     for (int i = 0; i < 12; ++i) {
         const int w = stack.width();
         const int h = stack.height();
         std::vector<std::vector<uint8_t>> b{stack.activeLayer().canvas().rawData()};
-        stack.rotate90(true);
         std::vector<std::vector<uint8_t>> a{stack.activeLayer().canvas().rawData()};
 
         undoStack.push(std::make_unique<golden::CanvasTransformCommand>(
-            golden::CanvasTransformCommand::Type::Rotate90CW,
-            w, h, std::move(b), stack.width(), stack.height(), std::move(a)));
+            golden::CanvasTransformCommand::Type::Resize,
+            w, h, std::move(b), w, h, std::move(a)));
 
         CHECK(undoStack.memoryUsage() <= 500 * 1024);
     }
 
-    // Com 12 insercoes de 80 KB (960 KB), descarta as primeiras mantendo <= 6 passos no historico
     CHECK(undoStack.undoCount() <= 6);
 }
 

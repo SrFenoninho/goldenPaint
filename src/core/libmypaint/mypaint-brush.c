@@ -286,6 +286,15 @@ mypaint_brush_set_print_inputs(MyPaintBrush *self, gboolean enabled)
     self->print_inputs = enabled;
 }
 
+void
+mypaint_brush_set_rng_seed(MyPaintBrush *self, long seed)
+{
+    if (self && self->rng) {
+        rng_double_set_seed(self->rng, seed);
+        self->random_input = 0;
+    }
+}
+
 /**
   * mypaint_brush_reset:
   *
@@ -1468,6 +1477,9 @@ mypaint_brush_stroke_to_internal(
       self->random_input = rng_double_next(self->rng);
 
       dtime_left -= step_dtime;
+      if (dtime_left < 0.0) {
+        dtime_left = 0.0;
+      }
       dabs_todo = count_dabs_to(self, x, y, dtime_left, legacy);
     }
 

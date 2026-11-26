@@ -15,6 +15,8 @@ public:
 
     bool loadPreset(BrushType type, const std::string& mybJson);
     bool loadEraserPreset(const std::string& mybJson);
+    void resetRng(BrushType type, uint32_t seed);
+    void setTouchMask(std::vector<uint8_t>* mask, int width, int height);
 
     Rect beginStroke(Canvas& canvas, BrushType type, float x, float y, int size, float opacity, Color color);
     Rect strokeTo(Canvas& canvas, BrushType type, float x, float y, double dtime);
@@ -23,12 +25,15 @@ public:
     Rect strokeLine(Canvas& canvas, BrushType type, Point from, Point to, int size, float opacity, Color color);
     Rect strokePoint(Canvas& canvas, BrushType type, Point p, int size, float opacity, Color color);
 
-    Rect beginEraseStroke(Canvas& canvas, float x, float y, int size);
+    Rect beginEraseStroke(Canvas& canvas, float x, float y, int size,
+                          Color eraseColor = {0, 0, 0, 0}, bool squareTip = false);
     Rect eraseStrokeTo(Canvas& canvas, float x, float y, double dtime);
     Rect endEraseStroke(Canvas& canvas);
 
-    Rect eraseLine(Canvas& canvas, Point from, Point to, int size);
-    Rect erasePoint(Canvas& canvas, Point p, int size);
+    Rect eraseLine(Canvas& canvas, Point from, Point to, int size,
+                   Color eraseColor = {0, 0, 0, 0}, bool squareTip = false);
+    Rect erasePoint(Canvas& canvas, Point p, int size,
+                    Color eraseColor = {0, 0, 0, 0}, bool squareTip = false);
 
     Rect drawDabDirect(Canvas& canvas, float x, float y, float radius, Color color,
                        float opaque, float hardness, float alphaEraser,
