@@ -387,7 +387,13 @@ ColumnLayout {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: canvasItem.currentTool = GoldenCanvasItem.EyeDropperTool
+                    onClicked: {
+                        if (canvasItem.currentTool !== GoldenCanvasItem.TextTool &&
+                            canvasItem.currentTool !== GoldenCanvasItem.EyeDropperTool) {
+                            canvasItem.currentTool = GoldenCanvasItem.TextTool
+                        }
+                        canvasItem.currentTool = GoldenCanvasItem.EyeDropperTool
+                    }
                 }
             }
         }

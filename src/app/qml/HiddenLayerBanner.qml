@@ -22,4 +22,17 @@ Rectangle {
         font.bold: true
         font.pixelSize: 13
     }
+
+    SequentialAnimation {
+        id: pulseAnim
+        PropertyAnimation { target: bannerHiddenLayer; property: "scale"; to: 1.06; duration: 90 }
+        PropertyAnimation { target: bannerHiddenLayer; property: "scale"; to: 1.0; duration: 120 }
+    }
+
+    Connections {
+        target: canvasItem
+        function onHiddenLayerActionBlocked() {
+            pulseAnim.restart()
+        }
+    }
 }

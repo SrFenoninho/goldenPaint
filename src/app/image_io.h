@@ -9,6 +9,9 @@ enum class ImageFormat {
     Png,
     Jpeg,
     Ora,
+    Bmp,
+    Webp,
+    Tiff,
     Unknown
 };
 

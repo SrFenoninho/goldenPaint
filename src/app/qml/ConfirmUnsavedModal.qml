@@ -18,9 +18,16 @@ Rectangle {
         visible = false
     }
 
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        hoverEnabled: true
+        onWheel: function(wheel) { wheel.accepted = true }
+    }
+
     Rectangle {
         width: 420
-        height: 180
+        height: Math.max(180, unsavedContent.implicitHeight + 40)
         anchors.centerIn: parent
         color: "#F0F2F3"
         border.color: "#888888"
@@ -28,7 +35,10 @@ Rectangle {
         radius: 6
 
         ColumnLayout {
-            anchors.fill: parent
+            id: unsavedContent
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
             anchors.margins: 20
             spacing: 16
 
@@ -47,10 +57,9 @@ Rectangle {
                 Layout.fillWidth: true
             }
 
-            Item { Layout.fillHeight: true }
-
             RowLayout {
                 Layout.fillWidth: true
+                Layout.topMargin: 8
                 spacing: 12
 
                 Button {
@@ -61,7 +70,7 @@ Rectangle {
                     onClicked: {
                         dialogConfirmUnsaved.close()
                         var saved = (canvasItem.currentFilePath !== "")
-                            ? canvasItem.saveFile(canvasItem.currentFilePath)
+                            ? window.triggerSave()
                             : window.triggerSaveAs()
                         if (saved) {
                             window.executePendingAction()

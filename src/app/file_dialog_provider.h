@@ -14,6 +14,8 @@ class DefaultFileDialogProvider : public FileDialogProvider {
 public:
     QString getOpenFileName(const QString& title, const QString& filter) override;
     QString getSaveFileName(const QString& title, const QString& defaultName, const QString& filter) override;
+    static QString applyDefaultSaveSuffix(const QString& filePath, const QString& selectedFilter,
+                                          const QString& defaultName = QString());
 };
 
 class MockFileDialogProvider : public FileDialogProvider {

@@ -64,7 +64,9 @@ Rectangle {
 
     function syncHsvFromRgb() {
         var col = Qt.rgba(root.rVal / 255.0, root.gVal / 255.0, root.bVal / 255.0, 1.0)
-        root.hueVal = col.hsvHue >= 0 ? col.hsvHue * 360.0 : 0.0
+        if (col.hsvHue >= 0) {
+            root.hueVal = col.hsvHue * 360.0
+        }
         root.satVal = col.hsvSaturation
         root.valVal = col.hsvValue
     }
@@ -112,11 +114,15 @@ Rectangle {
 
     MouseArea {
         anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        hoverEnabled: true
         onClicked: {}
+        onWheel: function(wheel) { wheel.accepted = true }
     }
 
     Rectangle {
         id: dialogBox
+        objectName: "colorDialogBox"
         width: 720
         height: 520
         anchors.centerIn: parent
@@ -142,15 +148,20 @@ Rectangle {
                 Layout.fillHeight: true
                 spacing: 24
 
-                // Zona visual (60% da largura): quadrado de saturação/luminosidade e faixa vertical de matiz
                 RowLayout {
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 420
+                    Layout.preferredWidth: 372
+                    Layout.minimumWidth: 372
+                    Layout.maximumWidth: 372
                     spacing: 16
 
-                    // Quadrado de saturação e luminosidade
                     Rectangle {
                         id: satValBox
+                        objectName: "satValBox"
+                        Layout.preferredWidth: 320
+                        Layout.preferredHeight: 320
+                        Layout.minimumWidth: 320
+                        Layout.maximumWidth: 320
                         width: 320
                         height: 320
                         color: Qt.hsva(root.hueVal / 360.0, 1.0, 1.0, 1.0)
@@ -158,7 +169,6 @@ Rectangle {
                         border.width: 1
                         clip: true
 
-                        // Gradiente horizontal (branco para transparente)
                         Rectangle {
                             anchors.fill: parent
                             gradient: Gradient {
@@ -168,7 +178,6 @@ Rectangle {
                             }
                         }
 
-                        // Gradiente vertical (transparente para preto)
                         Rectangle {
                             anchors.fill: parent
                             gradient: Gradient {
@@ -178,7 +187,6 @@ Rectangle {
                             }
                         }
 
-                        // Marcador circular de arrasto
                         Rectangle {
                             width: 14
                             height: 14
@@ -206,9 +214,13 @@ Rectangle {
                         }
                     }
 
-                    // Faixa vertical de seleção de matiz (espectro completo 0 a 360)
                     Rectangle {
                         id: hueBar
+                        objectName: "hueBar"
+                        Layout.preferredWidth: 36
+                        Layout.preferredHeight: 320
+                        Layout.minimumWidth: 36
+                        Layout.maximumWidth: 36
                         width: 36
                         height: 320
                         border.color: "#aaaaaa"
@@ -225,7 +237,6 @@ Rectangle {
                             GradientStop { position: 1.00; color: "#ff0000" }
                         }
 
-                        // Indicador de matiz
                         Rectangle {
                             width: parent.width + 4
                             height: 6
@@ -251,13 +262,12 @@ Rectangle {
                     }
                 }
 
-                // Zona numérica e amostras comparativas (35% da largura)
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    Layout.minimumWidth: 220
                     spacing: 16
 
-                    // Retângulo duplo de comparação (cor anterior vs nova cor)
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 0
@@ -266,8 +276,8 @@ Rectangle {
                             spacing: 4
                             Text { text: "Atual"; font.pixelSize: 12; color: "#666666" }
                             Rectangle {
-                                width: 100
-                                height: 50
+                                Layout.preferredWidth: 100
+                                Layout.preferredHeight: 50
                                 color: root.initialColor
                                 border.color: "#999999"
                                 border.width: 1
@@ -278,8 +288,8 @@ Rectangle {
                             spacing: 4
                             Text { text: "Nova"; font.pixelSize: 12; color: "#666666" }
                             Rectangle {
-                                width: 100
-                                height: 50
+                                Layout.preferredWidth: 100
+                                Layout.preferredHeight: 50
                                 color: Qt.rgba(root.rVal / 255.0, root.gVal / 255.0, root.bVal / 255.0, 1.0)
                                 border.color: "#999999"
                                 border.width: 1
@@ -293,12 +303,16 @@ Rectangle {
                         columnSpacing: 12
                         Layout.fillWidth: true
 
-                        Text { text: "Vermelho:" }
+                        Text { text: "Vermelho:"; color: "#222222" }
                         SpinBox {
                             id: spinR
                             objectName: "spinR"
                             from: 0
                             to: 255
+                            editable: true
+                            implicitWidth: 130
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 130
                             value: root.rVal
                             onValueChanged: {
                                 if (root.rVal !== value) {
@@ -308,12 +322,16 @@ Rectangle {
                             }
                         }
 
-                        Text { text: "Verde:" }
+                        Text { text: "Verde:"; color: "#222222" }
                         SpinBox {
                             id: spinG
                             objectName: "spinG"
                             from: 0
                             to: 255
+                            editable: true
+                            implicitWidth: 130
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 130
                             value: root.gVal
                             onValueChanged: {
                                 if (root.gVal !== value) {
@@ -323,12 +341,16 @@ Rectangle {
                             }
                         }
 
-                        Text { text: "Azul:" }
+                        Text { text: "Azul:"; color: "#222222" }
                         SpinBox {
                             id: spinB
                             objectName: "spinB"
                             from: 0
                             to: 255
+                            editable: true
+                            implicitWidth: 130
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 130
                             value: root.bVal
                             onValueChanged: {
                                 if (root.bVal !== value) {
@@ -338,10 +360,20 @@ Rectangle {
                             }
                         }
 
-                        Text { text: "Hexadecimal:" }
+                        Text { text: "Hexadecimal:"; color: "#222222" }
                         TextField {
                             id: hexInput
                             objectName: "hexInput"
+                            implicitWidth: 130
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 130
+                            color: "#222222"
+                            background: Rectangle {
+                                color: "#FFFFFF"
+                                border.color: "#CCCCCC"
+                                border.width: 1
+                                radius: 4
+                            }
                             text: "#000000"
                             maximumLength: 7
                             onAccepted: root.updateFromHex(text)
@@ -353,7 +385,6 @@ Rectangle {
                 }
             }
 
-            // Zona de confirmação (base do diálogo)
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
@@ -372,7 +403,23 @@ Rectangle {
                     id: btnCancel
                     objectName: "btnCancel"
                     text: "Cancelar"
+                    implicitHeight: 34
+                    leftPadding: 16
+                    rightPadding: 16
                     onClicked: root.close()
+                    background: Rectangle {
+                        radius: 4
+                        color: btnCancel.down ? "#D5DAE0" : (btnCancel.hovered ? "#E6EAEF" : "#F3F4F6")
+                        border.color: "#B8BFC8"
+                        border.width: 1
+                    }
+                    contentItem: Text {
+                        text: btnCancel.text
+                        font: btnCancel.font
+                        color: "#222222"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
                 }
 
                 Button {
@@ -380,7 +427,23 @@ Rectangle {
                     objectName: "btnOK"
                     text: "OK"
                     highlighted: true
+                    implicitHeight: 34
+                    leftPadding: 18
+                    rightPadding: 18
                     onClicked: root.accept()
+                    background: Rectangle {
+                        radius: 4
+                        color: btnOK.down ? "#005A9E" : (btnOK.hovered ? "#0067B8" : "#0078D7")
+                        border.color: "#005A9E"
+                        border.width: 1
+                    }
+                    contentItem: Text {
+                        text: btnOK.text
+                        font: btnOK.font
+                        color: "#FFFFFF"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
                 }
             }
         }

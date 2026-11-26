@@ -337,6 +337,10 @@ int main(int argc, char* argv[]) {
     // 12. Borracha discreta, Balde com tolerancia/modo global e Laco binario
     {
         canvasItem->newDocument(100, 100);
+        canvasItem->setActiveColor(QColor(220, 220, 220, 255));
+        canvasItem->setCurrentTool(GoldenCanvasItem::FloodFillTool);
+        canvasItem->startStroke(50.0, 50.0);
+        canvasItem->setCanvasTransparent(true);
         canvasItem->setCurrentTool(GoldenCanvasItem::EraserTool);
         canvasItem->setEraserSize(3);
         canvasItem->startStroke(50.0, 50.0);
@@ -406,7 +410,7 @@ int main(int argc, char* argv[]) {
 
         canvasItem->startRightErase(20.0, 20.0);
         canvasItem->endRightErase();
-        CHECK(canvasItem->pixelColor(20, 20).alpha() == 0);
+        CHECK(canvasItem->pixelColor(20, 20) == QColor(255, 255, 255, 255));
         canvasItem->undo();
         CHECK(canvasItem->pixelColor(20, 20) == QColor(180, 20, 90, 255));
     }
@@ -685,10 +689,10 @@ int main(int argc, char* argv[]) {
         canvasItem->endRightErase();
         CHECK(canvasItem->pixelColor(20, 20) == QColor(20, 40, 200, 255));
         canvasItem->eraseLineFromLast(23.0, 20.0);
-        CHECK(canvasItem->pixelColor(20, 20).alpha() == 0);
+        CHECK(canvasItem->pixelColor(20, 20) == QColor(255, 255, 255, 255));
         canvasItem->undo();
         CHECK(canvasItem->pixelColor(20, 20) == QColor(20, 40, 200, 255));
-        CHECK(canvasItem->pixelColor(17, 20).alpha() == 0);
+        CHECK(canvasItem->pixelColor(17, 20) == QColor(255, 255, 255, 255));
     }
 
     // 18. Geometria de ZoomControls e MainMenuOverlay (cartoes Imagem e Projeto)

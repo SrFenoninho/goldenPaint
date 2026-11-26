@@ -473,6 +473,7 @@ signals:
     void effectOptionsChanged();
     void lastErrorChanged();
     void errorOccurred(const QString& message);
+    void hiddenLayerActionBlocked();
 
 private:
     struct StickerEntry {
@@ -501,6 +502,10 @@ private:
     void syncBaseBackgroundMaskFromLayer0Alpha();
     void markUserPaintedLayer0FromDiff(const std::vector<uint8_t>& before, const std::vector<uint8_t>& after);
     void markUserPaintedLayer0Rect(int x, int y, int w, int h, const std::vector<uint8_t>& rgba);
+    void markErasedToBackgroundLayer0FromDiff(const std::vector<uint8_t>& before, const std::vector<uint8_t>& after);
+    golden::Color activeEraseColor() const;
+    void finishInProgressInteractions(bool commitStroke);
+    bool isPointInsideSelectionOrHandles(qreal x, qreal y) const;
     bool markWhiteFloodFillLayer0(int startX, int startY, std::vector<uint8_t>& outTouchMask);
     void syncCanvasTransparentFromUndo(bool transparent, const std::vector<uint8_t>& bgMask);
     void setBaseBackgroundMaskFromUndo(const std::vector<uint8_t>& bgMask);
@@ -540,6 +545,7 @@ private:
     qreal m_panY{68.0};
 
     int m_tool{MarkerTool};
+    int m_eyeDropperReturnTool{-1};
     golden::Color m_activeColor{0, 0, 0, 255};
     int m_brushSize{4};
     int m_brushOpacity{100};

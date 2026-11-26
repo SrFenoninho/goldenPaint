@@ -300,11 +300,21 @@ int main(int argc, char* argv[]) {
     CHECK(!btnDeleteLayer->isEnabled());
 
     // 10b. Testes obrigatórios da borracha com eventos reais de rato
-    // 10b.1. Apagar na camada de fundo deixa alfa zero e a composição mostra o xadrez nessa zona
+    // 10b.1. Apagar na camada de fundo em tela transparente deixa alfa zero e a composição mostra o xadrez nessa zona
+    canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+    canvasItem->setActiveColor(QColor(255, 255, 255, 255));
+    canvasItem->setBrushSize(16);
+    const QPoint pEraseBg = toWindowPoint(50, 50);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pEraseBg);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pEraseBg);
+    QCoreApplication::processEvents();
+    canvasItem->setCanvasTransparent(true);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->pixelColor(50, 50) == QColor(255, 255, 255, 255));
+
     canvasItem->setCurrentTool(GoldenCanvasItem::EraserTool);
     canvasItem->setEraserSize(6);
 
-    const QPoint pEraseBg = toWindowPoint(50, 50);
     QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, pEraseBg);
     QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, pEraseBg);
     QCoreApplication::processEvents();
@@ -363,6 +373,8 @@ int main(int argc, char* argv[]) {
     }
 
     // 10b.5. Apagar numa camada de cima deixa alfa zero e revela a camada de baixo
+    canvasItem->setCanvasTransparent(false);
+    QCoreApplication::processEvents();
     // Adiciona uma nova camada no topo
     canvasItem->addLayer();
     CHECK(canvasItem->layerCount() == 2);
@@ -387,7 +399,9 @@ int main(int argc, char* argv[]) {
     // Como a camada de baixo é a de fundo branca, a composição agora revela o branco da camada inferior
     CHECK(canvasItem->pixelColor(250, 250) == QColor(255, 255, 255, 255));
 
-    // 10b.6. Reordenar: subir a camada de fundo para cima; a borracha continua a apagar para alfa zero nas duas
+    // 10b.6. Reordenar: subir a camada de fundo para cima; em tela transparente a borracha apaga para alfa zero nas duas
+    canvasItem->setCanvasTransparent(true);
+    QCoreApplication::processEvents();
     canvasItem->selectLayer(0);
     canvasItem->moveActiveLayerUp();
     // A antiga camada de fundo está agora no topo (índice 1) e a camada com traço em baixo (índice 0)

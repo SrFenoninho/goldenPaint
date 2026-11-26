@@ -247,4 +247,10 @@ target_compile_definitions(test_aseprite_parity PRIVATE REPO_SOURCE_DIR="${CMAKE
 add_test(NAME test_aseprite_parity COMMAND test_aseprite_parity)
 set_tests_properties(test_aseprite_parity PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_executable(test_phase4b_app_modals test_phase4b_app_modals.cpp)
+target_link_libraries(test_phase4b_app_modals PRIVATE golden_ui libgolden Qt6::Test Qt6::Widgets)
+target_compile_options(test_phase4b_app_modals PRIVATE -Wall -Wextra)
+add_test(NAME test_phase4b_app_modals COMMAND test_phase4b_app_modals)
+set_tests_properties(test_phase4b_app_modals PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 

@@ -32,6 +32,9 @@ ColumnLayout {
                 targetW = Math.max(1, Math.round(canvasItem.canvasWidth * w / 100.0))
                 targetH = Math.max(1, Math.round(canvasItem.canvasHeight * h / 100.0))
             }
+            if (targetW === canvasItem.canvasWidth && targetH === canvasItem.canvasHeight) {
+                return
+            }
             if (canvasItem.resizeOrResampleCanvas(targetW, targetH, cbResampleImage.checked)) {
                 canvasPanelLayout.syncDimensionInputs()
             }
@@ -286,10 +289,6 @@ ColumnLayout {
                         updateCoupledHeight()
                         canvasPanelLayout.applyCanvasResize()
                     }
-                    onEditingFinished: {
-                        updateCoupledHeight()
-                        canvasPanelLayout.applyCanvasResize()
-                    }
                 }
             }
 
@@ -325,10 +324,6 @@ ColumnLayout {
                     }
                     onTextEdited: updateCoupledWidth()
                     onAccepted: {
-                        updateCoupledWidth()
-                        canvasPanelLayout.applyCanvasResize()
-                    }
-                    onEditingFinished: {
                         updateCoupledWidth()
                         canvasPanelLayout.applyCanvasResize()
                     }

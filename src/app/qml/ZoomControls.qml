@@ -18,6 +18,13 @@ Rectangle {
     border.color: "#C8CDD3"
     border.width: 1
 
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        hoverEnabled: true
+        onWheel: function(wheel) { wheel.accepted = true }
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: 6

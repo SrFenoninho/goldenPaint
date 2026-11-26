@@ -3,6 +3,8 @@
 #include <QFileInfo>
 #include <QImage>
 #include <QImageReader>
+#include <QImageWriter>
+#include <QSaveFile>
 #include <QUrl>
 #include <algorithm>
 #include <cmath>
@@ -20,6 +22,16 @@ ImageFormat detectFormat(const QString& filePath) {
     if (filePath.endsWith(QStringLiteral(".jpg"), Qt::CaseInsensitive) ||
         filePath.endsWith(QStringLiteral(".jpeg"), Qt::CaseInsensitive)) {
         return ImageFormat::Jpeg;
+    }
+    if (filePath.endsWith(QStringLiteral(".bmp"), Qt::CaseInsensitive)) {
+        return ImageFormat::Bmp;
+    }
+    if (filePath.endsWith(QStringLiteral(".webp"), Qt::CaseInsensitive)) {
+        return ImageFormat::Webp;
+    }
+    if (filePath.endsWith(QStringLiteral(".tiff"), Qt::CaseInsensitive) ||
+        filePath.endsWith(QStringLiteral(".tif"), Qt::CaseInsensitive)) {
+        return ImageFormat::Tiff;
     }
     return ImageFormat::Unknown;
 }
@@ -51,6 +63,7 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
     }
 
     QImageReader reader(cleanPath);
+    reader.setDecideFormatFromContent(true);
     reader.setAutoTransform(true);
     QImage loaded;
     if (reader.canRead()) {
@@ -74,12 +87,10 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
     }
 
     if (loaded.isNull()) {
-        if (!loaded.load(cleanPath)) {
-            if (errorMessage) {
-                *errorMessage = QStringLiteral("Formato inválido ou corrompido");
-            }
-            return false;
+        if (errorMessage) {
+            *errorMessage = QStringLiteral("Formato inválido ou corrompido");
         }
+        return false;
     }
 
     const int64_t totalPixels = static_cast<int64_t>(loaded.width()) * static_cast<int64_t>(loaded.height());
@@ -110,6 +121,53 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
     return true;
 }
 
+namespace {
+
+QImage flattenOverWhite(const golden::Canvas& canvas) {
+    const int w = canvas.width();
+    const int h = canvas.height();
+    QImage flatImg(w, h, QImage::Format_RGB888);
+    const auto& raw = canvas.rawData();
+
+    for (int y = 0; y < h; ++y) {
+        uchar* scanLine = flatImg.scanLine(y);
+        for (int x = 0; x < w; ++x) {
+            const size_t srcIdx = (static_cast<size_t>(y) * static_cast<size_t>(w) + static_cast<size_t>(x)) * 4ULL;
+            const uint8_t r = raw[srcIdx];
+            const uint8_t g = raw[srcIdx + 1];
+            const uint8_t b = raw[srcIdx + 2];
+            const uint8_t a = raw[srcIdx + 3];
+
+            const size_t dstIdx = static_cast<size_t>(x) * 3ULL;
+            scanLine[dstIdx] = static_cast<uint8_t>((r * a + 255 * (255 - a) + 127) / 255);
+            scanLine[dstIdx + 1] = static_cast<uint8_t>((g * a + 255 * (255 - a) + 127) / 255);
+            scanLine[dstIdx + 2] = static_cast<uint8_t>((b * a + 255 * (255 - a) + 127) / 255);
+        }
+    }
+    return flatImg;
+}
+
+bool saveImageAtomic(const QImage& img, const QString& cleanPath, const char* qtFormat, int quality,
+                     const QString& failMsg, QString* errorMessage) {
+    QSaveFile outFile(cleanPath);
+    if (!outFile.open(QIODevice::WriteOnly)) {
+        if (errorMessage) {
+            *errorMessage = failMsg;
+        }
+        return false;
+    }
+    if (!img.save(&outFile, qtFormat, quality) || !outFile.commit()) {
+        outFile.cancelWriting();
+        if (errorMessage) {
+            *errorMessage = failMsg;
+        }
+        return false;
+    }
+    return true;
+}
+
+} // namespace
+
 bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, int jpegQuality, QString* errorMessage) {
     if (canvas.width() <= 0 || canvas.height() <= 0) {
         if (errorMessage) {
@@ -124,59 +182,49 @@ bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, in
     }
 
     const ImageFormat fmt = detectFormat(cleanPath);
-    if (fmt == ImageFormat::Unknown) {
+    if (fmt == ImageFormat::Unknown || fmt == ImageFormat::Ora) {
         if (errorMessage) {
             *errorMessage = QStringLiteral("Formato de ficheiro desconhecido");
         }
         return false;
     }
 
+    const QImage rgbaImg(canvas.rawData().data(), canvas.width(), canvas.height(), canvas.width() * 4, QImage::Format_RGBA8888);
+
     if (fmt == ImageFormat::Png) {
-        const QImage img(canvas.rawData().data(), canvas.width(), canvas.height(), canvas.width() * 4, QImage::Format_RGBA8888);
-        if (!img.save(cleanPath, "PNG")) {
-            if (errorMessage) {
-                *errorMessage = QStringLiteral("Erro de escrita ao gravar PNG");
-            }
-            return false;
-        }
-        return true;
+        return saveImageAtomic(rgbaImg, cleanPath, "PNG", -1, QStringLiteral("Erro de escrita ao gravar PNG"), errorMessage);
     }
 
     if (fmt == ImageFormat::Jpeg) {
-        // Achatamento determinístico do canal alfa sobre branco puro (#FFFFFF)
-        const int w = canvas.width();
-        const int h = canvas.height();
-        QImage flatImg(w, h, QImage::Format_RGB888);
-        const auto& raw = canvas.rawData();
+        return saveImageAtomic(flattenOverWhite(canvas), cleanPath, "JPG", jpegQuality,
+                               QStringLiteral("Erro de escrita ao gravar JPG"), errorMessage);
+    }
 
-        for (int y = 0; y < h; ++y) {
-            uchar* scanLine = flatImg.scanLine(y);
-            for (int x = 0; x < w; ++x) {
-                const size_t srcIdx = (static_cast<size_t>(y) * static_cast<size_t>(w) + static_cast<size_t>(x)) * 4ULL;
-                const uint8_t r = raw[srcIdx];
-                const uint8_t g = raw[srcIdx + 1];
-                const uint8_t b = raw[srcIdx + 2];
-                const uint8_t a = raw[srcIdx + 3];
+    if (fmt == ImageFormat::Bmp) {
+        return saveImageAtomic(flattenOverWhite(canvas), cleanPath, "BMP", -1,
+                               QStringLiteral("Erro de escrita ao gravar BMP"), errorMessage);
+    }
 
-                // Fórmula determinística: (c * a + 255 * (255 - a) + 127) / 255
-                const uint8_t flatR = static_cast<uint8_t>((r * a + 255 * (255 - a) + 127) / 255);
-                const uint8_t flatG = static_cast<uint8_t>((g * a + 255 * (255 - a) + 127) / 255);
-                const uint8_t flatB = static_cast<uint8_t>((b * a + 255 * (255 - a) + 127) / 255);
-
-                const size_t dstIdx = static_cast<size_t>(x * 3);
-                scanLine[dstIdx] = flatR;
-                scanLine[dstIdx + 1] = flatG;
-                scanLine[dstIdx + 2] = flatB;
-            }
-        }
-
-        if (!flatImg.save(cleanPath, "JPG", jpegQuality)) {
+    if (fmt == ImageFormat::Webp) {
+        if (!QImageWriter::supportedImageFormats().contains("webp")) {
             if (errorMessage) {
-                *errorMessage = QStringLiteral("Erro de escrita ao gravar JPG");
+                *errorMessage = QStringLiteral("Formato WebP indisponível neste sistema");
             }
             return false;
         }
-        return true;
+        return saveImageAtomic(rgbaImg, cleanPath, "WEBP", jpegQuality,
+                               QStringLiteral("Erro de escrita ao gravar WebP"), errorMessage);
+    }
+
+    if (fmt == ImageFormat::Tiff) {
+        if (!QImageWriter::supportedImageFormats().contains("tiff")) {
+            if (errorMessage) {
+                *errorMessage = QStringLiteral("Formato TIFF indisponível neste sistema");
+            }
+            return false;
+        }
+        return saveImageAtomic(rgbaImg, cleanPath, "TIFF", -1,
+                               QStringLiteral("Erro de escrita ao gravar TIFF"), errorMessage);
     }
 
     return false;

@@ -37,16 +37,31 @@ ApplicationWindow {
         }
     }
 
+    onActiveTabChanged: {
+        if (activeTab !== 6) {
+            canvasItem.resetEffectPreview()
+        }
+    }
+
+    onActiveChanged: {
+        if (!active) {
+            window.spacePressed = false
+            canvasItem.shiftPressed = false
+        }
+    }
+
     readonly property bool isTextInputFocused: window.activeFocusItem !== null &&
         (window.activeFocusItem instanceof TextInput ||
          window.activeFocusItem instanceof TextEdit)
 
+    readonly property bool hasOpenModal: dialogConfirmUnsaved.visible ||
+        dialogConfirmFlatten.visible ||
+        colorDialog.visible
+
     readonly property bool isEditingText: canvasItem.textBoxActive ||
         window.isTextInputFocused ||
         window.menuOpen ||
-        dialogConfirmUnsaved.visible ||
-        dialogConfirmFlatten.visible ||
-        colorDialog.visible
+        window.hasOpenModal
 
     FontLoader {
         id: phosphorFont
@@ -94,9 +109,24 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Escape"]
-        enabled: canvasItem.textBoxActive || canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive
+        context: Qt.ApplicationShortcut
+        enabled: window.hasOpenModal || window.menuOpen || window.historyBarOpen ||
+                 canvasItem.textBoxActive || canvasItem.cropActive ||
+                 canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasSelection
         onActivated: {
-            if (canvasItem.textBoxActive) {
+            if (colorDialog.visible) {
+                colorDialog.close()
+            } else if (dialogConfirmFlatten.visible) {
+                dialogConfirmFlatten.close()
+                window.pendingAction = ""
+            } else if (dialogConfirmUnsaved.visible) {
+                window.pendingAction = ""
+                dialogConfirmUnsaved.close()
+            } else if (window.menuOpen) {
+                window.menuOpen = false
+            } else if (window.historyBarOpen) {
+                window.historyBarOpen = false
+            } else if (canvasItem.textBoxActive) {
                 canvasItem.cancelTextBox()
             } else if (canvasItem.shapeBoxActive) {
                 canvasItem.cancelActiveShape()
@@ -104,13 +134,16 @@ ApplicationWindow {
                 canvasItem.cancelActiveSticker()
             } else if (canvasItem.cropActive) {
                 canvasItem.cancelCrop()
+            } else if (canvasItem.hasSelection) {
+                canvasItem.clearSelection()
             }
         }
     }
 
     Shortcut {
         sequences: ["Return", "Enter"]
-        enabled: !window.isTextInputFocused && (canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasFloatingSelection)
+        enabled: !window.hasOpenModal && !window.menuOpen && !window.isTextInputFocused &&
+                 (canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasFloatingSelection)
         onActivated: {
             if (canvasItem.shapeBoxActive) {
                 canvasItem.commitActiveShape()
@@ -124,45 +157,51 @@ ApplicationWindow {
         }
     }
 
-
-
     Shortcut {
         sequences: ["Ctrl++", "Ctrl+="]
+        enabled: !window.hasOpenModal
         onActivated: canvasItem.setZoomAnchored(canvasItem.zoom * 1.25, workspace.width / 2, workspace.height / 2)
     }
 
     Shortcut {
         sequences: ["Ctrl+-"]
+        enabled: !window.hasOpenModal
         onActivated: canvasItem.setZoomAnchored(canvasItem.zoom / 1.25, workspace.width / 2, workspace.height / 2)
     }
 
     Shortcut {
         sequences: ["Ctrl+0", "Ctrl+1"]
+        enabled: !window.hasOpenModal
         onActivated: canvasItem.resetView(workspace.width, workspace.height)
     }
 
     Shortcut {
         sequences: ["Ctrl+9"]
+        enabled: !window.hasOpenModal
         onActivated: canvasItem.fitToWindow(workspace.width, workspace.height)
     }
 
     Shortcut {
         sequences: ["Ctrl+N"]
+        enabled: !window.hasOpenModal
         onActivated: triggerNew()
     }
 
     Shortcut {
         sequences: ["Ctrl+O"]
+        enabled: !window.hasOpenModal
         onActivated: triggerOpen()
     }
 
     Shortcut {
         sequences: ["Ctrl+S"]
+        enabled: !window.hasOpenModal
         onActivated: triggerSave()
     }
 
     Shortcut {
         sequences: ["Ctrl+Shift+S"]
+        enabled: !window.hasOpenModal
         onActivated: triggerSaveAs()
     }
 
@@ -348,6 +387,11 @@ ApplicationWindow {
 
     function triggerSave() {
         if (canvasItem.currentFilePath !== "") {
+            if (canvasItem.layerCount > 1 && !canvasItem.currentFilePath.toLowerCase().endsWith(".ora")) {
+                dialogConfirmFlatten.targetPath = canvasItem.currentFilePath
+                dialogConfirmFlatten.open()
+                return false
+            }
             var ok = canvasItem.saveFile(canvasItem.currentFilePath)
             if (ok) {
                 menuOpen = false
@@ -364,7 +408,7 @@ ApplicationWindow {
             defName = (dotIdx > 0 ? defName.substring(0, dotIdx) : defName) + ".ora"
         }
         var file = canvasItem.getSaveFileNameNative("Guardar como projeto", defName,
-            "OpenRaster (*.ora);;Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg)")
+            "OpenRaster (*.ora);;Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff)")
         if (file && file !== "") {
             if (canvasItem.layerCount > 1 && !file.toLowerCase().endsWith(".ora")) {
                 dialogConfirmFlatten.targetPath = file
@@ -386,7 +430,7 @@ ApplicationWindow {
             baseName = (dotIdx > 0 ? canvasItem.currentFilePath.substring(0, dotIdx) : canvasItem.currentFilePath) + ".png"
         }
         var file = canvasItem.getSaveFileNameNative("Guardar como imagem", baseName,
-            "Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg)")
+            "Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif)")
         if (file && file !== "") {
             if (canvasItem.layerCount > 1 && !file.toLowerCase().endsWith(".ora")) {
                 dialogConfirmFlatten.targetPath = file
@@ -820,7 +864,11 @@ ApplicationWindow {
                 function centerInitialView() {
                     if (!initialCentered && width > 0 && height > 0) {
                         initialCentered = true
-                        canvasItem.resetView(width, height)
+                        if (canvasItem.currentFilePath !== "") {
+                            canvasItem.fitToWindow(width, height)
+                        } else {
+                            canvasItem.resetView(width, height)
+                        }
                     }
                 }
 
@@ -919,6 +967,7 @@ ApplicationWindow {
                     cursorShape: isPanning ? Qt.ClosedHandCursor : (window.spacePressed ? Qt.OpenHandCursor : Qt.ArrowCursor)
 
                     onPressed: function(mouse) {
+                        workspace.forceActiveFocus()
                         if (mouse.button === Qt.MiddleButton || window.spacePressed) {
                             isPanning = true
                             lastPos = Qt.point(mouse.x, mouse.y)
@@ -1015,6 +1064,7 @@ ApplicationWindow {
                             property bool isLeftStroking: false
 
                             onPressed: function(mouse) {
+                                workspace.forceActiveFocus()
                                 if (mouse.button === Qt.MiddleButton || window.spacePressed) {
                                     isPanning = true
                                     lastPanPos = canvasMouseArea.mapToItem(workspace, mouse.x, mouse.y)
@@ -1220,7 +1270,11 @@ ApplicationWindow {
                                         canvasItem.textContent = text
                                     }
                                 }
-                                Keys.onEscapePressed: canvasItem.cancelTextBox()
+                                Keys.onEscapePressed: {
+                                    if (!window.hasOpenModal) {
+                                        canvasItem.cancelTextBox()
+                                    }
+                                }
 
                                 Connections {
                                     target: canvasItem
@@ -1233,7 +1287,7 @@ ApplicationWindow {
                                         } else {
                                             textBoxInput.text = ""
                                             textBoxInput.focus = false
-                                            canvasItem.forceActiveFocus()
+                                            workspace.forceActiveFocus()
                                         }
                                     }
                                 }

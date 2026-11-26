@@ -269,6 +269,10 @@ void testDiscreteEraserGrid(GoldenCanvasItem* canvasItem) {
 
     {
         canvasItem->newDocument(100, 100);
+        canvasItem->setActiveColor(QColor(220, 220, 220, 255));
+        canvasItem->setCurrentTool(GoldenCanvasItem::FloodFillTool);
+        canvasItem->startStroke(50.0, 50.0);
+        canvasItem->setCanvasTransparent(true);
         canvasItem->setCurrentTool(GoldenCanvasItem::EraserTool);
         canvasItem->setEraserSize(3);
         canvasItem->startStroke(50.0, 50.0);
@@ -837,7 +841,7 @@ void testRealQmlAsepriteWorkflow(QQuickWindow* window, GoldenCanvasItem* canvasI
     QTest::mouseRelease(window, Qt::RightButton, Qt::NoModifier, r1);
     QCoreApplication::processEvents();
 
-    CHECK(canvasItem->pixelColor(35, 30).alpha() == 0);
+    CHECK(canvasItem->pixelColor(35, 30) == QColor(255, 255, 255, 255));
     CHECK(canvasItem->currentTool() == GoldenCanvasItem::PixelPenTool);
 
     canvasItem->undo();
@@ -847,16 +851,16 @@ void testRealQmlAsepriteWorkflow(QQuickWindow* window, GoldenCanvasItem* canvasI
     canvasItem->setEraserSize(1);
     QTest::mouseClick(window, Qt::RightButton, Qt::NoModifier, scenePt(22, 30));
     QCoreApplication::processEvents();
-    CHECK(canvasItem->pixelColor(22, 30).alpha() == 0);
+    CHECK(canvasItem->pixelColor(22, 30) == QColor(255, 255, 255, 255));
 
     QTest::mouseClick(window, Qt::RightButton, Qt::ShiftModifier, scenePt(48, 30));
     QCoreApplication::processEvents();
-    CHECK(canvasItem->pixelColor(35, 30).alpha() == 0);
-    CHECK(canvasItem->pixelColor(48, 30).alpha() == 0);
+    CHECK(canvasItem->pixelColor(35, 30) == QColor(255, 255, 255, 255));
+    CHECK(canvasItem->pixelColor(48, 30) == QColor(255, 255, 255, 255));
 
     // Um unico undo restaura a linha reta apagada mantendo (22, 30) apagado pelo clique anterior
     canvasItem->undo();
-    CHECK(canvasItem->pixelColor(22, 30).alpha() == 0);
+    CHECK(canvasItem->pixelColor(22, 30) == QColor(255, 255, 255, 255));
     CHECK(canvasItem->pixelColor(35, 30) == QColor(220, 30, 40, 255));
 
     // 8f. Botoes de ponta Quadrada / Circular e GoldenViewportOverlay (grelha 4x vs 12x e pre-visualizacao Shift)
