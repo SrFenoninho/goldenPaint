@@ -780,7 +780,7 @@ void testRealQmlAsepriteWorkflow(QQuickWindow* window, GoldenCanvasItem* canvasI
     QCoreApplication::processEvents();
     CHECK(canvasItem->currentTool() == GoldenCanvasItem::EyeDropperTool);
 
-    QTest::keyClick(window, Qt::Key_M);
+    QTest::keyClick(window, Qt::Key_V);
     QCoreApplication::processEvents();
     CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
 

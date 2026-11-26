@@ -173,6 +173,25 @@ Rectangle {
                 onClicked: menuOverlay.activeSection = "saveAs"
             }
 
+            MenuNavButton {
+                id: btnMenuExport
+                objectName: "btnMenuExport"
+                text: "Exportar imagem..."
+                iconGlyph: "\ueaf0"
+                onClicked: {
+                    window.menuOpen = false
+                    window.exportDialog.open()
+                }
+            }
+
+            MenuNavButton {
+                id: btnMenuPrint
+                objectName: "btnMenuPrint"
+                text: "Imprimir"
+                iconGlyph: "\ue3dc"
+                onClicked: window.triggerPrint()
+            }
+
             Rectangle {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
@@ -181,6 +200,17 @@ Rectangle {
                 Layout.bottomMargin: 6
                 height: 1
                 color: "#D5D9E0"
+            }
+
+            MenuNavButton {
+                id: btnMenuSettings
+                objectName: "btnMenuSettings"
+                text: "Definições"
+                iconGlyph: "\ue272"
+                onClicked: {
+                    window.menuOpen = false
+                    window.settingsDialog.open()
+                }
             }
 
             Item { Layout.fillHeight: true }
@@ -254,50 +284,100 @@ Rectangle {
 
             Item { Layout.preferredHeight: 16 }
 
-            Button {
-                id: btnSaveAsImage
-                objectName: "btnSaveAsImage"
-                text: "Imagem"
-                flat: true
-                padding: 8
-                implicitWidth: 112
-                implicitHeight: 112
-                Layout.preferredWidth: 112
-                Layout.preferredHeight: 112
-                onClicked: window.triggerSaveAsImage()
+            RowLayout {
+                spacing: 14
 
-                background: Rectangle {
-                    radius: 4
-                    color: btnSaveAsImage.hovered ? "#F0F4F8" : "#FFFFFF"
-                    border.color: btnSaveAsImage.hovered ? "#0078D7" : "#D5D9E0"
-                    border.width: 1
+                Button {
+                    id: btnSaveAsImage
+                    objectName: "btnSaveAsImage"
+                    text: "Imagem"
+                    flat: true
+                    padding: 8
+                    implicitWidth: 112
+                    implicitHeight: 112
+                    Layout.preferredWidth: 112
+                    Layout.preferredHeight: 112
+                    onClicked: window.triggerSaveAsImage()
+
+                    background: Rectangle {
+                        radius: 4
+                        color: btnSaveAsImage.hovered ? "#F0F4F8" : "#FFFFFF"
+                        border.color: btnSaveAsImage.hovered ? "#0078D7" : "#D5D9E0"
+                        border.width: 1
+                    }
+
+                    contentItem: ColumnLayout {
+                        spacing: 8
+
+                        Item { Layout.fillHeight: true }
+
+                        Text {
+                            text: "\ue2ca"
+                            font.family: phosphorFont.name
+                            font.pixelSize: 34
+                            color: "#1B365D"
+                            Layout.alignment: Qt.AlignHCenter
+                        }
+
+                        Text {
+                            text: btnSaveAsImage.text
+                            font.pixelSize: 13
+                            color: "#222222"
+                            Layout.alignment: Qt.AlignHCenter
+                        }
+
+                        Item { Layout.fillHeight: true }
+                    }
                 }
 
-                contentItem: ColumnLayout {
-                    spacing: 8
-
-                    Item { Layout.fillHeight: true }
-
-                    Text {
-                        text: "\ue2ca"
-                        font.family: phosphorFont.name
-                        font.pixelSize: 34
-                        color: "#1B365D"
-                        Layout.alignment: Qt.AlignHCenter
+                Button {
+                    id: btnSaveAsExport
+                    objectName: "btnSaveAsExport"
+                    text: "Exportar..."
+                    flat: true
+                    padding: 8
+                    implicitWidth: 112
+                    implicitHeight: 112
+                    Layout.preferredWidth: 112
+                    Layout.preferredHeight: 112
+                    onClicked: {
+                        window.menuOpen = false
+                        window.exportDialog.open()
                     }
 
-                    Text {
-                        text: btnSaveAsImage.text
-                        font.pixelSize: 13
-                        color: "#222222"
-                        Layout.alignment: Qt.AlignHCenter
+                    background: Rectangle {
+                        radius: 4
+                        color: btnSaveAsExport.hovered ? "#F0F4F8" : "#FFFFFF"
+                        border.color: btnSaveAsExport.hovered ? "#0078D7" : "#D5D9E0"
+                        border.width: 1
                     }
 
-                    Item { Layout.fillHeight: true }
+                    contentItem: ColumnLayout {
+                        spacing: 8
+
+                        Item { Layout.fillHeight: true }
+
+                        Text {
+                            text: "\ueaf0"
+                            font.family: phosphorFont.name
+                            font.pixelSize: 34
+                            color: "#1B365D"
+                            Layout.alignment: Qt.AlignHCenter
+                        }
+
+                        Text {
+                            text: btnSaveAsExport.text
+                            font.pixelSize: 13
+                            color: "#222222"
+                            Layout.alignment: Qt.AlignHCenter
+                        }
+
+                        Item { Layout.fillHeight: true }
+                    }
                 }
             }
 
-            Item { Layout.preferredHeight: 32 }
+            Item { Layout.preferredHeight: 28 }
 
             Text {
                 text: "Guardar como projeto do Golden Paint"
@@ -313,7 +393,7 @@ Rectangle {
                 color: "#2F3640"
             }
 
-            Item { Layout.preferredHeight: 16 }
+            Item { Layout.preferredHeight: 14 }
 
             Button {
                 id: btnSaveAsProject
@@ -355,6 +435,97 @@ Rectangle {
                     }
 
                     Item { Layout.fillHeight: true }
+                }
+            }
+
+            ColumnLayout {
+                id: recentFilesSection
+                objectName: "recentFilesSection"
+                Layout.fillWidth: true
+                Layout.topMargin: 24
+                spacing: 8
+                visible: canvasItem.recentFiles.length > 0
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text {
+                        text: "Ficheiros recentes"
+                        font.pixelSize: 16
+                        font.bold: true
+                        color: "#1B365D"
+                    }
+                    Item { Layout.fillWidth: true }
+                    FluentButton {
+                        id: btnClearRecentFiles
+                        objectName: "btnClearRecentFiles"
+                        text: "Limpar"
+                        font.pixelSize: 11
+                        implicitHeight: 28
+                        leftPadding: 10
+                        rightPadding: 10
+                        onClicked: canvasItem.clearRecentFiles()
+                    }
+                }
+
+                Flickable {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(200, recentFilesCol.implicitHeight)
+                    contentWidth: width
+                    contentHeight: recentFilesCol.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    ColumnLayout {
+                        id: recentFilesCol
+                        width: parent.width
+                        spacing: 4
+
+                        Repeater {
+                            model: canvasItem.recentFiles
+                            delegate: Button {
+                                objectName: "btnRecentFile_" + index
+                                text: modelData.split("/").pop()
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 34
+                                flat: true
+                                padding: 0
+                                hoverEnabled: true
+                                ToolTip.visible: hovered
+                                ToolTip.text: modelData
+                                onClicked: window.openSpecificPath(modelData)
+
+                                background: Rectangle {
+                                    radius: 4
+                                    color: parent.hovered ? "#E6ECF2" : "#FFFFFF"
+                                    border.color: "#D5D9E0"
+                                    border.width: 1
+                                }
+
+                                contentItem: RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 10
+                                    spacing: 8
+
+                                    Text {
+                                        text: modelData.split("/").pop()
+                                        font.pixelSize: 12
+                                        font.bold: true
+                                        color: "#222222"
+                                        elide: Text.ElideRight
+                                    }
+
+                                    Text {
+                                        text: modelData
+                                        font.pixelSize: 11
+                                        color: "#555B64"
+                                        elide: Text.ElideMiddle
+                                        Layout.fillWidth: true
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

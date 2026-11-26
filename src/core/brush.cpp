@@ -391,11 +391,11 @@ Rect Brush::paintLine(Canvas& canvas, Point from, Point to) const {
     return computeStrokeBounds(canvas.width(), canvas.height(), from, to, m_size);
 }
 
-Rect Brush::beginStroke(Canvas& canvas, Point p) const {
+Rect Brush::beginStroke(Canvas& canvas, Point p, float pressure) const {
     m_lastStrokePoint = p;
     if (m_useMyPaint && m_type != BrushType::PixelPen) {
         return MyPaintEngine::instance().beginStroke(
-            canvas, m_type, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, m_size, m_opacity, m_color);
+            canvas, m_type, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, m_size, m_opacity, m_color, pressure);
     }
     if (m_type == BrushType::PixelPen) {
         m_strokeCanvasW = canvas.width();
@@ -414,11 +414,11 @@ Rect Brush::beginStroke(Canvas& canvas, Point p) const {
     return paintPoint(canvas, p);
 }
 
-Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
+Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime, float pressure) const {
     if (m_useMyPaint && m_type != BrushType::PixelPen) {
         m_lastStrokePoint = p;
         return MyPaintEngine::instance().strokeTo(
-            canvas, m_type, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, dtime);
+            canvas, m_type, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, dtime, pressure);
     }
     const Point prev = m_lastStrokePoint;
     m_lastStrokePoint = p;

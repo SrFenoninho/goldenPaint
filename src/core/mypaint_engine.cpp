@@ -568,6 +568,7 @@ struct MyPaintEngine::Impl {
     float lastTargetX{0.0f};
     float lastTargetY{0.0f};
     float activeRadius{2.0f};
+    float lastPressure{1.0f};
     bool activeOpacityZero{false};
     float eraseTargetX{0.0f};
     float eraseTargetY{0.0f};
@@ -686,7 +687,7 @@ void MyPaintEngine::setTouchMask(std::vector<uint8_t>* mask, int width, int heig
     m_impl->surface.touchMaskH = mask ? height : 0;
 }
 
-Rect MyPaintEngine::beginStroke(Canvas& canvas, BrushType type, float x, float y, int size, float opacity, Color color) {
+Rect MyPaintEngine::beginStroke(Canvas& canvas, BrushType type, float x, float y, int size, float opacity, Color color, float pressure) {
     auto it = m_impl->brushes.find(type);
     if (it == m_impl->brushes.end() || !it->second) {
         return {0, 0, 0, 0};
@@ -700,6 +701,7 @@ Rect MyPaintEngine::beginStroke(Canvas& canvas, BrushType type, float x, float y
     m_impl->lastTargetX = x;
     m_impl->lastTargetY = y;
     m_impl->activeRadius = radius;
+    m_impl->lastPressure = std::clamp(pressure, 0.01f, 1.0f);
     m_impl->surface.squareTip = false;
 
     if (effectiveOpaque <= 0.0f) {
@@ -725,15 +727,15 @@ Rect MyPaintEngine::beginStroke(Canvas& canvas, BrushType type, float x, float y
 
     float xtilt = 0.0f, ytilt = 0.0f;
     tiltForBrush(type, xtilt, ytilt);
-    const float pressure = pressureForBrush(type);
+    const float effPressure = pressureForBrush(type) * m_impl->lastPressure;
 
     mypaint_brush_new_stroke(b);
-    mypaint_brush_stroke_to(b, &m_impl->surface.parent, x, y, pressure, xtilt, ytilt, 10.0);
+    mypaint_brush_stroke_to(b, &m_impl->surface.parent, x, y, effPressure, xtilt, ytilt, 10.0);
     if (type == BrushType::Marker || type == BrushType::SimpleBrush || type == BrushType::Calligraphy) {
-        mypaint_brush_stroke_to(b, &m_impl->surface.parent, x, y, pressure, xtilt, ytilt, 0.001);
+        mypaint_brush_stroke_to(b, &m_impl->surface.parent, x, y, effPressure, xtilt, ytilt, 0.001);
     }
     if (!m_impl->surface.touched) {
-        emitPointDab(b, m_impl->surface, x, y, radius, pressure, xtilt, ytilt);
+        emitPointDab(b, m_impl->surface, x, y, radius, effPressure, xtilt, ytilt);
     }
 
     MyPaintRectangle roi;
@@ -742,7 +744,7 @@ Rect MyPaintEngine::beginStroke(Canvas& canvas, BrushType type, float x, float y
     return {roi.x, roi.y, roi.width, roi.height};
 }
 
-Rect MyPaintEngine::strokeTo(Canvas& canvas, BrushType type, float x, float y, double dtime) {
+Rect MyPaintEngine::strokeTo(Canvas& canvas, BrushType type, float x, float y, double dtime, float pressure) {
     if (m_impl->activeOpacityZero) {
         m_impl->lastTargetX = x;
         m_impl->lastTargetY = y;
@@ -760,7 +762,8 @@ Rect MyPaintEngine::strokeTo(Canvas& canvas, BrushType type, float x, float y, d
 
     float xtilt = 0.0f, ytilt = 0.0f;
     tiltForBrush(type, xtilt, ytilt);
-    const float pressure = pressureForBrush(type);
+    m_impl->lastPressure = std::clamp(pressure, 0.01f, 1.0f);
+    const float effPressure = pressureForBrush(type) * m_impl->lastPressure;
 
     const float prevX = m_impl->lastTargetX;
     const float prevY = m_impl->lastTargetY;
@@ -773,7 +776,7 @@ Rect MyPaintEngine::strokeTo(Canvas& canvas, BrushType type, float x, float y, d
 
     for (int i = 1; i <= steps; ++i) {
         const float t = static_cast<float>(i) / static_cast<float>(steps);
-        mypaint_brush_stroke_to(b, &m_impl->surface.parent, prevX + t * dx, prevY + t * dy, pressure, xtilt, ytilt, stepDtime);
+        mypaint_brush_stroke_to(b, &m_impl->surface.parent, prevX + t * dx, prevY + t * dy, effPressure, xtilt, ytilt, stepDtime);
     }
 
     m_impl->lastTargetX = x;
@@ -804,7 +807,7 @@ Rect MyPaintEngine::endStroke(Canvas& canvas, BrushType type) {
 
     float xtilt = 0.0f, ytilt = 0.0f;
     tiltForBrush(type, xtilt, ytilt);
-    const float pressure = pressureForBrush(type);
+    const float effPressure = pressureForBrush(type) * m_impl->lastPressure;
 
     for (int iter = 0; iter < 8; ++iter) {
         const float curX = mypaint_brush_get_state(b, MYPAINT_BRUSH_STATE_X);
@@ -812,7 +815,7 @@ Rect MyPaintEngine::endStroke(Canvas& canvas, BrushType type) {
         if (std::hypot(m_impl->lastTargetX - curX, m_impl->lastTargetY - curY) <= 0.1f) {
             break;
         }
-        mypaint_brush_stroke_to(b, &m_impl->surface.parent, m_impl->lastTargetX, m_impl->lastTargetY, pressure, xtilt, ytilt, 0.04);
+        mypaint_brush_stroke_to(b, &m_impl->surface.parent, m_impl->lastTargetX, m_impl->lastTargetY, effPressure, xtilt, ytilt, 0.04);
     }
 
     MyPaintRectangle roi;

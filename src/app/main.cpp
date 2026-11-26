@@ -67,13 +67,17 @@ int main(int argc, char* argv[]) {
     if (engine.rootObjects().isEmpty()) {
         return -1;
     }
+    const bool doGrab = args.contains(QStringLiteral("--screenshot")) || qEnvironmentVariableIsSet("GOLDEN_GRAB_SCREENSHOTS");
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     if (window) {
         window->setIcon(app.windowIcon());
-        openStartupFileFromArgs(args, window->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem")));
+        auto* canvasItem = window->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem"));
+        const bool openedStartup = openStartupFileFromArgs(args, canvasItem);
+        if (!openedStartup && !doGrab && canvasItem) {
+            canvasItem->checkRecoverySession();
+        }
     }
 
-    const bool doGrab = args.contains(QStringLiteral("--screenshot")) || qEnvironmentVariableIsSet("GOLDEN_GRAB_SCREENSHOTS");
     if (doGrab) {
         QString outDir = qEnvironmentVariable("P3D_GOLDEN");
         for (int i = 1; i < args.size(); ++i) {

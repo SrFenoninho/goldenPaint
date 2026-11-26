@@ -17,7 +17,7 @@ jobs:
       - name: Instalar dependencias do sistema
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ libzip-dev libglib2.0-dev libjson-c-dev libqt6svg6-dev             qt6-base-dev qt6-declarative-dev qml6-module-qtquick qml6-module-qtquick-controls             qml6-module-qtquick-layouts qml6-module-qtquick-templates             qml6-module-qtqml-workerscript
+          sudo apt-get install -y cmake ninja-build g++ libzip-dev libglib2.0-dev libjson-c-dev libcups2-dev libqt6svg6-dev qt6-base-dev qt6-declarative-dev qt6-image-formats-plugins qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtqml-workerscript
 
       - name: Configurar CMake em modo Release
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -42,7 +42,7 @@ jobs:
         with:
           version: '6.5.3'
           arch: 'win64_msvc2019_64'
-          modules: 'qtdeclarative qtsvg'
+          modules: 'qtdeclarative qtsvg qtimageformats'
 
       - name: Instalar dependencias via vcpkg
         run: vcpkg install libzip:x64-windows glib:x64-windows json-c:x64-windows pkgconf:x64-windows

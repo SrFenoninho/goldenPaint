@@ -18,8 +18,8 @@ public:
     void resetRng(BrushType type, uint32_t seed);
     void setTouchMask(std::vector<uint8_t>* mask, int width, int height);
 
-    Rect beginStroke(Canvas& canvas, BrushType type, float x, float y, int size, float opacity, Color color);
-    Rect strokeTo(Canvas& canvas, BrushType type, float x, float y, double dtime);
+    Rect beginStroke(Canvas& canvas, BrushType type, float x, float y, int size, float opacity, Color color, float pressure = 1.0f);
+    Rect strokeTo(Canvas& canvas, BrushType type, float x, float y, double dtime, float pressure = 1.0f);
     Rect endStroke(Canvas& canvas, BrushType type);
 
     Rect strokeLine(Canvas& canvas, BrushType type, Point from, Point to, int size, float opacity, Color color);

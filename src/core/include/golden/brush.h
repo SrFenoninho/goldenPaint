@@ -50,8 +50,8 @@ public:
     Rect paintPoint(Canvas& canvas, Point p) const;
     Rect paintLine(Canvas& canvas, Point from, Point to) const;
 
-    Rect beginStroke(Canvas& canvas, Point p) const;
-    Rect continueStroke(Canvas& canvas, Point p, double dtime) const;
+    Rect beginStroke(Canvas& canvas, Point p, float pressure = 1.0f) const;
+    Rect continueStroke(Canvas& canvas, Point p, double dtime, float pressure = 1.0f) const;
     Rect endStroke(Canvas& canvas) const;
 
 private:

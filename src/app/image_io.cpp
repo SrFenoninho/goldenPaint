@@ -1,5 +1,6 @@
 #include "image_io.h"
 
+#include <QBuffer>
 #include <QFileInfo>
 #include <QImage>
 #include <QImageReader>
@@ -123,7 +124,7 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
 
 namespace {
 
-QImage flattenOverWhite(const golden::Canvas& canvas) {
+QImage flattenOverColor(const golden::Canvas& canvas, golden::Color bg) {
     const int w = canvas.width();
     const int h = canvas.height();
     QImage flatImg(w, h, QImage::Format_RGB888);
@@ -139,12 +140,23 @@ QImage flattenOverWhite(const golden::Canvas& canvas) {
             const uint8_t a = raw[srcIdx + 3];
 
             const size_t dstIdx = static_cast<size_t>(x) * 3ULL;
-            scanLine[dstIdx] = static_cast<uint8_t>((r * a + 255 * (255 - a) + 127) / 255);
-            scanLine[dstIdx + 1] = static_cast<uint8_t>((g * a + 255 * (255 - a) + 127) / 255);
-            scanLine[dstIdx + 2] = static_cast<uint8_t>((b * a + 255 * (255 - a) + 127) / 255);
+            scanLine[dstIdx] = static_cast<uint8_t>((r * a + bg.r * (255 - a) + 127) / 255);
+            scanLine[dstIdx + 1] = static_cast<uint8_t>((g * a + bg.g * (255 - a) + 127) / 255);
+            scanLine[dstIdx + 2] = static_cast<uint8_t>((b * a + bg.b * (255 - a) + 127) / 255);
         }
     }
     return flatImg;
+}
+
+const char* qtFormatTag(ImageFormat fmt) {
+    switch (fmt) {
+    case ImageFormat::Png: return "PNG";
+    case ImageFormat::Jpeg: return "JPG";
+    case ImageFormat::Bmp: return "BMP";
+    case ImageFormat::Webp: return "WEBP";
+    case ImageFormat::Tiff: return "TIFF";
+    default: return nullptr;
+    }
 }
 
 bool saveImageAtomic(const QImage& img, const QString& cleanPath, const char* qtFormat, int quality,
@@ -168,7 +180,65 @@ bool saveImageAtomic(const QImage& img, const QString& cleanPath, const char* qt
 
 } // namespace
 
-bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, int jpegQuality, QString* errorMessage) {
+QImage buildExportImage(const golden::Canvas& canvas, const ExportOptions& options) {
+    if (canvas.width() <= 0 || canvas.height() <= 0) {
+        return QImage();
+    }
+
+    const golden::Canvas* src = &canvas;
+    golden::Canvas resampled(1, 1);
+    if (options.width > 0 && options.height > 0 &&
+        (options.width != canvas.width() || options.height != canvas.height())) {
+        resampled = canvas;
+        if (resampled.resample(options.width, options.height, options.nearestNeighbor)) {
+            src = &resampled;
+        }
+    }
+
+    const bool mustFlatten = !options.preserveTransparency ||
+                             options.format == ImageFormat::Jpeg ||
+                             options.format == ImageFormat::Bmp;
+    if (mustFlatten) {
+        return flattenOverColor(*src, options.backgroundColor);
+    }
+
+    QImage rgbaImg(src->width(), src->height(), QImage::Format_RGBA8888);
+    const size_t rowBytes = static_cast<size_t>(src->width()) * 4ULL;
+    for (int y = 0; y < src->height(); ++y) {
+        std::memcpy(rgbaImg.scanLine(y),
+                    src->rawData().data() + static_cast<size_t>(y) * rowBytes,
+                    rowBytes);
+    }
+    return rgbaImg;
+}
+
+int64_t estimateExportBytes(const golden::Canvas& canvas, const ExportOptions& options) {
+    const char* tag = qtFormatTag(options.format);
+    if (!tag) {
+        return 0;
+    }
+    if (options.format == ImageFormat::Webp && !QImageWriter::supportedImageFormats().contains("webp")) {
+        return 0;
+    }
+    if (options.format == ImageFormat::Tiff && !QImageWriter::supportedImageFormats().contains("tiff")) {
+        return 0;
+    }
+    const QImage img = buildExportImage(canvas, options);
+    if (img.isNull()) {
+        return 0;
+    }
+    const int q = (options.format == ImageFormat::Jpeg || options.format == ImageFormat::Webp)
+        ? std::clamp(options.quality, 1, 100)
+        : -1;
+    QByteArray ba;
+    QBuffer buf(&ba);
+    if (!buf.open(QIODevice::WriteOnly) || !img.save(&buf, tag, q)) {
+        return 0;
+    }
+    return static_cast<int64_t>(ba.size());
+}
+
+bool exportCanvasToImage(const golden::Canvas& canvas, const QString& filePath, const ExportOptions& options, QString* errorMessage) {
     if (canvas.width() <= 0 || canvas.height() <= 0) {
         if (errorMessage) {
             *errorMessage = QStringLiteral("Dimensões de tela inválidas");
@@ -176,6 +246,49 @@ bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, in
         return false;
     }
 
+    QString cleanPath = filePath.trimmed();
+    if (cleanPath.startsWith(QStringLiteral("file://"))) {
+        cleanPath = QUrl(cleanPath).toLocalFile();
+    }
+
+    const char* tag = qtFormatTag(options.format);
+    if (!tag) {
+        if (errorMessage) {
+            *errorMessage = QStringLiteral("Formato de ficheiro desconhecido");
+        }
+        return false;
+    }
+
+    if (options.format == ImageFormat::Webp && !QImageWriter::supportedImageFormats().contains("webp")) {
+        if (errorMessage) {
+            *errorMessage = QStringLiteral("Formato WebP indisponível neste sistema");
+        }
+        return false;
+    }
+    if (options.format == ImageFormat::Tiff && !QImageWriter::supportedImageFormats().contains("tiff")) {
+        if (errorMessage) {
+            *errorMessage = QStringLiteral("Formato TIFF indisponível neste sistema");
+        }
+        return false;
+    }
+
+    const QImage img = buildExportImage(canvas, options);
+    if (img.isNull()) {
+        if (errorMessage) {
+            *errorMessage = QStringLiteral("Falha ao preparar imagem para exportação");
+        }
+        return false;
+    }
+
+    const int q = (options.format == ImageFormat::Jpeg || options.format == ImageFormat::Webp)
+        ? std::clamp(options.quality, 1, 100)
+        : -1;
+    return saveImageAtomic(img, cleanPath, tag, q,
+                           QStringLiteral("Erro de escrita ao gravar %1").arg(QString::fromLatin1(tag)),
+                           errorMessage);
+}
+
+bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, int jpegQuality, QString* errorMessage) {
     QString cleanPath = filePath.trimmed();
     if (cleanPath.startsWith(QStringLiteral("file://"))) {
         cleanPath = QUrl(cleanPath).toLocalFile();
@@ -189,45 +302,12 @@ bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, in
         return false;
     }
 
-    const QImage rgbaImg(canvas.rawData().data(), canvas.width(), canvas.height(), canvas.width() * 4, QImage::Format_RGBA8888);
-
-    if (fmt == ImageFormat::Png) {
-        return saveImageAtomic(rgbaImg, cleanPath, "PNG", -1, QStringLiteral("Erro de escrita ao gravar PNG"), errorMessage);
-    }
-
-    if (fmt == ImageFormat::Jpeg) {
-        return saveImageAtomic(flattenOverWhite(canvas), cleanPath, "JPG", jpegQuality,
-                               QStringLiteral("Erro de escrita ao gravar JPG"), errorMessage);
-    }
-
-    if (fmt == ImageFormat::Bmp) {
-        return saveImageAtomic(flattenOverWhite(canvas), cleanPath, "BMP", -1,
-                               QStringLiteral("Erro de escrita ao gravar BMP"), errorMessage);
-    }
-
-    if (fmt == ImageFormat::Webp) {
-        if (!QImageWriter::supportedImageFormats().contains("webp")) {
-            if (errorMessage) {
-                *errorMessage = QStringLiteral("Formato WebP indisponível neste sistema");
-            }
-            return false;
-        }
-        return saveImageAtomic(rgbaImg, cleanPath, "WEBP", jpegQuality,
-                               QStringLiteral("Erro de escrita ao gravar WebP"), errorMessage);
-    }
-
-    if (fmt == ImageFormat::Tiff) {
-        if (!QImageWriter::supportedImageFormats().contains("tiff")) {
-            if (errorMessage) {
-                *errorMessage = QStringLiteral("Formato TIFF indisponível neste sistema");
-            }
-            return false;
-        }
-        return saveImageAtomic(rgbaImg, cleanPath, "TIFF", -1,
-                               QStringLiteral("Erro de escrita ao gravar TIFF"), errorMessage);
-    }
-
-    return false;
+    ExportOptions opts;
+    opts.format = fmt;
+    opts.quality = std::clamp(jpegQuality, 1, 100);
+    opts.preserveTransparency = (fmt != ImageFormat::Jpeg && fmt != ImageFormat::Bmp);
+    opts.backgroundColor = {255, 255, 255, 255};
+    return exportCanvasToImage(canvas, cleanPath, opts, errorMessage);
 }
 
 } // namespace golden_app

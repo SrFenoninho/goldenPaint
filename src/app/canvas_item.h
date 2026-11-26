@@ -11,6 +11,7 @@
 #include <QQuickPaintedItem>
 #include <QSGSimpleTextureNode>
 #include <QSGTexture>
+#include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
 #include <memory>
@@ -43,6 +44,17 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(qreal maxZoom READ maxZoom NOTIFY zoomLimitsChanged)
     Q_PROPERTY(qreal zoom READ zoom WRITE setZoom NOTIFY zoomChanged)
     Q_PROPERTY(bool pixelGridVisible READ pixelGridVisible NOTIFY zoomChanged)
+    Q_PROPERTY(bool hasHoverPixel READ hasHoverPixel NOTIFY hoverChanged)
+    Q_PROPERTY(int hoverX READ hoverX NOTIFY hoverChanged)
+    Q_PROPERTY(int hoverY READ hoverY NOTIFY hoverChanged)
+    Q_PROPERTY(qreal lastPressure READ lastPressure NOTIFY lastPressureChanged)
+    Q_PROPERTY(QStringList recentFiles READ recentFiles NOTIFY recentFilesChanged)
+    Q_PROPERTY(int defaultCanvasWidth READ defaultCanvasWidth WRITE setDefaultCanvasWidth NOTIFY settingsChanged)
+    Q_PROPERTY(int defaultCanvasHeight READ defaultCanvasHeight WRITE setDefaultCanvasHeight NOTIFY settingsChanged)
+    Q_PROPERTY(bool defaultCanvasTransparent READ defaultCanvasTransparent WRITE setDefaultCanvasTransparent NOTIFY settingsChanged)
+    Q_PROPERTY(bool showPixelGridSetting READ showPixelGridSetting WRITE setShowPixelGridSetting NOTIFY settingsChanged)
+    Q_PROPERTY(int autoSaveIntervalSec READ autoSaveIntervalSec WRITE setAutoSaveIntervalSec NOTIFY settingsChanged)
+    Q_PROPERTY(bool hasRecoverySession READ hasRecoverySession NOTIFY recoveryChanged)
     Q_PROPERTY(qreal panX READ panX WRITE setPanX NOTIFY panXChanged)
     Q_PROPERTY(qreal panY READ panY WRITE setPanY NOTIFY panYChanged)
     Q_PROPERTY(QString currentFilePath READ currentFilePath WRITE setCurrentFilePath NOTIFY currentFilePathChanged)
@@ -242,9 +254,10 @@ public:
     QRect lastUpdatedRegion() const;
     int lastCompositePixelCount() const;
 
-    Q_INVOKABLE void startStroke(qreal x, qreal y);
-    Q_INVOKABLE void continueStroke(qreal x, qreal y);
+    Q_INVOKABLE void startStroke(qreal x, qreal y, qreal pressure = 1.0);
+    Q_INVOKABLE void continueStroke(qreal x, qreal y, qreal pressure = 1.0);
     Q_INVOKABLE void endStroke();
+    qreal lastPressure() const { return static_cast<qreal>(m_lastPressure); }
     Q_INVOKABLE void strokeLineFromLast(qreal x, qreal y);
     Q_INVOKABLE void eraseLineFromLast(qreal x, qreal y);
     Q_INVOKABLE void quickEyedropper(qreal x, qreal y);
@@ -347,7 +360,40 @@ public:
 
     Q_INVOKABLE bool openFile(const QString& filePath);
     Q_INVOKABLE bool saveFile(const QString& filePath = QString());
-    Q_INVOKABLE void newDocument(int width = 800, int height = 600);
+    Q_INVOKABLE void newDocument(int width = -1, int height = -1);
+    Q_INVOKABLE QVariantMap prepareExportPreview(int formatIndex, int quality, int targetWidth, int targetHeight,
+                                                 bool preserveTransparency, const QColor& bgColor) const;
+    Q_INVOKABLE bool exportImage(const QString& filePath, int formatIndex, int quality, int targetWidth, int targetHeight,
+                                 bool preserveTransparency, const QColor& bgColor);
+    Q_INVOKABLE bool printCanvas();
+    Q_INVOKABLE bool printToPdf(const QString& pdfPath);
+
+    QStringList recentFiles() const;
+    Q_INVOKABLE void addRecentFile(const QString& filePath);
+    Q_INVOKABLE void clearRecentFiles();
+
+    int defaultCanvasWidth() const;
+    void setDefaultCanvasWidth(int width);
+    int defaultCanvasHeight() const;
+    void setDefaultCanvasHeight(int height);
+    bool defaultCanvasTransparent() const;
+    void setDefaultCanvasTransparent(bool transparent);
+    bool showPixelGridSetting() const;
+    void setShowPixelGridSetting(bool show);
+    int autoSaveIntervalSec() const;
+    void setAutoSaveIntervalSec(int seconds);
+    Q_INVOKABLE void resetDefaultSettings();
+
+    bool hasRecoverySession() const;
+    Q_INVOKABLE bool saveRecoverySnapshot();
+    Q_INVOKABLE bool checkRecoverySession();
+    Q_INVOKABLE bool restoreRecoverySession();
+    Q_INVOKABLE void discardRecoverySession();
+    Q_INVOKABLE void clearRecoveryOnCleanExit();
+
+    static void setSettingsFileOverride(const QString& iniPath);
+    static void setRecoveryDirOverride(const QString& dirPath);
+    static QString recoveryDir();
     Q_INVOKABLE QString getOpenFileNameNative(const QString& title = QString(), const QString& filter = QString());
     Q_INVOKABLE QString getSaveFileNameNative(const QString& title = QString(), const QString& defaultName = QString(), const QString& filter = QString());
 
@@ -472,6 +518,8 @@ public:
 protected:
     QSGNode* updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* updatePaintNodeData) override;
     void releaseResources() override;
+    void itemChange(ItemChange change, const ItemChangeData& value) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 signals:
     void canvasWidthChanged();
@@ -496,6 +544,10 @@ signals:
     void pixelSquareTipChanged();
     void shiftPressedChanged();
     void hoverChanged();
+    void lastPressureChanged();
+    void recentFilesChanged();
+    void settingsChanged();
+    void recoveryChanged();
     void fillToleranceChanged();
     void fillContiguousChanged();
     void resampleNearestNeighborChanged();
@@ -576,6 +628,12 @@ private:
     void ensureStickerCatalogLoaded() const;
     bool activateStickerCanvas(const golden::Canvas& src);
     golden::ShapeParams currentShapeParams() const;
+    void loadPersistentSettings();
+    void savePersistentSettings() const;
+    void saveCustomPaletteToSettings() const;
+    void saveRecentFilesToSettings() const;
+    void restartAutoSaveTimer();
+    QString recoveryFilePath() const;
 
     friend class ToggleCanvasTransparentCommand;
     friend class MaskSnapshotCommand;
@@ -735,6 +793,18 @@ private:
     int m_effectPreset{0};
     int m_effectIntensity{100};
     mutable QVariantList m_effectPresetsCache;
+
+    float m_lastPressure{1.0f};
+    bool m_tabletStrokeActive{false};
+    QPointer<QQuickWindow> m_installedFilterWindow;
+    QStringList m_recentFiles;
+    int m_defaultCanvasWidth{800};
+    int m_defaultCanvasHeight{600};
+    bool m_defaultCanvasTransparent{false};
+    bool m_showPixelGridSetting{true};
+    int m_autoSaveIntervalSec{60};
+    bool m_hasRecoverySession{false};
+    QTimer m_autoSaveTimer;
 };
 
 class GoldenViewportOverlay : public QQuickPaintedItem {

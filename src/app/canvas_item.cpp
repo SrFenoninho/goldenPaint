@@ -35,15 +35,19 @@ static golden::BrushType brushTypeForTool(int tool) {
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QImageReader>
+#include <QImageWriter>
 #include <QMimeData>
-#include <QUrl>
 #include <QPainter>
+#include <QPrintDialog>
+#include <QPrinter>
 #ifdef GOLDEN_HAS_QTSVG
 #include <QSvgRenderer>
 #endif
 #include <QPalette>
 #include <QSet>
+#include <QSettings>
 #include <QStandardPaths>
+#include <QTabletEvent>
 #include <QTextDocument>
 #include <QTextOption>
 #include <QUrl>
@@ -54,9 +58,48 @@ static golden::BrushType brushTypeForTool(int tool) {
 
 namespace {
 QString s_customStickersDirOverride;
+QString s_settingsFileOverride;
+QString s_recoveryDirOverride;
+constexpr int kBuiltinPaletteCount = 18;
 
 int textFontPixelSizeForPt(int pt) {
     return std::max(6, static_cast<int>(std::lround(static_cast<double>(std::clamp(pt, 6, 200)) * 96.0 / 72.0)));
+}
+
+std::unique_ptr<QSettings> openAppSettings() {
+    if (!s_settingsFileOverride.isEmpty()) {
+        return std::make_unique<QSettings>(s_settingsFileOverride, QSettings::IniFormat);
+    }
+    const QString envPath = qEnvironmentVariable("GOLDEN_SETTINGS_FILE");
+    if (!envPath.isEmpty()) {
+        return std::make_unique<QSettings>(envPath, QSettings::IniFormat);
+    }
+    if (qEnvironmentVariableIsSet("GOLDEN_EPHEMERAL_SETTINGS")) {
+        return nullptr;
+    }
+    return std::make_unique<QSettings>();
+}
+
+golden_app::ImageFormat exportFormatFromIndex(int formatIndex) {
+    switch (formatIndex) {
+    case 0: return golden_app::ImageFormat::Png;
+    case 1: return golden_app::ImageFormat::Jpeg;
+    case 2: return golden_app::ImageFormat::Webp;
+    case 3: return golden_app::ImageFormat::Bmp;
+    case 4: return golden_app::ImageFormat::Tiff;
+    default: return golden_app::ImageFormat::Png;
+    }
+}
+
+QString exportExtensionForIndex(int formatIndex) {
+    switch (formatIndex) {
+    case 0: return QStringLiteral(".png");
+    case 1: return QStringLiteral(".jpg");
+    case 2: return QStringLiteral(".webp");
+    case 3: return QStringLiteral(".bmp");
+    case 4: return QStringLiteral(".tiff");
+    default: return QStringLiteral(".png");
+    }
 }
 
 bool loadStickerOrExternalCanvas(const QString& rawPath, golden::Canvas& outCanvas);
@@ -115,8 +158,26 @@ GoldenCanvasItem::GoldenCanvasItem(QQuickItem* parent)
         m_textFontFamily = QStringLiteral("Sans Serif");
     }
 
+    loadPersistentSettings();
+
+    if (m_defaultCanvasWidth != 800 || m_defaultCanvasHeight != 600 || m_defaultCanvasTransparent) {
+        const golden::Color bg = m_defaultCanvasTransparent ? golden::Color{0, 0, 0, 0} : golden::Color{255, 255, 255, 255};
+        m_canvasTransparent = m_defaultCanvasTransparent;
+        m_layerStack = golden::LayerStack(m_defaultCanvasWidth, m_defaultCanvasHeight, bg);
+        m_displayImage = QImage(m_defaultCanvasWidth, m_defaultCanvasHeight, QImage::Format_RGBA8888);
+        setWidth(m_layerStack.width());
+        setHeight(m_layerStack.height());
+    }
+
     resetBaseBackgroundMask(1);
     markPixelsDirty();
+
+    connect(&m_autoSaveTimer, &QTimer::timeout, this, [this]() {
+        if (m_isModified) {
+            saveRecoverySnapshot();
+        }
+    });
+    restartAutoSaveTimer();
 }
 
 int GoldenCanvasItem::canvasWidth() const {
@@ -193,7 +254,7 @@ void GoldenCanvasItem::setZoom(qreal z) {
 }
 
 bool GoldenCanvasItem::pixelGridVisible() const {
-    return m_zoom >= 8.0;
+    return m_showPixelGridSetting && m_zoom >= 8.0;
 }
 
 qreal GoldenCanvasItem::panX() const {
@@ -435,6 +496,7 @@ void GoldenCanvasItem::addColorToPalette(const QColor& color) {
         }
     }
     m_palette.append(hex);
+    saveCustomPaletteToSettings();
     emit paletteColorsChanged();
 }
 
@@ -977,9 +1039,14 @@ bool GoldenCanvasItem::selectLayer(int index) {
     return false;
 }
 
-void GoldenCanvasItem::startStroke(qreal x, qreal y) {
+void GoldenCanvasItem::startStroke(qreal x, qreal y, qreal pressure) {
     const int ix = static_cast<int>(std::floor(x));
     const int iy = static_cast<int>(std::floor(y));
+    const float clampedPressure = std::clamp(static_cast<float>(pressure), 0.01f, 1.0f);
+    if (!qFuzzyCompare(m_lastPressure, clampedPressure)) {
+        m_lastPressure = clampedPressure;
+        emit lastPressureChanged();
+    }
 
     if (m_tool == CropTool || m_cropActive) {
         return;
@@ -1142,7 +1209,7 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
             m_strokeTouchMask.clear();
             m_brush.setTouchedMask(nullptr, 0, 0);
         }
-        const golden::Rect dirty = m_brush.beginStroke(activeCanvas, m_lastPoint);
+        const golden::Rect dirty = m_brush.beginStroke(activeCanvas, m_lastPoint, clampedPressure);
         if (hasSelectionClip()) {
             clipActiveStrokeToSelection(m_strokeStartData, dirty);
         }
@@ -1198,9 +1265,14 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
     }
 }
 
-void GoldenCanvasItem::continueStroke(qreal x, qreal y) {
+void GoldenCanvasItem::continueStroke(qreal x, qreal y, qreal pressure) {
     const int ix = static_cast<int>(std::floor(x));
     const int iy = static_cast<int>(std::floor(y));
+    const float clampedPressure = std::clamp(static_cast<float>(pressure), 0.01f, 1.0f);
+    if (!qFuzzyCompare(m_lastPressure, clampedPressure)) {
+        m_lastPressure = clampedPressure;
+        emit lastPressureChanged();
+    }
 
     if (m_tool == ShapeTool) {
         if (m_isCreatingShape && m_shapeBoxActive) {
@@ -1277,7 +1349,7 @@ void GoldenCanvasItem::continueStroke(qreal x, qreal y) {
         m_brush.setPixelPerfect(m_pixelPerfectStroke);
         m_brush.setPixelSquareTip(m_pixelSquareTip);
         auto& activeCanvas = m_layerStack.activeLayer().canvas();
-        dirty = m_brush.continueStroke(activeCanvas, curPoint, dtime);
+        dirty = m_brush.continueStroke(activeCanvas, curPoint, dtime, clampedPressure);
     } else if (m_tool == EraserTool) {
         m_eraser.setEraseColor(activeEraseColor());
         m_eraser.setSize(m_eraserSize);
@@ -3296,6 +3368,11 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
     fitToWindow(m_lastWorkspaceWidth > 0 ? m_lastWorkspaceWidth : 1280.0,
                 m_lastWorkspaceHeight > 0 ? m_lastWorkspaceHeight : 800.0);
 
+    const QString recPath = recoveryFilePath();
+    if (recPath.isEmpty() || QFileInfo(cleanPath).canonicalFilePath() != QFileInfo(recPath).canonicalFilePath()) {
+        addRecentFile(cleanPath);
+    }
+
     return true;
 }
 
@@ -3334,6 +3411,8 @@ bool GoldenCanvasItem::saveFile(const QString& filePath) {
         clearError();
         m_currentFilePath = target;
         m_isModified = false;
+        addRecentFile(target);
+        discardRecoverySession();
         emit currentFilePathChanged();
         emit isModifiedChanged();
         return true;
@@ -3345,9 +3424,11 @@ bool GoldenCanvasItem::saveFile(const QString& filePath) {
     }
 
     clearError();
+    addRecentFile(target);
     if (m_layerStack.layerCount() <= 1) {
         m_currentFilePath = target;
         m_isModified = false;
+        discardRecoverySession();
         emit currentFilePathChanged();
         emit isModifiedChanged();
     }
@@ -3356,10 +3437,12 @@ bool GoldenCanvasItem::saveFile(const QString& filePath) {
 }
 
 void GoldenCanvasItem::newDocument(int width, int height) {
-    if (width <= 0 || height <= 0) {
-        width = 800;
-        height = 600;
+    const bool useDefaults = (width <= 0 || height <= 0);
+    if (useDefaults) {
+        width = std::clamp(m_defaultCanvasWidth, 16, 8192);
+        height = std::clamp(m_defaultCanvasHeight, 16, 8192);
     }
+    const bool nextTransparent = useDefaults ? m_defaultCanvasTransparent : false;
 
     clearError();
     finishInProgressInteractions(false);
@@ -3377,10 +3460,11 @@ void GoldenCanvasItem::newDocument(int width, int height) {
     m_lastCutPos = QPoint(-1, -1);
     m_hasLastPaintedPoint = false;
     const bool showChanged = !m_showCanvas;
-    const bool transparentChanged = m_canvasTransparent;
+    const bool transparentChanged = (m_canvasTransparent != nextTransparent);
     m_showCanvas = true;
-    m_canvasTransparent = false;
-    m_layerStack = golden::LayerStack(width, height, {255, 255, 255, 255});
+    m_canvasTransparent = nextTransparent;
+    const golden::Color bg = nextTransparent ? golden::Color{0, 0, 0, 0} : golden::Color{255, 255, 255, 255};
+    m_layerStack = golden::LayerStack(width, height, bg);
     resetBaseBackgroundMask(1);
     m_undoStack.clear();
 
@@ -3388,6 +3472,7 @@ void GoldenCanvasItem::newDocument(int width, int height) {
     setHeight(m_layerStack.height());
     m_currentFilePath.clear();
     m_isModified = false;
+    discardRecoverySession();
 
     invalidateAllLayerThumbnails();
     markPixelsDirty();
@@ -3436,6 +3521,563 @@ QString GoldenCanvasItem::getSaveFileNameNative(const QString& title, const QStr
     }
     DefaultFileDialogProvider defaultProv;
     return defaultProv.getSaveFileName(title, defaultName, filter);
+}
+
+QVariantMap GoldenCanvasItem::prepareExportPreview(int formatIndex, int quality, int targetWidth, int targetHeight,
+                                                   bool preserveTransparency, const QColor& bgColor) const {
+    QVariantMap out;
+    const auto formats = QImageWriter::supportedImageFormats();
+    out[QStringLiteral("webpSupported")] = formats.contains("webp");
+    out[QStringLiteral("tiffSupported")] = formats.contains("tiff");
+
+    const golden::Canvas& comp = m_layerStack.composite();
+    if (comp.width() <= 0 || comp.height() <= 0) {
+        out[QStringLiteral("previewUrl")] = QString();
+        out[QStringLiteral("estimatedBytes")] = static_cast<qint64>(0);
+        return out;
+    }
+
+    golden_app::ExportOptions opts;
+    opts.format = exportFormatFromIndex(formatIndex);
+    opts.quality = std::clamp(quality, 1, 100);
+    opts.width = (targetWidth > 0) ? targetWidth : comp.width();
+    opts.height = (targetHeight > 0) ? targetHeight : comp.height();
+    opts.nearestNeighbor = m_resampleNearestNeighbor;
+    opts.preserveTransparency = preserveTransparency;
+    opts.backgroundColor = {
+        static_cast<uint8_t>(bgColor.red()),
+        static_cast<uint8_t>(bgColor.green()),
+        static_cast<uint8_t>(bgColor.blue()),
+        255
+    };
+
+    out[QStringLiteral("estimatedBytes")] = static_cast<qint64>(golden_app::estimateExportBytes(comp, opts));
+
+    const QImage fullImg = golden_app::buildExportImage(comp, opts);
+    if (!fullImg.isNull()) {
+        const QSize thumbSize = fullImg.size().scaled(QSize(300, 200), Qt::KeepAspectRatio);
+        const int pw = std::max(1, thumbSize.width());
+        const int ph = std::max(1, thumbSize.height());
+        QImage preview(pw, ph, QImage::Format_RGBA8888);
+        for (int y = 0; y < ph; ++y) {
+            for (int x = 0; x < pw; ++x) {
+                const bool even = (((x / 8) + (y / 8)) & 1) == 0;
+                preview.setPixelColor(x, y, even ? QColor(255, 255, 255) : QColor(228, 230, 232));
+            }
+        }
+        QPainter p(&preview);
+        p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        p.drawImage(QRect(0, 0, pw, ph), fullImg);
+        p.end();
+
+        QByteArray ba;
+        QBuffer buf(&ba);
+        buf.open(QIODevice::WriteOnly);
+        preview.save(&buf, "PNG");
+        out[QStringLiteral("previewUrl")] = QStringLiteral("data:image/png;base64,") + QString::fromLatin1(ba.toBase64());
+    } else {
+        out[QStringLiteral("previewUrl")] = QString();
+    }
+    return out;
+}
+
+bool GoldenCanvasItem::exportImage(const QString& filePath, int formatIndex, int quality, int targetWidth, int targetHeight,
+                                   bool preserveTransparency, const QColor& bgColor) {
+    finishInProgressInteractions(true);
+    commitActiveLayerOpacity();
+    if (m_hasFloatingSelection) {
+        commitFloatingSelection();
+    }
+    if (m_textBoxActive) {
+        commitTextBox();
+    }
+    if (m_shapeBoxActive) {
+        commitActiveShape();
+    }
+    if (m_stickerBoxActive) {
+        commitActiveSticker();
+    }
+
+    QString target = filePath.trimmed();
+    if (target.startsWith(QStringLiteral("file://"))) {
+        target = QUrl(target).toLocalFile();
+    }
+    if (target.isEmpty()) {
+        setLastError(QStringLiteral("Caminho de exportação vazio"));
+        return false;
+    }
+
+    const QString expectedExt = exportExtensionForIndex(formatIndex);
+    if (QFileInfo(target).suffix().isEmpty()) {
+        target += expectedExt;
+    }
+
+    const golden::Canvas& comp = m_layerStack.composite();
+    golden_app::ExportOptions opts;
+    opts.format = exportFormatFromIndex(formatIndex);
+    opts.quality = std::clamp(quality, 1, 100);
+    opts.width = (targetWidth > 0) ? targetWidth : comp.width();
+    opts.height = (targetHeight > 0) ? targetHeight : comp.height();
+    opts.nearestNeighbor = m_resampleNearestNeighbor;
+    opts.preserveTransparency = preserveTransparency;
+    opts.backgroundColor = {
+        static_cast<uint8_t>(bgColor.red()),
+        static_cast<uint8_t>(bgColor.green()),
+        static_cast<uint8_t>(bgColor.blue()),
+        255
+    };
+
+    QString err;
+    if (!golden_app::exportCanvasToImage(comp, target, opts, &err)) {
+        setLastError(err.isEmpty() ? QStringLiteral("Erro ao exportar imagem") : err);
+        return false;
+    }
+    clearError();
+    return true;
+}
+
+namespace {
+
+bool paintCanvasToPrinter(const golden::Canvas& comp, QPrinter& printer) {
+    if (comp.width() <= 0 || comp.height() <= 0) {
+        return false;
+    }
+    golden_app::ExportOptions opts;
+    opts.format = golden_app::ImageFormat::Png;
+    opts.preserveTransparency = false;
+    opts.backgroundColor = {255, 255, 255, 255};
+    const QImage printImg = golden_app::buildExportImage(comp, opts);
+    if (printImg.isNull()) {
+        return false;
+    }
+
+    QPainter painter;
+    if (!painter.begin(&printer)) {
+        return false;
+    }
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    const QRect pageRect = printer.pageLayout().paintRectPixels(printer.resolution());
+    if (pageRect.width() > 0 && pageRect.height() > 0) {
+        const QSize fitted = printImg.size().scaled(pageRect.size(), Qt::KeepAspectRatio);
+        const int ox = pageRect.x() + (pageRect.width() - fitted.width()) / 2;
+        const int oy = pageRect.y() + (pageRect.height() - fitted.height()) / 2;
+        painter.drawImage(QRect(ox, oy, fitted.width(), fitted.height()), printImg);
+    }
+    painter.end();
+    return true;
+}
+
+} // namespace
+
+bool GoldenCanvasItem::printCanvas() {
+    finishInProgressInteractions(true);
+    commitActiveLayerOpacity();
+    if (m_hasFloatingSelection) commitFloatingSelection();
+    if (m_textBoxActive) commitTextBox();
+    if (m_shapeBoxActive) commitActiveShape();
+    if (m_stickerBoxActive) commitActiveSticker();
+
+    QPrinter printer(QPrinter::HighResolution);
+    QPrintDialog dialog(&printer);
+    dialog.setWindowTitle(QStringLiteral("Imprimir"));
+    if (dialog.exec() != QDialog::Accepted) {
+        return false;
+    }
+    if (!paintCanvasToPrinter(m_layerStack.composite(), printer)) {
+        setLastError(QStringLiteral("Não foi possível imprimir o documento"));
+        return false;
+    }
+    clearError();
+    return true;
+}
+
+bool GoldenCanvasItem::printToPdf(const QString& pdfPath) {
+    QString cleanPath = pdfPath.trimmed();
+    if (cleanPath.startsWith(QStringLiteral("file://"))) {
+        cleanPath = QUrl(cleanPath).toLocalFile();
+    }
+    if (cleanPath.isEmpty()) {
+        return false;
+    }
+    QPrinter printer(QPrinter::HighResolution);
+    printer.setOutputFormat(QPrinter::PdfFormat);
+    printer.setOutputFileName(cleanPath);
+    return paintCanvasToPrinter(m_layerStack.composite(), printer);
+}
+
+void GoldenCanvasItem::setSettingsFileOverride(const QString& iniPath) {
+    s_settingsFileOverride = iniPath;
+}
+
+void GoldenCanvasItem::setRecoveryDirOverride(const QString& dirPath) {
+    s_recoveryDirOverride = dirPath;
+}
+
+QString GoldenCanvasItem::recoveryDir() {
+    if (!s_recoveryDirOverride.isEmpty()) {
+        return s_recoveryDirOverride;
+    }
+    const QString envDir = qEnvironmentVariable("GOLDEN_RECOVERY_DIR");
+    if (!envDir.isEmpty()) {
+        return envDir;
+    }
+    if (qEnvironmentVariableIsSet("GOLDEN_EPHEMERAL_SETTINGS")) {
+        return QString();
+    }
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (base.isEmpty()) {
+        return QString();
+    }
+    return base + QStringLiteral("/recovery");
+}
+
+QString GoldenCanvasItem::recoveryFilePath() const {
+    const QString dir = recoveryDir();
+    if (dir.isEmpty()) {
+        return QString();
+    }
+    return QDir(dir).filePath(QStringLiteral("autosave.ora"));
+}
+
+void GoldenCanvasItem::loadPersistentSettings() {
+    auto settings = openAppSettings();
+    if (!settings) {
+        return;
+    }
+    m_defaultCanvasWidth = std::clamp(settings->value(QStringLiteral("canvas/defaultWidth"), 800).toInt(), 16, 8192);
+    m_defaultCanvasHeight = std::clamp(settings->value(QStringLiteral("canvas/defaultHeight"), 600).toInt(), 16, 8192);
+    m_defaultCanvasTransparent = settings->value(QStringLiteral("canvas/defaultTransparent"), false).toBool();
+    m_showPixelGridSetting = settings->value(QStringLiteral("view/showPixelGrid"), true).toBool();
+    m_autoSaveIntervalSec = std::clamp(settings->value(QStringLiteral("autosave/intervalSec"), 60).toInt(), 0, 3600);
+
+    const QStringList customColors = settings->value(QStringLiteral("palette/customColors")).toStringList();
+    for (const QString& rawHex : customColors) {
+        const QColor c(rawHex);
+        if (!c.isValid()) {
+            continue;
+        }
+        const QString hex = c.name(QColor::HexRgb).toLower();
+        bool exists = false;
+        for (const auto& item : m_palette) {
+            if (item.toString().toLower() == hex) {
+                exists = true;
+                break;
+            }
+        }
+        if (!exists) {
+            m_palette.append(hex);
+        }
+    }
+
+    m_recentFiles.clear();
+    const QStringList storedRecent = settings->value(QStringLiteral("files/recent")).toStringList();
+    for (const QString& path : storedRecent) {
+        if (!path.isEmpty() && QFileInfo::exists(path) && !m_recentFiles.contains(path)) {
+            m_recentFiles.append(path);
+            if (m_recentFiles.size() >= 10) {
+                break;
+            }
+        }
+    }
+}
+
+void GoldenCanvasItem::savePersistentSettings() const {
+    auto settings = openAppSettings();
+    if (!settings) {
+        return;
+    }
+    settings->setValue(QStringLiteral("canvas/defaultWidth"), m_defaultCanvasWidth);
+    settings->setValue(QStringLiteral("canvas/defaultHeight"), m_defaultCanvasHeight);
+    settings->setValue(QStringLiteral("canvas/defaultTransparent"), m_defaultCanvasTransparent);
+    settings->setValue(QStringLiteral("view/showPixelGrid"), m_showPixelGridSetting);
+    settings->setValue(QStringLiteral("autosave/intervalSec"), m_autoSaveIntervalSec);
+    settings->sync();
+}
+
+void GoldenCanvasItem::saveCustomPaletteToSettings() const {
+    auto settings = openAppSettings();
+    if (!settings) {
+        return;
+    }
+    QStringList customColors;
+    for (int i = kBuiltinPaletteCount; i < m_palette.size(); ++i) {
+        customColors.append(m_palette[i].toString().toLower());
+    }
+    settings->setValue(QStringLiteral("palette/customColors"), customColors);
+    settings->sync();
+}
+
+void GoldenCanvasItem::saveRecentFilesToSettings() const {
+    auto settings = openAppSettings();
+    if (!settings) {
+        return;
+    }
+    settings->setValue(QStringLiteral("files/recent"), m_recentFiles);
+    settings->sync();
+}
+
+void GoldenCanvasItem::restartAutoSaveTimer() {
+    m_autoSaveTimer.stop();
+    if (m_autoSaveIntervalSec > 0 && !recoveryDir().isEmpty()) {
+        m_autoSaveTimer.start(m_autoSaveIntervalSec * 1000);
+    }
+}
+
+QStringList GoldenCanvasItem::recentFiles() const {
+    return m_recentFiles;
+}
+
+void GoldenCanvasItem::addRecentFile(const QString& filePath) {
+    QString cleanPath = filePath.trimmed();
+    if (cleanPath.startsWith(QStringLiteral("file://"))) {
+        cleanPath = QUrl(cleanPath).toLocalFile();
+    }
+    if (cleanPath.isEmpty() || !QFileInfo::exists(cleanPath)) {
+        return;
+    }
+    const QString absPath = QFileInfo(cleanPath).absoluteFilePath();
+    m_recentFiles.removeAll(absPath);
+    m_recentFiles.prepend(absPath);
+    while (m_recentFiles.size() > 10) {
+        m_recentFiles.removeLast();
+    }
+    saveRecentFilesToSettings();
+    emit recentFilesChanged();
+}
+
+void GoldenCanvasItem::clearRecentFiles() {
+    if (!m_recentFiles.isEmpty()) {
+        m_recentFiles.clear();
+        saveRecentFilesToSettings();
+        emit recentFilesChanged();
+    }
+}
+
+int GoldenCanvasItem::defaultCanvasWidth() const {
+    return m_defaultCanvasWidth;
+}
+
+void GoldenCanvasItem::setDefaultCanvasWidth(int width) {
+    const int clamped = std::clamp(width, 16, 8192);
+    if (m_defaultCanvasWidth != clamped) {
+        m_defaultCanvasWidth = clamped;
+        savePersistentSettings();
+        emit settingsChanged();
+    }
+}
+
+int GoldenCanvasItem::defaultCanvasHeight() const {
+    return m_defaultCanvasHeight;
+}
+
+void GoldenCanvasItem::setDefaultCanvasHeight(int height) {
+    const int clamped = std::clamp(height, 16, 8192);
+    if (m_defaultCanvasHeight != clamped) {
+        m_defaultCanvasHeight = clamped;
+        savePersistentSettings();
+        emit settingsChanged();
+    }
+}
+
+bool GoldenCanvasItem::defaultCanvasTransparent() const {
+    return m_defaultCanvasTransparent;
+}
+
+void GoldenCanvasItem::setDefaultCanvasTransparent(bool transparent) {
+    if (m_defaultCanvasTransparent != transparent) {
+        m_defaultCanvasTransparent = transparent;
+        savePersistentSettings();
+        emit settingsChanged();
+    }
+}
+
+bool GoldenCanvasItem::showPixelGridSetting() const {
+    return m_showPixelGridSetting;
+}
+
+void GoldenCanvasItem::setShowPixelGridSetting(bool show) {
+    if (m_showPixelGridSetting != show) {
+        m_showPixelGridSetting = show;
+        savePersistentSettings();
+        emit settingsChanged();
+        emit zoomChanged();
+        update();
+    }
+}
+
+int GoldenCanvasItem::autoSaveIntervalSec() const {
+    return m_autoSaveIntervalSec;
+}
+
+void GoldenCanvasItem::setAutoSaveIntervalSec(int seconds) {
+    const int clamped = std::clamp(seconds, 0, 3600);
+    if (m_autoSaveIntervalSec != clamped) {
+        m_autoSaveIntervalSec = clamped;
+        savePersistentSettings();
+        restartAutoSaveTimer();
+        emit settingsChanged();
+    }
+}
+
+void GoldenCanvasItem::resetDefaultSettings() {
+    m_defaultCanvasWidth = 800;
+    m_defaultCanvasHeight = 600;
+    m_defaultCanvasTransparent = false;
+    m_showPixelGridSetting = true;
+    m_autoSaveIntervalSec = 60;
+    savePersistentSettings();
+    restartAutoSaveTimer();
+    emit settingsChanged();
+    emit zoomChanged();
+    update();
+}
+
+bool GoldenCanvasItem::hasRecoverySession() const {
+    return m_hasRecoverySession;
+}
+
+bool GoldenCanvasItem::saveRecoverySnapshot() {
+    if (!m_isModified) {
+        return false;
+    }
+    const QString dirPath = recoveryDir();
+    if (dirPath.isEmpty()) {
+        return false;
+    }
+    QDir dir(dirPath);
+    if (!dir.exists() && !dir.mkpath(QStringLiteral("."))) {
+        return false;
+    }
+    const QString finalPath = dir.filePath(QStringLiteral("autosave.ora"));
+    const QString tmpPath = dir.filePath(QStringLiteral("autosave.ora.tmp"));
+    QString err;
+    if (!golden_app::saveLayerStackToOra(m_layerStack, tmpPath, &err)) {
+        QFile::remove(tmpPath);
+        return false;
+    }
+    if (QFileInfo::exists(finalPath)) {
+        QFile::remove(finalPath);
+    }
+    if (!QFile::rename(tmpPath, finalPath)) {
+        QFile::remove(tmpPath);
+        return false;
+    }
+    return true;
+}
+
+bool GoldenCanvasItem::checkRecoverySession() {
+    const QString recPath = recoveryFilePath();
+    const QFileInfo fi(recPath);
+    const bool found = !recPath.isEmpty() && fi.exists() && fi.size() > 0;
+    if (m_hasRecoverySession != found) {
+        m_hasRecoverySession = found;
+        emit recoveryChanged();
+    }
+    return found;
+}
+
+bool GoldenCanvasItem::restoreRecoverySession() {
+    const QString recPath = recoveryFilePath();
+    if (recPath.isEmpty() || !QFileInfo::exists(recPath)) {
+        if (m_hasRecoverySession) {
+            m_hasRecoverySession = false;
+            emit recoveryChanged();
+        }
+        return false;
+    }
+    if (!openFile(recPath)) {
+        return false;
+    }
+    m_currentFilePath.clear();
+    m_isModified = true;
+    QFile::remove(recPath);
+    m_hasRecoverySession = false;
+    emit currentFilePathChanged();
+    emit isModifiedChanged();
+    emit recoveryChanged();
+    return true;
+}
+
+void GoldenCanvasItem::discardRecoverySession() {
+    const QString recPath = recoveryFilePath();
+    if (!recPath.isEmpty() && QFileInfo::exists(recPath)) {
+        QFile::remove(recPath);
+    }
+    if (m_hasRecoverySession) {
+        m_hasRecoverySession = false;
+        emit recoveryChanged();
+    }
+}
+
+void GoldenCanvasItem::clearRecoveryOnCleanExit() {
+    discardRecoverySession();
+}
+
+void GoldenCanvasItem::itemChange(ItemChange change, const ItemChangeData& value) {
+    QQuickItem::itemChange(change, value);
+    if (change == ItemSceneChange) {
+        if (m_installedFilterWindow) {
+            m_installedFilterWindow->removeEventFilter(this);
+            m_installedFilterWindow = nullptr;
+        }
+        if (value.window) {
+            m_installedFilterWindow = value.window;
+            m_installedFilterWindow->installEventFilter(this);
+        }
+    }
+}
+
+bool GoldenCanvasItem::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == m_installedFilterWindow && event) {
+        const QEvent::Type t = event->type();
+        if (t == QEvent::TabletPress || t == QEvent::TabletMove || t == QEvent::TabletRelease) {
+            if (!isVisible() || !m_showCanvas ||
+                m_installedFilterWindow->property("menuOpen").toBool() ||
+                m_installedFilterWindow->property("hasOpenModal").toBool() ||
+                m_installedFilterWindow->property("spacePressed").toBool()) {
+                return false;
+            }
+            const int curTool = currentTool();
+            const bool isStrokeTool =
+                curTool == BrushTool || curTool == EraserTool ||
+                (curTool >= MarkerTool && curTool <= SprayCanTool);
+            if (!isStrokeTool || m_hasFloatingSelection || m_cropActive ||
+                m_textBoxActive || m_shapeBoxActive || m_stickerBoxActive) {
+                return false;
+            }
+            auto* te = static_cast<QTabletEvent*>(event);
+            const QPointF local = mapFromScene(te->position());
+            const qreal p = (te->pressure() > 0.0) ? std::clamp(static_cast<qreal>(te->pressure()), 0.01, 1.0) : 1.0;
+            if (t == QEvent::TabletPress) {
+                QQuickItem* workspaceItem = parentItem() ? parentItem()->parentItem() : nullptr;
+                bool inWorkspace = true;
+                if (workspaceItem) {
+                    const QPointF wsPt = workspaceItem->mapFromScene(te->position());
+                    inWorkspace = wsPt.x() >= 0.0 && wsPt.x() <= workspaceItem->width() &&
+                                  wsPt.y() >= 0.0 && wsPt.y() <= workspaceItem->height();
+                }
+                if (inWorkspace && local.x() >= 0.0 && local.x() <= width() &&
+                    local.y() >= 0.0 && local.y() <= height()) {
+                    m_tabletStrokeActive = true;
+                    updateHoverPixel(std::floor(local.x()), std::floor(local.y()));
+                    startStroke(std::floor(local.x()), std::floor(local.y()), p);
+                    te->accept();
+                    return true;
+                }
+            } else if (t == QEvent::TabletMove && m_tabletStrokeActive) {
+                updateHoverPixel(std::floor(local.x()), std::floor(local.y()));
+                continueStroke(std::floor(local.x()), std::floor(local.y()), p);
+                te->accept();
+                return true;
+            } else if (t == QEvent::TabletRelease && m_tabletStrokeActive) {
+                m_tabletStrokeActive = false;
+                endStroke();
+                te->accept();
+                return true;
+            }
+        }
+    }
+    return QQuickItem::eventFilter(watched, event);
 }
 
 qreal GoldenCanvasItem::canvasToDeviceX(qreal x) const {

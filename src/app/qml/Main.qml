@@ -24,13 +24,17 @@ ApplicationWindow {
     palette.highlightedText: "#FFFFFF"
 
     property alias colorDialog: colorDialog
+    property alias exportDialog: exportDialog
+    property alias settingsDialog: settingsDialog
     property string colorDialogTarget: "active"
     property int activeTab: 0
     property bool menuOpen: false
     property bool historyBarOpen: false
+    property bool sidePanelCollapsed: false
     property bool spacePressed: false
     property bool forceClosing: false
     property string pendingAction: ""
+    property string pendingOpenPath: ""
     property bool canvasLockRatio: false
     property bool canvasResampleImage: false
 
@@ -44,6 +48,8 @@ ApplicationWindow {
             close.accepted = false
             pendingAction = "close"
             dialogConfirmUnsaved.open()
+        } else {
+            canvasItem.clearRecoveryOnCleanExit()
         }
     }
 
@@ -66,7 +72,10 @@ ApplicationWindow {
 
     readonly property bool hasOpenModal: dialogConfirmUnsaved.visible ||
         dialogConfirmFlatten.visible ||
-        colorDialog.visible
+        colorDialog.visible ||
+        exportDialog.visible ||
+        settingsDialog.visible ||
+        recoveryDialog.visible
 
     readonly property bool isEditingText: canvasItem.textBoxActive ||
         window.isTextInputFocused ||
@@ -131,6 +140,10 @@ ApplicationWindow {
         onActivated: {
             if (colorDialog.visible) {
                 colorDialog.close()
+            } else if (exportDialog.visible) {
+                exportDialog.close()
+            } else if (settingsDialog.visible) {
+                settingsDialog.close()
             } else if (dialogConfirmFlatten.visible) {
                 dialogConfirmFlatten.close()
                 window.pendingAction = ""
@@ -222,6 +235,21 @@ ApplicationWindow {
     }
 
     Shortcut {
+        sequences: ["Ctrl+Shift+E"]
+        enabled: !window.hasOpenModal
+        onActivated: {
+            window.menuOpen = false
+            exportDialog.open()
+        }
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+P"]
+        enabled: !window.hasOpenModal
+        onActivated: triggerPrint()
+    }
+
+    Shortcut {
         sequences: ["B"]
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
@@ -265,7 +293,7 @@ ApplicationWindow {
         sequences: ["M"]
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
-        onActivated: canvasItem.currentTool = GoldenCanvasItem.SelectTool
+        onActivated: window.sidePanelCollapsed = !window.sidePanelCollapsed
     }
 
     Shortcut {
@@ -457,6 +485,64 @@ ApplicationWindow {
         }
     }
 
+    function triggerPrint() {
+        menuOpen = false
+        canvasItem.printCanvas()
+    }
+
+    function openSpecificPath(filePath) {
+        if (!filePath || filePath === "") return false
+        if (canvasItem.isModified) {
+            pendingAction = "openPath"
+            pendingOpenPath = filePath
+            dialogConfirmUnsaved.open()
+            return false
+        }
+        if (canvasItem.openFile(filePath)) {
+            canvasItem.fitToWindow(workspace.width, workspace.height)
+            menuOpen = false
+            return true
+        }
+        return false
+    }
+
+    function isSupportedDropFile(path) {
+        var low = String(path).toLowerCase()
+        return low.endsWith(".ora") || low.endsWith(".png") || low.endsWith(".jpg") ||
+               low.endsWith(".jpeg") || low.endsWith(".bmp") || low.endsWith(".webp") ||
+               low.endsWith(".tiff") || low.endsWith(".tif") || low.endsWith(".svg")
+    }
+
+    function handleDroppedFile(rawPath) {
+        var path = String(rawPath || "").trim()
+        if (path.indexOf("file://") === 0) {
+            path = decodeURIComponent(path.substring(7))
+        }
+        if (!isSupportedDropFile(path)) {
+            return false
+        }
+        var isSvg = path.toLowerCase().endsWith(".svg")
+        var isOra = path.toLowerCase().endsWith(".ora")
+        if (!canvasItem.isModified) {
+            if (isSvg) {
+                return canvasItem.insertImageAsSelection(path, workspace.width, workspace.height)
+            }
+            if (canvasItem.openFile(path)) {
+                canvasItem.fitToWindow(workspace.width, workspace.height)
+                menuOpen = false
+                return true
+            }
+            return false
+        }
+        if (isOra) {
+            pendingAction = "openPath"
+            pendingOpenPath = path
+            dialogConfirmUnsaved.open()
+            return true
+        }
+        return canvasItem.insertImageAsSelection(path, workspace.width, workspace.height)
+    }
+
     function executePendingAction() {
         if (pendingAction === "new") {
             canvasItem.newDocument()
@@ -470,8 +556,16 @@ ApplicationWindow {
                     menuOpen = false
                 }
             }
+        } else if (pendingAction === "openPath") {
+            var targetPath = pendingOpenPath
+            pendingOpenPath = ""
+            if (targetPath !== "" && canvasItem.openFile(targetPath)) {
+                canvasItem.fitToWindow(workspace.width, workspace.height)
+                menuOpen = false
+            }
         } else if (pendingAction === "close") {
             pendingAction = ""
+            canvasItem.clearRecoveryOnCleanExit()
             window.forceClosing = true
             window.close()
             return
@@ -781,6 +875,26 @@ ApplicationWindow {
             color: "#2B2B2B"
             visible: window.historyBarOpen
 
+            onVisibleChanged: {
+                if (!visible) {
+                    historyPlaybackTimer.stop()
+                }
+            }
+
+            Timer {
+                id: historyPlaybackTimer
+                objectName: "historyPlaybackTimer"
+                interval: 220
+                repeat: true
+                onTriggered: {
+                    if (canvasItem.historyIndex < canvasItem.historyCount) {
+                        canvasItem.goToHistoryIndex(canvasItem.historyIndex + 1)
+                    } else {
+                        stop()
+                    }
+                }
+            }
+
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 16
@@ -794,6 +908,27 @@ ApplicationWindow {
                     color: "#FFFFFF"
                 }
 
+                TopBarActionButton {
+                    id: btnHistoryPlay
+                    objectName: "btnHistoryPlay"
+                    implicitWidth: 32
+                    implicitHeight: 32
+                    text: historyPlaybackTimer.running ? "\ue39e" : "\ue3d0"
+                    enabled: canvasItem.historyCount > 0
+                    ToolTip.visible: hovered
+                    ToolTip.text: historyPlaybackTimer.running ? "Pausar reprodução" : "Reproduzir histórico"
+                    onClicked: {
+                        if (historyPlaybackTimer.running) {
+                            historyPlaybackTimer.stop()
+                        } else {
+                            if (canvasItem.historyIndex >= canvasItem.historyCount) {
+                                canvasItem.goToHistoryIndex(0)
+                            }
+                            historyPlaybackTimer.start()
+                        }
+                    }
+                }
+
                 FluentSlider {
                     id: sliderHistory
                     objectName: "sliderHistory"
@@ -805,6 +940,7 @@ ApplicationWindow {
                     enabled: canvasItem.historyCount > 0
 
                     function applyValue() {
+                        historyPlaybackTimer.stop()
                         canvasItem.goToHistoryIndex(Math.round(value))
                     }
 
@@ -916,7 +1052,7 @@ ApplicationWindow {
                             text: "\ue69a"
                             labelText: "Selecionar"
                             ToolTip.visible: hovered
-                            ToolTip.text: "Selecionar área retangular (M)"
+                            ToolTip.text: "Selecionar área retangular (V)"
                             highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
                             onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
                         }
@@ -948,6 +1084,37 @@ ApplicationWindow {
                         ZoomControls {
                             Layout.alignment: Qt.AlignVCenter
                         }
+
+                        Button {
+                            id: btnToggleSidePanel
+                            objectName: "btnToggleSidePanel"
+                            text: "\uec24"
+                            flat: true
+                            hoverEnabled: true
+                            padding: 0
+                            implicitWidth: 32
+                            implicitHeight: 32
+                            Layout.preferredWidth: 32
+                            Layout.preferredHeight: 32
+                            highlighted: !window.sidePanelCollapsed
+                            ToolTip.visible: hovered
+                            ToolTip.text: window.sidePanelCollapsed ? "Mostrar painel lateral (M)" : "Ocultar painel lateral (M)"
+                            onClicked: window.sidePanelCollapsed = !window.sidePanelCollapsed
+
+                            contentItem: Text {
+                                text: btnToggleSidePanel.text
+                                font.family: phosphorFont.name
+                                font.pixelSize: 17
+                                color: btnToggleSidePanel.highlighted ? "#004C8C" : "#222222"
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            background: Rectangle {
+                                radius: 4
+                                color: btnToggleSidePanel.hovered ? "#E2E6EC" : "transparent"
+                            }
+                        }
                     }
 
                     Rectangle {
@@ -970,15 +1137,20 @@ ApplicationWindow {
                 focus: true
 
                 property bool initialCentered: false
+                property real lastTrackedWidth: 0
 
                 function centerInitialView() {
                     if (!initialCentered && width > 0 && height > 0) {
                         initialCentered = true
+                        lastTrackedWidth = width
                         if (canvasItem.currentFilePath !== "") {
                             canvasItem.fitToWindow(width, height)
                         } else {
                             canvasItem.resetView(width, height)
                         }
+                    } else if (initialCentered && width > 0 && lastTrackedWidth > 0 && width !== lastTrackedWidth) {
+                        canvasItem.panBy((width - lastTrackedWidth) * 0.5, 0)
+                        lastTrackedWidth = width
                     }
                 }
 
@@ -2601,12 +2773,67 @@ ApplicationWindow {
                     }
                 }
             }
+
+                Rectangle {
+                    id: statusBar
+                    objectName: "statusBar"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 24
+                    color: "#ECEEF1"
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 1
+                        color: "#D1D5DB"
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        spacing: 18
+
+                        Text {
+                            id: lblStatusCoords
+                            objectName: "lblStatusCoords"
+                            text: canvasItem.hasHoverPixel ? (canvasItem.hoverX + ", " + canvasItem.hoverY + " px") : "--, -- px"
+                            font.pixelSize: 11
+                            color: "#222222"
+                            Layout.minimumWidth: 96
+                        }
+
+                        Text {
+                            id: lblStatusDimensions
+                            objectName: "lblStatusDimensions"
+                            text: canvasItem.canvasWidth + " × " + canvasItem.canvasHeight + " px"
+                            font.pixelSize: 11
+                            color: "#222222"
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            id: lblStatusLayer
+                            objectName: "lblStatusLayer"
+                            text: "Camada: " + canvasItem.activeLayerName
+                            font.pixelSize: 11
+                            color: "#222222"
+                            elide: Text.ElideRight
+                        }
+                    }
+                }
             }
 
             // Painel lateral direito (17,2 % da largura total, 329 px medidos)
             Rectangle {
                 id: sidePanel
+                objectName: "sidePanel"
+                visible: !window.sidePanelCollapsed
                 Layout.preferredWidth: 329
+                Layout.minimumWidth: 329
+                Layout.maximumWidth: 329
                 Layout.fillHeight: true
                 color: "#F0F2F3"
                 border.color: "#D1D5DB"
@@ -2625,6 +2852,27 @@ ApplicationWindow {
         }
     }
 
+    DropArea {
+        id: windowDropArea
+        objectName: "windowDropArea"
+        anchors.fill: parent
+        z: 50
+        onEntered: function(drag) {
+            if (drag.hasUrls && drag.urls.length > 0 && window.isSupportedDropFile(drag.urls[0].toString())) {
+                drag.accept(Qt.CopyAction)
+            } else {
+                drag.accepted = false
+            }
+        }
+        onDropped: function(drop) {
+            if (drop.hasUrls && drop.urls.length > 0) {
+                if (window.handleDroppedFile(drop.urls[0].toString())) {
+                    drop.accept(Qt.CopyAction)
+                }
+            }
+        }
+    }
+
     // Painel de menu lateral esquerdo modular
     MainMenuOverlay {}
 
@@ -2635,6 +2883,18 @@ ApplicationWindow {
 
     ConfirmFlattenModal {
         id: dialogConfirmFlatten
+    }
+
+    ExportDialogModal {
+        id: exportDialog
+    }
+
+    SettingsModal {
+        id: settingsDialog
+    }
+
+    RecoveryModal {
+        id: recoveryDialog
     }
 
     ColorDialogModal {
@@ -2652,6 +2912,9 @@ ApplicationWindow {
                 }
             } else if (window.colorDialogTarget === "textBg") {
                 canvasItem.textBackgroundColor = chosenColor
+            } else if (window.colorDialogTarget === "exportBg") {
+                exportDialog.bgColor = chosenColor
+                exportDialog.refreshPreview()
             } else {
                 canvasItem.activeColor = chosenColor
             }

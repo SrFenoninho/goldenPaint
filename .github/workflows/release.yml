@@ -56,12 +56,12 @@ jobs:
       - name: Obter codigo-fonte
         uses: actions/checkout@v4
 
-      - name: Instalar Qt 6 (qtdeclarative, qtsvg)
+      - name: Instalar Qt 6 (qtdeclarative, qtsvg, qtimageformats)
         uses: jurplel/install-qt-action@v3
         with:
           version: '6.5.3'
           arch: 'win64_msvc2019_64'
-          modules: 'qtdeclarative qtsvg'
+          modules: 'qtdeclarative qtsvg qtimageformats'
 
       - name: Instalar dependencias via vcpkg (libzip, glib, json-c, pkgconf)
         run: vcpkg install libzip:x64-windows glib:x64-windows json-c:x64-windows pkgconf:x64-windows
@@ -88,6 +88,8 @@ jobs:
           Copy-Item build/src/app/Release/golden_paint.exe build/windeploy_stage/
           Copy-Item build/src/app/Release/*.dll build/windeploy_stage/ -ErrorAction SilentlyContinue
           & "$env:Qt6_DIR/bin/windeployqt.exe" --release --no-translations --qmldir src/app/qml build/windeploy_stage/golden_paint.exe
+          if (-not (Test-Path build/windeploy_stage/Qt6PrintSupport.dll)) { throw "Falta Qt6PrintSupport.dll no deploy Windows" }
+          if (-not (Test-Path build/windeploy_stage/printsupport/windowsprintersupport.dll)) { throw "Falta printsupport/windowsprintersupport.dll no deploy Windows" }
 
       - name: Gerar instalador NSIS (.exe) e pacote portatil (.zip) via CPack
         shell: pwsh

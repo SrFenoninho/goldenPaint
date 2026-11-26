@@ -19,6 +19,9 @@
         <file>qml/MainMenuOverlay.qml</file>
         <file>qml/ConfirmUnsavedModal.qml</file>
         <file>qml/ConfirmFlattenModal.qml</file>
+        <file>qml/ExportDialogModal.qml</file>
+        <file>qml/SettingsModal.qml</file>
+        <file>qml/RecoveryModal.qml</file>
         <file>assets/GoldenPaint.png</file>
         <file>assets/Phosphor.ttf</file>
         <file>assets/stickers/emoji_u2b50.svg</file>
