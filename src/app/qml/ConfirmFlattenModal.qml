@@ -1,6 +1,6 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 
 Rectangle {
     id: dialogConfirmFlatten
@@ -73,7 +73,6 @@ Rectangle {
                     onClicked: {
                         dialogConfirmFlatten.close()
                         if (canvasItem.saveFile(dialogConfirmFlatten.targetPath)) {
-                            fileSaveModal.close()
                             window.menuOpen = false
                             if (window.pendingAction !== "") {
                                 window.executePendingAction()

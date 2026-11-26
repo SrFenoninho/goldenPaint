@@ -55,25 +55,14 @@ int main(int argc, char* argv[]) {
     CHECK(canvasItem->canUndo());
     CHECK(!canvasItem->canRedo());
 
-    // 2. Integração com modais de ficheiro e aviso de achatamento
+    // 2. Integração com diálogos nativos e aviso de achatamento
     QTemporaryDir tempDir;
     CHECK(tempDir.isValid());
     const QString dirPath = tempDir.path();
 
-    auto* fileSaveModal = window->findChild<QQuickItem*>("fileSaveModal");
-    CHECK(fileSaveModal != nullptr);
-    auto* fileOpenModal = window->findChild<QQuickItem*>("fileOpenModal");
-    CHECK(fileOpenModal != nullptr);
     auto* dialogConfirmFlatten = window->findChild<QQuickItem*>("dialogConfirmFlatten");
     CHECK(dialogConfirmFlatten != nullptr);
 
-    auto* inputSavePath = window->findChild<QQuickItem*>("inputSavePath");
-    CHECK(inputSavePath != nullptr);
-    auto* inputOpenPath = window->findChild<QQuickItem*>("inputOpenPath");
-    CHECK(inputOpenPath != nullptr);
-
-    auto* btnSaveConfirm = window->findChild<QQuickItem*>("btnSaveConfirm");
-    CHECK(btnSaveConfirm != nullptr);
     auto* btnCancelFlatten = window->findChild<QQuickItem*>("btnCancelFlatten");
     CHECK(btnCancelFlatten != nullptr);
     auto* btnConfirmFlatten = window->findChild<QQuickItem*>("btnConfirmFlatten");
@@ -82,18 +71,6 @@ int main(int argc, char* argv[]) {
     // Adiciona uma segunda camada
     canvasItem->addLayer();
     CHECK(canvasItem->layerCount() == 2);
-
-    // Validação da interface dos modais isolados
-    QMetaObject::invokeMethod(fileSaveModal, "openWithDefault", Q_ARG(QVariant, "projeto.ora"));
-    CHECK(fileSaveModal->isVisible());
-    CHECK(inputSavePath->property("text").toString().endsWith(".ora"));
-    QMetaObject::invokeMethod(fileSaveModal, "close");
-    CHECK(!fileSaveModal->isVisible());
-
-    QMetaObject::invokeMethod(fileOpenModal, "open");
-    CHECK(fileOpenModal->isVisible());
-    QMetaObject::invokeMethod(fileOpenModal, "close");
-    CHECK(!fileOpenModal->isVisible());
 
     // Configurar fornecedor nativo de teste
     auto mockProvider = std::make_shared<MockFileDialogProvider>();

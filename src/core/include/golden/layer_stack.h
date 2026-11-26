@@ -60,8 +60,10 @@ public:
     void flip(bool horizontal);
 
     void renderComposite(Canvas& target) const;
+    void renderCompositeWithOverride(Canvas& target, size_t overrideIndex, const Canvas& overrideCanvas) const;
     Canvas renderComposite() const;
     Color compositePixel(int x, int y) const;
+    Color compositePixelWithOverride(int x, int y, size_t overrideIndex, Color overridePixel) const;
 
     const Canvas& composite();
     const Canvas& composite() const;

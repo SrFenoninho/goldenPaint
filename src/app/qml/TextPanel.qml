@@ -328,7 +328,7 @@ ColumnLayout {
         }
     }
 
-    Switch {
+    FluentSwitch {
         id: switchTextBg
         objectName: "switchTextBg"
         text: "Fundo opaco da caixa"
@@ -406,8 +406,8 @@ ColumnLayout {
                     height: 44
                     radius: 0
                     color: modelData
-                    border.color: "#999999"
-                    border.width: 1
+                    border.color: Qt.colorEqual(canvasItem.activeColor, modelData) ? "#0078d7" : "#999999"
+                    border.width: Qt.colorEqual(canvasItem.activeColor, modelData) ? 3 : 1
 
                     MouseArea {
                         anchors.fill: parent

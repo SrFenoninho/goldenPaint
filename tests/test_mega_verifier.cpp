@@ -716,8 +716,6 @@ int main(int argc, char* argv[]) {
         auto* menuRightPane = window->findChild<QQuickItem*>("menuRightPane");
         auto* btnSaveAsImage = window->findChild<QQuickItem*>("btnSaveAsImage");
         auto* btnSaveAsProject = window->findChild<QQuickItem*>("btnSaveAsProject");
-        auto* fileSaveModal = window->findChild<QQuickItem*>("fileSaveModal");
-        auto* inputSavePath = window->findChild<QQuickItem*>("inputSavePath");
 
         CHECK(menuPanel != nullptr && menuPanel->isVisible());
         CHECK(menuRightPane != nullptr && menuRightPane->isVisible());
@@ -735,13 +733,6 @@ int main(int argc, char* argv[]) {
         QCoreApplication::processEvents();
         CHECK(QFile::exists(outPng));
         CHECK(!window->property("menuOpen").toBool());
-
-        // Testar tambem modal isolado
-        QMetaObject::invokeMethod(fileSaveModal, "openWithDefault", Q_ARG(QVariant, "copia_modal.png"));
-        CHECK(fileSaveModal->isVisible());
-        CHECK(inputSavePath->property("text").toString().endsWith(QStringLiteral(".png")));
-        QMetaObject::invokeMethod(fileSaveModal, "close");
-        CHECK(!fileSaveModal->isVisible());
 
         GoldenCanvasItem::setFileDialogProvider(nullptr);
     }

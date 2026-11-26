@@ -301,7 +301,11 @@ void testStickersUiAndExternalImages() {
     canvas->newDocument(200, 160);
     QCoreApplication::processEvents();
 
-    // 1) Adicionar autocolante personalizado SVG pela 3.a categoria
+    // 1) Adicionar autocolante personalizado SVG pela 3.a categoria via provider nativo
+    auto mockProvider = std::make_shared<MockFileDialogProvider>();
+    mockProvider->nextOpenFile = svgPath;
+    GoldenCanvasItem::setFileDialogProvider(mockProvider);
+
     clickItem(win, btnTabStickers);
     clickItem(win, catCus);
     CHECK(canvas->stickerCategory() == 2);
@@ -309,15 +313,6 @@ void testStickersUiAndExternalImages() {
     CHECK(btnAddCustom != nullptr && btnAddCustom->isVisible());
     clickItem(win, btnAddCustom);
 
-    auto* insertModal = findVisualItem(win->contentItem(), "fileInsertModal");
-    auto* inputInsertPath = findVisualItem(win->contentItem(), "inputInsertPath");
-    auto* btnInsertConfirm = findVisualItem(win->contentItem(), "btnInsertConfirm");
-    CHECK(insertModal != nullptr && insertModal->isVisible());
-    CHECK(inputInsertPath != nullptr && btnInsertConfirm != nullptr);
-
-    inputInsertPath->setProperty("text", svgPath);
-    clickItem(win, btnInsertConfirm);
-    CHECK(!insertModal->isVisible());
     CHECK(canvas->stickerCatalog().size() == 1);
     CHECK(canvas->stickerBoxActive());
     // Conta: SVG 40x40 centrado em 200x160 => ((200-40)/2, (160-40)/2) = (80, 60).
@@ -331,9 +326,7 @@ void testStickersUiAndExternalImages() {
     CHECK(std::abs(cSvg.blue() - 128) <= 1);
 
     // 2) Menu principal -> "Inserir" com PNG externo via provider nativo
-    auto mockProvider = std::make_shared<MockFileDialogProvider>();
     mockProvider->nextOpenFile = pngPath;
-    GoldenCanvasItem::setFileDialogProvider(mockProvider);
 
     auto* btnMenu = findVisualItem(win->contentItem(), "btnMenu");
     CHECK(btnMenu != nullptr);
@@ -341,19 +334,12 @@ void testStickersUiAndExternalImages() {
     auto* btnMenuInsert = findVisualItem(win->contentItem(), "btnMenuInsert");
     CHECK(btnMenuInsert != nullptr && btnMenuInsert->isVisible());
     clickItem(win, btnMenuInsert);
-    CHECK(!insertModal->isVisible());
     CHECK(canvas->hasSelection());
     CHECK(canvas->selectionRect().width() == 32);
     CHECK(canvas->selectionRect().height() == 32);
     const QRect sr = canvas->selectionRect();
     CHECK(canvas->pixelColor(sr.center().x(), sr.center().y()) == QColor(20, 100, 220, 255));
     GoldenCanvasItem::setFileDialogProvider(nullptr);
-
-    // Validar modal de insercao isolado
-    QMetaObject::invokeMethod(insertModal, "openFor", Q_ARG(QVariant, "insert"));
-    CHECK(insertModal->isVisible());
-    QMetaObject::invokeMethod(insertModal, "close");
-    CHECK(!insertModal->isVisible());
 
     // 3) Inserir JPG externo e testar Undo
     CHECK(canvas->insertExternalImage(jpgPath));

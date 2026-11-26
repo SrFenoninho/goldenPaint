@@ -1,6 +1,6 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 
 ColumnLayout {
     id: canvasPanelLayout
@@ -164,7 +164,7 @@ ColumnLayout {
             color: "#222222"
         }
 
-        Switch {
+        FluentSwitch {
             id: switchShowCanvas
             objectName: "switchShowCanvas"
             text: "Mostrar tela"
@@ -172,7 +172,7 @@ ColumnLayout {
             onToggled: canvasItem.showCanvas = checked
         }
 
-        Switch {
+        FluentSwitch {
             id: switchTransparentCanvas
             objectName: "switchTransparentCanvas"
             text: "Tela transparente"
@@ -198,7 +198,7 @@ ColumnLayout {
             objectName: "comboResizeUnits"
             Layout.fillWidth: true
             Layout.preferredHeight: 36
-            model: ["Pixeis", "Percentagem"]
+            model: ["Píxeis", "Percentagem"]
             currentIndex: 0
             onCurrentIndexChanged: canvasPanelLayout.syncDimensionInputs()
             contentItem: Text {
@@ -336,19 +336,19 @@ ColumnLayout {
             }
         }
 
-        CheckBox {
+        FluentCheckBox {
             id: cbLockRatio
             objectName: "cbLockRatio"
             text: "Manter proporções"
         }
 
-        CheckBox {
+        FluentCheckBox {
             id: cbResampleImage
             objectName: "cbResampleImage"
             text: "Ajustar imagem à tela"
         }
 
-        CheckBox {
+        FluentCheckBox {
             id: cbNearestNeighbor
             objectName: "cbNearestNeighbor"
             text: "Vizinho mais próximo (Pixel Art)"
@@ -390,7 +390,7 @@ ColumnLayout {
                 objectName: "btnRotateLeft"
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
-                text: "\ue038"
+                text: "\ue096"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
@@ -403,7 +403,7 @@ ColumnLayout {
                 objectName: "btnRotateRight"
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
-                text: "\ue036"
+                text: "\ue094"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered

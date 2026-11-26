@@ -103,7 +103,7 @@ ColumnLayout {
             }
         }
 
-        Slider {
+        FluentSlider {
             id: sliderEffectIntensity
             objectName: "sliderEffectIntensity"
             Layout.fillWidth: true
@@ -154,6 +154,21 @@ ColumnLayout {
             enabled: canvasItem.effectPreset !== 0 && canvasItem.effectIntensity > 0 && !canvasItem.activeLayerHidden
             Layout.fillWidth: true
             onClicked: canvasItem.applyActiveEffect()
+
+            background: Rectangle {
+                radius: 4
+                color: !btnApplyEffect.enabled ? "#D8DDE3" : (btnApplyEffect.down ? "#005A9E" : "#0067B8")
+                border.color: !btnApplyEffect.enabled ? "#BFC6CE" : "#005A9E"
+                border.width: 1
+            }
+
+            contentItem: Text {
+                text: btnApplyEffect.text
+                font: btnApplyEffect.font
+                color: btnApplyEffect.enabled ? "#FFFFFF" : "#4F565E"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
         }
     }
 

@@ -109,6 +109,8 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(qreal shapeRotation READ shapeRotation WRITE setShapeRotation NOTIFY shapeBoxChanged)
     Q_PROPERTY(bool shapeBoxActive READ shapeBoxActive NOTIFY shapeBoxChanged)
     Q_PROPERTY(QRect shapeBoxRect READ shapeBoxRect NOTIFY shapeBoxChanged)
+    Q_PROPERTY(bool shapeUseExplicitPoints READ shapeUseExplicitPoints NOTIFY shapeBoxChanged)
+    Q_PROPERTY(QVariantList shapeControlPoints READ shapeControlPoints NOTIFY shapeBoxChanged)
 
     Q_PROPERTY(int stickerCategory READ stickerCategory WRITE setStickerCategory NOTIFY stickerCatalogChanged)
     Q_PROPERTY(QVariantList stickerCatalog READ stickerCatalog NOTIFY stickerCatalogChanged)
@@ -303,6 +305,8 @@ public:
     Q_INVOKABLE bool setLayerVisibility(int index, bool visible);
     Q_INVOKABLE bool toggleLayerVisibility(int index);
     Q_INVOKABLE bool setLayerOpacity(int index, int opacityPercent);
+    Q_INVOKABLE void previewActiveLayerOpacity(int opacityPercent);
+    Q_INVOKABLE void commitActiveLayerOpacity();
     Q_INVOKABLE bool setLayerBlendMode(int index, int blendMode);
     Q_INVOKABLE bool selectLayer(int index);
 
@@ -354,6 +358,7 @@ public:
     Q_INVOKABLE bool commitTextBox();
     Q_INVOKABLE void cancelTextBox();
     Q_INVOKABLE void resizeTextBox(int newWidth, int newHeight);
+    Q_INVOKABLE void moveTextBox(int x, int y);
 
     int shapeType() const;
     void setShapeType(int type);
@@ -375,9 +380,12 @@ public:
     void setShapeRotation(qreal degrees);
     bool shapeBoxActive() const;
     QRect shapeBoxRect() const;
+    bool shapeUseExplicitPoints() const;
+    QVariantList shapeControlPoints() const;
 
     Q_INVOKABLE bool beginShapeBox(int x, int y, int width, int height);
     Q_INVOKABLE void setShapeBoxRect(int x, int y, int width, int height);
+    Q_INVOKABLE void setShapeControlPoint(int index, qreal x, qreal y);
     Q_INVOKABLE bool stampActiveShape();
     Q_INVOKABLE bool commitActiveShape();
     Q_INVOKABLE void cancelActiveShape();
@@ -489,10 +497,19 @@ private:
     bool activateFloatingPaste(int imgW, int imgH, std::vector<uint8_t> pixels, bool blend,
                                qreal workspaceWidth, qreal workspaceHeight, bool allowSelectionAnchor);
     void discardFloatingSelection();
+    void resetBaseBackgroundMask(uint8_t fillVal);
+    void syncBaseBackgroundMaskFromLayer0Alpha();
+    void markUserPaintedLayer0FromDiff(const std::vector<uint8_t>& before, const std::vector<uint8_t>& after);
+    void markUserPaintedLayer0Rect(int x, int y, int w, int h, const std::vector<uint8_t>& rgba);
+    void syncCanvasTransparentFromUndo(bool transparent, const std::vector<uint8_t>& bgMask);
+    int shapeControlPointCount() const;
+    void initDefaultCurvePointsFromBox();
     void refreshTextBoxHeight();
     void ensureStickerCatalogLoaded() const;
     bool activateStickerCanvas(const golden::Canvas& src);
     golden::ShapeParams currentShapeParams() const;
+
+    friend class ToggleCanvasTransparentCommand;
 
     golden::LayerStack m_layerStack;
     golden::Brush m_brush;
@@ -505,8 +522,8 @@ private:
     qreal m_lastWorkspaceWidth{1280.0};
     qreal m_lastWorkspaceHeight{800.0};
     qreal m_zoom{1.0};
-    qreal m_panX{80.0};
-    qreal m_panY{70.0};
+    qreal m_panX{76.0};
+    qreal m_panY{68.0};
 
     int m_tool{MarkerTool};
     golden::Color m_activeColor{0, 0, 0, 255};
@@ -595,6 +612,10 @@ private:
     QRect m_cropRect;
     bool m_showCanvas{true};
     bool m_canvasTransparent{false};
+    std::vector<uint8_t> m_baseBackgroundMask;
+    bool m_opacityDragActive{false};
+    int m_opacityDragLayerIndex{-1};
+    float m_opacityDragInitialOpacity{1.0f};
 
     int m_shapeType{static_cast<int>(golden::ShapeType::Rectangle)};
     bool m_shapeHasStroke{true};
@@ -607,6 +628,8 @@ private:
     qreal m_shapeRotation{0.0};
     bool m_shapeBoxActive{false};
     QRect m_shapeBoxRect;
+    bool m_shapeUseExplicitPoints{false};
+    QPointF m_shapePoints[4];
     bool m_isCreatingShape{false};
     QPoint m_shapeDragStart;
 

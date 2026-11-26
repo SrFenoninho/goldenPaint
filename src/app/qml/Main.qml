@@ -37,18 +37,16 @@ ApplicationWindow {
         }
     }
 
+    readonly property bool isTextInputFocused: window.activeFocusItem !== null &&
+        (window.activeFocusItem instanceof TextInput ||
+         window.activeFocusItem instanceof TextEdit)
+
     readonly property bool isEditingText: canvasItem.textBoxActive ||
+        window.isTextInputFocused ||
         window.menuOpen ||
         dialogConfirmUnsaved.visible ||
-        fileOpenModal.visible ||
-        fileInsertModal.visible ||
-        fileSaveModal.visible ||
         dialogConfirmFlatten.visible ||
-        colorDialog.visible ||
-        (window.activeFocusItem !== null &&
-         (window.activeFocusItem instanceof TextInput ||
-          window.activeFocusItem instanceof TextField ||
-          window.activeFocusItem instanceof TextEdit))
+        colorDialog.visible
 
     FontLoader {
         id: phosphorFont
@@ -58,34 +56,39 @@ ApplicationWindow {
     Shortcut {
         sequences: ["Ctrl+Z"]
         context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
         onActivated: canvasItem.undo()
     }
 
     Shortcut {
         sequences: ["Ctrl+Y", "Ctrl+Shift+Z"]
         context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
         onActivated: canvasItem.redo()
     }
 
     Shortcut {
         sequences: ["Ctrl+C"]
+        enabled: !window.isEditingText
         onActivated: canvasItem.copySelection()
     }
 
     Shortcut {
         sequences: ["Ctrl+X"]
+        enabled: !window.isEditingText
         onActivated: canvasItem.cutSelection()
     }
 
     Shortcut {
         sequences: ["Ctrl+V"]
+        enabled: !window.isEditingText
         onActivated: canvasItem.pasteSelection(workspace.width, workspace.height)
     }
 
     Shortcut {
         sequences: ["Delete", "Backspace"]
         context: Qt.ApplicationShortcut
-        enabled: !canvasItem.textBoxActive
+        enabled: !window.isEditingText
         onActivated: canvasItem.deleteSelection()
     }
 
@@ -107,7 +110,7 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Return", "Enter"]
-        enabled: canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasFloatingSelection
+        enabled: !window.isTextInputFocused && (canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasFloatingSelection)
         onActivated: {
             if (canvasItem.shapeBoxActive) {
                 canvasItem.commitActiveShape()
@@ -434,28 +437,32 @@ ApplicationWindow {
                 implicitWidth: 74
                 implicitHeight: 64
                 padding: 0
+                topPadding: 4
+                bottomPadding: 5
                 flat: true
 
-                contentItem: Column {
-                    id: navBtnContent
-                    spacing: 2
-                    anchors.centerIn: parent
+                contentItem: Item {
+                    Column {
+                        id: navBtnContent
+                        spacing: 3
+                        anchors.centerIn: parent
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: navBtn.iconGlyph
-                        font.family: phosphorFont.name
-                        font.pixelSize: 22
-                        font.bold: navBtn.highlighted
-                        color: navBtn.highlighted ? "#FFFFFF" : "#D0D0D0"
-                    }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: navBtn.iconGlyph
+                            font.family: phosphorFont.name
+                            font.pixelSize: 22
+                            font.bold: navBtn.highlighted
+                            color: navBtn.highlighted ? "#FFFFFF" : "#D0D0D0"
+                        }
 
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: navBtn.text
-                        font.pixelSize: 10
-                        font.bold: navBtn.highlighted
-                        color: navBtn.highlighted ? "#FFFFFF" : "#D0D0D0"
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: navBtn.text
+                            font.pixelSize: 10
+                            font.bold: navBtn.highlighted
+                            color: navBtn.highlighted ? "#FFFFFF" : "#D0D0D0"
+                        }
                     }
                 }
 
@@ -745,7 +752,7 @@ ApplicationWindow {
                     color: "#FFFFFF"
                 }
 
-                Slider {
+                FluentSlider {
                     id: sliderHistory
                     objectName: "sliderHistory"
                     Layout.fillWidth: true
@@ -785,7 +792,7 @@ ApplicationWindow {
                     objectName: "btnCloseHistory"
                     implicitWidth: 32
                     implicitHeight: 32
-                    text: "\ue5cd"
+                    text: "\ue4f6"
                     ToolTip.text: "Fechar"
                     onClicked: window.historyBarOpen = false
                 }
@@ -807,6 +814,69 @@ ApplicationWindow {
                 color: "#B5B8B6"
                 clip: true
                 focus: true
+
+                property bool initialCentered: false
+
+                function centerInitialView() {
+                    if (!initialCentered && width > 0 && height > 0) {
+                        initialCentered = true
+                        canvasItem.resetView(width, height)
+                    }
+                }
+
+                function resizeRotatedRect(startRect, rotDeg, modeX, modeY, canvasPt, keepRatio, minSize) {
+                    var sw = startRect.width
+                    var sh = startRect.height
+                    var scx = startRect.x + sw * 0.5
+                    var scy = startRect.y + sh * 0.5
+                    var rad = rotDeg * Math.PI / 180.0
+                    var cosA = Math.cos(rad)
+                    var sinA = Math.sin(rad)
+                    var vx = canvasPt.x - scx
+                    var vy = canvasPt.y - scy
+                    var lx = vx * cosA + vy * sinA
+                    var ly = -vx * sinA + vy * cosA
+
+                    var left = -sw * 0.5
+                    var right = sw * 0.5
+                    var top = -sh * 0.5
+                    var bottom = sh * 0.5
+
+                    if (modeX === -1) {
+                        left = Math.min(right - minSize, lx)
+                    } else if (modeX === 1) {
+                        right = Math.max(left + minSize, lx)
+                    }
+                    if (modeY === -1) {
+                        top = Math.min(bottom - minSize, ly)
+                    } else if (modeY === 1) {
+                        bottom = Math.max(top + minSize, ly)
+                    }
+
+                    var nw = right - left
+                    var nh = bottom - top
+                    if (keepRatio && sh > 0 && modeX !== 0 && modeY !== 0) {
+                        var ratio = sw / sh
+                        nh = Math.max(minSize, nw / ratio)
+                        if (modeY === -1) {
+                            top = bottom - nh
+                        } else {
+                            bottom = top + nh
+                        }
+                    }
+
+                    var dLocalX = (left + right) * 0.5
+                    var dLocalY = (top + bottom) * 0.5
+                    var ncx = scx + dLocalX * cosA - dLocalY * sinA
+                    var ncy = scy + dLocalX * sinA + dLocalY * cosA
+                    var rw = Math.max(minSize, Math.round(nw))
+                    var rh = Math.max(minSize, Math.round(nh))
+                    return Qt.rect(Math.round(ncx - rw * 0.5), Math.round(ncy - rh * 0.5), rw, rh)
+                }
+
+                onWidthChanged: centerInitialView()
+                onHeightChanged: centerInitialView()
+                Component.onCompleted: centerInitialView()
 
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
@@ -879,6 +949,18 @@ ApplicationWindow {
                     }
                 }
 
+                Rectangle {
+                    id: canvasDropShadow
+                    visible: canvasItem.showCanvas
+                    x: canvasItem.panX + 2
+                    y: canvasItem.panY + 2
+                    width: canvasItem.canvasWidth * canvasItem.zoom + 4
+                    height: canvasItem.canvasHeight * canvasItem.zoom + 4
+                    color: "#25000000"
+                    radius: 2
+                    z: 1
+                }
+
                 Item {
                     id: canvasContainer
                     objectName: "canvasContainer"
@@ -891,23 +973,11 @@ ApplicationWindow {
                     smooth: false
                     antialiasing: false
                     transformOrigin: Item.TopLeft
-
-                    // Sombra suave projetada da tela (efeito de folha suspensa do Paint 3D)
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.leftMargin: 2
-                        anchors.topMargin: 2
-                        anchors.rightMargin: -4
-                        anchors.bottomMargin: -4
-                        color: "#25000000"
-                        radius: 2
-                    }
+                    z: 2
 
                     Rectangle {
                         anchors.fill: parent
                         color: canvasItem.canvasTransparent ? "transparent" : "white"
-                        border.color: "#888888"
-                        border.width: 1
                     }
 
                     GoldenCanvasItem {
@@ -1026,17 +1096,87 @@ ApplicationWindow {
                             }
                         }
                     }
+                }
+
+                Rectangle {
+                    id: canvasBorderFrame
+                    visible: canvasItem.showCanvas
+                    x: canvasItem.panX
+                    y: canvasItem.panY
+                    width: canvasItem.canvasWidth * canvasItem.zoom
+                    height: canvasItem.canvasHeight * canvasItem.zoom
+                    color: "transparent"
+                    border.color: "#888888"
+                    border.width: 1
+                    z: 4
+                }
+
+                Item {
+                    id: screenOverlaysLayer
+                    objectName: "screenOverlaysLayer"
+                    anchors.fill: parent
+                    z: 6
 
                     Rectangle {
                         id: textBoxOverlay
                         objectName: "textBoxOverlay"
-                        visible: canvasItem.textBoxActive
-                        x: canvasItem.textBoxRect.x
-                        y: canvasItem.textBoxRect.y
-                        width: canvasItem.textBoxRect.width
-                        height: canvasItem.textBoxRect.height
-                        z: 5
+                        visible: canvasItem.textBoxActive && canvasItem.showCanvas
+                        x: canvasItem.panX + canvasItem.textBoxRect.x * canvasItem.zoom
+                        y: canvasItem.panY + canvasItem.textBoxRect.y * canvasItem.zoom
+                        width: canvasItem.textBoxRect.width * canvasItem.zoom
+                        height: canvasItem.textBoxRect.height * canvasItem.zoom
                         color: canvasItem.textOpaqueBackground ? "#FFFFFF" : "transparent"
+
+                        Rectangle {
+                            id: textBoxDragHandle
+                            objectName: "textBoxDragHandle"
+                            height: 16
+                            width: Math.max(40, parent.width)
+                            anchors.left: parent.left
+                            anchors.bottom: parent.top
+                            anchors.bottomMargin: 2
+                            radius: 3
+                            color: "#0078D7"
+
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 4
+                                Repeater {
+                                    model: 3
+                                    Rectangle {
+                                        width: 4
+                                        height: 4
+                                        radius: 2
+                                        color: "#FFFFFF"
+                                    }
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                preventStealing: true
+                                cursorShape: Qt.SizeAllCursor
+                                property real startMouseX: 0
+                                property real startMouseY: 0
+                                property rect startRect: Qt.rect(0, 0, 1, 1)
+
+                                onPressed: function(mouse) {
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
+                                    startMouseX = p.x
+                                    startMouseY = p.y
+                                    startRect = canvasItem.textBoxRect
+                                }
+
+                                onPositionChanged: function(mouse) {
+                                    if (pressed) {
+                                        var p = mapToItem(canvasItem, mouse.x, mouse.y)
+                                        var dx = Math.round(p.x - startMouseX)
+                                        var dy = Math.round(p.y - startMouseY)
+                                        canvasItem.moveTextBox(startRect.x + dx, startRect.y + dy)
+                                    }
+                                }
+                            }
+                        }
 
                         Canvas {
                             id: textBoxDashBorder
@@ -1053,40 +1193,48 @@ ApplicationWindow {
                             }
                         }
 
-                        TextEdit {
-                            id: textBoxInput
-                            objectName: "textBoxInput"
-                            anchors.fill: parent
-                            anchors.margins: 4
-                            font.family: canvasItem.textFontFamily
-                            font.pointSize: canvasItem.textFontSize
-                            font.bold: canvasItem.textBold
-                            font.italic: canvasItem.textItalic
-                            font.underline: canvasItem.textUnderline
-                            font.strikeout: canvasItem.textStrike
-                            horizontalAlignment: canvasItem.textAlignment === 1 ? TextEdit.AlignHCenter : (canvasItem.textAlignment === 2 ? TextEdit.AlignRight : TextEdit.AlignLeft)
-                            wrapMode: TextEdit.Wrap
-                            color: canvasItem.activeColor
-                            selectByMouse: true
-                            onTextChanged: {
-                                if (canvasItem.textContent !== text) {
-                                    canvasItem.textContent = text
-                                }
-                            }
-                            Keys.onEscapePressed: canvasItem.cancelTextBox()
+                        Item {
+                            id: textBoxContentScale
+                            width: canvasItem.textBoxRect.width
+                            height: canvasItem.textBoxRect.height
+                            scale: canvasItem.zoom
+                            transformOrigin: Item.TopLeft
 
-                            Connections {
-                                target: canvasItem
-                                function onTextBoxChanged() {
-                                    if (canvasItem.textBoxActive) {
-                                        if (textBoxInput.text !== canvasItem.textContent) {
-                                            textBoxInput.text = canvasItem.textContent
+                            TextEdit {
+                                id: textBoxInput
+                                objectName: "textBoxInput"
+                                anchors.fill: parent
+                                anchors.margins: 4
+                                font.family: canvasItem.textFontFamily
+                                font.pointSize: canvasItem.textFontSize
+                                font.bold: canvasItem.textBold
+                                font.italic: canvasItem.textItalic
+                                font.underline: canvasItem.textUnderline
+                                font.strikeout: canvasItem.textStrike
+                                horizontalAlignment: canvasItem.textAlignment === 1 ? TextEdit.AlignHCenter : (canvasItem.textAlignment === 2 ? TextEdit.AlignRight : TextEdit.AlignLeft)
+                                wrapMode: TextEdit.Wrap
+                                color: canvasItem.activeColor
+                                selectByMouse: true
+                                onTextChanged: {
+                                    if (canvasItem.textContent !== text) {
+                                        canvasItem.textContent = text
+                                    }
+                                }
+                                Keys.onEscapePressed: canvasItem.cancelTextBox()
+
+                                Connections {
+                                    target: canvasItem
+                                    function onTextBoxChanged() {
+                                        if (canvasItem.textBoxActive) {
+                                            if (textBoxInput.text !== canvasItem.textContent) {
+                                                textBoxInput.text = canvasItem.textContent
+                                            }
+                                            textBoxInput.forceActiveFocus()
+                                        } else {
+                                            textBoxInput.text = ""
+                                            textBoxInput.focus = false
+                                            canvasItem.forceActiveFocus()
                                         }
-                                        textBoxInput.forceActiveFocus()
-                                    } else {
-                                        textBoxInput.text = ""
-                                        textBoxInput.focus = false
-                                        canvasItem.forceActiveFocus()
                                     }
                                 }
                             }
@@ -1113,14 +1261,14 @@ ApplicationWindow {
                                 property int startW: 0
 
                                 onPressed: function(mouse) {
-                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                     dragStartX = p.x
                                     startW = canvasItem.textBoxRect.width
                                 }
 
                                 onPositionChanged: function(mouse) {
                                     if (pressed) {
-                                        var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                        var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                         var newW = Math.max(24, Math.round(startW + (p.x - dragStartX)))
                                         canvasItem.resizeTextBox(newW, canvasItem.textBoxRect.height)
                                     }
@@ -1132,9 +1280,16 @@ ApplicationWindow {
                     Item {
                         id: cropOverlay
                         objectName: "cropOverlay"
-                        visible: canvasItem.cropActive
-                        anchors.fill: parent
-                        z: 6
+                        visible: canvasItem.cropActive && canvasItem.showCanvas
+                        x: canvasItem.panX
+                        y: canvasItem.panY
+                        width: canvasItem.canvasWidth * canvasItem.zoom
+                        height: canvasItem.canvasHeight * canvasItem.zoom
+
+                        readonly property real cropX: canvasItem.cropRect.x * canvasItem.zoom
+                        readonly property real cropY: canvasItem.cropRect.y * canvasItem.zoom
+                        readonly property real cropW: canvasItem.cropRect.width * canvasItem.zoom
+                        readonly property real cropH: canvasItem.cropRect.height * canvasItem.zoom
 
                         Rectangle {
                             id: cropMaskTop
@@ -1142,7 +1297,7 @@ ApplicationWindow {
                             x: 0
                             y: 0
                             width: parent.width
-                            height: Math.max(0, canvasItem.cropRect.y)
+                            height: Math.max(0, cropOverlay.cropY)
                             color: "#80000000"
                         }
 
@@ -1150,9 +1305,9 @@ ApplicationWindow {
                             id: cropMaskBottom
                             objectName: "cropMaskBottom"
                             x: 0
-                            y: canvasItem.cropRect.y + canvasItem.cropRect.height
+                            y: cropOverlay.cropY + cropOverlay.cropH
                             width: parent.width
-                            height: Math.max(0, parent.height - (canvasItem.cropRect.y + canvasItem.cropRect.height))
+                            height: Math.max(0, parent.height - (cropOverlay.cropY + cropOverlay.cropH))
                             color: "#80000000"
                         }
 
@@ -1160,29 +1315,29 @@ ApplicationWindow {
                             id: cropMaskLeft
                             objectName: "cropMaskLeft"
                             x: 0
-                            y: canvasItem.cropRect.y
-                            width: Math.max(0, canvasItem.cropRect.x)
-                            height: canvasItem.cropRect.height
+                            y: cropOverlay.cropY
+                            width: Math.max(0, cropOverlay.cropX)
+                            height: cropOverlay.cropH
                             color: "#80000000"
                         }
 
                         Rectangle {
                             id: cropMaskRight
                             objectName: "cropMaskRight"
-                            x: canvasItem.cropRect.x + canvasItem.cropRect.width
-                            y: canvasItem.cropRect.y
-                            width: Math.max(0, parent.width - (canvasItem.cropRect.x + canvasItem.cropRect.width))
-                            height: canvasItem.cropRect.height
+                            x: cropOverlay.cropX + cropOverlay.cropW
+                            y: cropOverlay.cropY
+                            width: Math.max(0, parent.width - (cropOverlay.cropX + cropOverlay.cropW))
+                            height: cropOverlay.cropH
                             color: "#80000000"
                         }
 
                         Rectangle {
                             id: cropFrame
                             objectName: "cropFrame"
-                            x: canvasItem.cropRect.x
-                            y: canvasItem.cropRect.y
-                            width: canvasItem.cropRect.width
-                            height: canvasItem.cropRect.height
+                            x: cropOverlay.cropX
+                            y: cropOverlay.cropY
+                            width: cropOverlay.cropW
+                            height: cropOverlay.cropH
                             color: "transparent"
                             border.color: "#0078D7"
                             border.width: 2
@@ -1199,7 +1354,7 @@ ApplicationWindow {
                                 property rect startRect: Qt.rect(0, 0, 1, 1)
 
                                 onPressed: function(mouse) {
-                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                     startMouseX = p.x
                                     startMouseY = p.y
                                     startRect = canvasItem.cropRect
@@ -1207,7 +1362,7 @@ ApplicationWindow {
 
                                 onPositionChanged: function(mouse) {
                                     if (pressed) {
-                                        var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                        var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                         var dx = Math.round(p.x - startMouseX)
                                         var dy = Math.round(p.y - startMouseY)
                                         var nx = Math.max(0, Math.min(canvasItem.canvasWidth - startRect.width, startRect.x + dx))
@@ -1238,7 +1393,7 @@ ApplicationWindow {
 
                                     onPositionChanged: function(mouse) {
                                         if (!pressed) return
-                                        var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                        var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                         var px = Math.round(p.x)
                                         var py = Math.round(p.y)
                                         var nx = startRect.x
@@ -1331,14 +1486,13 @@ ApplicationWindow {
                     Item {
                         id: shapeBoxOverlay
                         objectName: "shapeBoxOverlay"
-                        visible: canvasItem.shapeBoxActive
-                        x: canvasItem.shapeBoxRect.x
-                        y: canvasItem.shapeBoxRect.y
-                        width: canvasItem.shapeBoxRect.width
-                        height: canvasItem.shapeBoxRect.height
+                        visible: canvasItem.shapeBoxActive && canvasItem.showCanvas
+                        x: canvasItem.panX + canvasItem.shapeBoxRect.x * canvasItem.zoom
+                        y: canvasItem.panY + canvasItem.shapeBoxRect.y * canvasItem.zoom
+                        width: canvasItem.shapeBoxRect.width * canvasItem.zoom
+                        height: canvasItem.shapeBoxRect.height * canvasItem.zoom
                         rotation: canvasItem.shapeRotation
                         transformOrigin: Item.Center
-                        z: 6
 
                         Rectangle {
                             anchors.fill: parent
@@ -1359,7 +1513,7 @@ ApplicationWindow {
                             property rect startRect: Qt.rect(0, 0, 1, 1)
 
                             onPressed: function(mouse) {
-                                var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                 startMouseX = p.x
                                 startMouseY = p.y
                                 startRect = canvasItem.shapeBoxRect
@@ -1367,7 +1521,7 @@ ApplicationWindow {
 
                             onPositionChanged: function(mouse) {
                                 if (pressed) {
-                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                     var dx = Math.round(p.x - startMouseX)
                                     var dy = Math.round(p.y - startMouseY)
                                     canvasItem.setShapeBoxRect(startRect.x + dx, startRect.y + dy, startRect.width, startRect.height)
@@ -1396,31 +1550,11 @@ ApplicationWindow {
 
                                 onPositionChanged: function(mouse) {
                                     if (!pressed) return
-                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
-                                    var px = Math.round(p.x)
-                                    var py = Math.round(p.y)
-                                    var nx = startRect.x
-                                    var ny = startRect.y
-                                    var nw = startRect.width
-                                    var nh = startRect.height
-
-                                    if (parent.modeX === -1) {
-                                        var rightEdge = startRect.x + startRect.width
-                                        nx = Math.min(rightEdge - 4, px)
-                                        nw = rightEdge - nx
-                                    } else if (parent.modeX === 1) {
-                                        nw = Math.max(4, px - startRect.x)
-                                    }
-
-                                    if (parent.modeY === -1) {
-                                        var bottomEdge = startRect.y + startRect.height
-                                        ny = Math.min(bottomEdge - 4, py)
-                                        nh = bottomEdge - ny
-                                    } else if (parent.modeY === 1) {
-                                        nh = Math.max(4, py - startRect.y)
-                                    }
-
-                                    canvasItem.setShapeBoxRect(nx, ny, nw, nh)
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
+                                    var r = workspace.resizeRotatedRect(
+                                        startRect, canvasItem.shapeRotation,
+                                        parent.modeX, parent.modeY, p, false, 4)
+                                    canvasItem.setShapeBoxRect(r.x, r.y, r.width, r.height)
                                 }
                             }
                         }
@@ -1463,7 +1597,7 @@ ApplicationWindow {
 
                                 onPositionChanged: function(mouse) {
                                     if (!pressed) return
-                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                     var cx = canvasItem.shapeBoxRect.x + canvasItem.shapeBoxRect.width * 0.5
                                     var cy = canvasItem.shapeBoxRect.y + canvasItem.shapeBoxRect.height * 0.5
                                     var deg = Math.atan2(p.y - cy, p.x - cx) * 180.0 / Math.PI + 90.0
@@ -1511,16 +1645,133 @@ ApplicationWindow {
                     }
 
                     Item {
+                        id: curveControlOverlay
+                        objectName: "curveControlOverlay"
+                        anchors.fill: parent
+                        visible: canvasItem.shapeBoxActive && canvasItem.showCanvas &&
+                                 (canvasItem.shapeType === 1 || canvasItem.shapeType === 2)
+
+                        function curveCenterCanvas() {
+                            var pts = canvasItem.shapeControlPoints
+                            if (canvasItem.shapeUseExplicitPoints && pts.length >= 3) {
+                                var last = pts[pts.length - 1]
+                                return Qt.point((pts[0].x + last.x) * 0.5, (pts[0].y + last.y) * 0.5)
+                            }
+                            return Qt.point(canvasItem.shapeBoxRect.x + canvasItem.shapeBoxRect.width * 0.5,
+                                            canvasItem.shapeBoxRect.y + canvasItem.shapeBoxRect.height * 0.5)
+                        }
+
+                        function canvasPointToScreen(pt) {
+                            var cx = pt.x
+                            var cy = pt.y
+                            if (Math.abs(canvasItem.shapeRotation) > 0.001) {
+                                var c = curveCenterCanvas()
+                                var rad = canvasItem.shapeRotation * Math.PI / 180.0
+                                var cosA = Math.cos(rad)
+                                var sinA = Math.sin(rad)
+                                var dx = cx - c.x
+                                var dy = cy - c.y
+                                cx = c.x + dx * cosA - dy * sinA
+                                cy = c.y + dx * sinA + dy * cosA
+                            }
+                            return Qt.point(canvasItem.panX + cx * canvasItem.zoom,
+                                            canvasItem.panY + cy * canvasItem.zoom)
+                        }
+
+                        function screenPointToUnrotatedCanvas(canvasPt) {
+                            if (Math.abs(canvasItem.shapeRotation) <= 0.001) {
+                                return canvasPt
+                            }
+                            var c = curveCenterCanvas()
+                            var rad = -canvasItem.shapeRotation * Math.PI / 180.0
+                            var cosA = Math.cos(rad)
+                            var sinA = Math.sin(rad)
+                            var dx = canvasPt.x - c.x
+                            var dy = canvasPt.y - c.y
+                            return Qt.point(c.x + dx * cosA - dy * sinA,
+                                            c.y + dx * sinA + dy * cosA)
+                        }
+
+                        Canvas {
+                            id: curveGuideCanvas
+                            anchors.fill: parent
+                            enabled: false
+                            onPaint: {
+                                var ctx = getContext("2d")
+                                ctx.clearRect(0, 0, width, height)
+                                var pts = canvasItem.shapeControlPoints
+                                if (pts.length < 3) return
+                                ctx.strokeStyle = "#0078D7"
+                                ctx.lineWidth = 1
+                                ctx.setLineDash([4, 3])
+                                ctx.beginPath()
+                                var s0 = curveControlOverlay.canvasPointToScreen(pts[0])
+                                var s1 = curveControlOverlay.canvasPointToScreen(pts[1])
+                                ctx.moveTo(s0.x, s0.y)
+                                ctx.lineTo(s1.x, s1.y)
+                                if (pts.length === 3) {
+                                    var s2 = curveControlOverlay.canvasPointToScreen(pts[2])
+                                    ctx.lineTo(s2.x, s2.y)
+                                } else if (pts.length === 4) {
+                                    var c2 = curveControlOverlay.canvasPointToScreen(pts[2])
+                                    var c3 = curveControlOverlay.canvasPointToScreen(pts[3])
+                                    ctx.moveTo(c2.x, c2.y)
+                                    ctx.lineTo(c3.x, c3.y)
+                                }
+                                ctx.stroke()
+                            }
+                            Connections {
+                                target: canvasItem
+                                function onShapeBoxChanged() { curveGuideCanvas.requestPaint() }
+                                function onZoomChanged() { curveGuideCanvas.requestPaint() }
+                                function onPanXChanged() { curveGuideCanvas.requestPaint() }
+                                function onPanYChanged() { curveGuideCanvas.requestPaint() }
+                            }
+                        }
+
+                        Repeater {
+                            model: canvasItem.shapeControlPoints
+
+                            delegate: Rectangle {
+                                readonly property point screenPos: curveControlOverlay.canvasPointToScreen(modelData)
+                                readonly property bool isControlPoint: index > 0 && index < canvasItem.shapeControlPoints.length - 1
+                                objectName: "curvePointHandle_" + index
+                                x: screenPos.x - width * 0.5
+                                y: screenPos.y - height * 0.5
+                                width: 12
+                                height: 12
+                                radius: 6
+                                color: isControlPoint ? "#FF8C00" : "#0078D7"
+                                border.color: "#FFFFFF"
+                                border.width: 2
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -5
+                                    preventStealing: true
+                                    cursorShape: Qt.CrossCursor
+
+                                    onPositionChanged: function(mouse) {
+                                        if (!pressed) return
+                                        var cp = mapToItem(canvasItem, mouse.x, mouse.y)
+                                        var unrot = curveControlOverlay.screenPointToUnrotatedCanvas(cp)
+                                        canvasItem.setShapeControlPoint(index, unrot.x, unrot.y)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Item {
                         id: stickerBoxOverlay
                         objectName: "stickerBoxOverlay"
-                        visible: canvasItem.stickerBoxActive
-                        x: canvasItem.stickerBoxRect.x
-                        y: canvasItem.stickerBoxRect.y
-                        width: canvasItem.stickerBoxRect.width
-                        height: canvasItem.stickerBoxRect.height
+                        visible: canvasItem.stickerBoxActive && canvasItem.showCanvas
+                        x: canvasItem.panX + canvasItem.stickerBoxRect.x * canvasItem.zoom
+                        y: canvasItem.panY + canvasItem.stickerBoxRect.y * canvasItem.zoom
+                        width: canvasItem.stickerBoxRect.width * canvasItem.zoom
+                        height: canvasItem.stickerBoxRect.height * canvasItem.zoom
                         rotation: canvasItem.stickerRotation
                         transformOrigin: Item.Center
-                        z: 6
 
                         Rectangle {
                             anchors.fill: parent
@@ -1541,7 +1792,7 @@ ApplicationWindow {
                             property rect startRect: Qt.rect(0, 0, 1, 1)
 
                             onPressed: function(mouse) {
-                                var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                 startMouseX = p.x
                                 startMouseY = p.y
                                 startRect = canvasItem.stickerBoxRect
@@ -1549,7 +1800,7 @@ ApplicationWindow {
 
                             onPositionChanged: function(mouse) {
                                 if (pressed) {
-                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                     var dx = Math.round(p.x - startMouseX)
                                     var dy = Math.round(p.y - startMouseY)
                                     canvasItem.setStickerBoxRect(startRect.x + dx, startRect.y + dy, startRect.width, startRect.height)
@@ -1578,39 +1829,12 @@ ApplicationWindow {
 
                                 onPositionChanged: function(mouse) {
                                     if (!pressed) return
-                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
-                                    var px = Math.round(p.x)
-                                    var py = Math.round(p.y)
-                                    var nx = startRect.x
-                                    var ny = startRect.y
-                                    var nw = startRect.width
-                                    var nh = startRect.height
-
-                                    if (parent.modeX === -1) {
-                                        var rightEdge = startRect.x + startRect.width
-                                        nx = Math.min(rightEdge - 4, px)
-                                        nw = rightEdge - nx
-                                    } else {
-                                        nw = Math.max(4, px - startRect.x)
-                                    }
-
-                                    if (parent.modeY === -1) {
-                                        var bottomEdge = startRect.y + startRect.height
-                                        ny = Math.min(bottomEdge - 4, py)
-                                        nh = bottomEdge - ny
-                                    } else {
-                                        nh = Math.max(4, py - startRect.y)
-                                    }
-
-                                    if (mouse.modifiers & Qt.ShiftModifier) {
-                                        var ratio = startRect.height > 0 ? (startRect.width / startRect.height) : 1.0
-                                        nh = Math.max(4, Math.round(nw / ratio))
-                                        if (parent.modeY === -1) {
-                                            ny = (startRect.y + startRect.height) - nh
-                                        }
-                                    }
-
-                                    canvasItem.setStickerBoxRect(nx, ny, nw, nh)
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
+                                    var r = workspace.resizeRotatedRect(
+                                        startRect, canvasItem.stickerRotation,
+                                        parent.modeX, parent.modeY, p,
+                                        (mouse.modifiers & Qt.ShiftModifier) !== 0, 4)
+                                    canvasItem.setStickerBoxRect(r.x, r.y, r.width, r.height)
                                 }
                             }
                         }
@@ -1649,7 +1873,7 @@ ApplicationWindow {
 
                                 onPositionChanged: function(mouse) {
                                     if (!pressed) return
-                                    var p = mapToItem(canvasContainer, mouse.x, mouse.y)
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                     var cx = canvasItem.stickerBoxRect.x + canvasItem.stickerBoxRect.width * 0.5
                                     var cy = canvasItem.stickerBoxRect.y + canvasItem.stickerBoxRect.height * 0.5
                                     var deg = Math.atan2(p.y - cy, p.x - cx) * 180.0 / Math.PI + 90.0
@@ -1881,34 +2105,8 @@ ApplicationWindow {
         id: dialogConfirmUnsaved
     }
 
-    FileOpenModal {
-        id: fileOpenModal
-    }
-
-    FileInsertModal {
-        id: fileInsertModal
-    }
-
-    FileSaveModal {
-        id: fileSaveModal
-    }
-
     ConfirmFlattenModal {
         id: dialogConfirmFlatten
-    }
-
-    Connections {
-        target: canvasItem
-        function onCanvasWidthChanged() {
-            if (typeof inputCanvasWidth !== "undefined") {
-                inputCanvasWidth.text = canvasItem.canvasWidth.toString()
-            }
-        }
-        function onCanvasHeightChanged() {
-            if (typeof inputCanvasHeight !== "undefined") {
-                inputCanvasHeight.text = canvasItem.canvasHeight.toString()
-            }
-        }
     }
 
     ColorDialogModal {

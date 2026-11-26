@@ -1,6 +1,9 @@
 <RCC>
     <qresource prefix="/">
         <file>qml/Main.qml</file>
+        <file>qml/FluentSlider.qml</file>
+        <file>qml/FluentSwitch.qml</file>
+        <file>qml/FluentCheckBox.qml</file>
         <file>qml/ColorDialogModal.qml</file>
         <file>qml/HiddenLayerBanner.qml</file>
         <file>qml/ZoomControls.qml</file>
@@ -14,9 +17,6 @@
         <file>qml/SelectionPanel.qml</file>
         <file>qml/MainMenuOverlay.qml</file>
         <file>qml/ConfirmUnsavedModal.qml</file>
-        <file>qml/FileOpenModal.qml</file>
-        <file>qml/FileInsertModal.qml</file>
-        <file>qml/FileSaveModal.qml</file>
         <file>qml/ConfirmFlattenModal.qml</file>
         <file>assets/GoldenPaint.png</file>
         <file>assets/Phosphor.ttf</file>

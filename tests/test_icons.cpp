@@ -76,13 +76,13 @@ int main(int argc, char* argv[]) {
     checkTabIcon("btnTabLayers", QString(QChar(0xE466)));
 
     // Rotacao e inversao
-    checkButtonIcon("btnRotateLeft", QString::fromUtf8("\xEE\x80\xB8"));
-    checkButtonIcon("btnRotateRight", QString::fromUtf8("\xEE\x80\xB6"));
+    checkButtonIcon("btnRotateLeft", QString(QChar(0xE096)));
+    checkButtonIcon("btnRotateRight", QString(QChar(0xE094)));
     checkButtonIcon("btnFlipHorizontal", QString::fromUtf8("\xEE\xAC\x86"));
     checkButtonIcon("btnFlipVertical", QString::fromUtf8("\xEE\xAC\x84"));
 
     // Camadas
-    checkButtonIcon("btnAddLayer", QString::fromUtf8("\xEE\x8C\x90"));
+    checkButtonIcon("btnAddLayer", QString(QChar(0xE3D4)));
     checkButtonIcon("btnMoveLayerUp", QString::fromUtf8("\xEE\x84\xBC"));
     checkButtonIcon("btnMoveLayerDown", QString::fromUtf8("\xEE\x84\xB6"));
     checkButtonIcon("btnDuplicateLayer", QString::fromUtf8("\xEE\x87\x8A"));
@@ -96,6 +96,8 @@ int main(int argc, char* argv[]) {
     // Ferramentas
     checkButtonIcon("btnToolSelect", QString::fromUtf8("\xEE\x9A\x9A"));
     checkButtonIcon("btnToolEyeDropper", QString::fromUtf8("\xEE\x95\xA8"));
+    checkButtonIcon("btnAddColor", QString(QChar(0xE3D4)));
+    checkButtonIcon("btnCloseHistory", QString(QChar(0xE4F6)));
 
     // 10 ferramentas da grelha de BrushesPanel.qml (Phosphor Icons)
     checkButtonIcon("btnToolMarker", QString(QChar(0xEC76)));
@@ -105,8 +107,8 @@ int main(int argc, char* argv[]) {
     checkButtonIcon("btnToolPixelPen", QString(QChar(0xE3B2)));
     checkButtonIcon("btnToolGraphitePencil", QString(QChar(0xE3AE)));
     checkButtonIcon("btnToolEraser", QString(QChar(0xE21E)));
-    checkButtonIcon("btnToolCrayon", QString(QChar(0xE590)));
-    checkButtonIcon("btnToolSprayCan", QString(QChar(0xE7E4)));
+    checkButtonIcon("btnToolCrayon", QString(QChar(0xE806)));
+    checkButtonIcon("btnToolSprayCan", QString(QChar(0xEC68)));
     checkButtonIcon("btnToolFill", QString(QChar(0xE392)));
 
     // Confirmar ausencia de desenhos manuais Canvas nos 10 botoes

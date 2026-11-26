@@ -54,7 +54,13 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 36
         highlighted: true
-        onClicked: fileInsertModal.openFor("customSticker")
+        onClicked: {
+            var file = canvasItem.getOpenFileNameNative("Adicionar autocolante",
+                "Imagens (*.svg *.png *.jpg *.jpeg *.bmp *.webp);;Todos os ficheiros (*)")
+            if (file && file !== "") {
+                canvasItem.addCustomSticker(file)
+            }
+        }
     }
 
     Flickable {
@@ -160,7 +166,7 @@ ColumnLayout {
             }
         }
 
-        Slider {
+        FluentSlider {
             id: sliderStickerOpacity
             objectName: "sliderStickerOpacity"
             Layout.fillWidth: true
@@ -196,7 +202,7 @@ ColumnLayout {
             Button {
                 id: btnStickerRotLeft
                 objectName: "btnStickerRotLeft"
-                text: "\ue038"
+                text: "\ue096"
                 font.family: phosphorFont.name
                 font.pixelSize: 16
                 Layout.fillWidth: true
@@ -208,7 +214,7 @@ ColumnLayout {
             Button {
                 id: btnStickerRotRight
                 objectName: "btnStickerRotRight"
-                text: "\ue036"
+                text: "\ue094"
                 font.family: phosphorFont.name
                 font.pixelSize: 16
                 Layout.fillWidth: true
@@ -263,6 +269,21 @@ ColumnLayout {
                 highlighted: true
                 Layout.fillWidth: true
                 onClicked: canvasItem.commitActiveSticker()
+
+                background: Rectangle {
+                    radius: 4
+                    color: !btnPanelStickerCommit.enabled ? "#D8DDE3" : (btnPanelStickerCommit.down ? "#005A9E" : "#0067B8")
+                    border.color: !btnPanelStickerCommit.enabled ? "#BFC6CE" : "#005A9E"
+                    border.width: 1
+                }
+
+                contentItem: Text {
+                    text: btnPanelStickerCommit.text
+                    font: btnPanelStickerCommit.font
+                    color: btnPanelStickerCommit.enabled ? "#FFFFFF" : "#4F565E"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
             }
         }
     }

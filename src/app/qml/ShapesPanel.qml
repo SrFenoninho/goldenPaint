@@ -104,7 +104,7 @@ ColumnLayout {
         }
     }
 
-    Switch {
+    FluentSwitch {
         id: switchShapeStroke
         objectName: "switchShapeStroke"
         text: "Contorno sólido"
@@ -112,7 +112,7 @@ ColumnLayout {
         onToggled: canvasItem.shapeHasStroke = checked
     }
 
-    CheckBox {
+    FluentCheckBox {
         id: cbShapePixelPerfect
         objectName: "cbShapePixelPerfect"
         text: "Pixel-Perfect (sem suavização)"
@@ -123,7 +123,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Text { text: "Espessura: " + canvasItem.shapeStrokeWidth + " px"; color: "#222222"; font.pixelSize: 12 }
-        Slider {
+        FluentSlider {
             id: sliderShapeStrokeWidth
             objectName: "sliderShapeStrokeWidth"
             Layout.fillWidth: true
@@ -157,7 +157,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Text { text: "Opac. contorno: " + canvasItem.shapeStrokeOpacity + " %"; color: "#222222"; font.pixelSize: 12 }
-        Slider {
+        FluentSlider {
             id: sliderShapeStrokeOpacity
             objectName: "sliderShapeStrokeOpacity"
             Layout.fillWidth: true
@@ -188,7 +188,7 @@ ColumnLayout {
         }
     }
 
-    Switch {
+    FluentSwitch {
         id: switchShapeFill
         objectName: "switchShapeFill"
         text: "Preenchimento sólido"
@@ -200,7 +200,7 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         Text { text: "Opac. preench.: " + canvasItem.shapeFillOpacity + " %"; color: "#222222"; font.pixelSize: 12 }
-        Slider {
+        FluentSlider {
             id: sliderShapeFillOpacity
             objectName: "sliderShapeFillOpacity"
             Layout.fillWidth: true
@@ -328,6 +328,21 @@ ColumnLayout {
             highlighted: canvasItem.shapeBoxActive
             enabled: canvasItem.shapeBoxActive
             onClicked: canvasItem.commitActiveShape()
+
+            background: Rectangle {
+                radius: 4
+                color: !btnPanelShapeCommit.enabled ? "#D8DDE3" : (btnPanelShapeCommit.down ? "#005A9E" : "#0067B8")
+                border.color: !btnPanelShapeCommit.enabled ? "#BFC6CE" : "#005A9E"
+                border.width: 1
+            }
+
+            contentItem: Text {
+                text: btnPanelShapeCommit.text
+                font: btnPanelShapeCommit.font
+                color: btnPanelShapeCommit.enabled ? "#FFFFFF" : "#4F565E"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
         }
     }
 

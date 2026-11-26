@@ -417,6 +417,31 @@ void LayerStack::renderComposite(Canvas &target) const {
   m_lastCompositePixelCount = totalPixels;
 }
 
+void LayerStack::renderCompositeWithOverride(Canvas &target, size_t overrideIndex,
+                                             const Canvas &overrideCanvas) const {
+  target.clear({0, 0, 0, 0});
+  auto &dstData = target.rawData();
+  const size_t totalPixels = static_cast<size_t>(m_width) * static_cast<size_t>(m_height);
+  const bool validOverride =
+      overrideCanvas.width() == m_width && overrideCanvas.height() == m_height &&
+      overrideCanvas.rawData().size() == totalPixels * 4ULL;
+
+  for (size_t li = 0; li < m_layers.size(); ++li) {
+    const auto &layer = m_layers[li];
+    if (!layer.isVisible() || layer.opacity() <= 0.0f) {
+      continue;
+    }
+    const auto &srcData =
+        (li == overrideIndex && validOverride) ? overrideCanvas.rawData() : layer.canvas().rawData();
+    const float opacity = layer.opacity();
+    const BlendMode mode = layer.blendMode();
+
+    for (size_t i = 0; i < totalPixels; ++i) {
+      compositeOver(&dstData[i * 4ULL], &srcData[i * 4ULL], opacity, mode);
+    }
+  }
+}
+
 Canvas LayerStack::renderComposite() const {
   Canvas target(m_width, m_height, {0, 0, 0, 0});
   renderComposite(target);
@@ -436,6 +461,26 @@ Color LayerStack::compositePixel(int x, int y) const {
     }
     const auto &srcData = layer.canvas().rawData();
     compositeOver(pixel, &srcData[offset], layer.opacity(), layer.blendMode());
+  }
+  return {pixel[0], pixel[1], pixel[2], pixel[3]};
+}
+
+Color LayerStack::compositePixelWithOverride(int x, int y, size_t overrideIndex,
+                                             Color overridePixel) const {
+  if (x < 0 || x >= m_width || y < 0 || y >= m_height) {
+    return {0, 0, 0, 0};
+  }
+  uint8_t pixel[4] = {0, 0, 0, 0};
+  const size_t offset = (static_cast<size_t>(y) * static_cast<size_t>(m_width) + static_cast<size_t>(x)) * 4ULL;
+  const uint8_t overrideBytes[4] = {overridePixel.r, overridePixel.g, overridePixel.b, overridePixel.a};
+
+  for (size_t li = 0; li < m_layers.size(); ++li) {
+    const auto &layer = m_layers[li];
+    if (!layer.isVisible() || layer.opacity() <= 0.0f) {
+      continue;
+    }
+    const uint8_t *srcPtr = (li == overrideIndex) ? overrideBytes : &layer.canvas().rawData()[offset];
+    compositeOver(pixel, srcPtr, layer.opacity(), layer.blendMode());
   }
   return {pixel[0], pixel[1], pixel[2], pixel[3]};
 }

@@ -1,6 +1,6 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 
 ColumnLayout {
     id: layersPanelLayout
@@ -91,7 +91,7 @@ ColumnLayout {
             color: "#222222"
         }
 
-        Slider {
+        FluentSlider {
             id: layerOpacitySlider
             objectName: "layerOpacitySlider"
             Layout.fillWidth: true
@@ -100,14 +100,21 @@ ColumnLayout {
             stepSize: 1
             live: true
 
-            function applyValue() {
-                canvasItem.activeLayerOpacity = Math.round(value)
+            onMoved: {
+                if (pressed) {
+                    canvasItem.previewActiveLayerOpacity(Math.round(value))
+                } else {
+                    canvasItem.activeLayerOpacity = Math.round(value)
+                }
             }
-
-            onMoved: applyValue()
             onValueChanged: {
                 if (pressed) {
-                    applyValue()
+                    canvasItem.previewActiveLayerOpacity(Math.round(value))
+                }
+            }
+            onPressedChanged: {
+                if (!pressed) {
+                    canvasItem.commitActiveLayerOpacity()
                 }
             }
 
@@ -301,7 +308,7 @@ ColumnLayout {
             objectName: "btnAddLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
-            text: "\ue310"
+            text: "\ue3d4"
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered

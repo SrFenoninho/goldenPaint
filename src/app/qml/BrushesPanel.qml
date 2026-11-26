@@ -1,7 +1,7 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
-import GoldenPaint 1.0
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import GoldenPaint
 
 ColumnLayout {
     id: brushesPanelLayout
@@ -261,7 +261,7 @@ ColumnLayout {
             id: btnWax
             objectName: "btnToolCrayon"
             width: 48; height: 48; radius: 4
-            property string text: "\ue590"
+            property string text: "\ue806"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.CrayonTool
             color: isActive ? "#FFFFFF" : (maWax.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
@@ -292,7 +292,7 @@ ColumnLayout {
             id: btnSpray
             objectName: "btnToolSprayCan"
             width: 48; height: 48; radius: 4
-            property string text: "\ue7e4"
+            property string text: "\uec68"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.SprayCanTool
             color: isActive ? "#FFFFFF" : (maSpray.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
@@ -367,7 +367,7 @@ ColumnLayout {
             }
         }
 
-        Slider {
+        FluentSlider {
             id: sliderSize
             objectName: "sliderSize"
             Layout.fillWidth: true
@@ -413,7 +413,7 @@ ColumnLayout {
             }
         }
 
-        Slider {
+        FluentSlider {
             id: sliderOpacity
             objectName: "sliderOpacity"
             Layout.fillWidth: true
@@ -512,7 +512,7 @@ ColumnLayout {
             }
         }
 
-        CheckBox {
+        FluentCheckBox {
             id: cbPixelPerfect
             objectName: "cbPixelPerfect"
             text: "Traço Pixel-Perfect"
@@ -534,7 +534,7 @@ ColumnLayout {
             color: "#222222"
         }
 
-        Slider {
+        FluentSlider {
             id: sliderFillTolerance
             objectName: "sliderFillTolerance"
             Layout.fillWidth: true
@@ -563,7 +563,7 @@ ColumnLayout {
             }
         }
 
-        CheckBox {
+        FluentCheckBox {
             id: cbFillContiguous
             objectName: "cbFillContiguous"
             text: "Contíguo"
@@ -593,6 +593,8 @@ ColumnLayout {
             Rectangle {
                 id: activeColorDisplay
                 objectName: "activeColorDisplay"
+                Layout.preferredWidth: 44
+                Layout.preferredHeight: 44
                 width: 44
                 height: 44
                 color: canvasItem.activeColor
@@ -616,8 +618,11 @@ ColumnLayout {
             Button {
                 id: btnToolEyeDropper
                 objectName: "btnToolEyeDropper"
-                width: 44
-                height: 44
+                Layout.preferredWidth: 44
+                Layout.preferredHeight: 44
+                implicitWidth: 44
+                implicitHeight: 44
+                padding: 0
                 text: "\ue568"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
@@ -652,8 +657,8 @@ ColumnLayout {
                     width: 44
                     height: 44
                     color: modelData
-                    border.color: canvasItem.activeColor === modelData ? "#0078d7" : "#aaaaaa"
-                    border.width: canvasItem.activeColor === modelData ? 3 : 1
+                    border.color: Qt.colorEqual(canvasItem.activeColor, modelData) ? "#0078d7" : "#aaaaaa"
+                    border.width: Qt.colorEqual(canvasItem.activeColor, modelData) ? 3 : 1
                     radius: 0
 
                     MouseArea {
@@ -669,11 +674,11 @@ ColumnLayout {
                 objectName: "btnAddColor"
                 width: 44
                 height: 44
-                text: "\ue310"
+                text: "\ue3d4"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
-                ToolTip.text: "Adicionar cor personalizavel"
+                ToolTip.text: "Adicionar cor personalizável"
                 onClicked: window.colorDialog.open(canvasItem.activeColor, true)
             }
         }

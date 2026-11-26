@@ -114,38 +114,35 @@ int main(int argc, char* argv[]) {
     clickButton("btnMenuNew");
     CHECK(canvasItem->currentFilePath().isEmpty());
 
-    // 9. Teste de cancelamento: cancelar nos diálogos nativos nunca deve abrir modais internos
+    // 9. Teste de cancelamento: modais internos obsoletos foram removidos e cancelar nao causa falhas
     mockProvider->nextOpenFile = QString();
     mockProvider->nextSaveFile = QString();
 
-    auto* fileOpenModal = window->findChild<QQuickItem*>("fileOpenModal");
-    CHECK(fileOpenModal != nullptr);
-    auto* fileInsertModal = window->findChild<QQuickItem*>("fileInsertModal");
-    CHECK(fileInsertModal != nullptr);
-    auto* fileSaveModal = window->findChild<QQuickItem*>("fileSaveModal");
-    CHECK(fileSaveModal != nullptr);
+    CHECK(window->findChild<QQuickItem*>("fileOpenModal") == nullptr);
+    CHECK(window->findChild<QQuickItem*>("fileInsertModal") == nullptr);
+    CHECK(window->findChild<QQuickItem*>("fileSaveModal") == nullptr);
 
     window->setProperty("menuOpen", true);
     QCoreApplication::processEvents();
     clickButton("btnMenuOpen");
-    CHECK(!fileOpenModal->isVisible());
+    CHECK(canvasItem->currentFilePath().isEmpty());
 
     window->setProperty("menuOpen", true);
     QCoreApplication::processEvents();
     clickButton("btnMenuInsert");
-    CHECK(!fileInsertModal->isVisible());
+    CHECK(!canvasItem->hasSelection());
 
     window->setProperty("menuOpen", true);
     QCoreApplication::processEvents();
     clickButton("btnMenuSaveAs");
     clickButton("btnSaveAsImage");
-    CHECK(!fileSaveModal->isVisible());
+    CHECK(canvasItem->currentFilePath().isEmpty());
 
     window->setProperty("menuOpen", true);
     QCoreApplication::processEvents();
     clickButton("btnMenuSaveAs");
     clickButton("btnSaveAsProject");
-    CHECK(!fileSaveModal->isVisible());
+    CHECK(canvasItem->currentFilePath().isEmpty());
 
     // Limpar provider
     GoldenCanvasItem::setFileDialogProvider(nullptr);

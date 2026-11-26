@@ -358,7 +358,7 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 12
 
-                CheckBox {
+                FluentCheckBox {
                     id: cbAddToPalette
                     objectName: "cbAddToPalette"
                     text: "Adicionar à paleta"
