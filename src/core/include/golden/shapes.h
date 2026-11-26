@@ -29,7 +29,16 @@ enum class ShapeType : int {
     ArrowUp = 13,
     ArrowDown = 14,
     Heart = 15,
-    SpeechBubble = 16
+    SpeechBubble = 16,
+    FivePointCurve = 17,
+    Capsule = 18,
+    Diamond = 19,
+    RightTriangle = 20,
+    Lightning = 21,
+    FourPointStar = 22,
+    SixPointStar = 23,
+    OvalSpeechBubble = 24,
+    CloudSpeechBubble = 25
 };
 
 bool isOpenLineOrCurve(ShapeType type);
@@ -46,6 +55,7 @@ struct ShapeParams {
     PointF p1{100.0f, 100.0f};
     PointF p2{50.0f, 0.0f};
     PointF p3{100.0f, 50.0f};
+    PointF p4{100.0f, 50.0f};
 
     bool hasStroke{true};
     Color strokeColor{0, 0, 0, 255};
@@ -58,6 +68,8 @@ struct ShapeParams {
 
     float rotationDeg{0.0f};
     bool pixelPerfect{false};
+    bool flipHorizontal{false};
+    bool flipVertical{false};
 };
 
 std::vector<uint8_t> renderShapeToRgba(int surfaceWidth, int surfaceHeight, const ShapeParams& params);

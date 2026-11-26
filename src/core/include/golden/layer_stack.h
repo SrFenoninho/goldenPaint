@@ -52,7 +52,7 @@ public:
     bool mergeDown(size_t index);
     bool mergeActiveDown();
 
-    bool resize(int newWidth, int newHeight, Color background = {0, 0, 0, 0});
+    bool resize(int newWidth, int newHeight, Color background = {0, 0, 0, 0}, int offsetX = 0, int offsetY = 0);
     bool crop(const Rect& rect);
     bool resample(int newWidth, int newHeight, bool nearestNeighbor = false);
     void restoreDimensions(int width, int height, const std::vector<std::vector<uint8_t>>& layerPixels);

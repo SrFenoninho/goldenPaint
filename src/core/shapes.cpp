@@ -11,18 +11,40 @@ bool isOpenLineOrCurve(ShapeType type) {
     return type == ShapeType::Line ||
            type == ShapeType::QuadraticCurve ||
            type == ShapeType::CubicCurve ||
-           type == ShapeType::ArrowLine;
+           type == ShapeType::ArrowLine ||
+           type == ShapeType::FivePointCurve;
 }
 
 namespace {
 
-void resolveLinePoints(const ShapeParams& p, PointF& out0, PointF& out1, PointF& out2, PointF& out3) {
+int openShapePointCount(ShapeType type) {
+    switch (type) {
+    case ShapeType::Line:
+    case ShapeType::ArrowLine:
+        return 2;
+    case ShapeType::QuadraticCurve:
+        return 3;
+    case ShapeType::CubicCurve:
+        return 4;
+    case ShapeType::FivePointCurve:
+        return 5;
+    default:
+        return 0;
+    }
+}
+
+int resolveLinePoints(const ShapeParams& p, PointF out[5]) {
+    const int count = openShapePointCount(p.type);
+    if (count == 0) {
+        return 0;
+    }
     if (p.useExplicitPoints) {
-        out0 = p.p0;
-        out1 = p.p1;
-        out2 = p.p2;
-        out3 = p.p3;
-        return;
+        out[0] = p.p0;
+        out[1] = p.p1;
+        out[2] = p.p2;
+        out[3] = p.p3;
+        out[4] = p.p4;
+        return count;
     }
 
     const float x = p.x;
@@ -33,34 +55,49 @@ void resolveLinePoints(const ShapeParams& p, PointF& out0, PointF& out1, PointF&
     switch (p.type) {
     case ShapeType::Line:
     case ShapeType::ArrowLine:
-        out0 = {x, y + h};
-        out1 = {x + w, y};
+        out[0] = {x, y + h};
+        out[1] = {x + w, y};
         break;
     case ShapeType::QuadraticCurve:
-        out0 = {x, y + h};
-        out1 = {x + w * 0.5f, y};
-        out2 = {x + w, y + h};
+        out[0] = {x, y + h};
+        out[1] = {x + w * 0.5f, y};
+        out[2] = {x + w, y + h};
         break;
     case ShapeType::CubicCurve:
-        out0 = {x, y + h * 0.5f};
-        out1 = {x + w * 0.33f, y};
-        out2 = {x + w * 0.67f, y + h};
-        out3 = {x + w, y + h * 0.5f};
+        out[0] = {x, y + h * 0.5f};
+        out[1] = {x + w * 0.33f, y};
+        out[2] = {x + w * 0.67f, y + h};
+        out[3] = {x + w, y + h * 0.5f};
+        break;
+    case ShapeType::FivePointCurve:
+        out[0] = {x, y + h * 0.5f};
+        out[1] = {x + w * 0.25f, y};
+        out[2] = {x + w * 0.50f, y + h * 0.5f};
+        out[3] = {x + w * 0.75f, y + h};
+        out[4] = {x + w, y + h * 0.5f};
         break;
     default:
         break;
     }
+    return count;
+}
+
+void fivePointSegmentControls(const PointF q[5], int seg, PointF& c1, PointF& c2) {
+    const PointF& pPrev = (seg == 0) ? q[0] : q[seg - 1];
+    const PointF& pCurr = q[seg];
+    const PointF& pNext = q[seg + 1];
+    const PointF& pNext2 = (seg + 2 < 5) ? q[seg + 2] : q[4];
+    c1 = {pCurr.x + (pNext.x - pPrev.x) / 6.0f, pCurr.y + (pNext.y - pPrev.y) / 6.0f};
+    c2 = {pNext.x - (pNext2.x - pCurr.x) / 6.0f, pNext.y - (pNext2.y - pCurr.y) / 6.0f};
 }
 
 PointF shapeRotationCenter(const ShapeParams& p) {
     if (isOpenLineOrCurve(p.type) && p.useExplicitPoints) {
-        if (p.type == ShapeType::Line || p.type == ShapeType::ArrowLine) {
-            return {(p.p0.x + p.p1.x) * 0.5f, (p.p0.y + p.p1.y) * 0.5f};
+        PointF pts[5];
+        const int cnt = resolveLinePoints(p, pts);
+        if (cnt >= 2) {
+            return {(pts[0].x + pts[cnt - 1].x) * 0.5f, (pts[0].y + pts[cnt - 1].y) * 0.5f};
         }
-        if (p.type == ShapeType::QuadraticCurve) {
-            return {(p.p0.x + p.p2.x) * 0.5f, (p.p0.y + p.p2.y) * 0.5f};
-        }
-        return {(p.p0.x + p.p3.x) * 0.5f, (p.p0.y + p.p3.y) * 0.5f};
     }
     return {p.x + p.width * 0.5f, p.y + p.height * 0.5f};
 }
@@ -79,44 +116,70 @@ void buildRegularPolygon(plutovg_canvas_t* c, float cx, float cy, float rx, floa
     plutovg_canvas_close_path(c);
 }
 
+void buildStarPolygon(plutovg_canvas_t* c, float cx, float cy, float rx, float ry, int points, float innerRatio) {
+    const int totalVerts = points * 2;
+    const float step = PLUTOVG_PI / static_cast<float>(points);
+    for (int i = 0; i < totalVerts; ++i) {
+        const float angle = -PLUTOVG_HALF_PI + static_cast<float>(i) * step;
+        const float scale = (i % 2 == 0) ? 1.0f : innerRatio;
+        const float px = cx + rx * scale * std::cos(angle);
+        const float py = cy + ry * scale * std::sin(angle);
+        if (i == 0) {
+            plutovg_canvas_move_to(c, px, py);
+        } else {
+            plutovg_canvas_line_to(c, px, py);
+        }
+    }
+    plutovg_canvas_close_path(c);
+}
+
 void buildShapePath(plutovg_canvas_t* c, const ShapeParams& p) {
     plutovg_canvas_new_path(c);
 
-    const float x = p.x;
-    const float y = p.y;
-    const float w = std::max(0.5f, p.width);
-    const float h = std::max(0.5f, p.height);
+    const float x = std::min(p.x, p.x + p.width);
+    const float y = std::min(p.y, p.y + p.height);
+    const float w = std::max(0.5f, std::abs(p.width));
+    const float h = std::max(0.5f, std::abs(p.height));
     const float cx = x + w * 0.5f;
     const float cy = y + h * 0.5f;
     const float rx = w * 0.5f;
     const float ry = h * 0.5f;
 
-    PointF q0, q1, q2, q3;
+    PointF q[5];
     if (isOpenLineOrCurve(p.type)) {
-        resolveLinePoints(p, q0, q1, q2, q3);
+        resolveLinePoints(p, q);
     }
 
     switch (p.type) {
     case ShapeType::Line:
-        plutovg_canvas_move_to(c, q0.x, q0.y);
-        plutovg_canvas_line_to(c, q1.x, q1.y);
+        plutovg_canvas_move_to(c, q[0].x, q[0].y);
+        plutovg_canvas_line_to(c, q[1].x, q[1].y);
         break;
 
     case ShapeType::QuadraticCurve:
-        plutovg_canvas_move_to(c, q0.x, q0.y);
-        plutovg_canvas_quad_to(c, q1.x, q1.y, q2.x, q2.y);
+        plutovg_canvas_move_to(c, q[0].x, q[0].y);
+        plutovg_canvas_quad_to(c, q[1].x, q[1].y, q[2].x, q[2].y);
         break;
 
     case ShapeType::CubicCurve:
-        plutovg_canvas_move_to(c, q0.x, q0.y);
-        plutovg_canvas_cubic_to(c, q1.x, q1.y, q2.x, q2.y, q3.x, q3.y);
+        plutovg_canvas_move_to(c, q[0].x, q[0].y);
+        plutovg_canvas_cubic_to(c, q[1].x, q[1].y, q[2].x, q[2].y, q[3].x, q[3].y);
+        break;
+
+    case ShapeType::FivePointCurve:
+        plutovg_canvas_move_to(c, q[0].x, q[0].y);
+        for (int seg = 0; seg < 4; ++seg) {
+            PointF c1, c2;
+            fivePointSegmentControls(q, seg, c1, c2);
+            plutovg_canvas_cubic_to(c, c1.x, c1.y, c2.x, c2.y, q[seg + 1].x, q[seg + 1].y);
+        }
         break;
 
     case ShapeType::ArrowLine: {
-        plutovg_canvas_move_to(c, q0.x, q0.y);
-        plutovg_canvas_line_to(c, q1.x, q1.y);
-        const float dx = q1.x - q0.x;
-        const float dy = q1.y - q0.y;
+        plutovg_canvas_move_to(c, q[0].x, q[0].y);
+        plutovg_canvas_line_to(c, q[1].x, q[1].y);
+        const float dx = q[1].x - q[0].x;
+        const float dy = q[1].y - q[0].y;
         const float len = std::hypot(dx, dy);
         if (len > 0.001f) {
             const float ux = dx / len;
@@ -125,10 +188,10 @@ void buildShapePath(plutovg_canvas_t* c, const ShapeParams& p) {
             const float ny = ux;
             const float headLen = std::clamp(p.strokeWidth * 3.5f, 8.0f, std::max(8.0f, len * 0.45f));
             const float headHalfW = headLen * 0.55f;
-            const float bx = q1.x - ux * headLen;
-            const float by = q1.y - uy * headLen;
+            const float bx = q[1].x - ux * headLen;
+            const float by = q[1].y - uy * headLen;
             plutovg_canvas_move_to(c, bx + nx * headHalfW, by + ny * headHalfW);
-            plutovg_canvas_line_to(c, q1.x, q1.y);
+            plutovg_canvas_line_to(c, q[1].x, q[1].y);
             plutovg_canvas_line_to(c, bx - nx * headHalfW, by - ny * headHalfW);
         }
         break;
@@ -144,6 +207,12 @@ void buildShapePath(plutovg_canvas_t* c, const ShapeParams& p) {
         break;
     }
 
+    case ShapeType::Capsule: {
+        const float rad = std::min(w, h) * 0.5f;
+        plutovg_canvas_round_rect(c, x, y, w, h, rad, rad);
+        break;
+    }
+
     case ShapeType::Ellipse:
         plutovg_canvas_ellipse(c, cx, cy, rx, ry);
         break;
@@ -155,6 +224,21 @@ void buildShapePath(plutovg_canvas_t* c, const ShapeParams& p) {
         plutovg_canvas_close_path(c);
         break;
 
+    case ShapeType::RightTriangle:
+        plutovg_canvas_move_to(c, x, y);
+        plutovg_canvas_line_to(c, x + w, y + h);
+        plutovg_canvas_line_to(c, x, y + h);
+        plutovg_canvas_close_path(c);
+        break;
+
+    case ShapeType::Diamond:
+        plutovg_canvas_move_to(c, cx, y);
+        plutovg_canvas_line_to(c, x + w, cy);
+        plutovg_canvas_line_to(c, cx, y + h);
+        plutovg_canvas_line_to(c, x, cy);
+        plutovg_canvas_close_path(c);
+        break;
+
     case ShapeType::Pentagon:
         buildRegularPolygon(c, cx, cy, rx, ry, 5);
         break;
@@ -163,22 +247,28 @@ void buildShapePath(plutovg_canvas_t* c, const ShapeParams& p) {
         buildRegularPolygon(c, cx, cy, rx, ry, 6);
         break;
 
-    case ShapeType::Star: {
-        constexpr float innerRatio = 0.38196601f;
-        for (int i = 0; i < 10; ++i) {
-            const float angle = -PLUTOVG_HALF_PI + static_cast<float>(i) * (PLUTOVG_PI / 5.0f);
-            const float scale = (i % 2 == 0) ? 1.0f : innerRatio;
-            const float px = cx + rx * scale * std::cos(angle);
-            const float py = cy + ry * scale * std::sin(angle);
-            if (i == 0) {
-                plutovg_canvas_move_to(c, px, py);
-            } else {
-                plutovg_canvas_line_to(c, px, py);
-            }
-        }
+    case ShapeType::Star:
+        buildStarPolygon(c, cx, cy, rx, ry, 5, 0.38196601f);
+        break;
+
+    case ShapeType::FourPointStar:
+        buildStarPolygon(c, cx, cy, rx, ry, 4, 0.36f);
+        break;
+
+    case ShapeType::SixPointStar:
+        buildStarPolygon(c, cx, cy, rx, ry, 6, 0.50f);
+        break;
+
+    case ShapeType::Lightning:
+        plutovg_canvas_move_to(c, x + 0.42f * w, y);
+        plutovg_canvas_line_to(c, x + 0.82f * w, y);
+        plutovg_canvas_line_to(c, x + 0.56f * w, y + 0.40f * h);
+        plutovg_canvas_line_to(c, x + 0.88f * w, y + 0.40f * h);
+        plutovg_canvas_line_to(c, x + 0.24f * w, y + h);
+        plutovg_canvas_line_to(c, x + 0.44f * w, y + 0.55f * h);
+        plutovg_canvas_line_to(c, x + 0.14f * w, y + 0.55f * h);
         plutovg_canvas_close_path(c);
         break;
-    }
 
     case ShapeType::ArrowRight: {
         const float shaftTop = y + h * 0.28f;
@@ -273,6 +363,61 @@ void buildShapePath(plutovg_canvas_t* c, const ShapeParams& p) {
         plutovg_canvas_close_path(c);
         break;
     }
+
+    case ShapeType::OvalSpeechBubble: {
+        const float bodyH = h * 0.78f;
+        const float cyBody = y + bodyH * 0.5f;
+        const float ryBody = bodyH * 0.5f;
+        const float aStart = PLUTOVG_DEG2RAD(102.0f);
+        const float aEnd = PLUTOVG_DEG2RAD(-232.0f);
+        constexpr int steps = 48;
+        for (int i = 0; i <= steps; ++i) {
+            const float t = static_cast<float>(i) / static_cast<float>(steps);
+            const float ang = aStart + (aEnd - aStart) * t;
+            const float px = cx + rx * std::cos(ang);
+            const float py = cyBody + ryBody * std::sin(ang);
+            if (i == 0) {
+                plutovg_canvas_move_to(c, px, py);
+            } else {
+                plutovg_canvas_line_to(c, px, py);
+            }
+        }
+        plutovg_canvas_line_to(c, x + 0.16f * w, y + h);
+        plutovg_canvas_close_path(c);
+        break;
+    }
+
+    case ShapeType::CloudSpeechBubble: {
+        const float bodyH = h * 0.74f;
+        const float cyBody = y + bodyH * 0.5f;
+        const float ryBody = bodyH * 0.5f;
+        constexpr int lobes = 8;
+        const float step = PLUTOVG_TWO_PI / static_cast<float>(lobes);
+        const float startX = cx + rx * 0.76f;
+        const float startY = cyBody;
+        plutovg_canvas_move_to(c, startX, startY);
+        for (int k = 0; k < lobes; ++k) {
+            const float a0 = static_cast<float>(k) * step;
+            const float a1 = static_cast<float>(k + 1) * step;
+            const float am1 = a0 + 0.25f * step;
+            const float am2 = a0 + 0.75f * step;
+            const float c1x = cx + rx * 1.08f * std::cos(am1);
+            const float c1y = cyBody + ryBody * 1.08f * std::sin(am1);
+            const float c2x = cx + rx * 1.08f * std::cos(am2);
+            const float c2y = cyBody + ryBody * 1.08f * std::sin(am2);
+            const float ex = cx + rx * 0.76f * std::cos(a1);
+            const float ey = cyBody + ryBody * 0.72f * std::sin(a1);
+            plutovg_canvas_cubic_to(c, c1x, c1y, c2x, c2y, ex, ey);
+        }
+        plutovg_canvas_close_path(c);
+
+        const float minDim = std::min(w, h);
+        const float r1 = std::max(1.5f, minDim * 0.065f);
+        const float r2 = std::max(1.0f, minDim * 0.042f);
+        plutovg_canvas_ellipse(c, x + 0.28f * w, y + 0.83f * h, r1, r1);
+        plutovg_canvas_ellipse(c, x + 0.16f * w, y + 0.94f * h, r2, r2);
+        break;
+    }
     }
 }
 
@@ -280,10 +425,18 @@ void drawShapeOnPluto(plutovg_canvas_t* pluto, const ShapeParams& params, float 
     plutovg_canvas_save(pluto);
     plutovg_canvas_translate(pluto, -offsetX, -offsetY);
 
-    if (std::abs(params.rotationDeg) > 1e-4f) {
+    const bool hasRotation = std::abs(params.rotationDeg) > 1e-4f;
+    const bool hasFlip = params.flipHorizontal || params.flipVertical;
+    if (hasRotation || hasFlip) {
         const PointF center = shapeRotationCenter(params);
         plutovg_canvas_translate(pluto, center.x, center.y);
-        plutovg_canvas_rotate(pluto, PLUTOVG_DEG2RAD(params.rotationDeg));
+        if (hasRotation) {
+            plutovg_canvas_rotate(pluto, PLUTOVG_DEG2RAD(params.rotationDeg));
+        }
+        if (hasFlip) {
+            plutovg_canvas_scale(pluto, params.flipHorizontal ? -1.0f : 1.0f,
+                                        params.flipVertical ? -1.0f : 1.0f);
+        }
         plutovg_canvas_translate(pluto, -center.x, -center.y);
     }
 
@@ -330,37 +483,48 @@ void drawShapeOnPluto(plutovg_canvas_t* pluto, const ShapeParams& params, float 
 }
 
 Rect estimateShapeBounds(const ShapeParams& p) {
-    float minX = p.x;
-    float minY = p.y;
-    float maxX = p.x + std::max(1.0f, p.width);
-    float maxY = p.y + std::max(1.0f, p.height);
+    float minX = std::min(p.x, p.x + p.width);
+    float maxX = std::max(p.x, p.x + p.width);
+    float minY = std::min(p.y, p.y + p.height);
+    float maxY = std::max(p.y, p.y + p.height);
 
-    if (isOpenLineOrCurve(p.type) && p.useExplicitPoints) {
-        minX = std::min(p.p0.x, p.p1.x);
-        maxX = std::max(p.p0.x, p.p1.x);
-        minY = std::min(p.p0.y, p.p1.y);
-        maxY = std::max(p.p0.y, p.p1.y);
-        if (p.type == ShapeType::QuadraticCurve || p.type == ShapeType::CubicCurve) {
-            minX = std::min(minX, p.p2.x);
-            maxX = std::max(maxX, p.p2.x);
-            minY = std::min(minY, p.p2.y);
-            maxY = std::max(maxY, p.p2.y);
+    if (isOpenLineOrCurve(p.type)) {
+        PointF pts[5];
+        const int cnt = resolveLinePoints(p, pts);
+        if (cnt > 0) {
+            minX = maxX = pts[0].x;
+            minY = maxY = pts[0].y;
+            for (int i = 1; i < cnt; ++i) {
+                minX = std::min(minX, pts[i].x);
+                maxX = std::max(maxX, pts[i].x);
+                minY = std::min(minY, pts[i].y);
+                maxY = std::max(maxY, pts[i].y);
+            }
+            if (p.type == ShapeType::FivePointCurve) {
+                for (int seg = 0; seg < 4; ++seg) {
+                    PointF c1, c2;
+                    fivePointSegmentControls(pts, seg, c1, c2);
+                    minX = std::min({minX, c1.x, c2.x});
+                    maxX = std::max({maxX, c1.x, c2.x});
+                    minY = std::min({minY, c1.y, c2.y});
+                    maxY = std::max({maxY, c1.y, c2.y});
+                }
+            }
         }
-        if (p.type == ShapeType::CubicCurve) {
-            minX = std::min(minX, p.p3.x);
-            maxX = std::max(maxX, p.p3.x);
-            minY = std::min(minY, p.p3.y);
-            maxY = std::max(maxY, p.p3.y);
-        }
+    } else {
+        maxX = std::max(maxX, minX + 1.0f);
+        maxY = std::max(maxY, minY + 1.0f);
     }
 
     const float margin = std::max(8.0f, p.strokeWidth * 5.0f + 8.0f);
 
-    if (std::abs(p.rotationDeg) > 1e-4f) {
+    if (std::abs(p.rotationDeg) > 1e-4f || p.flipHorizontal || p.flipVertical) {
         const PointF center = shapeRotationCenter(p);
         const float rad = PLUTOVG_DEG2RAD(p.rotationDeg);
         const float cs = std::cos(rad);
         const float sn = std::sin(rad);
+        const float sx = p.flipHorizontal ? -1.0f : 1.0f;
+        const float sy = p.flipVertical ? -1.0f : 1.0f;
         const PointF corners[4] = {
             {minX, minY}, {maxX, minY}, {maxX, maxY}, {minX, maxY}
         };
@@ -369,8 +533,8 @@ Rect estimateShapeBounds(const ShapeParams& p) {
         float rMinY = 0.0f;
         float rMaxY = 0.0f;
         for (int i = 0; i < 4; ++i) {
-            const float dx = corners[i].x - center.x;
-            const float dy = corners[i].y - center.y;
+            const float dx = (corners[i].x - center.x) * sx;
+            const float dy = (corners[i].y - center.y) * sy;
             const float rx = center.x + dx * cs - dy * sn;
             const float ry = center.y + dx * sn + dy * cs;
             if (i == 0) {
@@ -475,12 +639,23 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
             if (!canStroke) {
                 return rgba;
             }
-            PointF q0, q1, q2, q3;
-            resolveLinePoints(params, q0, q1, q2, q3);
-            int x0 = static_cast<int>(std::lround(q0.x)) - offX;
-            int y0 = static_cast<int>(std::lround(q0.y)) - offY;
-            const int x1 = static_cast<int>(std::lround(q1.x)) - offX;
-            const int y1 = static_cast<int>(std::lround(q1.y)) - offY;
+            PointF q[5];
+            resolveLinePoints(params, q);
+            if (params.flipHorizontal || params.flipVertical) {
+                const PointF center = shapeRotationCenter(params);
+                for (int i = 0; i < 2; ++i) {
+                    if (params.flipHorizontal) {
+                        q[i].x = center.x - (q[i].x - center.x);
+                    }
+                    if (params.flipVertical) {
+                        q[i].y = center.y - (q[i].y - center.y);
+                    }
+                }
+            }
+            int x0 = static_cast<int>(std::lround(q[0].x)) - offX;
+            int y0 = static_cast<int>(std::lround(q[0].y)) - offY;
+            const int x1 = static_cast<int>(std::lround(q[1].x)) - offX;
+            const int y1 = static_cast<int>(std::lround(q[1].y)) - offY;
 
             std::vector<uint8_t> strokeMask(static_cast<size_t>(surfaceWidth) * static_cast<size_t>(surfaceHeight), 0);
             const int dx = std::abs(x1 - x0);
@@ -514,10 +689,14 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
         }
 
         if (params.type == ShapeType::Rectangle) {
-            const int rx0 = static_cast<int>(std::lround(params.x)) - offX;
-            const int ry0 = static_cast<int>(std::lround(params.y)) - offY;
-            const int rx1 = std::max(rx0, static_cast<int>(std::lround(params.x + params.width)) - 1 - offX);
-            const int ry1 = std::max(ry0, static_cast<int>(std::lround(params.y + params.height)) - 1 - offY);
+            const float normX = std::min(params.x, params.x + params.width);
+            const float normY = std::min(params.y, params.y + params.height);
+            const float normW = std::abs(params.width);
+            const float normH = std::abs(params.height);
+            const int rx0 = static_cast<int>(std::lround(normX)) - offX;
+            const int ry0 = static_cast<int>(std::lround(normY)) - offY;
+            const int rx1 = std::max(rx0, static_cast<int>(std::lround(normX + normW)) - 1 - offX);
+            const int ry1 = std::max(ry0, static_cast<int>(std::lround(normY + normH)) - 1 - offY);
 
             if (canFill) {
                 const int cy0 = std::max(0, ry0);
@@ -565,10 +744,14 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
         }
 
         if (params.type == ShapeType::Ellipse) {
-            const int origX0 = static_cast<int>(std::lround(params.x)) - offX;
-            const int origY0 = static_cast<int>(std::lround(params.y)) - offY;
-            const int rw = std::max(1, static_cast<int>(std::lround(params.width)));
-            const int rh = std::max(1, static_cast<int>(std::lround(params.height)));
+            const float normX = std::min(params.x, params.x + params.width);
+            const float normY = std::min(params.y, params.y + params.height);
+            const float normW = std::abs(params.width);
+            const float normH = std::abs(params.height);
+            const int origX0 = static_cast<int>(std::lround(normX)) - offX;
+            const int origY0 = static_cast<int>(std::lround(normY)) - offY;
+            const int rw = std::max(1, static_cast<int>(std::lround(normW)));
+            const int rh = std::max(1, static_cast<int>(std::lround(normH)));
             const int origX1 = origX0 + rw - 1;
             const int origY1 = origY0 + rh - 1;
 
@@ -693,6 +876,7 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
             maskParams.hasStroke = true;
             maskParams.strokeColor = {255, 255, 255, 255};
             maskParams.strokeOpacity = 1.0f;
+            maskParams.strokeWidth = std::max(1.0f, params.strokeWidth);
         }
         drawShapeOnPluto(pluto, maskParams, offsetX, offsetY);
 
@@ -707,10 +891,11 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
         plutovg_canvas_destroy(pluto);
         plutovg_surface_destroy(surface);
 
+        const uint8_t alphaThreshold = fillPass ? 128 : 96;
         for (int y = 0; y < surfaceHeight; ++y) {
             for (int x = 0; x < surfaceWidth; ++x) {
                 const size_t idx = (static_cast<size_t>(y) * static_cast<size_t>(surfaceWidth) + static_cast<size_t>(x)) * 4ULL;
-                if (passRgba[idx + 3] >= 128) {
+                if (passRgba[idx + 3] >= alphaThreshold) {
                     putPixelRgbaOver(rgba, surfaceWidth, surfaceHeight, x, y, passPixel);
                 }
             }

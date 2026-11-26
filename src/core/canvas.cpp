@@ -49,11 +49,11 @@ void Canvas::clear(Color color) {
     }
 }
 
-bool Canvas::resize(int newWidth, int newHeight, Color background) {
+bool Canvas::resize(int newWidth, int newHeight, Color background, int offsetX, int offsetY) {
     if (newWidth <= 0 || newHeight <= 0) {
         return false;
     }
-    if (newWidth == m_width && newHeight == m_height) {
+    if (newWidth == m_width && newHeight == m_height && offsetX == 0 && offsetY == 0) {
         return true;
     }
 
@@ -65,14 +65,20 @@ bool Canvas::resize(int newWidth, int newHeight, Color background) {
         newPixels[i + 3] = background.a;
     }
 
-    const int copyW = std::min(m_width, newWidth);
-    const int copyH = std::min(m_height, newHeight);
-    const size_t copyRowBytes = static_cast<size_t>(copyW) * 4ULL;
+    const int srcX0 = std::max(0, -offsetX);
+    const int dstX0 = std::max(0, offsetX);
+    const int srcY0 = std::max(0, -offsetY);
+    const int dstY0 = std::max(0, offsetY);
+    const int copyW = std::min(m_width - srcX0, newWidth - dstX0);
+    const int copyH = std::min(m_height - srcY0, newHeight - dstY0);
 
-    for (int y = 0; y < copyH; ++y) {
-        const size_t srcOffset = static_cast<size_t>(y) * static_cast<size_t>(m_width) * 4ULL;
-        const size_t dstOffset = static_cast<size_t>(y) * static_cast<size_t>(newWidth) * 4ULL;
-        std::memcpy(&newPixels[dstOffset], &m_pixels[srcOffset], copyRowBytes);
+    if (copyW > 0 && copyH > 0) {
+        const size_t copyRowBytes = static_cast<size_t>(copyW) * 4ULL;
+        for (int y = 0; y < copyH; ++y) {
+            const size_t srcOffset = (static_cast<size_t>(srcY0 + y) * static_cast<size_t>(m_width) + static_cast<size_t>(srcX0)) * 4ULL;
+            const size_t dstOffset = (static_cast<size_t>(dstY0 + y) * static_cast<size_t>(newWidth) + static_cast<size_t>(dstX0)) * 4ULL;
+            std::memcpy(&newPixels[dstOffset], &m_pixels[srcOffset], copyRowBytes);
+        }
     }
 
     m_width = newWidth;

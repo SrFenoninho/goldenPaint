@@ -373,7 +373,7 @@ bool LayerStack::mergeActiveDown() {
   return mergeDown(static_cast<size_t>(m_activeIndex));
 }
 
-bool LayerStack::resize(int newWidth, int newHeight, Color background) {
+bool LayerStack::resize(int newWidth, int newHeight, Color background, int offsetX, int offsetY) {
   if (newWidth <= 0 || newHeight <= 0) {
     return false;
   }
@@ -386,7 +386,7 @@ bool LayerStack::resize(int newWidth, int newHeight, Color background) {
   for (size_t i = 0; i < m_layers.size(); ++i) {
     Canvas copy = m_layers[i].canvas();
     const Color bg = (i == 0) ? background : Color{0, 0, 0, 0};
-    copy.resize(newWidth, newHeight, bg);
+    copy.resize(newWidth, newHeight, bg, offsetX, offsetY);
     staged.push_back(std::move(copy));
   }
   Canvas nextCache(newWidth, newHeight, {0, 0, 0, 0});

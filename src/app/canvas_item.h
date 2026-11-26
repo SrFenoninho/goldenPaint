@@ -77,6 +77,7 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(bool cropLockAspect READ cropLockAspect WRITE setCropLockAspect NOTIFY cropChanged)
     Q_PROPERTY(bool showCanvas READ showCanvas WRITE setShowCanvas NOTIFY showCanvasChanged)
     Q_PROPERTY(bool canvasTransparent READ canvasTransparent WRITE setCanvasTransparent NOTIFY canvasTransparentChanged)
+    Q_PROPERTY(int canvasResizeAnchor READ canvasResizeAnchor WRITE setCanvasResizeAnchor NOTIFY canvasResizeAnchorChanged)
 
     Q_PROPERTY(int layerCount READ layerCount NOTIFY layersChanged)
     Q_PROPERTY(int activeLayerIndex READ activeLayerIndex NOTIFY activeLayerChanged)
@@ -93,17 +94,21 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(QStringList fontFamilies READ fontFamilies CONSTANT)
     Q_PROPERTY(QString textFontFamily READ textFontFamily WRITE setTextFontFamily NOTIFY textOptionsChanged)
     Q_PROPERTY(int textFontSize READ textFontSize WRITE setTextFontSize NOTIFY textOptionsChanged)
+    Q_PROPERTY(int textFontPixelSize READ textFontPixelSize NOTIFY textOptionsChanged)
     Q_PROPERTY(bool textBold READ textBold WRITE setTextBold NOTIFY textOptionsChanged)
     Q_PROPERTY(bool textItalic READ textItalic WRITE setTextItalic NOTIFY textOptionsChanged)
     Q_PROPERTY(bool textUnderline READ textUnderline WRITE setTextUnderline NOTIFY textOptionsChanged)
     Q_PROPERTY(bool textStrike READ textStrike WRITE setTextStrike NOTIFY textOptionsChanged)
     Q_PROPERTY(int textAlignment READ textAlignment WRITE setTextAlignment NOTIFY textOptionsChanged)
     Q_PROPERTY(bool textOpaqueBackground READ textOpaqueBackground WRITE setTextOpaqueBackground NOTIFY textOptionsChanged)
+    Q_PROPERTY(QColor textBackgroundColor READ textBackgroundColor WRITE setTextBackgroundColor NOTIFY textOptionsChanged)
+    Q_PROPERTY(qreal textRotation READ textRotation WRITE setTextRotation NOTIFY textBoxChanged)
     Q_PROPERTY(bool textBoxActive READ textBoxActive NOTIFY textBoxChanged)
     Q_PROPERTY(QRect textBoxRect READ textBoxRect NOTIFY textBoxChanged)
     Q_PROPERTY(QString textContent READ textContent WRITE setTextContent NOTIFY textBoxChanged)
 
     Q_PROPERTY(int shapeType READ shapeType WRITE setShapeType NOTIFY shapeOptionsChanged)
+    Q_PROPERTY(bool shapeIsOpen READ shapeIsOpen NOTIFY shapeOptionsChanged)
     Q_PROPERTY(bool shapeHasStroke READ shapeHasStroke WRITE setShapeHasStroke NOTIFY shapeOptionsChanged)
     Q_PROPERTY(int shapeStrokeWidth READ shapeStrokeWidth WRITE setShapeStrokeWidth NOTIFY shapeOptionsChanged)
     Q_PROPERTY(QColor shapeStrokeColor READ shapeStrokeColor WRITE setShapeStrokeColor NOTIFY shapeOptionsChanged)
@@ -112,6 +117,8 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(QColor shapeFillColor READ shapeFillColor WRITE setShapeFillColor NOTIFY shapeOptionsChanged)
     Q_PROPERTY(int shapeFillOpacity READ shapeFillOpacity WRITE setShapeFillOpacity NOTIFY shapeOptionsChanged)
     Q_PROPERTY(qreal shapeRotation READ shapeRotation WRITE setShapeRotation NOTIFY shapeBoxChanged)
+    Q_PROPERTY(bool shapeFlipH READ shapeFlipH WRITE setShapeFlipH NOTIFY shapeBoxChanged)
+    Q_PROPERTY(bool shapeFlipV READ shapeFlipV WRITE setShapeFlipV NOTIFY shapeBoxChanged)
     Q_PROPERTY(bool shapeBoxActive READ shapeBoxActive NOTIFY shapeBoxChanged)
     Q_PROPERTY(QRect shapeBoxRect READ shapeBoxRect NOTIFY shapeBoxChanged)
     Q_PROPERTY(bool shapeUseExplicitPoints READ shapeUseExplicitPoints NOTIFY shapeBoxChanged)
@@ -256,8 +263,12 @@ public:
     Q_INVOKABLE void fitToWindow(qreal workspaceWidth, qreal workspaceHeight);
     Q_INVOKABLE bool resizeCanvas(int newWidth, int newHeight);
     Q_INVOKABLE bool resizeOrResampleCanvas(int newWidth, int newHeight, bool resample);
+    Q_INVOKABLE bool resizeOrResampleCanvasWithOffset(int newWidth, int newHeight, bool resample, int offsetX, int offsetY);
     Q_INVOKABLE void rotateCanvas90(bool clockwise);
     Q_INVOKABLE void flipCanvas(bool horizontal);
+
+    int canvasResizeAnchor() const;
+    void setCanvasResizeAnchor(int anchor);
 
     bool cropActive() const;
     QRect cropRect() const;
@@ -356,6 +367,7 @@ public:
     void setTextFontFamily(const QString& family);
     int textFontSize() const;
     void setTextFontSize(int pt);
+    int textFontPixelSize() const;
     bool textBold() const;
     void setTextBold(bool bold);
     bool textItalic() const;
@@ -368,6 +380,10 @@ public:
     void setTextAlignment(int align);
     bool textOpaqueBackground() const;
     void setTextOpaqueBackground(bool opaque);
+    QColor textBackgroundColor() const;
+    void setTextBackgroundColor(const QColor& color);
+    qreal textRotation() const;
+    void setTextRotation(qreal degrees);
     bool textBoxActive() const;
     QRect textBoxRect() const;
     QString textContent() const;
@@ -381,6 +397,7 @@ public:
 
     int shapeType() const;
     void setShapeType(int type);
+    bool shapeIsOpen() const;
     bool shapeHasStroke() const;
     void setShapeHasStroke(bool enabled);
     int shapeStrokeWidth() const;
@@ -397,6 +414,10 @@ public:
     void setShapeFillOpacity(int opacity);
     qreal shapeRotation() const;
     void setShapeRotation(qreal degrees);
+    bool shapeFlipH() const;
+    void setShapeFlipH(bool flip);
+    bool shapeFlipV() const;
+    void setShapeFlipV(bool flip);
     bool shapeBoxActive() const;
     QRect shapeBoxRect() const;
     bool shapeUseExplicitPoints() const;
@@ -425,11 +446,15 @@ public:
 
     Q_INVOKABLE bool selectCatalogSticker(int index);
     Q_INVOKABLE bool addCustomSticker(const QString& filePath);
+    Q_INVOKABLE bool removeCustomSticker(int index);
     Q_INVOKABLE bool insertExternalImage(const QString& filePath);
     Q_INVOKABLE void setStickerBoxRect(int x, int y, int width, int height);
     Q_INVOKABLE bool stampActiveSticker();
     Q_INVOKABLE bool commitActiveSticker();
     Q_INVOKABLE void cancelActiveSticker();
+
+    static void setCustomStickersDirOverride(const QString& dirPath);
+    static QString customStickersDir();
 
     int effectPreset() const;
     void setEffectPreset(int preset);
@@ -483,6 +508,7 @@ signals:
     void cropChanged();
     void showCanvasChanged();
     void canvasTransparentChanged();
+    void canvasResizeAnchorChanged();
     void textOptionsChanged();
     void textBoxChanged();
     void shapeOptionsChanged();
@@ -499,6 +525,7 @@ private:
         QString name;
         golden::Canvas image{1, 1};
         QString thumbnailUrl;
+        QString filePath;
     };
 
     struct LayerThumbCacheEntry {
@@ -655,6 +682,8 @@ private:
     bool m_textStrike{false};
     int m_textAlignment{0};
     bool m_textOpaqueBackground{false};
+    QColor m_textBackgroundColor{255, 255, 255, 255};
+    qreal m_textRotation{0.0};
     bool m_textBoxActive{false};
     QRect m_textBoxRect;
     QString m_textContent;
@@ -666,6 +695,7 @@ private:
     qreal m_cropCustomRatio{1.0};
     bool m_showCanvas{true};
     bool m_canvasTransparent{false};
+    int m_canvasResizeAnchor{0};
     std::vector<uint8_t> m_baseBackgroundMask;
     bool m_opacityDragActive{false};
     int m_opacityDragLayerIndex{-1};
@@ -680,10 +710,12 @@ private:
     golden::Color m_shapeFillColor{0, 120, 215, 255};
     int m_shapeFillOpacity{100};
     qreal m_shapeRotation{0.0};
+    bool m_shapeFlipH{false};
+    bool m_shapeFlipV{false};
     bool m_shapeBoxActive{false};
     QRect m_shapeBoxRect;
     bool m_shapeUseExplicitPoints{false};
-    QPointF m_shapePoints[4];
+    QPointF m_shapePoints[5];
     bool m_isCreatingShape{false};
     QPoint m_shapeDragStart;
 
@@ -691,7 +723,7 @@ private:
     mutable bool m_stickerCatalogInitialized{false};
     mutable std::vector<StickerEntry> m_figurativeStickers;
     mutable std::vector<StickerEntry> m_textureStickers;
-    std::vector<StickerEntry> m_customStickers;
+    mutable std::vector<StickerEntry> m_customStickers;
     golden::Canvas m_activeStickerCanvas{1, 1};
     bool m_stickerBoxActive{false};
     QRect m_stickerBoxRect;

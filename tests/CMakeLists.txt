@@ -266,4 +266,10 @@ target_compile_options(test_phase6a_selection PRIVATE -Wall -Wextra)
 add_test(NAME test_phase6a_selection COMMAND test_phase6a_selection)
 set_tests_properties(test_phase6a_selection PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_executable(test_phase6b_shapes_text_canvas test_phase6b_shapes_text_canvas.cpp)
+target_link_libraries(test_phase6b_shapes_text_canvas PRIVATE golden_ui libgolden Qt6::Test Qt6::Widgets)
+target_compile_options(test_phase6b_shapes_text_canvas PRIVATE -Wall -Wextra)
+add_test(NAME test_phase6b_shapes_text_canvas COMMAND test_phase6b_shapes_text_canvas)
+set_tests_properties(test_phase6b_shapes_text_canvas PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 

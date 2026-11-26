@@ -3,6 +3,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QStringList>
+#include <QTemporaryDir>
 #include <QtTest/QTest>
 #include <cmath>
 #include <iostream>
@@ -373,6 +374,10 @@ int main(int argc, char* argv[]) {
 
     QApplication app(argc, argv);
     setupGoldenPaintApplication(app);
+
+    QTemporaryDir customStickersTmp;
+    CHECK(customStickersTmp.isValid());
+    GoldenCanvasItem::setCustomStickersDirOverride(customStickersTmp.filePath(QStringLiteral("custom_stickers")));
 
     QQmlApplicationEngine engine;
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));

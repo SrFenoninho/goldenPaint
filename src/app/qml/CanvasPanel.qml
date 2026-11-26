@@ -520,6 +520,12 @@ Flickable {
                 id: cbLockRatio
                 objectName: "cbLockRatio"
                 text: "Manter proporções"
+                checked: window.canvasLockRatio
+                onCheckedChanged: {
+                    if (window.canvasLockRatio !== checked) {
+                        window.canvasLockRatio = checked
+                    }
+                }
                 onToggled: {
                     if (checked) {
                         inputCanvasWidth.updateCoupledHeight()
@@ -531,6 +537,12 @@ Flickable {
                 id: cbResampleImage
                 objectName: "cbResampleImage"
                 text: "Ajustar imagem à tela"
+                checked: window.canvasResampleImage
+                onCheckedChanged: {
+                    if (window.canvasResampleImage !== checked) {
+                        window.canvasResampleImage = checked
+                    }
+                }
             }
 
             FluentCheckBox {
@@ -540,6 +552,55 @@ Flickable {
                 visible: cbResampleImage.checked
                 checked: canvasItem.resampleNearestNeighbor
                 onToggled: canvasItem.resampleNearestNeighbor = checked
+            }
+
+            ColumnLayout {
+                id: anchorGridSection
+                objectName: "anchorGridSection"
+                Layout.fillWidth: true
+                spacing: 6
+                visible: !cbResampleImage.checked
+
+                Text {
+                    text: "Âncora"
+                    font.pixelSize: 12
+                    color: "#222222"
+                }
+
+                GridLayout {
+                    id: canvasAnchorGrid
+                    objectName: "canvasAnchorGrid"
+                    columns: 3
+                    columnSpacing: 4
+                    rowSpacing: 4
+
+                    Repeater {
+                        model: [
+                            { idx: 0, label: "↖", tip: "Superior esquerdo" },
+                            { idx: 1, label: "↑", tip: "Superior centro" },
+                            { idx: 2, label: "↗", tip: "Superior direito" },
+                            { idx: 3, label: "←", tip: "Centro esquerdo" },
+                            { idx: 4, label: "●", tip: "Centro" },
+                            { idx: 5, label: "→", tip: "Centro direito" },
+                            { idx: 6, label: "↙", tip: "Inferior esquerdo" },
+                            { idx: 7, label: "↓", tip: "Inferior centro" },
+                            { idx: 8, label: "↘", tip: "Inferior direito" }
+                        ]
+
+                        delegate: FluentButton {
+                            objectName: "btnAnchor_" + modelData.idx
+                            text: modelData.label
+                            Layout.preferredWidth: 34
+                            Layout.preferredHeight: 30
+                            padding: 0
+                            font.pixelSize: 13
+                            highlighted: canvasItem.canvasResizeAnchor === modelData.idx
+                            ToolTip.visible: hovered
+                            ToolTip.text: modelData.tip
+                            onClicked: canvasItem.canvasResizeAnchor = modelData.idx
+                        }
+                    }
+                }
             }
 
             FluentButton {

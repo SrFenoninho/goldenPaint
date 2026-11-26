@@ -117,54 +117,76 @@ ColumnLayout {
                 id: stickerRepeater
                 model: canvasItem.stickerCatalog
 
-                Button {
-                    objectName: "btnStickerItem" + index
-                    text: modelData.name
+                Item {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.minimumWidth: 0
                     Layout.preferredHeight: 96
                     implicitHeight: 96
-                    padding: 5
-                    hoverEnabled: true
-                    ToolTip.visible: hovered
-                    ToolTip.text: modelData.name
 
-                    background: Rectangle {
-                        radius: 4
-                        color: parent.hovered ? "#DFE6EE" : "#FFFFFF"
-                        border.color: parent.hovered ? "#0067B8" : "#CCCCCC"
-                        border.width: 1
-                    }
+                    Button {
+                        objectName: "btnStickerItem" + index
+                        anchors.fill: parent
+                        text: modelData.name
+                        padding: 5
+                        hoverEnabled: true
+                        ToolTip.visible: hovered
+                        ToolTip.text: modelData.name
 
-                    contentItem: ColumnLayout {
-                        spacing: 3
-
-                        Image {
-                            Layout.preferredWidth: 52
-                            Layout.preferredHeight: 52
-                            Layout.alignment: Qt.AlignHCenter
-                            source: modelData.thumbnailUrl
-                            fillMode: Image.PreserveAspectFit
-                            cache: false
+                        background: Rectangle {
+                            radius: 4
+                            color: parent.hovered ? "#DFE6EE" : "#FFFFFF"
+                            border.color: parent.hovered ? "#0067B8" : "#CCCCCC"
+                            border.width: 1
                         }
 
-                        Text {
-                            objectName: "lblStickerItem" + index
-                            text: modelData.name
-                            font.pixelSize: 10
-                            color: "#222222"
-                            wrapMode: Text.WordWrap
-                            maximumLineCount: 2
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                        contentItem: ColumnLayout {
+                            spacing: 3
+
+                            Image {
+                                Layout.preferredWidth: 52
+                                Layout.preferredHeight: 52
+                                Layout.alignment: Qt.AlignHCenter
+                                source: modelData.thumbnailUrl
+                                fillMode: Image.PreserveAspectFit
+                                cache: false
+                            }
+
+                            Text {
+                                objectName: "lblStickerItem" + index
+                                text: modelData.name
+                                font.pixelSize: 10
+                                color: "#222222"
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 2
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
                         }
+
+                        onClicked: canvasItem.selectCatalogSticker(modelData.index)
                     }
 
-                    onClicked: canvasItem.selectCatalogSticker(modelData.index)
+                    FluentButton {
+                        objectName: "btnDeleteCustomSticker_" + index
+                        visible: canvasItem.stickerCategory === 2
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        anchors.margins: 3
+                        width: 22
+                        height: 22
+                        padding: 0
+                        z: 2
+                        text: "\ue4a6"
+                        font.family: phosphorFont.name
+                        font.pixelSize: 12
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Eliminar autocolante"
+                        onClicked: canvasItem.removeCustomSticker(modelData.index)
+                    }
                 }
             }
         }

@@ -77,12 +77,15 @@ Rect stampTransformedBuffer(Canvas& dst,
             const double lx = dx * cosT + dy * sinT;
             const double ly = -dx * sinT + dy * cosT;
 
-            if (lx < -halfW || lx >= halfW || ly < -halfH || ly >= halfH) {
+            const double edgeX = std::clamp(halfW - std::abs(lx) + 0.5, 0.0, 1.0);
+            const double edgeY = std::clamp(halfH - std::abs(ly) + 0.5, 0.0, 1.0);
+            const double edgeCoverage = edgeX * edgeY;
+            if (edgeCoverage <= 0.0) {
                 continue;
             }
 
-            double u = (lx + halfW) / dstW;
-            double v = (ly + halfH) / dstH;
+            double u = std::clamp((lx + halfW) / dstW, 0.0, 1.0);
+            double v = std::clamp((ly + halfH) / dstH, 0.0, 1.0);
             if (transform.flipHorizontal) {
                 u = 1.0 - u;
             }
@@ -117,7 +120,7 @@ Rect stampTransformedBuffer(Canvas& dst,
             const double a11 = static_cast<double>(srcRgba[i11 + 3]) / 255.0;
 
             const double interpA = w00 * a00 + w10 * a10 + w01 * a01 + w11 * a11;
-            const double aTop = interpA * clampedOpacity;
+            const double aTop = interpA * clampedOpacity * edgeCoverage;
 
             touchedMinX = std::min(touchedMinX, px);
             touchedMinY = std::min(touchedMinY, py);

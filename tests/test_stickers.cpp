@@ -193,6 +193,10 @@ void testStickerAssetsAndLicense() {
 }
 
 void testStickersUiAndExternalImages() {
+    QTemporaryDir customDir;
+    CHECK(customDir.isValid());
+    GoldenCanvasItem::setCustomStickersDirOverride(customDir.filePath("custom_stickers"));
+
     registerGoldenPaintTypes();
     QQmlApplicationEngine engine;
     engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
@@ -352,6 +356,7 @@ void testStickersUiAndExternalImages() {
     QTest::keyClick(win, Qt::Key_Z, Qt::ControlModifier);
     QCoreApplication::processEvents();
     CHECK(canvas->pixelColor(20, 20) == QColor(255, 255, 255, 255));
+    GoldenCanvasItem::setCustomStickersDirOverride(QString());
 }
 
 } // namespace

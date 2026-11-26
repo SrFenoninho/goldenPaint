@@ -90,7 +90,8 @@ Flickable {
                 contentItem: Text {
                     text: modelData
                     color: highlighted ? "#FFFFFF" : "#222222"
-                    font: comboFontFamily.font
+                    font.family: modelData
+                    font.pixelSize: 13
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -114,26 +115,102 @@ Flickable {
                 color: "#222222"
             }
 
-            TextField {
+            ComboBox {
                 id: inputFontSize
                 objectName: "inputFontSize"
                 Layout.preferredWidth: 80
                 Layout.preferredHeight: 36
-                color: "#222222"
+                editable: true
+                model: [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72, 96, 144]
+
+                function syncEditText() {
+                    var targetStr = canvasItem.textFontSize.toString()
+                    var idx = model.indexOf(canvasItem.textFontSize)
+                    if (idx >= 0 && currentIndex !== idx) {
+                        currentIndex = idx
+                    }
+                    if (editText !== targetStr) {
+                        editText = targetStr
+                    }
+                }
+
+                function commitSizeText(raw) {
+                    var val = parseInt(raw)
+                    if (!isNaN(val) && val > 0) {
+                        canvasItem.textFontSize = val
+                    }
+                    syncEditText()
+                }
+
+                Component.onCompleted: syncEditText()
+
+                Connections {
+                    target: canvasItem
+                    function onTextOptionsChanged() {
+                        inputFontSize.syncEditText()
+                    }
+                }
+
+                onActivated: function(idx) {
+                    if (idx >= 0 && idx < model.length) {
+                        canvasItem.textFontSize = model[idx]
+                        syncEditText()
+                    }
+                }
+
+                onAccepted: commitSizeText(editText)
+
+                contentItem: TextInput {
+                    leftPadding: 8
+                    rightPadding: 20
+                    text: inputFontSize.editText
+                    font: inputFontSize.font
+                    color: "#222222"
+                    selectionColor: "#0067B8"
+                    selectedTextColor: "#FFFFFF"
+                    verticalAlignment: Text.AlignVCenter
+                    inputMethodHints: Qt.ImhDigitsOnly
+                    onTextEdited: inputFontSize.editText = text
+                    onEditingFinished: inputFontSize.commitSizeText(text)
+                }
+
                 background: Rectangle {
                     color: "#FFFFFF"
                     border.color: "#CCCCCC"
                     border.width: 1
                     radius: 4
                 }
-                text: canvasItem.textFontSize.toString()
-                inputMethodHints: Qt.ImhDigitsOnly
-                onEditingFinished: {
-                    var val = parseInt(text)
-                    if (!isNaN(val) && val > 0) {
-                        canvasItem.textFontSize = val
+
+                popup: Popup {
+                    y: inputFontSize.height
+                    width: inputFontSize.width
+                    implicitHeight: Math.min(220, contentItem.implicitHeight + 2)
+                    padding: 1
+                    contentItem: ListView {
+                        clip: true
+                        implicitHeight: contentHeight
+                        model: inputFontSize.popup.visible ? inputFontSize.delegateModel : null
+                        currentIndex: inputFontSize.highlightedIndex
+                        ScrollIndicator.vertical: ScrollIndicator { }
                     }
-                    text = canvasItem.textFontSize.toString()
+                    background: Rectangle {
+                        color: "#FFFFFF"
+                        border.color: "#CCCCCC"
+                    }
+                }
+
+                delegate: ItemDelegate {
+                    width: inputFontSize.width
+                    contentItem: Text {
+                        text: modelData
+                        color: highlighted ? "#FFFFFF" : "#222222"
+                        font: inputFontSize.font
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        color: highlighted ? "#0067B8" : "transparent"
+                    }
+                    highlighted: inputFontSize.highlightedIndex === index
                 }
             }
         }
@@ -350,6 +427,47 @@ Flickable {
         onToggled: canvasItem.textOpaqueBackground = checked
     }
 
+    RowLayout {
+        id: rowTextBgColor
+        objectName: "rowTextBgColor"
+        Layout.fillWidth: true
+        spacing: 8
+        visible: canvasItem.textOpaqueBackground
+
+        Text {
+            text: "Cor de fundo"
+            font.pixelSize: 12
+            color: "#222222"
+        }
+
+        Rectangle {
+            id: textBgColorSwatch
+            objectName: "textBgColorSwatch"
+            width: 28
+            height: 28
+            radius: 3
+            color: canvasItem.textBackgroundColor
+            border.color: "#666666"
+            border.width: 1
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: window.openColorDialogFor("textBg", canvasItem.textBackgroundColor, false)
+            }
+        }
+
+        FluentButton {
+            id: btnTextBgColor
+            objectName: "btnTextBgColor"
+            text: "Escolher cor"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 32
+            font.pixelSize: 12
+            onClicked: window.openColorDialogFor("textBg", canvasItem.textBackgroundColor, false)
+        }
+    }
+
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 10
@@ -363,7 +481,7 @@ Flickable {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: 8
 
             Rectangle {
                 id: textActiveColorDisplay
@@ -376,18 +494,33 @@ Flickable {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: window.colorDialog.openWithColor(canvasItem.activeColor)
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: window.openColorDialogFor("active", canvasItem.activeColor, false)
                 }
+            }
+
+            FluentButton {
+                id: btnTextAddColor
+                objectName: "btnTextAddColor"
+                text: "\ue3d4"
+                font.family: phosphorFont.name
+                font.pixelSize: 18
+                padding: 0
+                Layout.preferredWidth: 38
+                Layout.preferredHeight: 38
+                ToolTip.visible: hovered
+                ToolTip.text: "Adicionar cor personalizada"
+                onClicked: window.openColorDialogFor("active", canvasItem.activeColor, true)
             }
 
             Rectangle {
                 id: btnTextEyeDropper
                 objectName: "btnTextEyeDropper"
                 property string text: "\ue568"
-                width: 48
+                width: 44
                 height: 38
                 radius: 4
-                color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? "#0078D7" : "#FFFFFF"
+                color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? "#0067B8" : "#FFFFFF"
                 border.color: "#CCCCCC"
                 border.width: 1
 

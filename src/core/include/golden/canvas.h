@@ -31,7 +31,7 @@ public:
     Color pixel(int x, int y) const;
     void setPixel(int x, int y, Color color);
     void clear(Color color);
-    bool resize(int newWidth, int newHeight, Color background = {255, 255, 255, 255});
+    bool resize(int newWidth, int newHeight, Color background = {255, 255, 255, 255}, int offsetX = 0, int offsetY = 0);
     bool crop(const Rect& rect);
     bool resample(int newWidth, int newHeight, bool nearestNeighbor = false);
     void rotate90(bool clockwise);
