@@ -71,6 +71,11 @@ ApplicationWindow {
         window.menuOpen ||
         window.hasOpenModal
 
+    readonly property bool showSelectionPanel: canvasItem.hasSelection && !canvasItem.cropActive &&
+        (canvasItem.currentTool === GoldenCanvasItem.SelectTool ||
+         canvasItem.currentTool === GoldenCanvasItem.LassoTool ||
+         canvasItem.hasFloatingSelection)
+
     FontLoader {
         id: phosphorFont
         source: "qrc:/assets/Phosphor.ttf"
@@ -151,7 +156,8 @@ ApplicationWindow {
     Shortcut {
         sequences: ["Return", "Enter"]
         enabled: !window.hasOpenModal && !window.menuOpen && !window.isTextInputFocused &&
-                 (canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasFloatingSelection)
+                 (canvasItem.cropActive || canvasItem.shapeBoxActive ||
+                  canvasItem.stickerBoxActive || canvasItem.hasFloatingSelection)
         onActivated: {
             if (canvasItem.shapeBoxActive) {
                 canvasItem.commitActiveShape()
@@ -558,7 +564,7 @@ ApplicationWindow {
                 if (!keepShape && canvasItem.shapeBoxActive) canvasItem.commitActiveShape()
                 if (!keepSticker && canvasItem.stickerBoxActive) canvasItem.commitActiveSticker()
                 if (canvasItem.cropActive) canvasItem.cancelCrop()
-                if (canvasItem.hasSelection) canvasItem.clearSelection()
+                if (canvasItem.hasFloatingSelection) canvasItem.commitFloatingSelection()
             }
 
             RowLayout {
@@ -676,6 +682,10 @@ ApplicationWindow {
                         onClicked: {
                             topBar.prepareTabSwitch(false, false, false)
                             window.activeTab = 6
+                            if (canvasItem.currentTool === GoldenCanvasItem.SelectTool ||
+                                canvasItem.currentTool === GoldenCanvasItem.LassoTool) {
+                                canvasItem.currentTool = GoldenCanvasItem.MarkerTool
+                            }
                         }
                     }
 
@@ -688,6 +698,10 @@ ApplicationWindow {
                         onClicked: {
                             topBar.prepareTabSwitch(false, false, false)
                             window.activeTab = 1
+                            if (canvasItem.currentTool === GoldenCanvasItem.SelectTool ||
+                                canvasItem.currentTool === GoldenCanvasItem.LassoTool) {
+                                canvasItem.currentTool = GoldenCanvasItem.MarkerTool
+                            }
                         }
                     }
 
@@ -700,46 +714,11 @@ ApplicationWindow {
                         onClicked: {
                             topBar.prepareTabSwitch(false, false, false)
                             window.activeTab = 2
+                            if (canvasItem.currentTool === GoldenCanvasItem.SelectTool ||
+                                canvasItem.currentTool === GoldenCanvasItem.LassoTool) {
+                                canvasItem.currentTool = GoldenCanvasItem.MarkerTool
+                            }
                         }
-                    }
-
-                    Rectangle {
-                        implicitWidth: 1
-                        implicitHeight: 28
-                        color: "#444444"
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.leftMargin: 4
-                        Layout.rightMargin: 4
-                    }
-
-                    TopBarActionButton {
-                        id: btnToolSelect
-                        objectName: "btnToolSelect"
-                        text: "\ue69a"
-                        ToolTip.visible: hovered
-                        ToolTip.text: "Selecionar"
-                        highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
-                        onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
-                    }
-
-                    TopBarActionButton {
-                        id: btnToolLasso
-                        objectName: "btnToolLasso"
-                        text: "\uedc6"
-                        ToolTip.visible: hovered
-                        ToolTip.text: "Laço livre"
-                        highlighted: canvasItem.currentTool === GoldenCanvasItem.LassoTool
-                        onClicked: canvasItem.currentTool = GoldenCanvasItem.LassoTool
-                    }
-
-                    TopBarActionButton {
-                        id: btnToolCrop
-                        objectName: "btnToolCrop"
-                        text: "\ue1d4"
-                        ToolTip.visible: hovered
-                        ToolTip.text: "Recortar"
-                        highlighted: canvasItem.currentTool === GoldenCanvasItem.CropTool
-                        onClicked: canvasItem.currentTool = GoldenCanvasItem.CropTool
                     }
                 }
 
@@ -748,6 +727,15 @@ ApplicationWindow {
                 RowLayout {
                     Layout.alignment: Qt.AlignRight
                     spacing: 4
+
+                    TopBarActionButton {
+                        id: btnPasteTop
+                        objectName: "btnPasteTop"
+                        text: "\ue196"
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Colar (Ctrl+V)"
+                        onClicked: canvasItem.pasteSelection(workspace.width, workspace.height)
+                    }
 
                     TopBarActionButton {
                         id: btnUndo
@@ -760,16 +748,6 @@ ApplicationWindow {
                     }
 
                     TopBarActionButton {
-                        id: btnRedo
-                        objectName: "btnRedo"
-                        text: "\ue016"
-                        ToolTip.visible: hovered
-                        ToolTip.text: "Refazer (Ctrl+Y)"
-                        enabled: canvasItem.canRedo
-                        onClicked: canvasItem.redo()
-                    }
-
-                    TopBarActionButton {
                         id: btnHistory
                         objectName: "btnHistory"
                         text: "\ue1a0"
@@ -777,6 +755,16 @@ ApplicationWindow {
                         ToolTip.text: "Histórico"
                         highlighted: window.historyBarOpen
                         onClicked: window.historyBarOpen = !window.historyBarOpen
+                    }
+
+                    TopBarActionButton {
+                        id: btnRedo
+                        objectName: "btnRedo"
+                        text: "\ue016"
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Refazer (Ctrl+Y)"
+                        enabled: canvasItem.canRedo
+                        onClicked: canvasItem.redo()
                     }
                 }
             }
@@ -859,9 +847,119 @@ ApplicationWindow {
             Layout.fillHeight: true
             spacing: 0
 
-            // Área de trabalho central
-            Rectangle {
-                id: workspace
+            ColumnLayout {
+                id: workspaceColumn
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 0
+
+                Rectangle {
+                    id: contextSubBar
+                    objectName: "contextSubBar"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 44
+                    color: "#F4F5F7"
+                    z: 20
+
+                    component SubBarToolButton : Button {
+                        id: subBtn
+                        property string labelText: ""
+                        flat: true
+                        hoverEnabled: true
+                        leftPadding: 8
+                        rightPadding: 8
+                        topPadding: 0
+                        bottomPadding: 0
+                        implicitHeight: 34
+                        Layout.preferredHeight: 34
+
+                        background: Rectangle {
+                            radius: 4
+                            color: subBtn.highlighted ? "#DCEBFA" : (subBtn.down ? "#D4DBE3" : (subBtn.hovered ? "#E6EAEE" : "transparent"))
+                            border.color: subBtn.highlighted ? "#0067B8" : "transparent"
+                            border.width: subBtn.highlighted ? 1 : 0
+                        }
+
+                        contentItem: Row {
+                            spacing: 5
+                            anchors.centerIn: parent
+
+                            Text {
+                                text: subBtn.text
+                                font.family: phosphorFont.name
+                                font.pixelSize: 16
+                                color: subBtn.highlighted ? "#004C8C" : "#222222"
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Text {
+                                text: subBtn.labelText
+                                font.pixelSize: 11
+                                font.bold: subBtn.highlighted
+                                color: subBtn.highlighted ? "#004C8C" : "#222222"
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 4
+
+                        SubBarToolButton {
+                            id: btnToolSelect
+                            objectName: "btnToolSelect"
+                            text: "\ue69a"
+                            labelText: "Selecionar"
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Selecionar área retangular (M)"
+                            highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
+                            onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
+                        }
+
+                        SubBarToolButton {
+                            id: btnToolLasso
+                            objectName: "btnToolLasso"
+                            text: "\uedc6"
+                            labelText: "Laço"
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Seleção livre em laço (Q)"
+                            highlighted: canvasItem.currentTool === GoldenCanvasItem.LassoTool
+                            onClicked: canvasItem.currentTool = GoldenCanvasItem.LassoTool
+                        }
+
+                        SubBarToolButton {
+                            id: btnToolCrop
+                            objectName: "btnToolCrop"
+                            text: "\ue1d4"
+                            labelText: "Recortar"
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Recortar tela"
+                            highlighted: canvasItem.currentTool === GoldenCanvasItem.CropTool || canvasItem.cropActive
+                            onClicked: canvasItem.currentTool = GoldenCanvasItem.CropTool
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        ZoomControls {
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                    }
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 1
+                        color: "#D8DCE0"
+                    }
+                }
+
+                // Área de trabalho central
+                Rectangle {
+                    id: workspace
                 objectName: "workspace"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -1479,32 +1577,7 @@ ApplicationWindow {
                                     onPositionChanged: function(mouse) {
                                         if (!pressed) return
                                         var p = mapToItem(canvasItem, mouse.x, mouse.y)
-                                        var px = Math.round(p.x)
-                                        var py = Math.round(p.y)
-                                        var nx = startRect.x
-                                        var ny = startRect.y
-                                        var nw = startRect.width
-                                        var nh = startRect.height
-
-                                        if (parent.modeX === -1) {
-                                            var rightEdge = startRect.x + startRect.width
-                                            nx = Math.max(0, Math.min(rightEdge - 1, px))
-                                            nw = rightEdge - nx
-                                        } else if (parent.modeX === 1) {
-                                            var newRight = Math.max(startRect.x + 1, Math.min(canvasItem.canvasWidth, px))
-                                            nw = newRight - startRect.x
-                                        }
-
-                                        if (parent.modeY === -1) {
-                                            var bottomEdge = startRect.y + startRect.height
-                                            ny = Math.max(0, Math.min(bottomEdge - 1, py))
-                                            nh = bottomEdge - ny
-                                        } else if (parent.modeY === 1) {
-                                            var newBottom = Math.max(startRect.y + 1, Math.min(canvasItem.canvasHeight, py))
-                                            nh = newBottom - startRect.y
-                                        }
-
-                                        canvasItem.setCropRect(nx, ny, nw, nh)
+                                        canvasItem.resizeCropHandle(parent.modeX, parent.modeY, Math.round(p.x), Math.round(p.y), startRect)
                                     }
                                 }
                             }
@@ -2017,6 +2090,103 @@ ApplicationWindow {
                             onClicked: canvasItem.commitActiveSticker()
                         }
                     }
+
+                    Item {
+                        id: selectionBoxOverlay
+                        objectName: "selectionBoxOverlay"
+                        visible: canvasItem.hasSelection && canvasItem.showCanvas && !canvasItem.cropActive &&
+                                 (canvasItem.currentTool === GoldenCanvasItem.SelectTool ||
+                                  canvasItem.currentTool === GoldenCanvasItem.LassoTool ||
+                                  canvasItem.hasFloatingSelection)
+                        x: canvasItem.panX + canvasItem.selectionRect.x * canvasItem.zoom
+                        y: canvasItem.panY + canvasItem.selectionRect.y * canvasItem.zoom
+                        width: canvasItem.selectionRect.width * canvasItem.zoom
+                        height: canvasItem.selectionRect.height * canvasItem.zoom
+                        rotation: canvasItem.selectionRotation
+                        transformOrigin: Item.Center
+
+                        component SelectionHandle : Rectangle {
+                            property int modeX: 0
+                            property int modeY: 0
+                            width: 10
+                            height: 10
+                            color: "#FFFFFF"
+                            border.color: "#0067B8"
+                            border.width: 2
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                preventStealing: true
+                                cursorShape: workspace.handleCursor(parent.modeX, parent.modeY)
+                                property rect startRect: Qt.rect(0, 0, 1, 1)
+
+                                onPressed: function(mouse) {
+                                    startRect = canvasItem.selectionRect
+                                }
+
+                                onPositionChanged: function(mouse) {
+                                    if (!pressed) return
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
+                                    var r = workspace.resizeRotatedRect(
+                                        startRect, canvasItem.selectionRotation,
+                                        parent.modeX, parent.modeY, p,
+                                        (mouse.modifiers & Qt.ShiftModifier) !== 0, 2)
+                                    canvasItem.setSelectionTransformRect(r.x, r.y, r.width, r.height)
+                                }
+                            }
+                        }
+
+                        SelectionHandle { objectName: "selectionHandleTL"; modeX: -1; modeY: -1; anchors.left: parent.left; anchors.leftMargin: -5; anchors.top: parent.top; anchors.topMargin: -5 }
+                        SelectionHandle { objectName: "selectionHandleT"; modeX: 0; modeY: -1; anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.topMargin: -5 }
+                        SelectionHandle { objectName: "selectionHandleTR"; modeX: 1; modeY: -1; anchors.right: parent.right; anchors.rightMargin: -5; anchors.top: parent.top; anchors.topMargin: -5 }
+                        SelectionHandle { objectName: "selectionHandleR"; modeX: 1; modeY: 0; anchors.right: parent.right; anchors.rightMargin: -5; anchors.verticalCenter: parent.verticalCenter }
+                        SelectionHandle { objectName: "selectionHandleBR"; modeX: 1; modeY: 1; anchors.right: parent.right; anchors.rightMargin: -5; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
+                        SelectionHandle { objectName: "selectionHandleB"; modeX: 0; modeY: 1; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
+                        SelectionHandle { objectName: "selectionHandleBL"; modeX: -1; modeY: 1; anchors.left: parent.left; anchors.leftMargin: -5; anchors.bottom: parent.bottom; anchors.bottomMargin: -5 }
+                        SelectionHandle { objectName: "selectionHandleL"; modeX: -1; modeY: 0; anchors.left: parent.left; anchors.leftMargin: -5; anchors.verticalCenter: parent.verticalCenter }
+
+                        Rectangle {
+                            width: 2
+                            height: 18
+                            color: "#0067B8"
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.top
+                        }
+
+                        Rectangle {
+                            id: selectionRotateHandle
+                            objectName: "selectionRotateHandle"
+                            width: 16
+                            height: 16
+                            radius: 8
+                            color: "#0067B8"
+                            border.color: "#FFFFFF"
+                            border.width: 2
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.top
+                            anchors.bottomMargin: 16
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -6
+                                preventStealing: true
+                                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+
+                                onPositionChanged: function(mouse) {
+                                    if (!pressed) return
+                                    var p = mapToItem(canvasItem, mouse.x, mouse.y)
+                                    var cx = canvasItem.selectionRect.x + canvasItem.selectionRect.width * 0.5
+                                    var cy = canvasItem.selectionRect.y + canvasItem.selectionRect.height * 0.5
+                                    var deg = Math.atan2(p.y - cy, p.x - cx) * 180.0 / Math.PI + 90.0
+                                    if (mouse.modifiers & Qt.ShiftModifier) {
+                                        deg = Math.round(deg / 15.0) * 15.0
+                                    }
+                                    canvasItem.selectionRotation = deg
+                                }
+                            }
+                        }
+                    }
                 }
 
                 GoldenViewportOverlay {
@@ -2090,9 +2260,6 @@ ApplicationWindow {
                         }
                     }
                 }
-
-                // Controlos de visualizacao (zoom) modulares
-                ZoomControls {}
 
                 ScrollBar {
                     id: vScrollBar
@@ -2171,6 +2338,7 @@ ApplicationWindow {
                         color: hScrollBar.pressed ? "#616161" : (hScrollBar.hovered ? "#757575" : "#9E9E9E")
                     }
                 }
+            }
             }
 
             // Painel lateral direito (17,2 % da largura total, 329 px medidos)

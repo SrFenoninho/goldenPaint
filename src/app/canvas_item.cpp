@@ -1119,6 +1119,9 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
             m_brush.setTouchedMask(nullptr, 0, 0);
         }
         const golden::Rect dirty = m_brush.beginStroke(activeCanvas, m_lastPoint);
+        if (hasSelectionClip()) {
+            clipActiveStrokeToSelection(m_strokeStartData, dirty);
+        }
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
         m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
@@ -1132,6 +1135,9 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
         m_eraser.setSize(m_eraserSize);
         m_eraser.setPixelSquareTip(m_pixelSquareTip);
         const golden::Rect dirty = m_eraser.beginStroke(m_layerStack.activeLayer().canvas(), m_lastPoint);
+        if (hasSelectionClip()) {
+            clipActiveStrokeToSelection(m_strokeStartData, dirty);
+        }
         const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
         const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
@@ -1147,8 +1153,14 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
             m_activeColor.r == 255 && m_activeColor.g == 255 && m_activeColor.b == 255 && m_activeColor.a == 255) {
             markWhiteFloodFillLayer0(ix, iy, m_strokeTouchMask);
         }
+        golden::Rect clipRect{m_selectionRect.x(), m_selectionRect.y(),
+                              m_selectionRect.width(), m_selectionRect.height()};
+        const golden::Rect* clipRectPtr = hasSelectionClip() ? &clipRect : nullptr;
+        const std::vector<uint8_t>* clipMaskPtr =
+            (hasSelectionClip() && !m_selectionMask.empty()) ? &m_selectionMask : nullptr;
         const golden::Rect dirty = golden::floodFill(
-            activeCanvas, m_lastPoint, m_activeColor, m_fillTolerance, m_fillContiguous);
+            activeCanvas, m_lastPoint, m_activeColor, m_fillTolerance, m_fillContiguous,
+            clipRectPtr, clipMaskPtr);
         if (!dirty.isEmpty()) {
             const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
             const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
@@ -1252,6 +1264,9 @@ void GoldenCanvasItem::continueStroke(qreal x, qreal y) {
     }
 
     m_lastPoint = curPoint;
+    if (hasSelectionClip()) {
+        clipActiveStrokeToSelection(m_strokeStartData, dirty);
+    }
     const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
 
     const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
@@ -1333,6 +1348,9 @@ void GoldenCanvasItem::endStroke() {
             m_hasLastPaintedPoint = true;
         }
         if (!tailDirty.isEmpty()) {
+            if (hasSelectionClip()) {
+                clipActiveStrokeToSelection(m_strokeStartData, tailDirty);
+            }
             const golden::Rect valid = m_layerStack.renderCompositeRegion(tailDirty);
             const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
             m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
@@ -1343,6 +1361,9 @@ void GoldenCanvasItem::endStroke() {
         }
     }
     m_brush.setTouchedMask(nullptr, 0, 0);
+    if (hasSelectionClip() && !m_strokeStartData.empty()) {
+        clipActiveStrokeToSelection(m_strokeStartData, {0, 0, 0, 0});
+    }
 
     const auto strokeEndData = m_layerStack.activeLayer().canvas().rawData();
     const bool pixelsChanged = (strokeEndData != m_strokeStartData);
@@ -1427,6 +1448,35 @@ void GoldenCanvasItem::strokeLineFromLast(qreal x, qreal y) {
     const golden::Point target{ix, iy};
     const golden::Rect dirty = m_brush.paintLine(activeCanvas, m_lastPaintedPoint, target);
     m_brush.setTouchedMask(nullptr, 0, 0);
+    if (hasSelectionClip()) {
+        golden::applySelectionClip(
+            activeCanvas, before,
+            {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()},
+            m_selectionMask, dirty);
+        if (touchMask.size() == totalPx) {
+            const int cw = activeCanvas.width();
+            const int ch = activeCanvas.height();
+            const bool hasMask = !m_selectionMask.empty() &&
+                                 m_selectionMask.size() >= static_cast<size_t>(m_selectionRect.width()) *
+                                                           static_cast<size_t>(m_selectionRect.height());
+            for (int ty = 0; ty < ch; ++ty) {
+                for (int tx = 0; tx < cw; ++tx) {
+                    const size_t tIdx = static_cast<size_t>(ty) * static_cast<size_t>(cw) + static_cast<size_t>(tx);
+                    if (!touchMask[tIdx]) continue;
+                    bool inside = m_selectionRect.contains(tx, ty);
+                    if (inside && hasMask) {
+                        const size_t mIdx = static_cast<size_t>(ty - m_selectionRect.y()) *
+                                            static_cast<size_t>(m_selectionRect.width()) +
+                                            static_cast<size_t>(tx - m_selectionRect.x());
+                        inside = (m_selectionMask[mIdx] > 0);
+                    }
+                    if (!inside) {
+                        touchMask[tIdx] = 0;
+                    }
+                }
+            }
+        }
+    }
     m_lastPaintedPoint = target;
     m_lastPoint = target;
 
@@ -1494,6 +1544,12 @@ void GoldenCanvasItem::eraseLineFromLast(qreal x, qreal y) {
 
     const golden::Point target{ix, iy};
     const golden::Rect dirty = m_rightEraser.paintLine(m_layerStack.activeLayer().canvas(), m_lastPaintedPoint, target);
+    if (hasSelectionClip()) {
+        golden::applySelectionClip(
+            m_layerStack.activeLayer().canvas(), before,
+            {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()},
+            m_selectionMask, dirty);
+    }
     m_lastPaintedPoint = target;
     m_lastPoint = target;
     m_hasLastPaintedPoint = true;
@@ -1555,6 +1611,12 @@ void GoldenCanvasItem::startRightErase(qreal x, qreal y) {
     m_lastPoint = {ix, iy};
 
     const golden::Rect dirty = m_rightEraser.beginStroke(m_layerStack.activeLayer().canvas(), {ix, iy});
+    if (hasSelectionClip()) {
+        golden::applySelectionClip(
+            m_layerStack.activeLayer().canvas(), m_rightEraseStartData,
+            {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()},
+            m_selectionMask, dirty);
+    }
     const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
     const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
     m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
@@ -1575,6 +1637,12 @@ void GoldenCanvasItem::continueRightErase(qreal x, qreal y) {
     m_lastPoint = {ix, iy};
 
     const golden::Rect dirty = m_rightEraser.continueStroke(m_layerStack.activeLayer().canvas(), {ix, iy}, 0.016);
+    if (hasSelectionClip()) {
+        golden::applySelectionClip(
+            m_layerStack.activeLayer().canvas(), m_rightEraseStartData,
+            {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()},
+            m_selectionMask, dirty);
+    }
     const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
     const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
     m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
@@ -1590,6 +1658,12 @@ void GoldenCanvasItem::endRightErase() {
     }
     m_isRightErasing = false;
     m_rightEraser.endStroke(m_layerStack.activeLayer().canvas());
+    if (hasSelectionClip()) {
+        golden::applySelectionClip(
+            m_layerStack.activeLayer().canvas(), m_rightEraseStartData,
+            {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()},
+            m_selectionMask, {0, 0, 0, 0});
+    }
     m_lastPaintedPoint = m_lastPoint;
     m_hasLastPaintedPoint = true;
     const auto after = m_layerStack.activeLayer().canvas().rawData();
@@ -1924,6 +1998,120 @@ QRect GoldenCanvasItem::selectionRect() const {
     return m_selectionRect;
 }
 
+qreal GoldenCanvasItem::selectionRotation() const {
+    return m_selectionRotation;
+}
+
+bool GoldenCanvasItem::selectionFlipH() const {
+    return m_selectionFlipH;
+}
+
+bool GoldenCanvasItem::selectionFlipV() const {
+    return m_selectionFlipV;
+}
+
+bool GoldenCanvasItem::hasSelectionClip() const {
+    return m_hasSelection && !m_hasFloatingSelection && m_selectionRect.isValid() && !m_selectionRect.isEmpty();
+}
+
+bool GoldenCanvasItem::isFloatingTransformed() const {
+    return m_selectionRect.width() != m_floatingW ||
+           m_selectionRect.height() != m_floatingH ||
+           std::abs(m_selectionRotation) > 0.001 ||
+           m_selectionFlipH ||
+           m_selectionFlipV;
+}
+
+golden::Rect GoldenCanvasItem::floatingDestinationBounds() const {
+    if (!m_hasFloatingSelection || m_floatingW <= 0 || m_floatingH <= 0) {
+        return {0, 0, 0, 0};
+    }
+    if (!isFloatingTransformed()) {
+        return {m_selectionRect.x(), m_selectionRect.y(), m_floatingW, m_floatingH};
+    }
+    const double dstW = static_cast<double>(std::max(1, m_selectionRect.width()));
+    const double dstH = static_cast<double>(std::max(1, m_selectionRect.height()));
+    const double halfW = dstW * 0.5;
+    const double halfH = dstH * 0.5;
+    const double cx = static_cast<double>(m_selectionRect.x()) + halfW;
+    const double cy = static_cast<double>(m_selectionRect.y()) + halfH;
+    const double rad = m_selectionRotation * 3.14159265358979323846 / 180.0;
+    const double extX = std::abs(halfW * std::cos(rad)) + std::abs(halfH * std::sin(rad)) + 2.0;
+    const double extY = std::abs(halfW * std::sin(rad)) + std::abs(halfH * std::cos(rad)) + 2.0;
+    const int x0 = static_cast<int>(std::floor(cx - extX));
+    const int y0 = static_cast<int>(std::floor(cy - extY));
+    const int x1 = static_cast<int>(std::ceil(cx + extX));
+    const int y1 = static_cast<int>(std::ceil(cy + extY));
+    return {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
+}
+
+void GoldenCanvasItem::clipActiveStrokeToSelection(const std::vector<uint8_t>& beforePixels, const golden::Rect& dirty) {
+    if (!hasSelectionClip() || beforePixels.empty()) {
+        return;
+    }
+    auto& activeCanvas = m_layerStack.activeLayer().canvas();
+    const golden::Rect selRect{
+        m_selectionRect.x(), m_selectionRect.y(),
+        m_selectionRect.width(), m_selectionRect.height()
+    };
+    golden::applySelectionClip(activeCanvas, beforePixels, selRect, m_selectionMask, dirty);
+
+    const int cw = activeCanvas.width();
+    const int ch = activeCanvas.height();
+    const size_t totalPx = static_cast<size_t>(std::max(0, cw)) * static_cast<size_t>(std::max(0, ch));
+    if (m_strokeTouchMask.size() == totalPx) {
+        const golden::Rect area = dirty.isEmpty()
+            ? golden::Rect{0, 0, cw, ch}
+            : golden::intersectWithCanvas(dirty, cw, ch);
+        const bool hasMask = !m_selectionMask.empty() &&
+                             m_selectionMask.size() >= static_cast<size_t>(selRect.width) *
+                                                       static_cast<size_t>(selRect.height);
+        for (int y = area.y; y < area.y + area.height; ++y) {
+            for (int x = area.x; x < area.x + area.width; ++x) {
+                const size_t idx = static_cast<size_t>(y) * static_cast<size_t>(cw) + static_cast<size_t>(x);
+                if (!m_strokeTouchMask[idx]) continue;
+                bool inside = (x >= selRect.x && x < selRect.x + selRect.width &&
+                               y >= selRect.y && y < selRect.y + selRect.height);
+                if (inside && hasMask) {
+                    const size_t mIdx = static_cast<size_t>(y - selRect.y) * static_cast<size_t>(selRect.width) +
+                                        static_cast<size_t>(x - selRect.x);
+                    inside = (m_selectionMask[mIdx] > 0);
+                }
+                if (!inside) {
+                    m_strokeTouchMask[idx] = 0;
+                }
+            }
+        }
+    }
+}
+
+bool GoldenCanvasItem::renderFloatingSelectionCanvas(golden::Canvas& outCanvas) const {
+    if (!m_hasFloatingSelection || m_floatingPixels.empty() || m_floatingW <= 0 || m_floatingH <= 0) {
+        return false;
+    }
+    if (!isFloatingTransformed()) {
+        outCanvas = golden::Canvas(m_floatingW, m_floatingH, {0, 0, 0, 0});
+        golden::pasteBlock(outCanvas, 0, 0, m_floatingW, m_floatingH, m_floatingPixels, false);
+        return true;
+    }
+    const golden::Rect dstBounds = floatingDestinationBounds();
+    outCanvas = golden::Canvas(dstBounds.width, dstBounds.height, {0, 0, 0, 0});
+    golden::stampTransformedBuffer(
+        outCanvas,
+        m_floatingPixels.data(),
+        m_floatingW,
+        m_floatingH,
+        static_cast<float>(m_selectionRect.x() - dstBounds.x),
+        static_cast<float>(m_selectionRect.y() - dstBounds.y),
+        static_cast<float>(std::max(1, m_selectionRect.width())),
+        static_cast<float>(std::max(1, m_selectionRect.height())),
+        static_cast<float>(m_selectionRotation),
+        m_selectionFlipH,
+        m_selectionFlipV,
+        1.0f);
+    return true;
+}
+
 void GoldenCanvasItem::setSelection(int x, int y, int width, int height) {
     if (m_hasFloatingSelection) {
         commitFloatingSelection();
@@ -1935,6 +2123,9 @@ void GoldenCanvasItem::setSelection(int x, int y, int width, int height) {
     m_selectionRect = QRect(x, y, width, height);
     m_selectionMask.clear();
     m_lassoPolygon.clear();
+    m_selectionRotation = 0.0;
+    m_selectionFlipH = false;
+    m_selectionFlipV = false;
     m_hasSelection = true;
     emit selectionChanged();
 }
@@ -1957,9 +2148,119 @@ bool GoldenCanvasItem::setLassoSelection(const QVariantList& points) {
     m_selectionRect = QRect(lasso.bounds.x, lasso.bounds.y, lasso.bounds.width, lasso.bounds.height);
     m_selectionMask = lasso.mask;
     m_lassoPolygon = std::move(poly);
+    m_selectionRotation = 0.0;
+    m_selectionFlipH = false;
+    m_selectionFlipV = false;
     m_hasSelection = true;
     emit selectionChanged();
     return true;
+}
+
+void GoldenCanvasItem::setSelectionTransformRect(int x, int y, int width, int height) {
+    if (!m_hasSelection || m_selectionRect.isEmpty()) {
+        return;
+    }
+    if (!m_hasFloatingSelection && !liftSelectionToFloating()) {
+        return;
+    }
+    const QRect prev = m_selectionRect;
+    const QRect next(x, y, std::max(1, width), std::max(1, height));
+    if (prev == next) {
+        return;
+    }
+    if (!m_lassoPolygon.empty() && prev.width() > 0 && prev.height() > 0) {
+        const double sx = static_cast<double>(next.width()) / static_cast<double>(prev.width());
+        const double sy = static_cast<double>(next.height()) / static_cast<double>(prev.height());
+        for (auto& pt : m_lassoPolygon) {
+            pt.x = next.x() + static_cast<int>(std::lround((pt.x - prev.x()) * sx));
+            pt.y = next.y() + static_cast<int>(std::lround((pt.y - prev.y()) * sy));
+        }
+    }
+    m_selectionRect = next;
+    m_isModified = true;
+    markPixelsDirty();
+    emit selectionChanged();
+    emit isModifiedChanged();
+}
+
+void GoldenCanvasItem::setSelectionRotation(qreal degrees) {
+    if (!m_hasSelection || m_selectionRect.isEmpty()) {
+        return;
+    }
+    qreal norm = std::fmod(degrees, 360.0);
+    if (norm > 180.0) norm -= 360.0;
+    if (norm < -180.0) norm += 360.0;
+    if (!m_hasFloatingSelection && std::abs(norm) > 0.001 && !liftSelectionToFloating()) {
+        return;
+    }
+    if (!qFuzzyCompare(m_selectionRotation + 1.0, norm + 1.0)) {
+        m_selectionRotation = norm;
+        m_isModified = true;
+        markPixelsDirty();
+        emit selectionChanged();
+        emit isModifiedChanged();
+    }
+}
+
+void GoldenCanvasItem::rotateSelection90(bool clockwise) {
+    if (!m_hasSelection || m_selectionRect.isEmpty()) {
+        return;
+    }
+    if (!m_hasFloatingSelection && !liftSelectionToFloating()) {
+        return;
+    }
+    if (std::abs(m_selectionRotation) < 0.001 && !m_floatingPixels.empty() && m_floatingW > 0 && m_floatingH > 0) {
+        if (m_selectionFlipH || m_selectionFlipV) {
+            std::vector<uint8_t> baked(m_floatingPixels.size(), 0);
+            for (int y = 0; y < m_floatingH; ++y) {
+                const int sy = m_selectionFlipV ? (m_floatingH - 1 - y) : y;
+                for (int x = 0; x < m_floatingW; ++x) {
+                    const int sx = m_selectionFlipH ? (m_floatingW - 1 - x) : x;
+                    const size_t sOff = (static_cast<size_t>(sy) * static_cast<size_t>(m_floatingW) + static_cast<size_t>(sx)) * 4ULL;
+                    const size_t dOff = (static_cast<size_t>(y) * static_cast<size_t>(m_floatingW) + static_cast<size_t>(x)) * 4ULL;
+                    std::memcpy(baked.data() + dOff, m_floatingPixels.data() + sOff, 4);
+                }
+            }
+            m_floatingPixels = std::move(baked);
+            m_selectionFlipH = false;
+            m_selectionFlipV = false;
+        }
+        m_floatingPixels = golden::rotateBlock90(m_floatingPixels, m_floatingW, m_floatingH, clockwise);
+        std::swap(m_floatingW, m_floatingH);
+        const QPointF center = QRectF(m_selectionRect).center();
+        const int newW = m_selectionRect.height();
+        const int newH = m_selectionRect.width();
+        m_selectionRect = QRect(
+            static_cast<int>(std::lround(center.x() - newW * 0.5)),
+            static_cast<int>(std::lround(center.y() - newH * 0.5)),
+            std::max(1, newW),
+            std::max(1, newH));
+        m_lassoPolygon.clear();
+        m_isModified = true;
+        markPixelsDirty();
+        emit selectionChanged();
+        emit isModifiedChanged();
+    } else {
+        setSelectionRotation(m_selectionRotation + (clockwise ? 90.0 : -90.0));
+    }
+}
+
+void GoldenCanvasItem::flipSelection(bool horizontal) {
+    if (!m_hasSelection || m_selectionRect.isEmpty()) {
+        return;
+    }
+    if (!m_hasFloatingSelection && !liftSelectionToFloating()) {
+        return;
+    }
+    if (horizontal) {
+        m_selectionFlipH = !m_selectionFlipH;
+    } else {
+        m_selectionFlipV = !m_selectionFlipV;
+    }
+    m_isModified = true;
+    markPixelsDirty();
+    emit selectionChanged();
+    emit isModifiedChanged();
 }
 
 void GoldenCanvasItem::selectAll() {
@@ -1975,6 +2276,10 @@ void GoldenCanvasItem::discardFloatingSelection() {
     m_floatingPixels.clear();
     m_floatingLiftOrigRect = QRect();
     m_floatingLiftOrigBlock.clear();
+    m_floatingLiftPreMask.clear();
+    m_selectionRotation = 0.0;
+    m_selectionFlipH = false;
+    m_selectionFlipV = false;
     m_floatingExpandedCanvas = false;
     m_floatingPreExpandW = 0;
     m_floatingPreExpandH = 0;
@@ -2012,6 +2317,7 @@ bool GoldenCanvasItem::liftSelectionToFloating() {
 
     m_floatingLiftOrigRect = QRect(clippedOrig.x, clippedOrig.y, clippedOrig.width, clippedOrig.height);
     m_floatingLiftOrigBlock = golden::extractBlock(layer.canvas(), clippedOrig);
+    m_floatingLiftPreMask = (activeIdx == 0) ? m_baseBackgroundMask : std::vector<uint8_t>{};
 
     if (!m_selectionMask.empty()) {
         m_floatingPixels = golden::extractMaskedBlock(layer.canvas(), gRect, m_selectionMask);
@@ -2025,6 +2331,9 @@ bool GoldenCanvasItem::liftSelectionToFloating() {
     m_floatingH = m_selectionRect.height();
     m_floatingBlend = true;
     m_floatingFromLift = true;
+    m_selectionRotation = 0.0;
+    m_selectionFlipH = false;
+    m_selectionFlipV = false;
     m_floatingExpandedCanvas = false;
     m_floatingPreExpandLayers.clear();
     m_floatingLayerIndex = activeIdx;
@@ -2050,8 +2359,7 @@ bool GoldenCanvasItem::commitFloatingSelection() {
     const int cw = activeCanvas.width();
     const int ch = activeCanvas.height();
 
-    const golden::Rect clippedDst = golden::intersectWithCanvas(
-        {m_selectionRect.x(), m_selectionRect.y(), m_floatingW, m_floatingH}, cw, ch);
+    const golden::Rect clippedDst = golden::intersectWithCanvas(floatingDestinationBounds(), cw, ch);
     const golden::Rect clippedOrig = m_floatingFromLift
         ? golden::intersectWithCanvas(
               {m_floatingLiftOrigRect.x(), m_floatingLiftOrigRect.y(),
@@ -2078,13 +2386,48 @@ bool GoldenCanvasItem::commitFloatingSelection() {
         }
     }
 
-    const auto beforeMask = m_baseBackgroundMask;
+    const auto beforeMask = (m_floatingFromLift && !m_floatingLiftPreMask.empty())
+        ? m_floatingLiftPreMask
+        : m_baseBackgroundMask;
     if (!m_floatingPixels.empty() && m_floatingW > 0 && m_floatingH > 0) {
-        golden::pasteBlock(activeCanvas, m_selectionRect.x(), m_selectionRect.y(),
-                           m_floatingW, m_floatingH, m_floatingPixels, m_floatingBlend);
-        if (targetIdx == 0) {
-            markUserPaintedLayer0Rect(m_selectionRect.x(), m_selectionRect.y(),
-                                      m_floatingW, m_floatingH, m_floatingPixels);
+        if (!isFloatingTransformed()) {
+            golden::pasteBlock(activeCanvas, m_selectionRect.x(), m_selectionRect.y(),
+                               m_floatingW, m_floatingH, m_floatingPixels, m_floatingBlend);
+            if (targetIdx == 0) {
+                markUserPaintedLayer0Rect(m_selectionRect.x(), m_selectionRect.y(),
+                                          m_floatingW, m_floatingH, m_floatingPixels);
+            }
+        } else {
+            const golden::Rect stamped = golden::stampTransformedBuffer(
+                activeCanvas,
+                m_floatingPixels.data(),
+                m_floatingW,
+                m_floatingH,
+                static_cast<float>(m_selectionRect.x()),
+                static_cast<float>(m_selectionRect.y()),
+                static_cast<float>(std::max(1, m_selectionRect.width())),
+                static_cast<float>(std::max(1, m_selectionRect.height())),
+                static_cast<float>(m_selectionRotation),
+                m_selectionFlipH,
+                m_selectionFlipV,
+                1.0f);
+            if (targetIdx == 0 && !stamped.isEmpty()) {
+                golden::Canvas scratch(stamped.width, stamped.height, {0, 0, 0, 0});
+                golden::stampTransformedBuffer(
+                    scratch,
+                    m_floatingPixels.data(),
+                    m_floatingW,
+                    m_floatingH,
+                    static_cast<float>(m_selectionRect.x() - stamped.x),
+                    static_cast<float>(m_selectionRect.y() - stamped.y),
+                    static_cast<float>(std::max(1, m_selectionRect.width())),
+                    static_cast<float>(std::max(1, m_selectionRect.height())),
+                    static_cast<float>(m_selectionRotation),
+                    m_selectionFlipH,
+                    m_selectionFlipV,
+                    1.0f);
+                markUserPaintedLayer0Rect(stamped.x, stamped.y, stamped.width, stamped.height, scratch.rawData());
+            }
         }
     }
 
@@ -2158,6 +2501,9 @@ void GoldenCanvasItem::cancelFloatingSelection() {
             m_floatingLiftOrigRect.x(), m_floatingLiftOrigRect.y(),
             m_floatingLiftOrigRect.width(), m_floatingLiftOrigRect.height(),
             m_floatingLiftOrigBlock, false);
+        if (targetIdx == 0 && !m_floatingLiftPreMask.empty()) {
+            setBaseBackgroundMaskFromUndo(m_floatingLiftPreMask);
+        }
         m_layerStack.invalidate({m_floatingLiftOrigRect.x(), m_floatingLiftOrigRect.y(),
                                  m_floatingLiftOrigRect.width(), m_floatingLiftOrigRect.height()});
         invalidateLayerThumbnail(targetIdx);
@@ -2189,6 +2535,9 @@ void GoldenCanvasItem::clearSelection() {
         m_selectionRect = QRect();
         m_selectionMask.clear();
         m_lassoPolygon.clear();
+        m_selectionRotation = 0.0;
+        m_selectionFlipH = false;
+        m_selectionFlipV = false;
         emit selectionChanged();
     }
 }
@@ -2198,10 +2547,20 @@ void GoldenCanvasItem::copySelection() {
         return;
     }
     if (m_hasFloatingSelection && !m_floatingPixels.empty() && m_floatingW > 0 && m_floatingH > 0) {
-        m_internalClipboard = m_floatingPixels;
-        m_clipboardW = m_floatingW;
-        m_clipboardH = m_floatingH;
-        m_clipboardMasked = m_floatingBlend;
+        if (isFloatingTransformed()) {
+            golden::Canvas rendered(1, 1);
+            if (renderFloatingSelectionCanvas(rendered)) {
+                m_internalClipboard = rendered.rawData();
+                m_clipboardW = rendered.width();
+                m_clipboardH = rendered.height();
+                m_clipboardMasked = true;
+            }
+        } else {
+            m_internalClipboard = m_floatingPixels;
+            m_clipboardW = m_floatingW;
+            m_clipboardH = m_floatingH;
+            m_clipboardMasked = m_floatingBlend;
+        }
         if (auto* cb = QGuiApplication::clipboard()) {
             QImage img(m_internalClipboard.data(), m_clipboardW, m_clipboardH,
                        m_clipboardW * 4, QImage::Format_RGBA8888);
@@ -2557,9 +2916,17 @@ void GoldenCanvasItem::deleteSelection() {
                 m_floatingLiftOrigRect.width(), m_floatingLiftOrigRect.height()
             };
             const auto afterBlock = golden::extractBlock(activeCanvas, origRect);
-            if (m_floatingLiftOrigBlock != afterBlock) {
-                m_undoStack.push(std::make_unique<golden::PaintStrokeCommand>(
-                    origRect, m_floatingLiftOrigBlock, afterBlock, static_cast<size_t>(targetIdx)));
+            const auto beforeMask = (targetIdx == 0 && !m_floatingLiftPreMask.empty())
+                ? m_floatingLiftPreMask : m_baseBackgroundMask;
+            const bool pixelsChanged = (m_floatingLiftOrigBlock != afterBlock);
+            const bool maskChanged = (targetIdx == 0 && beforeMask != m_baseBackgroundMask);
+            if (pixelsChanged || maskChanged) {
+                std::unique_ptr<golden::Command> inner;
+                if (pixelsChanged) {
+                    inner = std::make_unique<golden::PaintStrokeCommand>(
+                        origRect, m_floatingLiftOrigBlock, afterBlock, static_cast<size_t>(targetIdx));
+                }
+                pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
             }
             m_layerStack.invalidate(origRect);
             invalidateLayerThumbnail(targetIdx);
@@ -3012,28 +3379,51 @@ qreal GoldenCanvasItem::deviceToCanvasY(qreal sy) const {
 
 QColor GoldenCanvasItem::pixelColor(int x, int y) const {
     const auto base = m_layerStack.compositePixel(x, y);
-    if (m_hasFloatingSelection && !m_floatingPixels.empty() && !isActiveLayerHidden() &&
-        m_selectionRect.contains(x, y)) {
-        const int fx = x - m_selectionRect.x();
-        const int fy = y - m_selectionRect.y();
-        if (fx >= 0 && fx < m_floatingW && fy >= 0 && fy < m_floatingH) {
-            const size_t idx = (static_cast<size_t>(fy) * static_cast<size_t>(m_floatingW) + static_cast<size_t>(fx)) * 4ULL;
-            const uint8_t sr = m_floatingPixels[idx];
-            const uint8_t sg = m_floatingPixels[idx + 1];
-            const uint8_t sb = m_floatingPixels[idx + 2];
-            const uint8_t sa = m_floatingPixels[idx + 3];
-            if (sa == 255) {
-                return QColor(sr, sg, sb, 255);
-            }
-            if (sa > 0) {
-                const uint32_t invA = 255 - sa;
-                const uint32_t outA = sa + (base.a * invA + 127) / 255;
-                if (outA > 0) {
-                    const uint32_t outR = (sr * sa + base.r * base.a * invA / 255) / outA;
-                    const uint32_t outG = (sg * sa + base.g * base.a * invA / 255) / outA;
-                    const uint32_t outB = (sb * sa + base.b * base.a * invA / 255) / outA;
-                    return QColor(static_cast<int>(outR), static_cast<int>(outG), static_cast<int>(outB), static_cast<int>(outA));
+    if (m_hasFloatingSelection && !m_floatingPixels.empty() && !isActiveLayerHidden()) {
+        if (!isFloatingTransformed()) {
+            if (m_selectionRect.contains(x, y)) {
+                const int fx = x - m_selectionRect.x();
+                const int fy = y - m_selectionRect.y();
+                if (fx >= 0 && fx < m_floatingW && fy >= 0 && fy < m_floatingH) {
+                    const size_t idx = (static_cast<size_t>(fy) * static_cast<size_t>(m_floatingW) + static_cast<size_t>(fx)) * 4ULL;
+                    const uint8_t sr = m_floatingPixels[idx];
+                    const uint8_t sg = m_floatingPixels[idx + 1];
+                    const uint8_t sb = m_floatingPixels[idx + 2];
+                    const uint8_t sa = m_floatingPixels[idx + 3];
+                    if (sa == 255) {
+                        return QColor(sr, sg, sb, 255);
+                    }
+                    if (sa > 0) {
+                        const uint32_t invA = 255 - sa;
+                        const uint32_t outA = sa + (base.a * invA + 127) / 255;
+                        if (outA > 0) {
+                            const uint32_t outR = (sr * sa + base.r * base.a * invA / 255) / outA;
+                            const uint32_t outG = (sg * sa + base.g * base.a * invA / 255) / outA;
+                            const uint32_t outB = (sb * sa + base.b * base.a * invA / 255) / outA;
+                            return QColor(static_cast<int>(outR), static_cast<int>(outG), static_cast<int>(outB), static_cast<int>(outA));
+                        }
+                    }
                 }
+            }
+        } else {
+            const golden::Rect b = floatingDestinationBounds();
+            if (x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height) {
+                golden::Canvas cell(1, 1, base);
+                golden::stampTransformedBuffer(
+                    cell,
+                    m_floatingPixels.data(),
+                    m_floatingW,
+                    m_floatingH,
+                    static_cast<float>(m_selectionRect.x() - x),
+                    static_cast<float>(m_selectionRect.y() - y),
+                    static_cast<float>(std::max(1, m_selectionRect.width())),
+                    static_cast<float>(std::max(1, m_selectionRect.height())),
+                    static_cast<float>(m_selectionRotation),
+                    m_selectionFlipH,
+                    m_selectionFlipV,
+                    1.0f);
+                const golden::Color c = cell.pixel(0, 0);
+                return QColor(c.r, c.g, c.b, c.a);
             }
         }
     }
@@ -3055,10 +3445,16 @@ void GoldenCanvasItem::updateDisplayImage() {
     if (m_effectPreset != 0 && m_effectIntensity > 0 && !isActiveLayerHidden() && m_layerStack.layerCount() > 0) {
         const size_t activeIdx = static_cast<size_t>(m_layerStack.activeIndex());
         golden::Canvas filteredActive = m_layerStack.layer(activeIdx).canvas();
-        golden::applyEffect(
-            filteredActive,
-            static_cast<golden::EffectPreset>(std::clamp(m_effectPreset, 0, golden::kEffectPresetCount - 1)),
-            static_cast<float>(m_effectIntensity) / 100.0f);
+        const auto preset = static_cast<golden::EffectPreset>(std::clamp(m_effectPreset, 0, golden::kEffectPresetCount - 1));
+        const float effStrength = static_cast<float>(m_effectIntensity) / 100.0f;
+        if (hasSelectionClip()) {
+            golden::applyEffectMasked(
+                filteredActive, preset, effStrength,
+                {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()},
+                m_selectionMask);
+        } else {
+            golden::applyEffect(filteredActive, preset, effStrength);
+        }
         effCanvas.emplace(w, h, golden::Color{0, 0, 0, 0});
         m_layerStack.renderCompositeWithOverride(*effCanvas, activeIdx, filteredActive);
         compCanvas = &(*effCanvas);
@@ -3216,13 +3612,36 @@ void GoldenCanvasItem::updateDisplayImage() {
         }
 
         if (drawFloating) {
-            QImage floatImg(m_floatingPixels.data(), m_floatingW, m_floatingH,
-                            m_floatingW * 4, QImage::Format_RGBA8888);
             p.setOpacity(m_layerStack.activeLayer().opacity());
-            p.drawImage(m_selectionRect.topLeft(), floatImg);
+            if (!isFloatingTransformed()) {
+                QImage floatImg(m_floatingPixels.data(), m_floatingW, m_floatingH,
+                                m_floatingW * 4, QImage::Format_RGBA8888);
+                p.drawImage(m_selectionRect.topLeft(), floatImg);
+            } else {
+                const golden::Rect pvRect = golden::intersectWithCanvas(floatingDestinationBounds(), w, h);
+                if (!pvRect.isEmpty()) {
+                    golden::Canvas pvCanvas(pvRect.width, pvRect.height, {0, 0, 0, 0});
+                    golden::stampTransformedBuffer(
+                        pvCanvas,
+                        m_floatingPixels.data(),
+                        m_floatingW,
+                        m_floatingH,
+                        static_cast<float>(m_selectionRect.x() - pvRect.x),
+                        static_cast<float>(m_selectionRect.y() - pvRect.y),
+                        static_cast<float>(std::max(1, m_selectionRect.width())),
+                        static_cast<float>(std::max(1, m_selectionRect.height())),
+                        static_cast<float>(m_selectionRotation),
+                        m_selectionFlipH,
+                        m_selectionFlipV,
+                        1.0f);
+                    QImage pvImg(pvCanvas.rawData().data(), pvRect.width, pvRect.height, pvRect.width * 4, QImage::Format_RGBA8888);
+                    p.drawImage(pvRect.x, pvRect.y, pvImg);
+                }
+            }
         }
         p.end();
     }
+
     m_displayDirty = false;
 }
 
@@ -3968,7 +4387,23 @@ bool GoldenCanvasItem::markWhiteFloodFillLayer0(int startX, int startY, std::vec
     const auto& raw = canvas.rawData();
     const golden::Color target = canvas.pixel(startX, startY);
     const int tol = std::clamp(m_fillTolerance, 0, 255);
+    const bool useClip = hasSelectionClip();
+    const bool useClipMask = useClip && !m_selectionMask.empty() &&
+                             m_selectionMask.size() >= static_cast<size_t>(m_selectionRect.width()) *
+                                                       static_cast<size_t>(m_selectionRect.height());
+    auto inClip = [&](int x, int y) -> bool {
+        if (!useClip) return true;
+        if (!m_selectionRect.contains(x, y)) return false;
+        if (!useClipMask) return true;
+        const size_t mIdx = static_cast<size_t>(y - m_selectionRect.y()) * static_cast<size_t>(m_selectionRect.width()) +
+                            static_cast<size_t>(x - m_selectionRect.x());
+        return m_selectionMask[mIdx] > 0;
+    };
+    if (!inClip(startX, startY)) {
+        return false;
+    }
     auto matches = [&](int x, int y) -> bool {
+        if (!inClip(x, y)) return false;
         const size_t off = (static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)) * 4ULL;
         const int dr = std::abs(static_cast<int>(raw[off]) - static_cast<int>(target.r));
         const int dg = std::abs(static_cast<int>(raw[off + 1]) - static_cast<int>(target.g));
@@ -4244,6 +4679,81 @@ void GoldenCanvasItem::setCanvasTransparent(bool transparent) {
     markPixelsDirty();
 }
 
+int GoldenCanvasItem::cropAspectPreset() const {
+    return m_cropAspectPreset;
+}
+
+bool GoldenCanvasItem::cropLockAspect() const {
+    return m_cropLockAspect;
+}
+
+qreal GoldenCanvasItem::activeCropAspectRatio() const {
+    switch (m_cropAspectPreset) {
+    case 1:
+        return static_cast<qreal>(std::max(1, m_layerStack.width())) /
+               static_cast<qreal>(std::max(1, m_layerStack.height()));
+    case 2: return 1.0;
+    case 3: return 4.0 / 3.0;
+    case 4: return 3.0 / 2.0;
+    case 5: return 16.0 / 9.0;
+    case 6: return 9.0 / 16.0;
+    case 7: return 2.0 / 3.0;
+    default:
+        return (m_cropCustomRatio > 0.0) ? m_cropCustomRatio : 1.0;
+    }
+}
+
+void GoldenCanvasItem::setCropAspectPreset(int preset) {
+    const int clamped = std::clamp(preset, 0, 7);
+    const bool nextLock = (clamped != 0);
+    const bool changed = (m_cropAspectPreset != clamped) || (m_cropLockAspect != nextLock);
+    m_cropAspectPreset = clamped;
+    m_cropLockAspect = nextLock;
+
+    if (m_cropActive && clamped != 0) {
+        const int cw = std::max(1, m_layerStack.width());
+        const int ch = std::max(1, m_layerStack.height());
+        const qreal ratio = activeCropAspectRatio();
+        int w = cw;
+        int h = ch;
+        if (static_cast<qreal>(cw) / static_cast<qreal>(ch) >= ratio) {
+            h = ch;
+            w = std::clamp(static_cast<int>(std::lround(static_cast<qreal>(h) * ratio)), 1, cw);
+        } else {
+            w = cw;
+            h = std::clamp(static_cast<int>(std::lround(static_cast<qreal>(w) / ratio)), 1, ch);
+        }
+        const int x = (cw - w) / 2;
+        const int y = (ch - h) / 2;
+        m_cropRect = QRect(x, y, w, h);
+        emit cropChanged();
+        update();
+        return;
+    }
+    if (changed) {
+        emit cropChanged();
+    }
+}
+
+void GoldenCanvasItem::setCropLockAspect(bool lock) {
+    if (lock) {
+        if (m_cropAspectPreset == 0 && m_cropRect.width() > 0 && m_cropRect.height() > 0) {
+            m_cropCustomRatio = static_cast<qreal>(m_cropRect.width()) / static_cast<qreal>(m_cropRect.height());
+        }
+        if (!m_cropLockAspect) {
+            m_cropLockAspect = true;
+            emit cropChanged();
+        }
+    } else {
+        const bool changed = m_cropLockAspect || (m_cropAspectPreset != 0);
+        m_cropLockAspect = false;
+        m_cropAspectPreset = 0;
+        if (changed) {
+            emit cropChanged();
+        }
+    }
+}
+
 void GoldenCanvasItem::beginCrop() {
     if (m_hasFloatingSelection) {
         commitFloatingSelection();
@@ -4268,6 +4778,11 @@ void GoldenCanvasItem::beginCrop() {
         }
     }
     m_cropRect = initial;
+    m_cropAspectPreset = 0;
+    m_cropLockAspect = false;
+    m_cropCustomRatio = (initial.height() > 0)
+        ? (static_cast<qreal>(initial.width()) / static_cast<qreal>(initial.height()))
+        : 1.0;
     m_cropActive = true;
     if (m_tool != CropTool) {
         m_tool = CropTool;
@@ -4296,6 +4811,156 @@ void GoldenCanvasItem::setCropRect(int x, int y, int width, int height) {
         update();
     }
 }
+
+void GoldenCanvasItem::setCropDimensions(int width, int height, bool widthEdited) {
+    if (!m_cropActive) {
+        return;
+    }
+    const int cw = std::max(1, m_layerStack.width());
+    const int ch = std::max(1, m_layerStack.height());
+    if (!m_cropLockAspect) {
+        const int w = std::clamp(width, 1, cw);
+        const int h = std::clamp(height, 1, ch);
+        const int x = std::clamp(m_cropRect.x(), 0, cw - w);
+        const int y = std::clamp(m_cropRect.y(), 0, ch - h);
+        setCropRect(x, y, w, h);
+        return;
+    }
+
+    const qreal ratio = activeCropAspectRatio();
+    int w = std::clamp(width, 1, cw);
+    int h = std::clamp(height, 1, ch);
+    if (widthEdited) {
+        h = std::max(1, static_cast<int>(std::lround(static_cast<qreal>(w) / ratio)));
+        if (h > ch) {
+            h = ch;
+            w = std::clamp(static_cast<int>(std::lround(static_cast<qreal>(h) * ratio)), 1, cw);
+        }
+    } else {
+        w = std::max(1, static_cast<int>(std::lround(static_cast<qreal>(h) * ratio)));
+        if (w > cw) {
+            w = cw;
+            h = std::clamp(static_cast<int>(std::lround(static_cast<qreal>(w) / ratio)), 1, ch);
+        }
+    }
+    const int x = std::clamp(m_cropRect.x(), 0, cw - w);
+    const int y = std::clamp(m_cropRect.y(), 0, ch - h);
+    setCropRect(x, y, w, h);
+}
+
+void GoldenCanvasItem::resizeCropHandle(int modeX, int modeY, int canvasX, int canvasY, const QRect& startRect) {
+    if (!m_cropActive) {
+        return;
+    }
+    const int cw = std::max(1, m_layerStack.width());
+    const int ch = std::max(1, m_layerStack.height());
+    const int left0 = startRect.x();
+    const int top0 = startRect.y();
+    const int right0 = startRect.x() + startRect.width();
+    const int bottom0 = startRect.y() + startRect.height();
+
+    if (!m_cropLockAspect) {
+        int nx = left0;
+        int ny = top0;
+        int nw = startRect.width();
+        int nh = startRect.height();
+
+        if (modeX == -1) {
+            nx = std::clamp(canvasX, 0, right0 - 1);
+            nw = right0 - nx;
+        } else if (modeX == 1) {
+            const int newRight = std::clamp(canvasX, left0 + 1, cw);
+            nw = newRight - left0;
+        }
+
+        if (modeY == -1) {
+            ny = std::clamp(canvasY, 0, bottom0 - 1);
+            nh = bottom0 - ny;
+        } else if (modeY == 1) {
+            const int newBottom = std::clamp(canvasY, top0 + 1, ch);
+            nh = newBottom - top0;
+        }
+
+        setCropRect(nx, ny, nw, nh);
+        return;
+    }
+
+    const qreal ratio = activeCropAspectRatio();
+    if (modeX != 0 && modeY != 0) {
+        const int anchorX = (modeX == -1) ? right0 : left0;
+        const int anchorY = (modeY == -1) ? bottom0 : top0;
+        const int maxW = (modeX == -1) ? anchorX : (cw - anchorX);
+        const int maxH = (modeY == -1) ? anchorY : (ch - anchorY);
+
+        const int rawW = (modeX == -1) ? (anchorX - std::clamp(canvasX, 0, anchorX - 1))
+                                       : (std::clamp(canvasX, anchorX + 1, cw) - anchorX);
+        const int rawH = (modeY == -1) ? (anchorY - std::clamp(canvasY, 0, anchorY - 1))
+                                       : (std::clamp(canvasY, anchorY + 1, ch) - anchorY);
+
+        qreal targetW = static_cast<qreal>(std::max(1, rawW));
+        qreal targetH = targetW / ratio;
+        if (std::abs(rawH - startRect.height()) > std::abs(rawW - startRect.width())) {
+            targetH = static_cast<qreal>(std::max(1, rawH));
+            targetW = targetH * ratio;
+        }
+
+        if (targetW > maxW) {
+            targetW = static_cast<qreal>(maxW);
+            targetH = targetW / ratio;
+        }
+        if (targetH > maxH) {
+            targetH = static_cast<qreal>(maxH);
+            targetW = targetH * ratio;
+        }
+
+        const int nw = std::clamp(static_cast<int>(std::lround(targetW)), 1, std::max(1, maxW));
+        const int nh = std::clamp(static_cast<int>(std::lround(targetH)), 1, std::max(1, maxH));
+        const int nx = (modeX == -1) ? (anchorX - nw) : anchorX;
+        const int ny = (modeY == -1) ? (anchorY - nh) : anchorY;
+        setCropRect(nx, ny, nw, nh);
+        return;
+    }
+
+    if (modeX != 0) {
+        const int anchorX = (modeX == -1) ? right0 : left0;
+        const int maxW = (modeX == -1) ? anchorX : (cw - anchorX);
+        const int rawW = (modeX == -1) ? (anchorX - std::clamp(canvasX, 0, anchorX - 1))
+                                       : (std::clamp(canvasX, anchorX + 1, cw) - anchorX);
+        qreal targetW = std::min<qreal>(static_cast<qreal>(std::max(1, rawW)), static_cast<qreal>(maxW));
+        qreal targetH = targetW / ratio;
+        if (targetH > ch) {
+            targetH = static_cast<qreal>(ch);
+            targetW = targetH * ratio;
+        }
+        const int nw = std::clamp(static_cast<int>(std::lround(targetW)), 1, std::max(1, maxW));
+        const int nh = std::clamp(static_cast<int>(std::lround(targetH)), 1, ch);
+        const int nx = (modeX == -1) ? (anchorX - nw) : anchorX;
+        const int centerY = top0 + startRect.height() / 2;
+        const int ny = std::clamp(centerY - nh / 2, 0, ch - nh);
+        setCropRect(nx, ny, nw, nh);
+        return;
+    }
+
+    if (modeY != 0) {
+        const int anchorY = (modeY == -1) ? bottom0 : top0;
+        const int maxH = (modeY == -1) ? anchorY : (ch - anchorY);
+        const int rawH = (modeY == -1) ? (anchorY - std::clamp(canvasY, 0, anchorY - 1))
+                                       : (std::clamp(canvasY, anchorY + 1, ch) - anchorY);
+        qreal targetH = std::min<qreal>(static_cast<qreal>(std::max(1, rawH)), static_cast<qreal>(maxH));
+        qreal targetW = targetH * ratio;
+        if (targetW > cw) {
+            targetW = static_cast<qreal>(cw);
+            targetH = targetW / ratio;
+        }
+        const int nw = std::clamp(static_cast<int>(std::lround(targetW)), 1, cw);
+        const int nh = std::clamp(static_cast<int>(std::lround(targetH)), 1, std::max(1, maxH));
+        const int centerX = left0 + startRect.width() / 2;
+        const int nx = std::clamp(centerX - nw / 2, 0, cw - nw);
+        const int ny = (modeY == -1) ? (anchorY - nh) : anchorY;
+        setCropRect(nx, ny, nw, nh);
+    }
+}
+
 
 bool GoldenCanvasItem::applyCrop() {
     if (!m_cropActive) {
@@ -5193,6 +5858,57 @@ bool GoldenCanvasItem::addCustomSticker(const QString& filePath) {
     return activateStickerCanvas(loaded);
 }
 
+bool GoldenCanvasItem::createStickerFromSelection() {
+    if (!m_hasSelection || m_selectionRect.isEmpty() || isActiveLayerHidden()) {
+        return false;
+    }
+
+    golden::Canvas stickerCanvas(1, 1, {0, 0, 0, 0});
+    if (m_hasFloatingSelection && !m_floatingPixels.empty() && m_floatingW > 0 && m_floatingH > 0) {
+        if (!renderFloatingSelectionCanvas(stickerCanvas)) {
+            return false;
+        }
+    } else {
+        const int activeIdx = m_layerStack.activeIndex();
+        if (activeIdx < 0 || activeIdx >= static_cast<int>(m_layerStack.layerCount())) {
+            return false;
+        }
+        const auto& activeCanvas = m_layerStack.layer(static_cast<size_t>(activeIdx)).canvas();
+        const golden::Rect gRect{
+            m_selectionRect.x(), m_selectionRect.y(),
+            m_selectionRect.width(), m_selectionRect.height()
+        };
+        const auto block = !m_selectionMask.empty()
+            ? golden::extractMaskedBlock(activeCanvas, gRect, m_selectionMask)
+            : golden::extractBlock(activeCanvas, gRect);
+        if (block.empty()) {
+            return false;
+        }
+        stickerCanvas = golden::Canvas(gRect.width, gRect.height, {0, 0, 0, 0});
+        golden::pasteBlock(stickerCanvas, 0, 0, gRect.width, gRect.height, block, false);
+    }
+
+    if (stickerCanvas.width() <= 0 || stickerCanvas.height() <= 0) {
+        return false;
+    }
+
+    ensureStickerCatalogLoaded();
+    StickerEntry entry;
+    entry.name = QStringLiteral("Autocolante %1").arg(m_customStickers.size() + 1);
+    entry.thumbnailUrl = makeThumbnailDataUrl(stickerCanvas, false);
+    entry.image = stickerCanvas;
+    m_customStickers.push_back(std::move(entry));
+    m_stickerCategory = 2;
+    emit stickerCatalogChanged();
+
+    if (m_hasFloatingSelection) {
+        commitFloatingSelection();
+    } else {
+        clearSelection();
+    }
+    return activateStickerCanvas(stickerCanvas);
+}
+
 bool GoldenCanvasItem::insertExternalImage(const QString& filePath) {
     golden::Canvas loaded(1, 1);
     if (!loadStickerOrExternalCanvas(filePath, loaded)) {
@@ -5384,10 +6100,30 @@ QColor GoldenCanvasItem::previewPixelColor(int x, int y) const {
         const golden::Color base = m_layerStack.compositePixel(x, y);
         return QColor(base.r, base.g, base.b, base.a);
     }
+    float localIntensity = static_cast<float>(m_effectIntensity) / 100.0f;
+    if (hasSelectionClip()) {
+        if (!m_selectionRect.contains(x, y)) {
+            const golden::Color base = m_layerStack.compositePixel(x, y);
+            return QColor(base.r, base.g, base.b, base.a);
+        }
+        if (!m_selectionMask.empty() &&
+            m_selectionMask.size() >= static_cast<size_t>(m_selectionRect.width()) *
+                                      static_cast<size_t>(m_selectionRect.height())) {
+            const size_t mIdx = static_cast<size_t>(y - m_selectionRect.y()) *
+                                static_cast<size_t>(m_selectionRect.width()) +
+                                static_cast<size_t>(x - m_selectionRect.x());
+            const uint8_t m = m_selectionMask[mIdx];
+            if (m == 0) {
+                const golden::Color base = m_layerStack.compositePixel(x, y);
+                return QColor(base.r, base.g, base.b, base.a);
+            }
+            localIntensity *= (static_cast<float>(m) / 255.0f);
+        }
+    }
     const size_t activeIdx = static_cast<size_t>(m_layerStack.activeIndex());
     const golden::Color activePx = m_layerStack.layer(activeIdx).canvas().pixel(x, y);
     const auto preset = static_cast<golden::EffectPreset>(std::clamp(m_effectPreset, 0, golden::kEffectPresetCount - 1));
-    const golden::Color filtered = golden::applyEffectColor(activePx, preset, static_cast<float>(m_effectIntensity) / 100.0f);
+    const golden::Color filtered = golden::applyEffectColor(activePx, preset, localIntensity);
     const golden::Color out = m_layerStack.compositePixelWithOverride(x, y, activeIdx, filtered);
     return QColor(out.r, out.g, out.b, out.a);
 }
@@ -5406,7 +6142,15 @@ bool GoldenCanvasItem::applyActiveEffect() {
 
     auto& activeCanvas = m_layerStack.activeLayer().canvas();
     const auto beforeFull = activeCanvas.rawData();
-    golden::applyEffect(activeCanvas, preset, static_cast<float>(m_effectIntensity) / 100.0f);
+    const float strength = static_cast<float>(m_effectIntensity) / 100.0f;
+    if (hasSelectionClip()) {
+        golden::applyEffectMasked(
+            activeCanvas, preset, strength,
+            {m_selectionRect.x(), m_selectionRect.y(), m_selectionRect.width(), m_selectionRect.height()},
+            m_selectionMask);
+    } else {
+        golden::applyEffect(activeCanvas, preset, strength);
+    }
     const auto afterFull = activeCanvas.rawData();
     if (beforeFull == afterFull) {
         return false;
@@ -5798,7 +6542,8 @@ void GoldenViewportOverlay::paint(QPainter* painter) {
         QPen innerPen(QColor(0, 120, 215), 1.5, Qt::DashLine);
         painter->setBrush(Qt::NoBrush);
 
-        if (!lassoPoly.empty()) {
+        const qreal selRot = m_canvas->selectionRotation();
+        if (!lassoPoly.empty() && std::abs(selRot) < 0.001) {
             painter->setRenderHint(QPainter::Antialiasing, true);
             QPolygonF scrPoly;
             scrPoly.reserve(static_cast<int>(lassoPoly.size()));
@@ -5815,27 +6560,23 @@ void GoldenViewportOverlay::paint(QPainter* painter) {
                 panY + sel.y() * zoom,
                 sel.width() * zoom,
                 sel.height() * zoom);
-            painter->setPen(outerPen);
-            painter->drawRect(scrRect);
-            painter->setPen(innerPen);
-            painter->drawRect(scrRect);
-
-            constexpr qreal hSize = 8.0;
-            const QPointF handles[8] = {
-                scrRect.topLeft(),
-                scrRect.topRight(),
-                scrRect.bottomLeft(),
-                scrRect.bottomRight(),
-                QPointF(scrRect.center().x(), scrRect.top()),
-                QPointF(scrRect.center().x(), scrRect.bottom()),
-                QPointF(scrRect.left(), scrRect.center().y()),
-                QPointF(scrRect.right(), scrRect.center().y())
-            };
-            painter->setPen(QPen(QColor(0, 120, 215), 1.5));
-            painter->setBrush(QColor(255, 255, 255));
-            for (const auto& hp : handles) {
-                painter->drawRect(QRectF(hp.x() - hSize * 0.5, hp.y() - hSize * 0.5, hSize, hSize));
+            painter->save();
+            if (std::abs(selRot) > 0.001) {
+                painter->setRenderHint(QPainter::Antialiasing, true);
+                painter->translate(scrRect.center());
+                painter->rotate(selRot);
+                const QRectF localRect(-scrRect.width() * 0.5, -scrRect.height() * 0.5, scrRect.width(), scrRect.height());
+                painter->setPen(outerPen);
+                painter->drawRect(localRect);
+                painter->setPen(innerPen);
+                painter->drawRect(localRect);
+            } else {
+                painter->setPen(outerPen);
+                painter->drawRect(scrRect);
+                painter->setPen(innerPen);
+                painter->drawRect(scrRect);
             }
+            painter->restore();
         }
         painter->restore();
     }

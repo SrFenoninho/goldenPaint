@@ -6,7 +6,7 @@ import GoldenPaint
 Flickable {
     id: effectsPanel
     objectName: "effectsPanel"
-    visible: window.activeTab === 6 && !canvasItem.hasSelection && !canvasItem.cropActive
+    visible: window.activeTab === 6 && !window.showSelectionPanel && !canvasItem.cropActive
     anchors.fill: parent
     contentWidth: width
     contentHeight: effectsContent.implicitHeight + 32

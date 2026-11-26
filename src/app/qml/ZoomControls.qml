@@ -5,17 +5,15 @@ import QtQuick.Layouts
 Rectangle {
     id: zoomControls
     objectName: "zoomControls"
-    anchors.right: parent.right
-    anchors.bottom: parent.bottom
-    anchors.rightMargin: 24
-    anchors.bottomMargin: 24
     width: 296
     implicitWidth: 296
+    Layout.preferredWidth: 296
     height: 36
-    z: 10
-    radius: 6
+    implicitHeight: 36
+    Layout.preferredHeight: 36
+    radius: 5
     color: "#ECEEEF"
-    border.color: "#C8CDD3"
+    border.color: "#D0D5DB"
     border.width: 1
 
     MouseArea {

@@ -7,7 +7,7 @@ Flickable {
     id: brushesPanelLayout
     objectName: "brushesPanelLayout"
     anchors.fill: parent
-    visible: window.activeTab === 0 && !canvasItem.hasSelection && !canvasItem.cropActive
+    visible: window.activeTab === 0 && !window.showSelectionPanel && !canvasItem.cropActive
     contentWidth: width
     contentHeight: brushesContent.implicitHeight + 32
     clip: true

@@ -15,7 +15,8 @@ struct FillRange {
 };
 }
 
-Rect floodFill(Canvas& canvas, Point start, Color fillColor, int tolerance, bool contiguous) {
+Rect floodFill(Canvas& canvas, Point start, Color fillColor, int tolerance, bool contiguous,
+               const Rect* clipBounds, const std::vector<uint8_t>* clipMask) {
     const int width = canvas.width();
     const int height = canvas.height();
 
@@ -24,6 +25,30 @@ Rect floodFill(Canvas& canvas, Point start, Color fillColor, int tolerance, bool
     }
 
     if (fillColor.a == 0) {
+        return {0, 0, 0, 0};
+    }
+
+    const bool hasClip = (clipBounds != nullptr && clipBounds->width > 0 && clipBounds->height > 0);
+    const bool hasClipMask = hasClip && clipMask != nullptr &&
+                             clipMask->size() >= static_cast<size_t>(clipBounds->width) *
+                                                 static_cast<size_t>(clipBounds->height);
+    auto inClip = [&](int x, int y) -> bool {
+        if (!hasClip) {
+            return true;
+        }
+        if (x < clipBounds->x || x >= clipBounds->x + clipBounds->width ||
+            y < clipBounds->y || y >= clipBounds->y + clipBounds->height) {
+            return false;
+        }
+        if (!hasClipMask) {
+            return true;
+        }
+        const size_t mIdx = static_cast<size_t>(y - clipBounds->y) * static_cast<size_t>(clipBounds->width) +
+                            static_cast<size_t>(x - clipBounds->x);
+        return (*clipMask)[mIdx] > 0;
+    };
+
+    if (!inClip(start.x, start.y)) {
         return {0, 0, 0, 0};
     }
 
@@ -40,6 +65,9 @@ Rect floodFill(Canvas& canvas, Point start, Color fillColor, int tolerance, bool
     int maxY = -1;
 
     auto matchesTarget = [&](int x, int y) -> bool {
+        if (!inClip(x, y)) {
+            return false;
+        }
         const size_t offset = (static_cast<size_t>(y) * static_cast<size_t>(width) + static_cast<size_t>(x)) * 4ULL;
         const uint8_t pa = raw[offset + 3];
         if (targetColor.a == 0 && pa == 0) {

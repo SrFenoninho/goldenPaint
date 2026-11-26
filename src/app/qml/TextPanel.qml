@@ -7,7 +7,7 @@ Flickable {
     id: textPanelLayout
     objectName: "textPanelLayout"
     anchors.fill: parent
-    visible: window.activeTab === 3 && !canvasItem.hasSelection && !canvasItem.cropActive
+    visible: window.activeTab === 3 && !window.showSelectionPanel && !canvasItem.cropActive
     contentWidth: width
     contentHeight: textContent.implicitHeight + 32
     clip: true

@@ -7,7 +7,7 @@ Flickable {
     id: shapesPanelRoot
     objectName: "shapesPanelLayout"
     anchors.fill: parent
-    visible: window.activeTab === 4 && !canvasItem.hasSelection && !canvasItem.cropActive
+    visible: window.activeTab === 4 && !window.showSelectionPanel && !canvasItem.cropActive
     contentWidth: width
     contentHeight: shapesContent.implicitHeight + 32
     clip: true

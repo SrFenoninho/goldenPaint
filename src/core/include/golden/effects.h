@@ -36,5 +36,7 @@ const char* effectPresetName(EffectPreset preset);
 Color applyColorMatrix(Color src, const ColorMatrix4x5& mat, float intensity);
 Color applyEffectColor(Color src, EffectPreset preset, float intensity);
 void applyEffect(Canvas& canvas, EffectPreset preset, float intensity);
+void applyEffectMasked(Canvas& canvas, EffectPreset preset, float intensity,
+                       const Rect& clipBounds, const std::vector<uint8_t>& clipMask);
 
 } // namespace golden

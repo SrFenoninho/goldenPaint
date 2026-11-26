@@ -204,4 +204,52 @@ void applyEffect(Canvas& canvas, EffectPreset preset, float intensity) {
     }
 }
 
+void applyEffectMasked(Canvas& canvas, EffectPreset preset, float intensity,
+                       const Rect& clipBounds, const std::vector<uint8_t>& clipMask) {
+    if (preset == EffectPreset::Normal || intensity <= 0.0f) {
+        return;
+    }
+    const int cw = canvas.width();
+    const int ch = canvas.height();
+    if (cw <= 0 || ch <= 0 || clipBounds.width <= 0 || clipBounds.height <= 0) {
+        return;
+    }
+    const int x0 = std::max(0, clipBounds.x);
+    const int y0 = std::max(0, clipBounds.y);
+    const int x1 = std::min(cw, clipBounds.x + clipBounds.width);
+    const int y1 = std::min(ch, clipBounds.y + clipBounds.height);
+    if (x1 <= x0 || y1 <= y0) {
+        return;
+    }
+    const bool hasMask = !clipMask.empty() &&
+                         clipMask.size() >= static_cast<size_t>(clipBounds.width) *
+                                            static_cast<size_t>(clipBounds.height);
+    const ColorMatrix4x5 mat = effectMatrix(preset);
+    auto& raw = canvas.rawData();
+    for (int y = y0; y < y1; ++y) {
+        for (int x = x0; x < x1; ++x) {
+            float localIntensity = intensity;
+            if (hasMask) {
+                const size_t mIdx = static_cast<size_t>(y - clipBounds.y) *
+                                    static_cast<size_t>(clipBounds.width) +
+                                    static_cast<size_t>(x - clipBounds.x);
+                const uint8_t m = clipMask[mIdx];
+                if (m == 0) {
+                    continue;
+                }
+                localIntensity = intensity * (static_cast<float>(m) / 255.0f);
+            }
+            const size_t i = (static_cast<size_t>(y) * static_cast<size_t>(cw) + static_cast<size_t>(x)) * 4ULL;
+            if (raw[i + 3] == 0) {
+                continue;
+            }
+            const Color out = applyColorMatrix(Color{raw[i], raw[i + 1], raw[i + 2], raw[i + 3]}, mat, localIntensity);
+            raw[i] = out.r;
+            raw[i + 1] = out.g;
+            raw[i + 2] = out.b;
+            raw[i + 3] = out.a;
+        }
+    }
+}
+
 } // namespace golden

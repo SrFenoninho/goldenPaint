@@ -260,4 +260,10 @@ target_compile_definitions(test_phase5_polish_packaging PRIVATE REPO_SOURCE_DIR=
 add_test(NAME test_phase5_polish_packaging COMMAND test_phase5_polish_packaging)
 set_tests_properties(test_phase5_polish_packaging PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_executable(test_phase6a_selection test_phase6a_selection.cpp)
+target_link_libraries(test_phase6a_selection PRIVATE golden_ui libgolden Qt6::Test Qt6::Widgets)
+target_compile_options(test_phase6a_selection PRIVATE -Wall -Wextra)
+add_test(NAME test_phase6a_selection COMMAND test_phase6a_selection)
+set_tests_properties(test_phase6a_selection PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 

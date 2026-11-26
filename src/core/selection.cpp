@@ -293,4 +293,93 @@ void moveMaskedBlock(Canvas& canvas, const Rect& srcRect, const std::vector<uint
     pasteBlock(canvas, dstX, dstY, srcRect.width, srcRect.height, block, true);
 }
 
+void applySelectionClip(Canvas& canvas,
+                        const std::vector<uint8_t>& beforePixels,
+                        const Rect& selectionBounds,
+                        const std::vector<uint8_t>& selectionMask,
+                        const Rect& dirtyRegion) {
+    const int cw = canvas.width();
+    const int ch = canvas.height();
+    if (cw <= 0 || ch <= 0) {
+        return;
+    }
+    const size_t totalBytes = static_cast<size_t>(cw) * static_cast<size_t>(ch) * 4ULL;
+    auto& raw = canvas.rawData();
+    if (beforePixels.size() < totalBytes || raw.size() < totalBytes) {
+        return;
+    }
+
+    const Rect area = dirtyRegion.isEmpty()
+        ? Rect{0, 0, cw, ch}
+        : intersectWithCanvas(dirtyRegion, cw, ch);
+    if (area.isEmpty()) {
+        return;
+    }
+
+    const bool hasMask = !selectionMask.empty() &&
+                         selectionBounds.width > 0 && selectionBounds.height > 0 &&
+                         selectionMask.size() >= static_cast<size_t>(selectionBounds.width) *
+                                                 static_cast<size_t>(selectionBounds.height);
+
+    for (int y = area.y; y < area.y + area.height; ++y) {
+        const size_t rowBase = static_cast<size_t>(y) * static_cast<size_t>(cw);
+        const bool inY = (y >= selectionBounds.y && y < selectionBounds.y + selectionBounds.height);
+        for (int x = area.x; x < area.x + area.width; ++x) {
+            uint8_t m = 0;
+            if (inY && x >= selectionBounds.x && x < selectionBounds.x + selectionBounds.width) {
+                if (hasMask) {
+                    const size_t mIdx = static_cast<size_t>(y - selectionBounds.y) *
+                                        static_cast<size_t>(selectionBounds.width) +
+                                        static_cast<size_t>(x - selectionBounds.x);
+                    m = selectionMask[mIdx];
+                } else {
+                    m = 255;
+                }
+            }
+
+            if (m == 255) {
+                continue;
+            }
+            const size_t off = (rowBase + static_cast<size_t>(x)) * 4ULL;
+            if (m == 0) {
+                raw[off + 0] = beforePixels[off + 0];
+                raw[off + 1] = beforePixels[off + 1];
+                raw[off + 2] = beforePixels[off + 2];
+                raw[off + 3] = beforePixels[off + 3];
+            } else {
+                const uint32_t wNew = static_cast<uint32_t>(m);
+                const uint32_t wOld = 255U - wNew;
+                for (int c = 0; c < 4; ++c) {
+                    raw[off + c] = static_cast<uint8_t>(
+                        (static_cast<uint32_t>(raw[off + c]) * wNew +
+                         static_cast<uint32_t>(beforePixels[off + c]) * wOld + 127U) / 255U);
+                }
+            }
+        }
+    }
+}
+
+std::vector<uint8_t> rotateBlock90(const std::vector<uint8_t>& src, int srcWidth, int srcHeight, bool clockwise) {
+    if (srcWidth <= 0 || srcHeight <= 0 ||
+        src.size() < static_cast<size_t>(srcWidth) * static_cast<size_t>(srcHeight) * 4ULL) {
+        return {};
+    }
+    const int dstW = srcHeight;
+    const int dstH = srcWidth;
+    std::vector<uint8_t> dst(static_cast<size_t>(dstW) * static_cast<size_t>(dstH) * 4ULL, 0);
+    for (int y = 0; y < srcHeight; ++y) {
+        for (int x = 0; x < srcWidth; ++x) {
+            const int nx = clockwise ? (srcHeight - 1 - y) : y;
+            const int ny = clockwise ? x : (srcWidth - 1 - x);
+            const size_t srcOff = (static_cast<size_t>(y) * static_cast<size_t>(srcWidth) + static_cast<size_t>(x)) * 4ULL;
+            const size_t dstOff = (static_cast<size_t>(ny) * static_cast<size_t>(dstW) + static_cast<size_t>(nx)) * 4ULL;
+            dst[dstOff + 0] = src[srcOff + 0];
+            dst[dstOff + 1] = src[srcOff + 1];
+            dst[dstOff + 2] = src[srcOff + 2];
+            dst[dstOff + 3] = src[srcOff + 3];
+        }
+    }
+    return dst;
+}
+
 } // namespace golden

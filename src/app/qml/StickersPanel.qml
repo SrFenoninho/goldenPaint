@@ -6,7 +6,7 @@ import GoldenPaint
 ColumnLayout {
     id: stickersPanel
     objectName: "stickersPanel"
-    visible: window.activeTab === 5 && !canvasItem.hasSelection && !canvasItem.cropActive
+    visible: window.activeTab === 5 && !window.showSelectionPanel && !canvasItem.cropActive
     anchors.fill: parent
     anchors.margins: 16
     spacing: 10

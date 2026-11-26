@@ -67,9 +67,14 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
     Q_PROPERTY(bool hasFloatingSelection READ hasFloatingSelection NOTIFY selectionChanged)
     Q_PROPERTY(QRect selectionRect READ selectionRect NOTIFY selectionChanged)
+    Q_PROPERTY(qreal selectionRotation READ selectionRotation WRITE setSelectionRotation NOTIFY selectionChanged)
+    Q_PROPERTY(bool selectionFlipH READ selectionFlipH NOTIFY selectionChanged)
+    Q_PROPERTY(bool selectionFlipV READ selectionFlipV NOTIFY selectionChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
     Q_PROPERTY(bool cropActive READ cropActive NOTIFY cropChanged)
     Q_PROPERTY(QRect cropRect READ cropRect NOTIFY cropChanged)
+    Q_PROPERTY(int cropAspectPreset READ cropAspectPreset WRITE setCropAspectPreset NOTIFY cropChanged)
+    Q_PROPERTY(bool cropLockAspect READ cropLockAspect WRITE setCropLockAspect NOTIFY cropChanged)
     Q_PROPERTY(bool showCanvas READ showCanvas WRITE setShowCanvas NOTIFY showCanvasChanged)
     Q_PROPERTY(bool canvasTransparent READ canvasTransparent WRITE setCanvasTransparent NOTIFY canvasTransparentChanged)
 
@@ -256,12 +261,18 @@ public:
 
     bool cropActive() const;
     QRect cropRect() const;
+    int cropAspectPreset() const;
+    void setCropAspectPreset(int preset);
+    bool cropLockAspect() const;
+    void setCropLockAspect(bool lock);
     bool showCanvas() const;
     void setShowCanvas(bool show);
     bool canvasTransparent() const;
     void setCanvasTransparent(bool transparent);
     Q_INVOKABLE void beginCrop();
     Q_INVOKABLE void setCropRect(int x, int y, int width, int height);
+    Q_INVOKABLE void setCropDimensions(int width, int height, bool widthEdited);
+    Q_INVOKABLE void resizeCropHandle(int modeX, int modeY, int canvasX, int canvasY, const QRect& startRect);
     Q_INVOKABLE bool applyCrop();
     Q_INVOKABLE void cancelCrop();
     Q_INVOKABLE bool cropToSelection();
@@ -269,6 +280,10 @@ public:
     bool hasSelection() const;
     bool hasFloatingSelection() const;
     QRect selectionRect() const;
+    qreal selectionRotation() const;
+    void setSelectionRotation(qreal degrees);
+    bool selectionFlipH() const;
+    bool selectionFlipV() const;
     bool isLassoSelecting() const { return m_isLassoSelecting; }
     const std::vector<golden::Point>& lassoPoints() const { return m_lassoPoints; }
     const std::vector<golden::Point>& lassoPolygon() const { return m_lassoPolygon; }
@@ -284,6 +299,10 @@ public:
     Q_INVOKABLE void moveSelection(int dx, int dy);
     Q_INVOKABLE void setSelection(int x, int y, int width, int height);
     Q_INVOKABLE bool setLassoSelection(const QVariantList& points);
+    Q_INVOKABLE void setSelectionTransformRect(int x, int y, int width, int height);
+    Q_INVOKABLE void rotateSelection90(bool clockwise);
+    Q_INVOKABLE void flipSelection(bool horizontal);
+    Q_INVOKABLE bool createStickerFromSelection();
 
     QString lastError() const;
     Q_INVOKABLE void clearError();
@@ -498,6 +517,12 @@ private:
     bool activateFloatingPaste(int imgW, int imgH, std::vector<uint8_t> pixels, bool blend,
                                qreal workspaceWidth, qreal workspaceHeight, bool allowSelectionAnchor);
     void discardFloatingSelection();
+    bool hasSelectionClip() const;
+    bool isFloatingTransformed() const;
+    golden::Rect floatingDestinationBounds() const;
+    void clipActiveStrokeToSelection(const std::vector<uint8_t>& beforePixels, const golden::Rect& dirty);
+    bool renderFloatingSelectionCanvas(golden::Canvas& outCanvas) const;
+    qreal activeCropAspectRatio() const;
     void resetBaseBackgroundMask(uint8_t fillVal);
     void syncBaseBackgroundMaskFromLayer0Alpha();
     void markUserPaintedLayer0FromDiff(const std::vector<uint8_t>& before, const std::vector<uint8_t>& after);
@@ -596,6 +621,10 @@ private:
     std::vector<uint8_t> m_floatingPixels;
     QRect m_floatingLiftOrigRect;
     std::vector<uint8_t> m_floatingLiftOrigBlock;
+    std::vector<uint8_t> m_floatingLiftPreMask;
+    qreal m_selectionRotation{0.0};
+    bool m_selectionFlipH{false};
+    bool m_selectionFlipV{false};
     bool m_floatingExpandedCanvas{false};
     int m_floatingPreExpandW{0};
     int m_floatingPreExpandH{0};
@@ -632,6 +661,9 @@ private:
 
     bool m_cropActive{false};
     QRect m_cropRect;
+    int m_cropAspectPreset{0};
+    bool m_cropLockAspect{false};
+    qreal m_cropCustomRatio{1.0};
     bool m_showCanvas{true};
     bool m_canvasTransparent{false};
     std::vector<uint8_t> m_baseBackgroundMask;
