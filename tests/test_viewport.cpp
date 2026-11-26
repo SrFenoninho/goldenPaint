@@ -1,5 +1,6 @@
 #include <QGuiApplication>
-#include <QPainter>
+#include <QQmlApplicationEngine>
+#include <QQuickWindow>
 #include <algorithm>
 #include "check.h"
 #include <cmath>
@@ -40,33 +41,47 @@ void testZoomLimits(GoldenCanvasItem& item) {
 }
 
 void testRenderAt16xNoBlur() {
-    GoldenCanvasItem item;
-    item.resizeCanvas(2, 1);
-    item.setCurrentTool(GoldenCanvasItem::PixelPenTool);
-    item.setBrushSize(1);
-    item.setActiveColor(QColor(0, 0, 0, 255));
-    item.startStroke(0.0, 0.0);
-    item.endStroke();
+    registerGoldenPaintTypes();
+    QQmlApplicationEngine engine;
+    engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+    CHECK(!engine.rootObjects().isEmpty());
 
-    item.setActiveColor(QColor(255, 255, 255, 255));
-    item.startStroke(1.0, 0.0);
-    item.endStroke();
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    CHECK(window != nullptr);
+    auto* item = window->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem"));
+    CHECK(item != nullptr);
 
-    item.setZoom(16.0);
+    window->show();
+    QCoreApplication::processEvents();
 
-    QImage img(32, 16, QImage::Format_ARGB32);
-    img.fill(Qt::transparent);
-    QPainter painter(&img);
-    painter.scale(16.0, 16.0);
-    item.paint(&painter);
-    painter.end();
+    item->resizeCanvas(2, 1);
+    item->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+    item->setBrushSize(1);
+    item->setActiveColor(QColor(0, 0, 0, 255));
+    item->startStroke(0.0, 0.0);
+    item->endStroke();
 
-    // Conta: Em amostragem de vizinho mais proximo a 16x de 2x1, x=0..14 tem R=0 e x=17..31 tem R=255.
-    for (int x = 0; x <= 14; ++x) {
-        CHECK(qRed(img.pixel(x, 8)) == 0);
-    }
-    for (int x = 17; x <= 31; ++x) {
-        CHECK(qRed(img.pixel(x, 8)) == 255);
+    item->setActiveColor(QColor(255, 255, 255, 255));
+    item->startStroke(1.0, 0.0);
+    item->endStroke();
+
+    item->setPanX(64.0);
+    item->setPanY(64.0);
+    item->setZoom(16.0);
+    QCoreApplication::processEvents();
+
+    const QImage grab = window->grabWindow();
+    CHECK(!grab.isNull());
+    const qreal dpr = window->devicePixelRatio();
+    const QPointF origin = item->mapToScene(QPointF(0.0, 0.0));
+    const int ox = qRound(origin.x() * dpr);
+    const int oy = qRound(origin.y() * dpr);
+    const int step = qRound(16.0 * dpr);
+    const int midY = oy + step / 2;
+
+    for (int x = 2; x < step - 2; ++x) {
+        CHECK(grab.pixelColor(ox + x, midY).red() == 0);
+        CHECK(grab.pixelColor(ox + step + x, midY).red() == 255);
     }
 }
 

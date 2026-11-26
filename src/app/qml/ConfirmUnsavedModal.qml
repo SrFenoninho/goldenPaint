@@ -60,12 +60,13 @@ Rectangle {
                     highlighted: true
                     onClicked: {
                         dialogConfirmUnsaved.close()
-                        if (canvasItem.currentFilePath !== "") {
-                            canvasItem.saveFile(canvasItem.currentFilePath)
+                        var saved = (canvasItem.currentFilePath !== "")
+                            ? canvasItem.saveFile(canvasItem.currentFilePath)
+                            : window.triggerSaveAs()
+                        if (saved) {
                             window.executePendingAction()
                         } else {
-                            window.triggerSaveAs()
-                            window.executePendingAction()
+                            window.pendingAction = ""
                         }
                     }
                 }

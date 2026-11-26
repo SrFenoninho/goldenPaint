@@ -89,6 +89,7 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(bool textBold READ textBold WRITE setTextBold NOTIFY textOptionsChanged)
     Q_PROPERTY(bool textItalic READ textItalic WRITE setTextItalic NOTIFY textOptionsChanged)
     Q_PROPERTY(bool textUnderline READ textUnderline WRITE setTextUnderline NOTIFY textOptionsChanged)
+    Q_PROPERTY(bool textStrike READ textStrike WRITE setTextStrike NOTIFY textOptionsChanged)
     Q_PROPERTY(int textAlignment READ textAlignment WRITE setTextAlignment NOTIFY textOptionsChanged)
     Q_PROPERTY(bool textOpaqueBackground READ textOpaqueBackground WRITE setTextOpaqueBackground NOTIFY textOptionsChanged)
     Q_PROPERTY(bool textBoxActive READ textBoxActive NOTIFY textBoxChanged)
@@ -263,6 +264,9 @@ public:
 
     bool hasSelection() const;
     QRect selectionRect() const;
+    bool isLassoSelecting() const { return m_isLassoSelecting; }
+    const std::vector<golden::Point>& lassoPoints() const { return m_lassoPoints; }
+    const std::vector<golden::Point>& lassoPolygon() const { return m_lassoPolygon; }
     Q_INVOKABLE void selectAll();
     Q_INVOKABLE void clearSelection();
     Q_INVOKABLE void cutSelection();
@@ -325,6 +329,8 @@ public:
     void setTextItalic(bool italic);
     bool textUnderline() const;
     void setTextUnderline(bool underline);
+    bool textStrike() const;
+    void setTextStrike(bool strike);
     int textAlignment() const;
     void setTextAlignment(int align);
     bool textOpaqueBackground() const;
@@ -397,7 +403,6 @@ public:
     Q_INVOKABLE bool applyActiveEffect();
     Q_INVOKABLE void resetEffectPreview();
 
-    void paint(QPainter* painter);
     void updateDisplayImage();
     using QQuickItem::update;
     void update(const QRect&) { QQuickItem::update(); }
@@ -436,6 +441,7 @@ signals:
     void activeLayerChanged();
     void lastStrokeChanged();
     void selectionChanged();
+    void lassoPreviewChanged();
     void cropChanged();
     void showCanvasChanged();
     void canvasTransparentChanged();
@@ -533,6 +539,7 @@ private:
     bool m_textBold{false};
     bool m_textItalic{false};
     bool m_textUnderline{false};
+    bool m_textStrike{false};
     int m_textAlignment{0};
     bool m_textOpaqueBackground{false};
     bool m_textBoxActive{false};

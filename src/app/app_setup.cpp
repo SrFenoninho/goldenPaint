@@ -77,3 +77,30 @@ void setupGoldenPaintApplication(QApplication& app) {
     registerGoldenPaintTypes();
 }
 
+QString extractStartupFilePath(const QStringList& args) {
+    for (int i = 1; i < args.size(); ++i) {
+        if (args[i] == QStringLiteral("--screenshot")) {
+            ++i;
+            continue;
+        }
+        if (args[i].startsWith(QLatin1Char('-'))) {
+            continue;
+        }
+        if (!args[i].trimmed().isEmpty()) {
+            return args[i];
+        }
+    }
+    return QString();
+}
+
+bool openStartupFileFromArgs(const QStringList& args, GoldenCanvasItem* canvasItem) {
+    if (!canvasItem) {
+        return false;
+    }
+    const QString path = extractStartupFilePath(args);
+    if (path.isEmpty()) {
+        return false;
+    }
+    return canvasItem->openFile(path);
+}
+

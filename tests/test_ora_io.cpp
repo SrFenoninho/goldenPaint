@@ -556,6 +556,39 @@ void testAccentedPathAndFileName(const QString& baseDir) {
     CHECK(loaded.layer(0).canvas().pixel(5, 5) == (golden::Color{12, 34, 56, 255}));
 }
 
+void testDifferenceBlendModeRoundTrip(const QString& baseDir) {
+    const QString filePath = QDir(baseDir).filePath(QStringLiteral("diferenca.ora"));
+
+    golden::LayerStack original(32, 24, {200, 150, 100, 255});
+    CHECK(original.addLayer("Camada Diferença", {120, 200, 60, 255}));
+    original.setLayerBlendMode(1, golden::BlendMode::Difference);
+    original.setLayerOpacity(1, 0.8f);
+
+    QString err;
+    CHECK(golden_app::saveLayerStackToOra(original, filePath, &err));
+
+    int zipErr = 0;
+    zip_t* zip = zip_open(filePath.toUtf8().constData(), ZIP_RDONLY, &zipErr);
+    CHECK(zip != nullptr);
+    zip_file_t* zf = zip_fopen(zip, "stack.xml", 0);
+    CHECK(zf != nullptr);
+    QByteArray xmlBytes;
+    char buf[512];
+    zip_int64_t n = 0;
+    while ((n = zip_fread(zf, buf, sizeof(buf))) > 0) {
+        xmlBytes.append(buf, static_cast<int>(n));
+    }
+    zip_fclose(zf);
+    zip_close(zip);
+    CHECK(QString::fromUtf8(xmlBytes).contains(QStringLiteral("composite-op=\"svg:difference\"")));
+
+    golden::LayerStack loaded(1, 1);
+    CHECK(golden_app::loadLayerStackFromOra(loaded, filePath, &err));
+    CHECK(loaded.layerCount() == 2);
+    CHECK(loaded.layer(1).blendMode() == golden::BlendMode::Difference);
+    CHECK(loaded.composite().rawData() == original.composite().rawData());
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -577,8 +610,9 @@ int main(int argc, char* argv[]) {
     testErrorHandlingGraceful(dirPath);
     testAtomicSaveSafety(dirPath);
     testIntegrationAppWorkflow(dirPath);
-        testLayerOffsetsAndFallbackMerged(dirPath);
+    testLayerOffsetsAndFallbackMerged(dirPath);
     testAccentedPathAndFileName(dirPath);
+    testDifferenceBlendModeRoundTrip(dirPath);
 
     std::cout << "test_ora_io: todos os casos obrigatorios concluidos com sucesso\n";
     return 0;

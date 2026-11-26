@@ -70,6 +70,7 @@ int main(int argc, char* argv[]) {
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     if (window) {
         window->setIcon(app.windowIcon());
+        openStartupFileFromArgs(args, window->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem")));
     }
 
     const bool doGrab = args.contains(QStringLiteral("--screenshot")) || qEnvironmentVariableIsSet("GOLDEN_GRAB_SCREENSHOTS");

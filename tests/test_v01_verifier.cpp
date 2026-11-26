@@ -22,56 +22,56 @@
 
 // 1. Zoom em offscreen: medicao de pixeis a 16x sem cinzentos
 static void testZoom16xNoGray() {
-    GoldenCanvasItem item;
-    item.resizeCanvas(2, 1);
-    item.setCurrentTool(GoldenCanvasItem::PixelPenTool);
-    item.setBrushSize(1);
+    QQmlApplicationEngine engine;
+    engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
+    CHECK(!engine.rootObjects().isEmpty());
 
-    // Pixel 0,0 preto; Pixel 1,0 branco
-    item.setActiveColor(QColor(0, 0, 0, 255));
-    item.startStroke(0.0, 0.0);
-    item.endStroke();
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    CHECK(window != nullptr);
+    auto* item = window->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem"));
+    CHECK(item != nullptr);
 
-    item.setActiveColor(QColor(255, 255, 255, 255));
-    item.startStroke(1.0, 0.0);
-    item.endStroke();
+    window->show();
+    QCoreApplication::processEvents();
 
-    item.setZoom(16.0);
+    item->resizeCanvas(2, 1);
+    item->setCurrentTool(GoldenCanvasItem::PixelPenTool);
+    item->setBrushSize(1);
 
-    QImage img(32, 16, QImage::Format_ARGB32);
-    img.fill(Qt::transparent);
-    QPainter painter(&img);
-    painter.scale(16.0, 16.0);
-    item.paint(&painter);
-    painter.end();
+    item->setActiveColor(QColor(0, 0, 0, 255));
+    item->startStroke(0.0, 0.0);
+    item->endStroke();
 
-    // Em vizinho mais proximo puro:
-    // colunas 0..14 tem R=0, G=0, B=0 (sem rampa de interpolacao linear)
-    // colunas 17..31 tem R=255, G=255, B=255 (sem rampa de interpolacao linear)
-    // A fronteira x=15..16 contem estritamente a linha cosmetica de 1 px da grelha fisica.
-    for (int y = 1; y < 15; ++y) {
-        for (int x = 0; x <= 14; ++x) {
-            CHECK(qRed(img.pixel(x, y)) == 0);
-        }
-        for (int x = 17; x <= 31; ++x) {
-            CHECK(qRed(img.pixel(x, y)) == 255);
+    item->setActiveColor(QColor(255, 255, 255, 255));
+    item->startStroke(1.0, 0.0);
+    item->endStroke();
+
+    item->setPanX(64.0);
+    item->setPanY(64.0);
+    item->setZoom(16.0);
+    QCoreApplication::processEvents();
+
+    const QImage grab = window->grabWindow();
+    CHECK(!grab.isNull());
+    const qreal dpr = window->devicePixelRatio();
+    const QPointF origin = item->mapToScene(QPointF(0.0, 0.0));
+    const int ox = qRound(origin.x() * dpr);
+    const int oy = qRound(origin.y() * dpr);
+    const int step = qRound(16.0 * dpr);
+
+    for (int y = 2; y < step - 2; ++y) {
+        for (int x = 2; x < step - 2; ++x) {
+            CHECK(grab.pixelColor(ox + x, oy + y).red() == 0);
+            CHECK(grab.pixelColor(ox + step + x, oy + y).red() == 255);
         }
     }
-    // A grelha fisica e visivel na fronteira
-    CHECK(item.pixelGridVisible());
+    CHECK(item->pixelGridVisible());
+    CHECK(!item->antialiasing());
 
-    // Validacao estrita de desativacao de antialiasing no item
-    CHECK(!item.antialiasing());
-
-    // Validacao de fitToWindow com sobra horizontal para testar centrado exato
-    item.newDocument(800, 600);
-    item.fitToWindow(1200.0, 800.0);
-    // scaleX = 1200/800 = 1.5, scaleY = 800/600 = 1.333333 => zoom = 1.333333
-    // panX = (1200.0 - 800.0 * 1.333333) / 2.0 = 66.6667
-    CHECK(item.panX() > 60.0);
-    CHECK(std::abs(item.panX() - (1200.0 - 800.0 * item.zoom()) / 2.0) < 0.001);
-
-
+    item->newDocument(800, 600);
+    item->fitToWindow(1200.0, 800.0);
+    CHECK(item->panX() > 60.0);
+    CHECK(std::abs(item->panX() - (1200.0 - 800.0 * item->zoom()) / 2.0) < 0.001);
 }
 
 // 2. Clique a 256x com precisao exata no pixel floor(localCoord)

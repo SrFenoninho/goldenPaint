@@ -313,11 +313,14 @@ int main(int argc, char* argv[]) {
 
     // Verificação do xadrez na renderização da tela
     {
-        QImage rendered(canvasItem->canvasWidth(), canvasItem->canvasHeight(), QImage::Format_ARGB32_Premultiplied);
-        QPainter p(&rendered);
-        canvasItem->paint(&p);
-        p.end();
-        CHECK(rendered.pixelColor(50, 50) == QColor("#FFFFFF"));
+        const QImage grab = window->grabWindow();
+        CHECK(!grab.isNull());
+        const QPointF pScene = canvasItem->mapToScene(QPointF(50.5, 50.5));
+        const qreal dpr = window->devicePixelRatio();
+        const int gx = qRound(pScene.x() * dpr);
+        const int gy = qRound(pScene.y() * dpr);
+        CHECK(gx >= 0 && gx < grab.width() && gy >= 0 && gy < grab.height());
+        CHECK(grab.pixelColor(gx, gy) == QColor("#FFFFFF"));
     }
 
     // 10b.2. Invalidação cirúrgica: um traço de borracha só invalida a sua zona e a recomposição conta só esses píxeis

@@ -176,6 +176,12 @@ if(TARGET golden_ui)
     add_test(NAME test_real_main COMMAND test_real_main)
     set_tests_properties(test_real_main PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    add_executable(test_phase1_critical test_phase1_critical.cpp)
+    target_link_libraries(test_phase1_critical PRIVATE golden_ui Qt6::Test Qt6::Widgets)
+    target_compile_options(test_phase1_critical PRIVATE -Wall -Wextra)
+    add_test(NAME test_phase1_critical COMMAND test_phase1_critical)
+    set_tests_properties(test_phase1_critical PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     option(GOLDEN_PERF_TESTS "Ativar testes de desempenho do formato OpenRaster" OFF)
     if(GOLDEN_PERF_TESTS)
         add_executable(test_ora_perf test_ora_perf.cpp)

@@ -417,6 +417,10 @@ void UndoStack::push(std::unique_ptr<Command> command) {
     return;
   }
 
+  for (const auto &redoCmd : m_redoList) {
+    const size_t redoSize = redoCmd->memorySize();
+    m_memoryUsage = (redoSize <= m_memoryUsage) ? (m_memoryUsage - redoSize) : 0;
+  }
   m_redoList.clear();
 
   const size_t cmdSize = command->memorySize();

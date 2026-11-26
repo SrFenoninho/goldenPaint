@@ -26,7 +26,16 @@ ApplicationWindow {
     property bool menuOpen: false
     property bool historyBarOpen: false
     property bool spacePressed: false
+    property bool forceClosing: false
     property string pendingAction: ""
+
+    onClosing: function(close) {
+        if (!window.forceClosing && canvasItem.isModified) {
+            close.accepted = false
+            pendingAction = "close"
+            dialogConfirmUnsaved.open()
+        }
+    }
 
     readonly property bool isEditingText: canvasItem.textBoxActive ||
         window.menuOpen ||
@@ -271,7 +280,7 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
         onActivated: {
-            window.activeTab = 1
+            window.activeTab = 4
             canvasItem.currentTool = GoldenCanvasItem.ShapeTool
         }
     }
@@ -281,7 +290,7 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
         onActivated: {
-            window.activeTab = 1
+            window.activeTab = 4
             canvasItem.currentTool = GoldenCanvasItem.ShapeTool
         }
     }
@@ -334,11 +343,13 @@ ApplicationWindow {
 
     function triggerSave() {
         if (canvasItem.currentFilePath !== "") {
-            canvasItem.saveFile(canvasItem.currentFilePath)
-            menuOpen = false
-        } else {
-            triggerSaveAs()
+            var ok = canvasItem.saveFile(canvasItem.currentFilePath)
+            if (ok) {
+                menuOpen = false
+            }
+            return ok
         }
+        return triggerSaveAs()
     }
 
     function triggerSaveAs() {
@@ -350,9 +361,12 @@ ApplicationWindow {
         var file = canvasItem.getSaveFileNameNative("Guardar como projeto", defName,
             "OpenRaster (*.ora);;Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg)")
         if (file && file !== "") {
-            canvasItem.saveFile(file)
-            menuOpen = false
+            if (canvasItem.saveFile(file)) {
+                menuOpen = false
+                return true
+            }
         }
+        return false
     }
 
     function triggerSaveAsImage() {
@@ -386,6 +400,11 @@ ApplicationWindow {
                     menuOpen = false
                 }
             }
+        } else if (pendingAction === "close") {
+            pendingAction = ""
+            window.forceClosing = true
+            window.close()
+            return
         }
         pendingAction = ""
     }
@@ -1037,6 +1056,7 @@ ApplicationWindow {
                             font.bold: canvasItem.textBold
                             font.italic: canvasItem.textItalic
                             font.underline: canvasItem.textUnderline
+                            font.strikeout: canvasItem.textStrike
                             horizontalAlignment: canvasItem.textAlignment === 1 ? TextEdit.AlignHCenter : (canvasItem.textAlignment === 2 ? TextEdit.AlignRight : TextEdit.AlignLeft)
                             wrapMode: TextEdit.Wrap
                             color: canvasItem.activeColor

@@ -23,24 +23,11 @@ namespace golden_app {
 namespace {
 
 QString blendModeToSvg(golden::BlendMode mode) {
-    switch (mode) {
-    case golden::BlendMode::Normal:   return QStringLiteral("svg:src-over");
-    case golden::BlendMode::Multiply: return QStringLiteral("svg:multiply");
-    case golden::BlendMode::Screen:   return QStringLiteral("svg:screen");
-    case golden::BlendMode::Overlay:  return QStringLiteral("svg:overlay");
-    case golden::BlendMode::Darken:   return QStringLiteral("svg:darken");
-    case golden::BlendMode::Lighten:  return QStringLiteral("svg:lighten");
-    }
-    return QStringLiteral("svg:src-over");
+    return QString::fromLatin1(golden::blendModeToString(mode));
 }
 
 golden::BlendMode svgToBlendMode(const QString& op) {
-    if (op == QStringLiteral("svg:multiply")) return golden::BlendMode::Multiply;
-    if (op == QStringLiteral("svg:screen"))   return golden::BlendMode::Screen;
-    if (op == QStringLiteral("svg:overlay"))  return golden::BlendMode::Overlay;
-    if (op == QStringLiteral("svg:darken"))   return golden::BlendMode::Darken;
-    if (op == QStringLiteral("svg:lighten"))  return golden::BlendMode::Lighten;
-    return golden::BlendMode::Normal;
+    return golden::blendModeFromString(op.toStdString());
 }
 
 struct ParsedLayer {

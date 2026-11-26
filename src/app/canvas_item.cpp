@@ -470,6 +470,7 @@ QVariantList GoldenCanvasItem::layersList() const {
         case golden::BlendMode::Overlay: modeStr = "Sobrepor"; break;
         case golden::BlendMode::Darken: modeStr = "Escurecer"; break;
         case golden::BlendMode::Lighten: modeStr = "Clarear"; break;
+        case golden::BlendMode::Difference: modeStr = "Diferença"; break;
         }
         map["blendModeName"] = QString::fromUtf8(modeStr);
         map["isActive"] = (i == m_layerStack.activeIndex());
@@ -874,6 +875,7 @@ void GoldenCanvasItem::startStroke(qreal x, qreal y) {
             m_isLassoSelecting = true;
             m_lassoPoints.clear();
             m_lassoPoints.push_back({ix, iy});
+            emit lassoPreviewChanged();
             update();
         }
         return;
@@ -989,6 +991,7 @@ void GoldenCanvasItem::continueStroke(qreal x, qreal y) {
         if (m_isLassoSelecting) {
             if (m_lassoPoints.empty() || m_lassoPoints.back().x != ix || m_lassoPoints.back().y != iy) {
                 m_lassoPoints.push_back({ix, iy});
+                emit lassoPreviewChanged();
                 update();
             }
         }
@@ -1101,6 +1104,7 @@ void GoldenCanvasItem::endStroke() {
                 emit selectionChanged();
             }
             m_lassoPoints.clear();
+            emit lassoPreviewChanged();
             update();
         }
         return;
@@ -2535,88 +2539,6 @@ QSGNode* GoldenCanvasItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData
     return node;
 }
 
-void GoldenCanvasItem::paint(QPainter* painter) {
-    const int w = m_layerStack.width();
-    const int h = m_layerStack.height();
-    if (w <= 0 || h <= 0) {
-        return;
-    }
-
-    updateDisplayImage();
-    painter->drawImage(0, 0, m_displayImage);
-
-    if (m_isLassoSelecting && m_lassoPoints.size() >= 2) {
-        painter->save();
-        QPen pen(Qt::DashLine);
-        pen.setColor(QColor(0, 120, 215));
-        pen.setWidth(1);
-        painter->setPen(pen);
-        QPolygon poly;
-        poly.reserve(static_cast<int>(m_lassoPoints.size()));
-        for (const auto& pt : m_lassoPoints) {
-            poly.append(QPoint(pt.x, pt.y));
-        }
-        painter->drawPolyline(poly);
-        painter->restore();
-    }
-
-    if (m_hasSelection && m_selectionRect.isValid()) {
-        painter->save();
-        const qreal penW = std::max(1.0, 1.5 / m_zoom);
-        const qreal hSize = std::max(6.0, 8.0 / m_zoom);
-
-        // Contorno exterior branco solido para destacar sobre fundos escuros
-        QPen outerPen(QColor(255, 255, 255));
-        outerPen.setWidthF(penW * 2.0);
-        painter->setPen(outerPen);
-        painter->setBrush(Qt::NoBrush);
-        if (!m_lassoPolygon.empty()) {
-            QPolygon poly;
-            poly.reserve(static_cast<int>(m_lassoPolygon.size()));
-            for (const auto& pt : m_lassoPolygon) {
-                poly.append(QPoint(pt.x, pt.y));
-            }
-            painter->drawPolygon(poly);
-        } else {
-            painter->drawRect(m_selectionRect);
-        }
-
-        // Contorno interior azul tracejado
-        QPen innerPen(QColor(0, 120, 215), penW, Qt::DashLine);
-        painter->setPen(innerPen);
-        painter->setBrush(Qt::NoBrush);
-        if (!m_lassoPolygon.empty()) {
-            QPolygon poly;
-            poly.reserve(static_cast<int>(m_lassoPolygon.size()));
-            for (const auto& pt : m_lassoPolygon) {
-                poly.append(QPoint(pt.x, pt.y));
-            }
-            painter->drawPolygon(poly);
-        } else {
-            painter->drawRect(m_selectionRect);
-
-            // 8 Alcas de canto e centro
-            const QPointF pts[8] = {
-                m_selectionRect.topLeft(),
-                m_selectionRect.topRight(),
-                m_selectionRect.bottomLeft(),
-                m_selectionRect.bottomRight(),
-                QPointF(m_selectionRect.center().x(), m_selectionRect.top()),
-                QPointF(m_selectionRect.center().x(), m_selectionRect.bottom()),
-                QPointF(m_selectionRect.left(), m_selectionRect.center().y()),
-                QPointF(m_selectionRect.right(), m_selectionRect.center().y())
-            };
-            QPen handlePen(QColor(0, 120, 215), penW);
-            painter->setPen(handlePen);
-            painter->setBrush(QColor(255, 255, 255));
-            for (const auto& p : pts) {
-                painter->drawRect(QRectF(p.x() - hSize / 2.0, p.y() - hSize / 2.0, hSize, hSize));
-            }
-        }
-        painter->restore();
-    }
-}
-
 QStringList GoldenCanvasItem::fontFamilies() const {
     if (qobject_cast<QGuiApplication*>(QCoreApplication::instance()) == nullptr) {
         return {m_textFontFamily};
@@ -2688,6 +2610,17 @@ void GoldenCanvasItem::setTextUnderline(bool underline) {
     }
 }
 
+bool GoldenCanvasItem::textStrike() const {
+    return m_textStrike;
+}
+
+void GoldenCanvasItem::setTextStrike(bool strike) {
+    if (m_textStrike != strike) {
+        m_textStrike = strike;
+        emit textOptionsChanged();
+    }
+}
+
 int GoldenCanvasItem::textAlignment() const {
     return m_textAlignment;
 }
@@ -2741,6 +2674,7 @@ void GoldenCanvasItem::refreshTextBoxHeight() {
     font.setBold(m_textBold);
     font.setItalic(m_textItalic);
     font.setUnderline(m_textUnderline);
+    font.setStrikeOut(m_textStrike);
 
     QTextDocument doc;
     doc.setDocumentMargin(4.0);
@@ -2794,6 +2728,7 @@ void GoldenCanvasItem::resizeTextBox(int newWidth, int newHeight) {
     font.setBold(m_textBold);
     font.setItalic(m_textItalic);
     font.setUnderline(m_textUnderline);
+    font.setStrikeOut(m_textStrike);
 
     QTextDocument doc;
     doc.setDocumentMargin(4.0);
@@ -2839,6 +2774,7 @@ bool GoldenCanvasItem::commitTextBox() {
     font.setBold(m_textBold);
     font.setItalic(m_textItalic);
     font.setUnderline(m_textUnderline);
+    font.setStrikeOut(m_textStrike);
 
     QTextDocument doc;
     doc.setDocumentMargin(4.0);
@@ -4005,6 +3941,8 @@ void GoldenViewportOverlay::setCanvas(GoldenCanvasItem* c) {
         connect(m_canvas, &GoldenCanvasItem::showCanvasChanged, this, refresh);
         connect(m_canvas, &GoldenCanvasItem::lastStrokeChanged, this, refresh);
         connect(m_canvas, &GoldenCanvasItem::historyChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::selectionChanged, this, refresh);
+        connect(m_canvas, &GoldenCanvasItem::lassoPreviewChanged, this, refresh);
     }
     emit canvasChanged();
     update();
@@ -4236,6 +4174,77 @@ void GoldenViewportOverlay::paint(QPainter* painter) {
             }
             painter->restore();
         }
+    }
+
+    const auto& lassoPts = m_canvas->lassoPoints();
+    if (m_canvas->isLassoSelecting() && lassoPts.size() >= 2) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        QPolygonF scrPoly;
+        scrPoly.reserve(static_cast<int>(lassoPts.size()));
+        for (const auto& pt : lassoPts) {
+            scrPoly.append(QPointF(panX + (pt.x + 0.5) * zoom, panY + (pt.y + 0.5) * zoom));
+        }
+        QPen outerPen(QColor(255, 255, 255), 3.0);
+        painter->setPen(outerPen);
+        painter->setBrush(Qt::NoBrush);
+        painter->drawPolyline(scrPoly);
+
+        QPen innerPen(QColor(0, 120, 215), 1.5, Qt::DashLine);
+        painter->setPen(innerPen);
+        painter->drawPolyline(scrPoly);
+        painter->restore();
+    }
+
+    if (m_canvas->hasSelection() && m_canvas->selectionRect().isValid()) {
+        painter->save();
+        const auto& lassoPoly = m_canvas->lassoPolygon();
+        const QRect sel = m_canvas->selectionRect();
+
+        QPen outerPen(QColor(255, 255, 255), 3.0);
+        QPen innerPen(QColor(0, 120, 215), 1.5, Qt::DashLine);
+        painter->setBrush(Qt::NoBrush);
+
+        if (!lassoPoly.empty()) {
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            QPolygonF scrPoly;
+            scrPoly.reserve(static_cast<int>(lassoPoly.size()));
+            for (const auto& pt : lassoPoly) {
+                scrPoly.append(QPointF(panX + (pt.x + 0.5) * zoom, panY + (pt.y + 0.5) * zoom));
+            }
+            painter->setPen(outerPen);
+            painter->drawPolygon(scrPoly);
+            painter->setPen(innerPen);
+            painter->drawPolygon(scrPoly);
+        } else {
+            const QRectF scrRect(
+                panX + sel.x() * zoom,
+                panY + sel.y() * zoom,
+                sel.width() * zoom,
+                sel.height() * zoom);
+            painter->setPen(outerPen);
+            painter->drawRect(scrRect);
+            painter->setPen(innerPen);
+            painter->drawRect(scrRect);
+
+            constexpr qreal hSize = 8.0;
+            const QPointF handles[8] = {
+                scrRect.topLeft(),
+                scrRect.topRight(),
+                scrRect.bottomLeft(),
+                scrRect.bottomRight(),
+                QPointF(scrRect.center().x(), scrRect.top()),
+                QPointF(scrRect.center().x(), scrRect.bottom()),
+                QPointF(scrRect.left(), scrRect.center().y()),
+                QPointF(scrRect.right(), scrRect.center().y())
+            };
+            painter->setPen(QPen(QColor(0, 120, 215), 1.5));
+            painter->setBrush(QColor(255, 255, 255));
+            for (const auto& hp : handles) {
+                painter->drawRect(QRectF(hp.x() - hSize * 0.5, hp.y() - hSize * 0.5, hSize, hSize));
+            }
+        }
+        painter->restore();
     }
 
     painter->restore();

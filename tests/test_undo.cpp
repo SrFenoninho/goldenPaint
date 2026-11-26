@@ -168,6 +168,48 @@ void testLayerStackInvalidationOnUndoRedo() {
     CHECK(compRedo.rawData() != comp0.rawData());
 }
 
+void testRedoClearDoesNotLeakMemoryAccounting() {
+    golden::Canvas canvas(128, 128, {255, 255, 255, 255});
+    const size_t budget = 64 * 1024;
+    golden::UndoStack undoStack(canvas, budget);
+
+    for (int cycle = 0; cycle < 150; ++cycle) {
+        const auto beforeA = canvas.rawData();
+        golden::SimpleBrush brushA({static_cast<uint8_t>((cycle * 7) % 250), 20, 40, 255}, 12);
+        brushA.paintLine(canvas, {10, 10}, {40, 40});
+        const auto afterA = canvas.rawData();
+        undoStack.push(std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), beforeA, afterA));
+
+        undoStack.undo();
+        CHECK(undoStack.redoCount() == 1);
+
+        const auto beforeB = canvas.rawData();
+        canvas.setPixel(cycle % 128, (cycle * 5) % 128, {0, static_cast<uint8_t>(cycle % 256), 255, 255});
+        const auto afterB = canvas.rawData();
+        auto cmdB = std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), beforeB, afterB);
+        undoStack.push(std::move(cmdB));
+
+        CHECK(undoStack.redoCount() == 0);
+        CHECK(undoStack.memoryUsage() <= budget);
+    }
+
+    undoStack.clear();
+    CHECK(undoStack.memoryUsage() == 0);
+
+    size_t expectedBytes = 0;
+    for (int i = 0; i < 20; ++i) {
+        const auto before = canvas.rawData();
+        canvas.setPixel(i, i, {255, static_cast<uint8_t>(i * 10), 0, 255});
+        const auto after = canvas.rawData();
+        auto cmd = std::make_unique<golden::PaintStrokeCommand>(canvas.width(), canvas.height(), before, after);
+        expectedBytes += cmd->memorySize();
+        undoStack.push(std::move(cmd));
+    }
+
+    CHECK(undoStack.undoCount() == 20);
+    CHECK(undoStack.memoryUsage() == expectedBytes);
+}
+
 int main() {
     testUndoRedoByteForByte();
     testNewOperationClearsRedo();
@@ -176,6 +218,7 @@ int main() {
     testSingleStepLargerThanBudgetStaysInHistory();
     testLargeFloodFillUndo();
     testLayerStackInvalidationOnUndoRedo();
+    testRedoClearDoesNotLeakMemoryAccounting();
     std::cout << "test_undo: todos os testes passaram\n";
     return 0;
 }
