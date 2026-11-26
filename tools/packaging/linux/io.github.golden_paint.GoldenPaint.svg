@@ -1,25 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Original vector icon for golden_paint. Licensed under the MIT License. -->
+<!-- Original vector icon for Golden Paint. Licensed under the MIT License. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#242936"/>
-      <stop offset="100%" stop-color="#171A22"/>
+    <radialGradient id="dropBase" cx="58%" cy="32%" r="72%" fx="64%" fy="28%">
+      <stop offset="0%" stop-color="#FFF56B"/>
+      <stop offset="32%" stop-color="#FFD41A"/>
+      <stop offset="68%" stop-color="#FF9C00"/>
+      <stop offset="100%" stop-color="#E56700"/>
+    </radialGradient>
+    <linearGradient id="rimStroke" x1="18%" y1="10%" x2="82%" y2="95%">
+      <stop offset="0%" stop-color="#D97800"/>
+      <stop offset="50%" stop-color="#F59E00"/>
+      <stop offset="100%" stop-color="#C85800"/>
     </linearGradient>
-    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FFD452"/>
-      <stop offset="100%" stop-color="#E59819"/>
+    <linearGradient id="topGloss" x1="30%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82"/>
+      <stop offset="60%" stop-color="#FFF8B8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFF8B8" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="leftArc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FFE070" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="rightRim" x1="100%" y1="15%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#FFF08A" stop-opacity="0.0"/>
     </linearGradient>
   </defs>
-  <rect x="8" y="8" width="112" height="112" rx="24" fill="url(#bgGrad)"/>
-  <rect x="24" y="26" width="64" height="64" rx="8" fill="#F8FAFC" opacity="0.95"/>
-  <rect x="32" y="34" width="16" height="16" fill="#0078D7"/>
-  <rect x="48" y="34" width="16" height="16" fill="#35B6FF"/>
-  <rect x="32" y="50" width="16" height="16" fill="#22C55E"/>
-  <rect x="48" y="50" width="16" height="16" fill="#FACC15"/>
-  <rect x="64" y="50" width="16" height="16" fill="#EF4444"/>
-  <rect x="48" y="66" width="16" height="16" fill="#A855F7"/>
-  <path d="M98 30 L108 40 L68 80 L54 84 L58 70 Z" fill="url(#goldGrad)" stroke="#171A22" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="54,84 62,82 56,76" fill="#171A22"/>
+  <path d="M64 6 C35 6 19 27 19 52 C19 73 36 86 45 100 C51 110 50 118 48 122 C63 116 83 96 96 76 C105 62 109 47 109 39 C109 20 89 6 64 6 Z"
+        fill="url(#dropBase)" stroke="url(#rimStroke)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M63 10 C48 10 36 18 32 30 C44 26 57 25 69 27 C76 28 81 26 83 22 C79 14 72 10 63 10 Z"
+        fill="url(#topGloss)"/>
+  <path d="M31 35 C25 46 26 60 33 70 C36 62 38 50 40 37 C36 35 33 34 31 35 Z"
+        fill="url(#leftArc)"/>
+  <ellipse cx="83" cy="34" rx="7.5" ry="4.2" transform="rotate(36 83 34)" fill="#FFFFFF" opacity="0.82"/>
+  <path d="M101 44 C102 58 93 74 79 91 C89 81 100 66 104 51 C104.6 48 103 44 101 44 Z"
+        fill="url(#rightRim)"/>
+  <path d="M66 105 C60 111 54 116 50 119 C57 115 65 109 72 101 Z"
+        fill="#FFF7A6" opacity="0.65"/>
 </svg>
-

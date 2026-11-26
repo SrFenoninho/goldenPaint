@@ -20,10 +20,11 @@ void setupGoldenPaintApplication(QApplication& app) {
     if (!baseImg.isNull()) {
         baseImg = baseImg.convertToFormat(QImage::Format_ARGB32);
         QIcon appIcon;
-        const int iconSizes[] = {16, 22, 24, 32, 48, 64, 128, 256, 512, 1024};
+        const int iconSizes[] = {16, 22, 24, 32, 48, 64, 128, 256, 512};
         for (int s : iconSizes) {
             appIcon.addPixmap(QPixmap::fromImage(baseImg.scaled(s, s, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
         }
+        appIcon.addPixmap(QPixmap::fromImage(baseImg));
         app.setWindowIcon(appIcon);
     }
 
