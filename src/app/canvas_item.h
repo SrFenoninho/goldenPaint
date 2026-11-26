@@ -65,7 +65,9 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(bool resampleNearestNeighbor READ resampleNearestNeighbor WRITE setResampleNearestNeighbor NOTIFY resampleNearestNeighborChanged)
     Q_PROPERTY(QVariantList paletteColors READ paletteColors NOTIFY paletteColorsChanged)
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
+    Q_PROPERTY(bool hasFloatingSelection READ hasFloatingSelection NOTIFY selectionChanged)
     Q_PROPERTY(QRect selectionRect READ selectionRect NOTIFY selectionChanged)
+    Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
     Q_PROPERTY(bool cropActive READ cropActive NOTIFY cropChanged)
     Q_PROPERTY(QRect cropRect READ cropRect NOTIFY cropChanged)
     Q_PROPERTY(bool showCanvas READ showCanvas WRITE setShowCanvas NOTIFY showCanvasChanged)
@@ -263,12 +265,15 @@ public:
     Q_INVOKABLE bool cropToSelection();
 
     bool hasSelection() const;
+    bool hasFloatingSelection() const;
     QRect selectionRect() const;
     bool isLassoSelecting() const { return m_isLassoSelecting; }
     const std::vector<golden::Point>& lassoPoints() const { return m_lassoPoints; }
     const std::vector<golden::Point>& lassoPolygon() const { return m_lassoPolygon; }
     Q_INVOKABLE void selectAll();
     Q_INVOKABLE void clearSelection();
+    Q_INVOKABLE bool commitFloatingSelection();
+    Q_INVOKABLE void cancelFloatingSelection();
     Q_INVOKABLE void cutSelection();
     Q_INVOKABLE void copySelection();
     Q_INVOKABLE void pasteSelection(qreal workspaceWidth = 0.0, qreal workspaceHeight = 0.0);
@@ -277,6 +282,11 @@ public:
     Q_INVOKABLE void moveSelection(int dx, int dy);
     Q_INVOKABLE void setSelection(int x, int y, int width, int height);
     Q_INVOKABLE bool setLassoSelection(const QVariantList& points);
+
+    QString lastError() const;
+    Q_INVOKABLE void clearError();
+    uint64_t textureUploadCount() const { return m_textureUploadCount; }
+    uint64_t thumbRenderCount() const { return m_thumbRenderCount; }
 
     Q_INVOKABLE bool addLayer(const QString& name = QString());
     Q_INVOKABLE bool removeLayer(int index);
@@ -409,6 +419,7 @@ public:
 
 protected:
     QSGNode* updatePaintNode(QSGNode* oldNode, UpdatePaintNodeData* updatePaintNodeData) override;
+    void releaseResources() override;
 
 signals:
     void canvasWidthChanged();
@@ -452,6 +463,8 @@ signals:
     void stickerCatalogChanged();
     void stickerBoxChanged();
     void effectOptionsChanged();
+    void lastErrorChanged();
+    void errorOccurred(const QString& message);
 
 private:
     struct StickerEntry {
@@ -460,9 +473,22 @@ private:
         QString thumbnailUrl;
     };
 
+    struct LayerThumbCacheEntry {
+        QString url;
+        int opacityPercent{-1};
+        bool dirty{true};
+    };
+
     void emitLayerChanges();
     void updateZoomLimits();
-    void syncCacheFull();
+    void markPixelsDirty();
+    void invalidateLayerThumbnail(int index);
+    void invalidateAllLayerThumbnails();
+    void setLastError(const QString& message);
+    bool liftSelectionToFloating();
+    bool activateFloatingPaste(int imgW, int imgH, std::vector<uint8_t> pixels, bool blend,
+                               qreal workspaceWidth, qreal workspaceHeight, bool allowSelectionAnchor);
+    void discardFloatingSelection();
     void refreshTextBoxHeight();
     void ensureStickerCatalogLoaded() const;
     bool activateStickerCanvas(const golden::Canvas& src);
@@ -510,16 +536,36 @@ private:
     QString m_currentFilePath;
     bool m_isModified{false};
 
-    QImage m_cachedImage;
     QImage m_displayImage;
+    bool m_displayDirty{true};
+    uint64_t m_pixelsRevision{1};
+    uint64_t m_uploadedRevision{0};
+    uint64_t m_textureUploadCount{0};
+    mutable std::vector<LayerThumbCacheEntry> m_layerThumbCache;
+    mutable uint64_t m_thumbRenderCount{0};
+    QString m_lastError;
     bool m_lastStrokeRecomposedFull{false};
     QRect m_lastUpdatedRegion;
     int m_lastCompositePixelCount{0};
 
     bool m_hasSelection{false};
+    bool m_hasFloatingSelection{false};
+    bool m_floatingFromLift{false};
+    bool m_floatingBlend{true};
+    int m_floatingLayerIndex{0};
+    int m_floatingW{0};
+    int m_floatingH{0};
+    std::vector<uint8_t> m_floatingPixels;
+    QRect m_floatingLiftOrigRect;
+    std::vector<uint8_t> m_floatingLiftOrigBlock;
+    bool m_floatingExpandedCanvas{false};
+    int m_floatingPreExpandW{0};
+    int m_floatingPreExpandH{0};
+    std::vector<std::vector<uint8_t>> m_floatingPreExpandLayers;
     QRect m_selectionRect;
     std::vector<uint8_t> m_selectionMask;
     std::vector<golden::Point> m_lassoPolygon;
+    std::vector<golden::Point> m_initialMoveLassoPolygon;
     std::vector<golden::Point> m_lassoPoints;
     bool m_isLassoSelecting{false};
     std::vector<uint8_t> m_internalClipboard;
@@ -532,7 +578,6 @@ private:
     QPoint m_selectionStartPos;
     QPoint m_moveStartPos;
     QRect m_initialMoveRect;
-    QImage m_floatingSelectionImage;
 
     QString m_textFontFamily;
     int m_textFontSize{24};

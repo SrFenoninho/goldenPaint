@@ -10,6 +10,7 @@
 #include <QImage>
 #include <QLocale>
 #include <QRandomGenerator>
+#include <QUrl>
 #include <QXmlStreamReader>
 #include <QXmlStreamWriter>
 #include <algorithm>
@@ -40,6 +41,21 @@ struct ParsedLayer {
     int y{0};
 };
 
+struct StackGroupState {
+    float opacity{1.0f};
+    bool visible{true};
+    int x{0};
+    int y{0};
+};
+
+QString normalizeLocalPath(const QString& rawPath) {
+    QString cleanPath = rawPath.trimmed();
+    if (cleanPath.startsWith(QStringLiteral("file://"))) {
+        cleanPath = QUrl(cleanPath).toLocalFile();
+    }
+    return cleanPath;
+}
+
 } // namespace
 
 bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePath, QString* errorMessage) {
@@ -50,7 +66,8 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
         return false;
     }
 
-    const QFileInfo targetFi(filePath);
+    const QString cleanPath = normalizeLocalPath(filePath);
+    const QFileInfo targetFi(cleanPath);
     if (targetFi.exists() && targetFi.isDir()) {
         if (errorMessage) {
             *errorMessage = QStringLiteral("O caminho de destino é um diretório");
@@ -168,7 +185,12 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
     QByteArray mergedBytes;
     QBuffer mergedBuf(&mergedBytes);
     mergedBuf.open(QIODevice::WriteOnly);
-    compImg.save(&mergedBuf, "PNG");
+    if (!compImg.save(&mergedBuf, "PNG")) {
+        zip_discard(zip);
+        QFile::remove(tempPath);
+        if (errorMessage) *errorMessage = QStringLiteral("Erro ao codificar mergedimage.png");
+        return false;
+    }
     mergedBuf.close();
 
     bufferPool.push_back(std::move(mergedBytes));
@@ -182,11 +204,18 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
     }
 
     // 5. Thumbnails/thumbnail.png (máximo 256 píxeis na maior dimensão preservando proporções)
-    QImage thumbImg = compImg.scaled(256, 256, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QImage thumbImg = (compImg.width() > 256 || compImg.height() > 256)
+        ? compImg.scaled(256, 256, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+        : compImg;
     QByteArray thumbBytes;
     QBuffer thumbBuf(&thumbBytes);
     thumbBuf.open(QIODevice::WriteOnly);
-    thumbImg.save(&thumbBuf, "PNG");
+    if (!thumbImg.save(&thumbBuf, "PNG")) {
+        zip_discard(zip);
+        QFile::remove(tempPath);
+        if (errorMessage) *errorMessage = QStringLiteral("Erro ao codificar Thumbnails/thumbnail.png");
+        return false;
+    }
     thumbBuf.close();
 
     bufferPool.push_back(std::move(thumbBytes));
@@ -206,10 +235,9 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
         return false;
     }
 
-    // Gravação atómica: renomear ficheiro temporário para o destino final sem apagar previamente
     std::error_code ec;
     std::filesystem::rename(std::filesystem::path(tempPath.toStdWString()),
-                            std::filesystem::path(filePath.toStdWString()), ec);
+                            std::filesystem::path(cleanPath.toStdWString()), ec);
     if (ec) {
         QFile::remove(tempPath);
         if (errorMessage) {
@@ -223,7 +251,8 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
 }
 
 bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, QString* errorMessage) {
-    const QFileInfo fi(filePath);
+    const QString cleanPath = normalizeLocalPath(filePath);
+    const QFileInfo fi(cleanPath);
     if (!fi.exists()) {
         if (errorMessage) *errorMessage = QStringLiteral("Ficheiro inexistente");
         return false;
@@ -234,7 +263,7 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
     }
 
     int err = 0;
-    zip_t* zip = zip_open(filePath.toUtf8().constData(), ZIP_RDONLY, &err);
+    zip_t* zip = zip_open(cleanPath.toUtf8().constData(), ZIP_RDONLY, &err);
     if (!zip) {
         if (errorMessage) *errorMessage = QStringLiteral("Formato inválido ou corrompido");
         return false;
@@ -372,10 +401,10 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
         return false;
     }
 
-    // 4. Interpretação do stack.xml
     int imageW = 0;
     int imageH = 0;
     std::vector<ParsedLayer> parsedLayers;
+    std::vector<StackGroupState> groupStack;
 
     QXmlStreamReader reader(xmlBytes);
     while (!reader.atEnd() && !reader.hasError()) {
@@ -386,6 +415,26 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
                 const auto attrs = reader.attributes();
                 imageW = attrs.value(QStringLiteral("w")).toInt();
                 imageH = attrs.value(QStringLiteral("h")).toInt();
+            } else if (name == QLatin1String("stack")) {
+                const auto attrs = reader.attributes();
+                StackGroupState grp = groupStack.empty() ? StackGroupState{} : groupStack.back();
+
+                bool opOk = false;
+                const QString opStr = attrs.value(QStringLiteral("opacity")).toString();
+                if (!opStr.isEmpty()) {
+                    const double opVal = QLocale::c().toDouble(opStr, &opOk);
+                    if (opOk) {
+                        grp.opacity = std::clamp(grp.opacity * static_cast<float>(opVal), 0.0f, 1.0f);
+                    }
+                }
+                const QString visStr = attrs.value(QStringLiteral("visibility")).toString();
+                if (visStr == QStringLiteral("hidden")) {
+                    grp.visible = false;
+                }
+                grp.x += attrs.value(QStringLiteral("x")).toInt();
+                grp.y += attrs.value(QStringLiteral("y")).toInt();
+
+                groupStack.push_back(grp);
             } else if (name == QLatin1String("layer")) {
                 const auto attrs = reader.attributes();
                 ParsedLayer pl;
@@ -395,15 +444,10 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
                     pl.name = QStringLiteral("Camada %1").arg(parsedLayers.size() + 1);
                 }
 
-                // Opacidade com QLocale neutro (C locale)
                 bool opOk = false;
                 const QString opStr = attrs.value(QStringLiteral("opacity")).toString();
                 const double opVal = QLocale::c().toDouble(opStr, &opOk);
-                if (opOk) {
-                    pl.opacity = std::clamp(static_cast<float>(opVal), 0.0f, 1.0f);
-                } else {
-                    pl.opacity = 1.0f;
-                }
+                pl.opacity = opOk ? std::clamp(static_cast<float>(opVal), 0.0f, 1.0f) : 1.0f;
 
                 const QString visStr = attrs.value(QStringLiteral("visibility")).toString();
                 pl.visible = (visStr != QStringLiteral("hidden"));
@@ -414,7 +458,19 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
                 pl.x = attrs.value(QStringLiteral("x")).toInt();
                 pl.y = attrs.value(QStringLiteral("y")).toInt();
 
+                if (!groupStack.empty()) {
+                    const auto& grp = groupStack.back();
+                    pl.opacity = std::clamp(pl.opacity * grp.opacity, 0.0f, 1.0f);
+                    pl.visible = pl.visible && grp.visible;
+                    pl.x += grp.x;
+                    pl.y += grp.y;
+                }
+
                 parsedLayers.push_back(std::move(pl));
+            }
+        } else if (token == QXmlStreamReader::EndElement) {
+            if (reader.name() == QLatin1String("stack") && !groupStack.empty()) {
+                groupStack.pop_back();
             }
         }
     }

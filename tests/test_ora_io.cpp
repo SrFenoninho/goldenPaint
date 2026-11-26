@@ -589,6 +589,82 @@ void testDifferenceBlendModeRoundTrip(const QString& baseDir) {
     CHECK(loaded.composite().rawData() == original.composite().rawData());
 }
 
+void testNestedStackGroupsAndFileUrlNormalization(const QString& baseDir) {
+    const QString oraPath = QDir(baseDir).filePath(QStringLiteral("nested_stacks.ora"));
+    {
+        int err = 0;
+        zip_t* z = zip_open(oraPath.toUtf8().constData(), ZIP_CREATE | ZIP_TRUNCATE, &err);
+        CHECK(z != nullptr);
+        const char mime[] = "image/openraster";
+        zip_source_t* sm = zip_source_buffer(z, mime, 16, 0);
+        zip_int64_t idx = zip_file_add(z, "mimetype", sm, ZIP_FL_OVERWRITE);
+        zip_set_file_compression(z, idx, ZIP_CM_STORE, 0);
+
+        const char xml[] = R"(<?xml version="1.0" encoding="UTF-8"?>
+<image w="40" h="30">
+  <stack>
+    <stack name="GrupoExterno" opacity="0.5" x="4" y="6">
+      <stack name="GrupoInterno" opacity="0.5" x="2" y="3">
+        <layer name="CamadaAninhada" src="data/l_nested.png" opacity="0.8" x="1" y="2"/>
+      </stack>
+      <stack name="GrupoOculto" visibility="hidden" x="10" y="10">
+        <layer name="CamadaOcultaPorGrupo" src="data/l_hidden.png" visibility="visible"/>
+      </stack>
+    </stack>
+    <layer name="Base" src="data/l_base.png"/>
+  </stack>
+</image>)";
+        zip_source_t* sx = zip_source_buffer(z, xml, sizeof(xml) - 1, 0);
+        zip_file_add(z, "stack.xml", sx, ZIP_FL_OVERWRITE);
+
+        auto addPng = [&](const char* entryName, int w, int h, const QColor& col) {
+            QImage img(w, h, QImage::Format_RGBA8888);
+            img.fill(col);
+            QByteArray bytes;
+            QBuffer buf(&bytes);
+            buf.open(QIODevice::WriteOnly);
+            CHECK(img.save(&buf, "PNG"));
+            auto* copy = new QByteArray(bytes);
+            zip_source_t* sp = zip_source_buffer(z, copy->constData(), copy->size(), 0);
+            CHECK(zip_file_add(z, entryName, sp, ZIP_FL_OVERWRITE) >= 0);
+            return copy;
+        };
+
+        std::unique_ptr<QByteArray> b1(addPng("data/l_nested.png", 6, 6, QColor(0, 200, 0, 255)));
+        std::unique_ptr<QByteArray> b2(addPng("data/l_hidden.png", 5, 5, QColor(255, 0, 0, 255)));
+        std::unique_ptr<QByteArray> b3(addPng("data/l_base.png", 40, 30, QColor(255, 255, 255, 255)));
+        CHECK(zip_close(z) == 0);
+    }
+
+    golden::LayerStack loaded(1, 1);
+    QString err;
+    CHECK(golden_app::loadLayerStackFromOra(loaded, QStringLiteral("file://") + oraPath, &err));
+    CHECK(loaded.width() == 40);
+    CHECK(loaded.height() == 30);
+    CHECK(loaded.layerCount() == 3);
+
+    CHECK(loaded.layer(0).name() == "Base");
+    CHECK(loaded.layer(0).isVisible());
+    CHECK(loaded.layer(0).canvas().pixel(0, 0) == (golden::Color{255, 255, 255, 255}));
+
+    CHECK(loaded.layer(1).name() == "CamadaOcultaPorGrupo");
+    CHECK(!loaded.layer(1).isVisible());
+
+    CHECK(loaded.layer(2).name() == "CamadaAninhada");
+    CHECK(loaded.layer(2).isVisible());
+    CHECK(std::abs(loaded.layer(2).opacity() - 0.2f) < 0.01f);
+    const auto& nestedCanvas = loaded.layer(2).canvas();
+    CHECK(nestedCanvas.pixel(6, 11) == (golden::Color{0, 0, 0, 0}));
+    CHECK(nestedCanvas.pixel(7, 10) == (golden::Color{0, 0, 0, 0}));
+    CHECK(nestedCanvas.pixel(7, 11) == (golden::Color{0, 200, 0, 255}));
+    CHECK(nestedCanvas.pixel(12, 16) == (golden::Color{0, 200, 0, 255}));
+    CHECK(nestedCanvas.pixel(13, 17) == (golden::Color{0, 0, 0, 0}));
+
+    const QString urlSaveTarget = QDir(baseDir).filePath(QStringLiteral("salvo_via_url.ora"));
+    CHECK(golden_app::saveLayerStackToOra(loaded, QStringLiteral("file://") + urlSaveTarget, &err));
+    CHECK(QFile::exists(urlSaveTarget));
+}
+
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -613,6 +689,7 @@ int main(int argc, char* argv[]) {
     testLayerOffsetsAndFallbackMerged(dirPath);
     testAccentedPathAndFileName(dirPath);
     testDifferenceBlendModeRoundTrip(dirPath);
+    testNestedStackGroupsAndFileUrlNormalization(dirPath);
 
     std::cout << "test_ora_io: todos os casos obrigatorios concluidos com sucesso\n";
     return 0;

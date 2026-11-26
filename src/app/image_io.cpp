@@ -45,16 +45,30 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
         return false;
     }
 
+    constexpr int64_t MaxPixels = 100LL * 1024LL * 1024LL;
+    if (QImageReader::allocationLimit() > 0 && QImageReader::allocationLimit() < 512) {
+        QImageReader::setAllocationLimit(512);
+    }
+
     QImageReader reader(cleanPath);
     reader.setAutoTransform(true);
     QImage loaded;
     if (reader.canRead()) {
         const QSize size = reader.size();
-        if (size.isValid() && (size.width() <= 0 || size.height() <= 0)) {
-            if (errorMessage) {
-                *errorMessage = QStringLiteral("Dimensões inválidas");
+        if (size.isValid()) {
+            if (size.width() <= 0 || size.height() <= 0) {
+                if (errorMessage) {
+                    *errorMessage = QStringLiteral("Dimensões inválidas");
+                }
+                return false;
             }
-            return false;
+            const int64_t declaredPixels = static_cast<int64_t>(size.width()) * static_cast<int64_t>(size.height());
+            if (declaredPixels > MaxPixels) {
+                const double factor = std::sqrt(static_cast<double>(MaxPixels) / static_cast<double>(declaredPixels));
+                const int scaledW = std::max(1, static_cast<int>(std::floor(size.width() * factor)));
+                const int scaledH = std::max(1, static_cast<int>(std::floor(size.height() * factor)));
+                reader.setScaledSize(QSize(scaledW, scaledH));
+            }
         }
         loaded = reader.read();
     }
@@ -68,8 +82,7 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
         }
     }
 
-    constexpr int64_t MaxPixels = 100 * 1024 * 1024;
-    const int64_t totalPixels = static_cast<int64_t>(loaded.width()) * loaded.height();
+    const int64_t totalPixels = static_cast<int64_t>(loaded.width()) * static_cast<int64_t>(loaded.height());
     if (totalPixels > MaxPixels) {
         const double factor = std::sqrt(static_cast<double>(MaxPixels) / static_cast<double>(totalPixels));
         const int newW = std::max(1, static_cast<int>(std::floor(loaded.width() * factor)));
@@ -77,7 +90,6 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
         loaded = loaded.scaled(newW, newH, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     }
 
-    // Suporta qualquer formato de origem (cinzentos, indexada, 16 bits, etc.) convertendo para RGBA8888
     const QImage rgba = loaded.convertToFormat(QImage::Format_RGBA8888);
     if (rgba.isNull()) {
         if (errorMessage) {
@@ -87,7 +99,12 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
     }
 
     golden::Canvas newCanvas(rgba.width(), rgba.height());
-    std::memcpy(newCanvas.rawData().data(), rgba.constBits(), static_cast<size_t>(rgba.sizeInBytes()));
+    const size_t rowBytes = static_cast<size_t>(rgba.width()) * 4ULL;
+    for (int y = 0; y < rgba.height(); ++y) {
+        std::memcpy(newCanvas.rawData().data() + static_cast<size_t>(y) * rowBytes,
+                    rgba.constScanLine(y),
+                    rowBytes);
+    }
 
     canvas = std::move(newCanvas);
     return true;
@@ -135,7 +152,7 @@ bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, in
         for (int y = 0; y < h; ++y) {
             uchar* scanLine = flatImg.scanLine(y);
             for (int x = 0; x < w; ++x) {
-                const size_t srcIdx = static_cast<size_t>((y * w + x) * 4);
+                const size_t srcIdx = (static_cast<size_t>(y) * static_cast<size_t>(w) + static_cast<size_t>(x)) * 4ULL;
                 const uint8_t r = raw[srcIdx];
                 const uint8_t g = raw[srcIdx + 1];
                 const uint8_t b = raw[srcIdx + 2];

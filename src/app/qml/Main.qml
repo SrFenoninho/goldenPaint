@@ -107,7 +107,7 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Return", "Enter"]
-        enabled: canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive
+        enabled: canvasItem.cropActive || canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasFloatingSelection
         onActivated: {
             if (canvasItem.shapeBoxActive) {
                 canvasItem.commitActiveShape()
@@ -115,6 +115,8 @@ ApplicationWindow {
                 canvasItem.commitActiveSticker()
             } else if (canvasItem.cropActive) {
                 canvasItem.applyCrop()
+            } else if (canvasItem.hasFloatingSelection) {
+                canvasItem.commitFloatingSelection()
             }
         }
     }
@@ -361,6 +363,11 @@ ApplicationWindow {
         var file = canvasItem.getSaveFileNameNative("Guardar como projeto", defName,
             "OpenRaster (*.ora);;Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg)")
         if (file && file !== "") {
+            if (canvasItem.layerCount > 1 && !file.toLowerCase().endsWith(".ora")) {
+                dialogConfirmFlatten.targetPath = file
+                dialogConfirmFlatten.open()
+                return false
+            }
             if (canvasItem.saveFile(file)) {
                 menuOpen = false
                 return true
@@ -1701,6 +1708,66 @@ ApplicationWindow {
 
                 // Indicador informativo de camada oculta modular
                 HiddenLayerBanner {}
+
+                Rectangle {
+                    id: bannerError
+                    objectName: "bannerError"
+                    visible: canvasItem.lastError !== ""
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    anchors.topMargin: canvasItem.activeLayerHidden ? 52 : 12
+                    color: "#C62828"
+                    radius: 4
+                    height: 36
+                    width: Math.min(parent.width - 32, errorBannerRow.implicitWidth + 24)
+                    z: 15
+
+                    Timer {
+                        id: errorDismissTimer
+                        interval: 6000
+                        repeat: false
+                        onTriggered: canvasItem.clearError()
+                    }
+
+                    Connections {
+                        target: canvasItem
+                        function onLastErrorChanged() {
+                            if (canvasItem.lastError !== "") {
+                                errorDismissTimer.restart()
+                            } else {
+                                errorDismissTimer.stop()
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        id: errorBannerRow
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 8
+                        spacing: 10
+
+                        Text {
+                            id: labelErrorBanner
+                            objectName: "labelErrorBanner"
+                            text: canvasItem.lastError
+                            color: "#FFFFFF"
+                            font.bold: true
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                            Layout.maximumWidth: Math.max(120, workspace.width - 140)
+                        }
+
+                        Button {
+                            id: btnDismissError
+                            objectName: "btnDismissError"
+                            text: "Fechar"
+                            implicitHeight: 24
+                            font.pixelSize: 11
+                            onClicked: canvasItem.clearError()
+                        }
+                    }
+                }
 
                 // Controlos de visualizacao (zoom) modulares
                 ZoomControls {}

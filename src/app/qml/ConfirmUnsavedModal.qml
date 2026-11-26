@@ -65,7 +65,7 @@ Rectangle {
                             : window.triggerSaveAs()
                         if (saved) {
                             window.executePendingAction()
-                        } else {
+                        } else if (!dialogConfirmFlatten.visible) {
                             window.pendingAction = ""
                         }
                     }

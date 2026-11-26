@@ -6,7 +6,7 @@ elseif(TARGET libzip::libzip)
 else()
     find_package(PkgConfig REQUIRED)
     pkg_check_modules(LIBZIP REQUIRED IMPORTED_TARGET libzip)
-    set(LIBZIP_TARGET ${LIBZIP_TARGET})
+    set(LIBZIP_TARGET PkgConfig::LIBZIP)
 endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Widgets)
@@ -56,7 +56,10 @@ add_executable(golden_paint WIN32
 
 target_link_libraries(golden_paint PRIVATE golden_ui Qt6::Widgets)
 
-add_executable(gera_folha_contacto
-    ${CMAKE_SOURCE_DIR}/tools/gera_folha_contacto.cpp
-)
-target_link_libraries(gera_folha_contacto PRIVATE libgolden Qt6::Core Qt6::Gui)
+option(GOLDEN_BUILD_DEV_TOOLS "Compilar ferramentas auxiliares de desenvolvimento" OFF)
+if(GOLDEN_BUILD_DEV_TOOLS)
+    add_executable(gera_folha_contacto
+        ${CMAKE_SOURCE_DIR}/tools/gera_folha_contacto.cpp
+    )
+    target_link_libraries(gera_folha_contacto PRIVATE libgolden Qt6::Core Qt6::Gui)
+endif()

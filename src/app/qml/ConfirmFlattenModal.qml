@@ -59,6 +59,7 @@ Rectangle {
                     text: "Cancelar"
                     onClicked: {
                         dialogConfirmFlatten.close()
+                        window.pendingAction = ""
                     }
                 }
 
