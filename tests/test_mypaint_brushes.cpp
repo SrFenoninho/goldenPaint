@@ -146,7 +146,7 @@ int main() {
                     cov++;
                     minY = std::min(minY, y);
                     maxY = std::max(maxY, y);
-                    alphas.push_back(col.a);
+                    alphas.push_back(static_cast<uint8_t>(255 - col.r));
                 }
             }
         }

@@ -20,9 +20,9 @@ float blendChannel(BlendMode mode, float cb, float ct) {
       return (2.0f * ct * cb) / 255.0f;
     } else {
       return 255.0f - (2.0f * (255.0f - ct) * (255.0f - cb)) / 255.0f;
-    case BlendMode::Difference:
-        return std::abs(cb - ct);
     }
+  case BlendMode::Difference:
+    return std::abs(cb - ct);
   case BlendMode::Darken:
     return std::min(ct, cb);
   case BlendMode::Lighten:
@@ -147,6 +147,11 @@ bool LayerStack::insertLayer(size_t index, Layer layer) {
     m_lastError = "Limite de memória de camadas atingido (1 GiB)";
     return false;
   }
+  if (layer.canvas().width() != m_width || layer.canvas().height() != m_height ||
+      layer.canvas().rawData().size() != bytesPerLayer()) {
+    m_lastError = "Dimensões da camada incompatíveis com a pilha";
+    return false;
+  }
   if (index > m_layers.size()) {
     index = m_layers.size();
   }
@@ -167,7 +172,9 @@ bool LayerStack::removeLayer(size_t index) {
     return false;
   }
   m_layers.erase(m_layers.begin() + index);
-  if (m_activeIndex >= static_cast<int>(m_layers.size())) {
+  if (static_cast<int>(index) < m_activeIndex) {
+    m_activeIndex--;
+  } else if (m_activeIndex >= static_cast<int>(m_layers.size())) {
     m_activeIndex = static_cast<int>(m_layers.size()) - 1;
   }
   invalidate();
@@ -245,29 +252,30 @@ bool LayerStack::mergeDown(size_t index) {
   Layer &botLayer = m_layers[index - 1];
   const Layer &topLayer = m_layers[index];
 
-  const float botOpacity = botLayer.opacity();
-  if (botOpacity < 1.0f) {
-    auto &botData = botLayer.canvas().rawData();
-    const size_t totalPixels = static_cast<size_t>(m_width) * m_height;
-    for (size_t i = 0; i < totalPixels; ++i) {
-      const float a = static_cast<float>(botData[i * 4 + 3]) * botOpacity;
-      botData[i * 4 + 3] =
-          static_cast<uint8_t>(std::clamp(std::round(a), 0.0f, 255.0f));
+  if (topLayer.isVisible() && topLayer.opacity() > 0.0f) {
+    const float botOpacity = botLayer.opacity();
+    const size_t totalPixels = static_cast<size_t>(m_width) * static_cast<size_t>(m_height);
+    if (botOpacity < 1.0f) {
+      auto &botData = botLayer.canvas().rawData();
+      for (size_t i = 0; i < totalPixels; ++i) {
+        const float a = static_cast<float>(botData[i * 4 + 3]) * botOpacity;
+        botData[i * 4 + 3] =
+            static_cast<uint8_t>(std::clamp(std::round(a), 0.0f, 255.0f));
+      }
+      botLayer.setOpacity(1.0f);
     }
-    botLayer.setOpacity(1.0f);
-  }
 
-  auto &botData = botLayer.canvas().rawData();
-  const auto &topData = topLayer.canvas().rawData();
-  const size_t totalPixels = static_cast<size_t>(m_width) * m_height;
-  for (size_t i = 0; i < totalPixels; ++i) {
-    compositeOver(&botData[i * 4], &topData[i * 4], topLayer.opacity(),
-                  topLayer.blendMode());
+    auto &botData = botLayer.canvas().rawData();
+    const auto &topData = topLayer.canvas().rawData();
+    for (size_t i = 0; i < totalPixels; ++i) {
+      compositeOver(&botData[i * 4], &topData[i * 4], topLayer.opacity(),
+                    topLayer.blendMode());
+    }
   }
 
   m_layers.erase(m_layers.begin() + index);
   if (m_activeIndex >= static_cast<int>(index)) {
-    m_activeIndex = static_cast<int>(index - 1);
+    m_activeIndex--;
   }
   invalidate();
   return true;
@@ -348,12 +356,19 @@ bool LayerStack::resample(int newWidth, int newHeight, bool nearestNeighbor) {
 void LayerStack::restoreDimensions(
     int width, int height,
     const std::vector<std::vector<uint8_t>> &layerPixels) {
-  if (width <= 0 || height <= 0) {
+  if (width <= 0 || height <= 0 || layerPixels.size() != m_layers.size()) {
     return;
+  }
+  const size_t expectedBytes =
+      static_cast<size_t>(width) * static_cast<size_t>(height) * 4ULL;
+  for (const auto &pixels : layerPixels) {
+    if (pixels.size() != expectedBytes) {
+      return;
+    }
   }
   m_width = width;
   m_height = height;
-  for (size_t i = 0; i < m_layers.size() && i < layerPixels.size(); ++i) {
+  for (size_t i = 0; i < m_layers.size(); ++i) {
     m_layers[i].canvas().restore(width, height, layerPixels[i]);
   }
   m_compositeCache.resize(width, height, {0, 0, 0, 0});
@@ -425,25 +440,32 @@ Color LayerStack::compositePixel(int x, int y) const {
   return {pixel[0], pixel[1], pixel[2], pixel[3]};
 }
 
-const Canvas &LayerStack::composite() {
-  if (m_cacheDirty) {
-    renderComposite(m_compositeCache);
-    m_cacheDirty = false;
-    m_dirtyRect = {0, 0, 0, 0};
+void LayerStack::updateCompositeCache() const {
+  if (!m_cacheDirty) {
+    return;
   }
+  const Rect bounds{0, 0, m_width, m_height};
+  const Rect clipped = m_dirtyRect.intersect(bounds);
+  if (m_dirtyRect.isEmpty() || clipped == bounds) {
+    renderComposite(m_compositeCache);
+  } else {
+    renderCompositeRegionToCache(clipped);
+  }
+  m_cacheDirty = false;
+  m_dirtyRect = {0, 0, 0, 0};
+}
+
+const Canvas &LayerStack::composite() {
+  updateCompositeCache();
   return m_compositeCache;
 }
 
 const Canvas &LayerStack::composite() const {
-  if (m_cacheDirty) {
-    renderComposite(m_compositeCache);
-    m_cacheDirty = false;
-    m_dirtyRect = {0, 0, 0, 0};
-  }
+  updateCompositeCache();
   return m_compositeCache;
 }
 
-Rect LayerStack::renderCompositeRegion(const Rect &rect) {
+Rect LayerStack::renderCompositeRegionToCache(const Rect &rect) const {
   const Rect bounds{0, 0, m_width, m_height};
   const Rect valid = rect.intersect(bounds);
   if (valid.isEmpty()) {
@@ -451,13 +473,14 @@ Rect LayerStack::renderCompositeRegion(const Rect &rect) {
     return {0, 0, 0, 0};
   }
 
-  m_lastCompositePixelCount = static_cast<size_t>(valid.width) * valid.height;
+  m_lastCompositePixelCount =
+      static_cast<size_t>(valid.width) * static_cast<size_t>(valid.height);
   auto &dstData = m_compositeCache.rawData();
 
   for (int y = valid.y; y < valid.y + valid.height; ++y) {
-    const size_t rowOffset = static_cast<size_t>(y) * m_width * 4;
+    const size_t rowOffset = static_cast<size_t>(y) * static_cast<size_t>(m_width) * 4ULL;
     for (int x = valid.x; x < valid.x + valid.width; ++x) {
-      const size_t pxOffset = rowOffset + static_cast<size_t>(x) * 4;
+      const size_t pxOffset = rowOffset + static_cast<size_t>(x) * 4ULL;
       dstData[pxOffset] = 0;
       dstData[pxOffset + 1] = 0;
       dstData[pxOffset + 2] = 0;
@@ -474,6 +497,10 @@ Rect LayerStack::renderCompositeRegion(const Rect &rect) {
     }
   }
   return valid;
+}
+
+Rect LayerStack::renderCompositeRegion(const Rect &rect) {
+  return renderCompositeRegionToCache(rect);
 }
 
 void LayerStack::invalidate(const Rect &rect) {

@@ -44,18 +44,21 @@ Rect computeBoundingRect(int width, int height,
 
 std::vector<uint8_t>
 extractSubRect(int canvasWidth, const std::vector<uint8_t> &pixels, Rect rect) {
-  if (rect.width <= 0 || rect.height <= 0) {
+  if (canvasWidth <= 0 || rect.width <= 0 || rect.height <= 0 || rect.x < 0 || rect.y < 0) {
     return {};
   }
 
-  std::vector<uint8_t> result(static_cast<size_t>(rect.width) * rect.height *
-                              4);
+  const size_t rowBytes = static_cast<size_t>(rect.width) * 4ULL;
+  std::vector<uint8_t> result(rowBytes * static_cast<size_t>(rect.height));
   for (int y = 0; y < rect.height; ++y) {
     const size_t srcOffset =
-        (static_cast<size_t>(rect.y + y) * canvasWidth + rect.x) * 4;
-    const size_t dstOffset = (static_cast<size_t>(y) * rect.width) * 4;
-    std::copy_n(&pixels[srcOffset], static_cast<size_t>(rect.width) * 4,
-                &result[dstOffset]);
+        (static_cast<size_t>(rect.y + y) * static_cast<size_t>(canvasWidth) +
+         static_cast<size_t>(rect.x)) * 4ULL;
+    if (srcOffset + rowBytes > pixels.size()) {
+      return {};
+    }
+    const size_t dstOffset = static_cast<size_t>(y) * rowBytes;
+    std::copy_n(&pixels[srcOffset], rowBytes, &result[dstOffset]);
   }
   return result;
 }
@@ -68,18 +71,37 @@ void applySubRect(Canvas &canvas, Rect rect,
 
   auto &raw = canvas.rawData();
   const int canvasWidth = canvas.width();
+  const int canvasHeight = canvas.height();
+  if (canvasWidth <= 0 || canvasHeight <= 0) {
+    return;
+  }
 
+  const size_t expectedPatchBytes =
+      static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height) * 4ULL;
+  if (patch.size() < expectedPatchBytes) {
+    return;
+  }
+
+  const int startX = std::max(0, -rect.x);
+  const int endX = std::min(rect.width, canvasWidth - rect.x);
+  if (startX >= endX) {
+    return;
+  }
+
+  const size_t copyBytes = static_cast<size_t>(endX - startX) * 4ULL;
   for (int y = 0; y < rect.height; ++y) {
     const int targetY = rect.y + y;
-    if (targetY < 0 || targetY >= canvas.height()) {
+    if (targetY < 0 || targetY >= canvasHeight) {
       continue;
     }
 
-    const size_t srcOffset = (static_cast<size_t>(y) * rect.width) * 4;
+    const size_t srcOffset =
+        (static_cast<size_t>(y) * static_cast<size_t>(rect.width) +
+         static_cast<size_t>(startX)) * 4ULL;
     const size_t dstOffset =
-        (static_cast<size_t>(targetY) * canvasWidth + rect.x) * 4;
-    std::copy_n(&patch[srcOffset], static_cast<size_t>(rect.width) * 4,
-                &raw[dstOffset]);
+        (static_cast<size_t>(targetY) * static_cast<size_t>(canvasWidth) +
+         static_cast<size_t>(rect.x + startX)) * 4ULL;
+    std::copy_n(&patch[srcOffset], copyBytes, &raw[dstOffset]);
   }
 }
 
@@ -109,7 +131,7 @@ PaintStrokeCommand::PaintStrokeCommand(Rect rect, std::vector<uint8_t> before,
 void PaintStrokeCommand::undo(Canvas &canvas) {
   if (m_rect.width > 0 && m_rect.height > 0) {
     applySubRect(canvas, m_rect, m_before);
-  } else {
+  } else if (m_before.size() == canvas.rawData().size()) {
     canvas.rawData() = m_before;
   }
 }
@@ -117,7 +139,7 @@ void PaintStrokeCommand::undo(Canvas &canvas) {
 void PaintStrokeCommand::redo(Canvas &canvas) {
   if (m_rect.width > 0 && m_rect.height > 0) {
     applySubRect(canvas, m_rect, m_after);
-  } else {
+  } else if (m_after.size() == canvas.rawData().size()) {
     canvas.rawData() = m_after;
   }
 }
@@ -128,7 +150,7 @@ void PaintStrokeCommand::undo(LayerStack &stack) {
   } else {
     undo(stack.activeLayer().canvas());
   }
-  stack.invalidate();
+  stack.invalidate(m_rect);
 }
 
 void PaintStrokeCommand::redo(LayerStack &stack) {
@@ -137,7 +159,7 @@ void PaintStrokeCommand::redo(LayerStack &stack) {
   } else {
     redo(stack.activeLayer().canvas());
   }
-  stack.invalidate();
+  stack.invalidate(m_rect);
 }
 
 size_t PaintStrokeCommand::memorySize() const {
@@ -153,31 +175,55 @@ CanvasResizeCommand::CanvasResizeCommand(int oldWidth, int oldHeight,
                                          int newWidth, int newHeight,
                                          std::vector<uint8_t> newPixels)
     : m_oldWidth(oldWidth), m_oldHeight(oldHeight),
-      m_oldPixels(std::move(oldPixels)), m_newWidth(newWidth),
-      m_newHeight(newHeight), m_newPixels(std::move(newPixels)) {}
+      m_oldLayers({std::move(oldPixels)}), m_newWidth(newWidth),
+      m_newHeight(newHeight), m_newLayers({std::move(newPixels)}) {}
+
+CanvasResizeCommand::CanvasResizeCommand(
+    int oldWidth, int oldHeight, std::vector<std::vector<uint8_t>> oldLayers,
+    int newWidth, int newHeight, std::vector<std::vector<uint8_t>> newLayers)
+    : m_oldWidth(oldWidth), m_oldHeight(oldHeight),
+      m_oldLayers(std::move(oldLayers)), m_newWidth(newWidth),
+      m_newHeight(newHeight), m_newLayers(std::move(newLayers)) {}
 
 void CanvasResizeCommand::undo(Canvas &canvas) {
-  canvas.restore(m_oldWidth, m_oldHeight, m_oldPixels);
+  if (!m_oldLayers.empty()) {
+    canvas.restore(m_oldWidth, m_oldHeight, m_oldLayers[0]);
+  }
 }
 
 void CanvasResizeCommand::redo(Canvas &canvas) {
-  canvas.restore(m_newWidth, m_newHeight, m_newPixels);
+  if (!m_newLayers.empty()) {
+    canvas.restore(m_newWidth, m_newHeight, m_newLayers[0]);
+  }
 }
 
 void CanvasResizeCommand::undo(LayerStack &stack) {
-  stack.resize(m_oldWidth, m_oldHeight, {255, 255, 255, 255});
-  undo(stack.activeLayer().canvas());
-  stack.invalidate();
+  if (m_oldLayers.size() == stack.layerCount()) {
+    stack.restoreDimensions(m_oldWidth, m_oldHeight, m_oldLayers);
+  } else if (!m_oldLayers.empty() && stack.resize(m_oldWidth, m_oldHeight, {0, 0, 0, 0})) {
+    undo(stack.activeLayer().canvas());
+    stack.invalidate();
+  }
 }
 
 void CanvasResizeCommand::redo(LayerStack &stack) {
-  stack.resize(m_newWidth, m_newHeight, {255, 255, 255, 255});
-  redo(stack.activeLayer().canvas());
-  stack.invalidate();
+  if (m_newLayers.size() == stack.layerCount()) {
+    stack.restoreDimensions(m_newWidth, m_newHeight, m_newLayers);
+  } else if (!m_newLayers.empty() && stack.resize(m_newWidth, m_newHeight, {0, 0, 0, 0})) {
+    redo(stack.activeLayer().canvas());
+    stack.invalidate();
+  }
 }
 
 size_t CanvasResizeCommand::memorySize() const {
-  return sizeof(CanvasResizeCommand) + m_oldPixels.size() + m_newPixels.size();
+  size_t total = sizeof(CanvasResizeCommand);
+  for (const auto &layerPixels : m_oldLayers) {
+    total += layerPixels.size();
+  }
+  for (const auto &layerPixels : m_newLayers) {
+    total += layerPixels.size();
+  }
+  return total;
 }
 
 AddLayerCommand::AddLayerCommand(size_t index, Layer layer, int oldActiveIndex)
@@ -263,12 +309,14 @@ SetLayerVisibilityCommand::SetLayerVisibilityCommand(size_t index,
 void SetLayerVisibilityCommand::undo(LayerStack &stack) {
   if (m_index < stack.layerCount()) {
     stack.layer(m_index).setVisible(m_oldVisible);
+    stack.invalidate();
   }
 }
 
 void SetLayerVisibilityCommand::redo(LayerStack &stack) {
   if (m_index < stack.layerCount()) {
     stack.layer(m_index).setVisible(m_newVisible);
+    stack.invalidate();
   }
 }
 
@@ -283,12 +331,14 @@ SetLayerOpacityCommand::SetLayerOpacityCommand(size_t index, float oldOpacity,
 void SetLayerOpacityCommand::undo(LayerStack &stack) {
   if (m_index < stack.layerCount()) {
     stack.layer(m_index).setOpacity(m_oldOpacity);
+    stack.invalidate();
   }
 }
 
 void SetLayerOpacityCommand::redo(LayerStack &stack) {
   if (m_index < stack.layerCount()) {
     stack.layer(m_index).setOpacity(m_newOpacity);
+    stack.invalidate();
   }
 }
 
@@ -304,12 +354,14 @@ SetLayerBlendModeCommand::SetLayerBlendModeCommand(size_t index,
 void SetLayerBlendModeCommand::undo(LayerStack &stack) {
   if (m_index < stack.layerCount()) {
     stack.layer(m_index).setBlendMode(m_oldMode);
+    stack.invalidate();
   }
 }
 
 void SetLayerBlendModeCommand::redo(LayerStack &stack) {
   if (m_index < stack.layerCount()) {
     stack.layer(m_index).setBlendMode(m_newMode);
+    stack.invalidate();
   }
 }
 

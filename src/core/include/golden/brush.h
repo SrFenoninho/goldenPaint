@@ -65,8 +65,11 @@ private:
 
     mutable bool m_strokeActive{false};
     mutable std::vector<uint8_t> m_strokeVisited;
-    mutable std::vector<uint8_t> m_strokeBaseRaw;
-    mutable std::vector<Point> m_strokeCenterPoints;
+    mutable Point m_recentPts[2]{{0, 0}, {0, 0}};
+    mutable int m_recentCount{0};
+    mutable Point m_prevFreshPoint{0, 0};
+    mutable Color m_prevFreshBackup{0, 0, 0, 0};
+    mutable bool m_prevFreshValid{false};
     mutable int m_strokeCanvasW{0};
     mutable int m_strokeCanvasH{0};
 };

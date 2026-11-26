@@ -9,15 +9,15 @@ namespace golden {
 namespace {
 
 struct SprayTables {
-    int16_t cosTable[10000];
-    int16_t sinTable[10000];
+    int32_t cosTable[10000];
+    int32_t sinTable[10000];
     uint16_t sqrtTable[10000];
 
     SprayTables() {
         for (int i = 0; i < 10000; ++i) {
             const double angle = (static_cast<double>(i) / 10000.0) * 6.2831853;
-            cosTable[i] = static_cast<int16_t>(std::round(std::cos(angle) * 32768.0));
-            sinTable[i] = static_cast<int16_t>(std::round(std::sin(angle) * 32768.0));
+            cosTable[i] = static_cast<int32_t>(std::round(std::cos(angle) * 32768.0));
+            sinTable[i] = static_cast<int32_t>(std::round(std::sin(angle) * 32768.0));
             sqrtTable[i] = static_cast<uint16_t>(std::round(std::sqrt(static_cast<double>(i) / 10000.0) * 32768.0));
         }
     }
@@ -144,7 +144,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
     }
 
     if (m_size <= 1) {
-        if (m_type == BrushType::PixelPen && m_strokeActive) {
+        if (m_type == BrushType::PixelPen && m_strokeActive && !m_strokeVisited.empty()) {
             if (p.x >= 0 && p.x < m_strokeCanvasW && p.y >= 0 && p.y < m_strokeCanvasH) {
                 const size_t idx = static_cast<size_t>(p.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(p.x);
                 if (!m_strokeVisited[idx]) {
@@ -187,9 +187,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
         break;
     }
     case BrushType::Calligraphy: {
-        const float theta = 0.785398f;
-        const float factor = std::max(0.2f, std::abs(std::sin(theta - 0.785398f)) + 0.35f);
-        const float w = std::max(1.0f, radius * factor);
+        const float w = std::max(1.0f, radius * 0.35f);
         for (int dy = -rCeil; dy <= rCeil; ++dy) {
             for (int dx = -rCeil; dx <= rCeil; ++dx) {
                 if (static_cast<float>(dx * dx + dy * dy) <= (radius * radius)) {
@@ -240,7 +238,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                 }
                 const int px = p.x - half + dx;
                 const int py = p.y - half + dy;
-                if (m_strokeActive) {
+                if (m_strokeActive && !m_strokeVisited.empty()) {
                     if (px < 0 || px >= m_strokeCanvasW || py < 0 || py >= m_strokeCanvasH) {
                         continue;
                     }
@@ -250,7 +248,7 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
                     }
                     m_strokeVisited[idx] = 1;
                 }
-                blendPixel(canvas, p.x - half + dx, p.y - half + dy, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
+                blendPixel(canvas, px, py, {m_color.r, m_color.g, m_color.b, effectiveAlpha});
             }
         }
         break;
@@ -374,13 +372,15 @@ Rect Brush::beginStroke(Canvas& canvas, Point p) const {
     if (m_type == BrushType::PixelPen) {
         m_strokeCanvasW = canvas.width();
         m_strokeCanvasH = canvas.height();
-        const size_t total = (m_strokeCanvasW > 0 && m_strokeCanvasH > 0)
-            ? static_cast<size_t>(m_strokeCanvasW) * static_cast<size_t>(m_strokeCanvasH)
-            : 0ULL;
-        m_strokeBaseRaw = canvas.rawData();
-        m_strokeVisited.assign(total, 0);
-        m_strokeCenterPoints.clear();
-        m_strokeCenterPoints.push_back(p);
+        const bool needVisited = (m_opacity < 1.0f || m_color.a < 255) && m_strokeCanvasW > 0 && m_strokeCanvasH > 0;
+        if (needVisited) {
+            m_strokeVisited.assign(static_cast<size_t>(m_strokeCanvasW) * static_cast<size_t>(m_strokeCanvasH), 0);
+        } else {
+            m_strokeVisited.clear();
+        }
+        m_recentPts[0] = p;
+        m_recentCount = 1;
+        m_prevFreshValid = false;
         m_strokeActive = true;
     }
     return paintPoint(canvas, p);
@@ -404,6 +404,8 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
             std::clamp(std::round(static_cast<float>(m_color.a) * m_opacity), 0.0f, 255.0f));
         const Color srcCol{m_color.r, m_color.g, m_color.b, effectiveAlpha};
         const int half = (m_size <= 1) ? 0 : (m_size / 2);
+        const bool usePixelPerfect = m_pixelPerfect && (m_size == 1);
+        const bool hasVisited = !m_strokeVisited.empty();
 
         int dirtyMinX = m_strokeCanvasW;
         int dirtyMinY = m_strokeCanvasH;
@@ -423,36 +425,57 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
             }
         };
 
-        auto stampCenterClipped = [&](Point pt, int clipX0, int clipY0, int clipX1, int clipY1) {
-            const int tipX0 = pt.x - half;
-            const int tipY0 = pt.y - half;
-            const int tipX1 = tipX0 + m_size - 1;
-            const int tipY1 = tipY0 + m_size - 1;
-            if (tipX1 < clipX0 || tipX0 > clipX1 || tipY1 < clipY0 || tipY0 > clipY1) {
+        auto stampCenter = [&](Point pt) {
+            if (m_size <= 1) {
+                if (pt.x < 0 || pt.x >= m_strokeCanvasW || pt.y < 0 || pt.y >= m_strokeCanvasH) {
+                    m_prevFreshValid = false;
+                    return;
+                }
+                if (hasVisited) {
+                    const size_t idx = static_cast<size_t>(pt.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(pt.x);
+                    if (m_strokeVisited[idx]) {
+                        m_prevFreshValid = false;
+                        return;
+                    }
+                    m_strokeVisited[idx] = 1;
+                }
+                if (usePixelPerfect) {
+                    m_prevFreshPoint = pt;
+                    m_prevFreshBackup = canvas.pixel(pt.x, pt.y);
+                    m_prevFreshValid = true;
+                }
+                if (effectiveAlpha > 0) {
+                    blendPixel(canvas, pt.x, pt.y, srcCol);
+                }
                 return;
             }
+
+            const int tipX0 = pt.x - half;
+            const int tipY0 = pt.y - half;
             for (int dy = 0; dy < m_size; ++dy) {
                 const int py = tipY0 + dy;
-                if (py < clipY0 || py > clipY1) {
+                if (py < 0 || py >= m_strokeCanvasH) {
                     continue;
                 }
                 for (int dx = 0; dx < m_size; ++dx) {
                     const int px = tipX0 + dx;
-                    if (px < clipX0 || px > clipX1) {
+                    if (px < 0 || px >= m_strokeCanvasW) {
                         continue;
                     }
-                    if (m_size > 1 && !m_pixelSquareTip) {
+                    if (!m_pixelSquareTip) {
                         const int cx2 = 2 * dx + 1 - m_size;
                         const int cy2 = 2 * dy + 1 - m_size;
                         if (cx2 * cx2 + cy2 * cy2 > m_size * m_size) {
                             continue;
                         }
                     }
-                    const size_t idx = static_cast<size_t>(py) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(px);
-                    if (m_strokeVisited[idx]) {
-                        continue;
+                    if (hasVisited) {
+                        const size_t idx = static_cast<size_t>(py) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(px);
+                        if (m_strokeVisited[idx]) {
+                            continue;
+                        }
+                        m_strokeVisited[idx] = 1;
                     }
-                    m_strokeVisited[idx] = 1;
                     if (effectiveAlpha > 0) {
                         blendPixel(canvas, px, py, srcCol);
                     }
@@ -483,62 +506,44 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime) const {
             }
 
             const Point s{x, y};
-            if (!m_strokeCenterPoints.empty() && m_strokeCenterPoints.back() == s) {
+            if (m_recentCount > 0 && m_recentPts[m_recentCount - 1] == s) {
                 continue;
             }
-            m_strokeCenterPoints.push_back(s);
 
-            bool repairedCorner = false;
-            if (m_pixelPerfect && m_strokeCenterPoints.size() >= 3) {
-                const size_t n = m_strokeCenterPoints.size();
-                const Point a = m_strokeCenterPoints[n - 3];
-                const Point b = m_strokeCenterPoints[n - 2];
-                const Point c = m_strokeCenterPoints[n - 1];
+            if (usePixelPerfect && m_recentCount == 2) {
+                const Point a = m_recentPts[0];
+                const Point b = m_recentPts[1];
                 const bool isLCorner =
                     (std::abs(b.x - a.x) + std::abs(b.y - a.y) == 1) &&
-                    (std::abs(c.x - b.x) + std::abs(c.y - b.y) == 1) &&
-                    std::abs(c.x - a.x) == 1 &&
-                    std::abs(c.y - a.y) == 1;
+                    (std::abs(s.x - b.x) + std::abs(s.y - b.y) == 1) &&
+                    std::abs(s.x - a.x) == 1 &&
+                    std::abs(s.y - a.y) == 1;
 
                 if (isLCorner) {
-                    repairedCorner = true;
-                    m_strokeCenterPoints.erase(m_strokeCenterPoints.end() - 2);
-
-                    const int rx0 = std::max(0, b.x - m_size);
-                    const int ry0 = std::max(0, b.y - m_size);
-                    const int rx1 = std::min(m_strokeCanvasW - 1, b.x + m_size);
-                    const int ry1 = std::min(m_strokeCanvasH - 1, b.y + m_size);
-
-                    if (rx0 <= rx1 && ry0 <= ry1) {
-                        for (int ry = ry0; ry <= ry1; ++ry) {
-                            for (int rx = rx0; rx <= rx1; ++rx) {
-                                const size_t vIdx = static_cast<size_t>(ry) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(rx);
-                                m_strokeVisited[vIdx] = 0;
-                                const size_t bIdx = vIdx * 4ULL;
-                                if (bIdx + 3 < m_strokeBaseRaw.size()) {
-                                    canvas.setPixel(rx, ry, {
-                                        m_strokeBaseRaw[bIdx],
-                                        m_strokeBaseRaw[bIdx + 1],
-                                        m_strokeBaseRaw[bIdx + 2],
-                                        m_strokeBaseRaw[bIdx + 3]
-                                    });
-                                }
-                            }
+                    if (m_prevFreshValid && m_prevFreshPoint == b &&
+                        b.x >= 0 && b.x < m_strokeCanvasW && b.y >= 0 && b.y < m_strokeCanvasH) {
+                        canvas.setPixel(b.x, b.y, m_prevFreshBackup);
+                        if (hasVisited) {
+                            const size_t bIdx = static_cast<size_t>(b.y) * static_cast<size_t>(m_strokeCanvasW) + static_cast<size_t>(b.x);
+                            m_strokeVisited[bIdx] = 0;
                         }
-                        for (const Point& pt : m_strokeCenterPoints) {
-                            stampCenterClipped(pt, rx0, ry0, rx1, ry1);
-                        }
-                        expandDirty(rx0, ry0, rx1, ry1);
+                        expandDirty(b.x, b.y, b.x, b.y);
                     }
-                    stampCenterClipped(s, 0, 0, m_strokeCanvasW - 1, m_strokeCanvasH - 1);
-                    expandDirty(s.x - half, s.y - half, s.x - half + m_size - 1, s.y - half + m_size - 1);
+                    m_recentPts[1] = s;
+                    stampCenter(s);
+                    expandDirty(s.x, s.y, s.x, s.y);
+                    continue;
                 }
             }
 
-            if (!repairedCorner) {
-                stampCenterClipped(s, 0, 0, m_strokeCanvasW - 1, m_strokeCanvasH - 1);
-                expandDirty(s.x - half, s.y - half, s.x - half + m_size - 1, s.y - half + m_size - 1);
+            if (m_recentCount < 2) {
+                m_recentPts[m_recentCount++] = s;
+            } else {
+                m_recentPts[0] = m_recentPts[1];
+                m_recentPts[1] = s;
             }
+            stampCenter(s);
+            expandDirty(s.x - half, s.y - half, s.x - half + m_size - 1, s.y - half + m_size - 1);
         }
 
         if (dirtyMaxX < dirtyMinX || dirtyMaxY < dirtyMinY) {
@@ -556,8 +561,8 @@ Rect Brush::endStroke(Canvas& canvas) const {
     }
     m_strokeActive = false;
     m_strokeVisited.clear();
-    m_strokeBaseRaw.clear();
-    m_strokeCenterPoints.clear();
+    m_recentCount = 0;
+    m_prevFreshValid = false;
     return {0, 0, 0, 0};
 }
 

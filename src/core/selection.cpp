@@ -32,7 +32,7 @@ std::vector<uint8_t> extractBlock(const Canvas& canvas, const Rect& rect) {
     if (rect.width <= 0 || rect.height <= 0) {
         return {};
     }
-    std::vector<uint8_t> block(static_cast<size_t>(rect.width * rect.height * 4), 0);
+    std::vector<uint8_t> block(static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height) * 4ULL, 0);
     const Rect clipped = intersectWithCanvas(rect, canvas.width(), canvas.height());
     if (clipped.width <= 0 || clipped.height <= 0) {
         return block;
@@ -41,7 +41,8 @@ std::vector<uint8_t> extractBlock(const Canvas& canvas, const Rect& rect) {
     for (int y = clipped.y; y < clipped.y + clipped.height; ++y) {
         for (int x = clipped.x; x < clipped.x + clipped.width; ++x) {
             const Color c = canvas.pixel(x, y);
-            const size_t dstIdx = static_cast<size_t>(((y - rect.y) * rect.width + (x - rect.x)) * 4);
+            const size_t dstIdx = (static_cast<size_t>(y - rect.y) * static_cast<size_t>(rect.width) +
+                                   static_cast<size_t>(x - rect.x)) * 4ULL;
             block[dstIdx] = c.r;
             block[dstIdx + 1] = c.g;
             block[dstIdx + 2] = c.b;
@@ -65,7 +66,8 @@ void clearBlock(Canvas& canvas, const Rect& rect, Color clearColor) {
 
 void pasteBlock(Canvas& canvas, int dstX, int dstY, int blockWidth, int blockHeight,
                 const std::vector<uint8_t>& blockPixels, bool blend) {
-    if (blockWidth <= 0 || blockHeight <= 0 || blockPixels.size() < static_cast<size_t>(blockWidth * blockHeight * 4)) {
+    if (blockWidth <= 0 || blockHeight <= 0 ||
+        blockPixels.size() < static_cast<size_t>(blockWidth) * static_cast<size_t>(blockHeight) * 4ULL) {
         return;
     }
     const Rect destRect{dstX, dstY, blockWidth, blockHeight};
@@ -78,7 +80,8 @@ void pasteBlock(Canvas& canvas, int dstX, int dstY, int blockWidth, int blockHei
         for (int x = clipped.x; x < clipped.x + clipped.width; ++x) {
             const int srcX = x - dstX;
             const int srcY = y - dstY;
-            const size_t srcIdx = static_cast<size_t>((srcY * blockWidth + srcX) * 4);
+            const size_t srcIdx = (static_cast<size_t>(srcY) * static_cast<size_t>(blockWidth) +
+                                   static_cast<size_t>(srcX)) * 4ULL;
             const Color src{blockPixels[srcIdx], blockPixels[srcIdx + 1], blockPixels[srcIdx + 2], blockPixels[srcIdx + 3]};
 
             if (blend) {
@@ -208,7 +211,8 @@ std::vector<uint8_t> extractMaskedBlock(const Canvas& canvas, const Rect& rect, 
 
     for (int y = clipped.y; y < clipped.y + clipped.height; ++y) {
         for (int x = clipped.x; x < clipped.x + clipped.width; ++x) {
-            const size_t localIdx = static_cast<size_t>((y - rect.y) * rect.width + (x - rect.x));
+            const size_t localIdx = static_cast<size_t>(y - rect.y) * static_cast<size_t>(rect.width) +
+                                    static_cast<size_t>(x - rect.x);
             const uint8_t m = mask[localIdx];
             if (m == 0) {
                 continue;
@@ -218,7 +222,7 @@ std::vector<uint8_t> extractMaskedBlock(const Canvas& canvas, const Rect& rect, 
             if (outA == 0) {
                 continue;
             }
-            const size_t dstIdx = localIdx * 4;
+            const size_t dstIdx = localIdx * 4ULL;
             block[dstIdx] = c.r;
             block[dstIdx + 1] = c.g;
             block[dstIdx + 2] = c.b;
@@ -245,7 +249,8 @@ void clearMaskedBlock(Canvas& canvas, const Rect& rect, const std::vector<uint8_
 
     for (int y = clipped.y; y < clipped.y + clipped.height; ++y) {
         for (int x = clipped.x; x < clipped.x + clipped.width; ++x) {
-            const size_t localIdx = static_cast<size_t>((y - rect.y) * rect.width + (x - rect.x));
+            const size_t localIdx = static_cast<size_t>(y - rect.y) * static_cast<size_t>(rect.width) +
+                                    static_cast<size_t>(x - rect.x);
             const uint8_t m = mask[localIdx];
             if (m == 0) {
                 continue;

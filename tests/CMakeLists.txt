@@ -54,6 +54,11 @@ target_link_libraries(test_layers PRIVATE libgolden)
 target_compile_options(test_layers PRIVATE -Wall -Wextra)
 add_test(NAME test_layers COMMAND test_layers)
 
+add_executable(test_phase2_core test_phase2_core.cpp)
+target_link_libraries(test_phase2_core PRIVATE libgolden)
+target_compile_options(test_phase2_core PRIVATE -Wall -Wextra)
+add_test(NAME test_phase2_core COMMAND test_phase2_core)
+
 if(TARGET golden_ui)
     set(CMAKE_AUTOMOC ON)
     find_package(Qt6 REQUIRED COMPONENTS Test Widgets)

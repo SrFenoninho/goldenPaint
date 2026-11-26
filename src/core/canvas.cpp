@@ -7,7 +7,9 @@
 namespace golden {
 
 Canvas::Canvas(int width, int height, Color background)
-    : m_width(width), m_height(height), m_pixels(static_cast<size_t>(width * height * 4)) {
+    : m_width((width > 0 && height > 0) ? width : 0),
+      m_height((width > 0 && height > 0) ? height : 0),
+      m_pixels(static_cast<size_t>(m_width) * static_cast<size_t>(m_height) * 4ULL) {
     clear(background);
 }
 
@@ -23,7 +25,7 @@ Color Canvas::pixel(int x, int y) const {
     if (x < 0 || x >= m_width || y < 0 || y >= m_height) {
         return {0, 0, 0, 0};
     }
-    const size_t offset = static_cast<size_t>((y * m_width + x) * 4);
+    const size_t offset = (static_cast<size_t>(y) * static_cast<size_t>(m_width) + static_cast<size_t>(x)) * 4ULL;
     return Color{m_pixels[offset], m_pixels[offset + 1], m_pixels[offset + 2], m_pixels[offset + 3]};
 }
 
@@ -31,7 +33,7 @@ void Canvas::setPixel(int x, int y, Color color) {
     if (x < 0 || x >= m_width || y < 0 || y >= m_height) {
         return;
     }
-    const size_t offset = static_cast<size_t>((y * m_width + x) * 4);
+    const size_t offset = (static_cast<size_t>(y) * static_cast<size_t>(m_width) + static_cast<size_t>(x)) * 4ULL;
     m_pixels[offset] = color.r;
     m_pixels[offset + 1] = color.g;
     m_pixels[offset + 2] = color.b;
@@ -55,7 +57,7 @@ bool Canvas::resize(int newWidth, int newHeight, Color background) {
         return true;
     }
 
-    std::vector<uint8_t> newPixels(static_cast<size_t>(newWidth * newHeight * 4));
+    std::vector<uint8_t> newPixels(static_cast<size_t>(newWidth) * static_cast<size_t>(newHeight) * 4ULL);
     for (size_t i = 0; i < newPixels.size(); i += 4) {
         newPixels[i] = background.r;
         newPixels[i + 1] = background.g;
@@ -65,11 +67,11 @@ bool Canvas::resize(int newWidth, int newHeight, Color background) {
 
     const int copyW = std::min(m_width, newWidth);
     const int copyH = std::min(m_height, newHeight);
-    const size_t copyRowBytes = static_cast<size_t>(copyW * 4);
+    const size_t copyRowBytes = static_cast<size_t>(copyW) * 4ULL;
 
     for (int y = 0; y < copyH; ++y) {
-        const size_t srcOffset = static_cast<size_t>(y * m_width * 4);
-        const size_t dstOffset = static_cast<size_t>(y * newWidth * 4);
+        const size_t srcOffset = static_cast<size_t>(y) * static_cast<size_t>(m_width) * 4ULL;
+        const size_t dstOffset = static_cast<size_t>(y) * static_cast<size_t>(newWidth) * 4ULL;
         std::memcpy(&newPixels[dstOffset], &m_pixels[srcOffset], copyRowBytes);
     }
 
@@ -153,12 +155,32 @@ bool Canvas::resample(int newWidth, int newHeight, bool nearestNeighbor) {
             const size_t idx11 = (static_cast<size_t>(y1) * static_cast<size_t>(m_width) + static_cast<size_t>(x1)) * 4ULL;
             const size_t dstIdx = (static_cast<size_t>(y) * static_cast<size_t>(newWidth) + static_cast<size_t>(x)) * 4ULL;
 
-            for (size_t c = 0; c < 4; ++c) {
-                const double val = invFx * invFy * static_cast<double>(m_pixels[idx00 + c]) +
-                                   fx * invFy * static_cast<double>(m_pixels[idx10 + c]) +
-                                   invFx * fy * static_cast<double>(m_pixels[idx01 + c]) +
-                                   fx * fy * static_cast<double>(m_pixels[idx11 + c]);
-                newPixels[dstIdx + c] = static_cast<uint8_t>(std::clamp(std::lround(val), 0L, 255L));
+            const double w00 = invFx * invFy;
+            const double w10 = fx * invFy;
+            const double w01 = invFx * fy;
+            const double w11 = fx * fy;
+
+            const double a00 = static_cast<double>(m_pixels[idx00 + 3]) / 255.0;
+            const double a10 = static_cast<double>(m_pixels[idx10 + 3]) / 255.0;
+            const double a01 = static_cast<double>(m_pixels[idx01 + 3]) / 255.0;
+            const double a11 = static_cast<double>(m_pixels[idx11 + 3]) / 255.0;
+
+            const double interpA = w00 * a00 + w10 * a10 + w01 * a01 + w11 * a11;
+            const uint8_t outA = static_cast<uint8_t>(std::clamp(std::lround(interpA * 255.0), 0L, 255L));
+            if (outA == 0 || interpA <= 0.0) {
+                newPixels[dstIdx] = 0;
+                newPixels[dstIdx + 1] = 0;
+                newPixels[dstIdx + 2] = 0;
+                newPixels[dstIdx + 3] = 0;
+            } else {
+                for (size_t c = 0; c < 3; ++c) {
+                    const double prem = w00 * static_cast<double>(m_pixels[idx00 + c]) * a00 +
+                                        w10 * static_cast<double>(m_pixels[idx10 + c]) * a10 +
+                                        w01 * static_cast<double>(m_pixels[idx01 + c]) * a01 +
+                                        w11 * static_cast<double>(m_pixels[idx11 + c]) * a11;
+                    newPixels[dstIdx + c] = static_cast<uint8_t>(std::clamp(std::lround(prem / interpA), 0L, 255L));
+                }
+                newPixels[dstIdx + 3] = outA;
             }
         }
     }
@@ -175,14 +197,14 @@ void Canvas::rotate90(bool clockwise) {
     }
     const int newWidth = m_height;
     const int newHeight = m_width;
-    std::vector<uint8_t> newPixels(static_cast<size_t>(newWidth * newHeight * 4));
+    std::vector<uint8_t> newPixels(static_cast<size_t>(newWidth) * static_cast<size_t>(newHeight) * 4ULL);
 
     for (int y = 0; y < m_height; ++y) {
         for (int x = 0; x < m_width; ++x) {
             const int newX = clockwise ? (m_height - 1 - y) : y;
             const int newY = clockwise ? x : (m_width - 1 - x);
-            const size_t srcIdx = static_cast<size_t>((y * m_width + x) * 4);
-            const size_t dstIdx = static_cast<size_t>((newY * newWidth + newX) * 4);
+            const size_t srcIdx = (static_cast<size_t>(y) * static_cast<size_t>(m_width) + static_cast<size_t>(x)) * 4ULL;
+            const size_t dstIdx = (static_cast<size_t>(newY) * static_cast<size_t>(newWidth) + static_cast<size_t>(newX)) * 4ULL;
             newPixels[dstIdx] = m_pixels[srcIdx];
             newPixels[dstIdx + 1] = m_pixels[srcIdx + 1];
             newPixels[dstIdx + 2] = m_pixels[srcIdx + 2];
@@ -205,8 +227,8 @@ void Canvas::flip(bool horizontal) {
         for (int x = 0; x < m_width; ++x) {
             const int newX = horizontal ? (m_width - 1 - x) : x;
             const int newY = horizontal ? y : (m_height - 1 - y);
-            const size_t srcIdx = static_cast<size_t>((y * m_width + x) * 4);
-            const size_t dstIdx = static_cast<size_t>((newY * m_width + newX) * 4);
+            const size_t srcIdx = (static_cast<size_t>(y) * static_cast<size_t>(m_width) + static_cast<size_t>(x)) * 4ULL;
+            const size_t dstIdx = (static_cast<size_t>(newY) * static_cast<size_t>(m_width) + static_cast<size_t>(newX)) * 4ULL;
             newPixels[dstIdx] = m_pixels[srcIdx];
             newPixels[dstIdx + 1] = m_pixels[srcIdx + 1];
             newPixels[dstIdx + 2] = m_pixels[srcIdx + 2];
@@ -218,7 +240,8 @@ void Canvas::flip(bool horizontal) {
 }
 
 void Canvas::restore(int width, int height, const std::vector<uint8_t>& pixels) {
-    if (width > 0 && height > 0 && pixels.size() == static_cast<size_t>(width * height * 4)) {
+    if (width > 0 && height > 0 &&
+        pixels.size() == static_cast<size_t>(width) * static_cast<size_t>(height) * 4ULL) {
         m_width = width;
         m_height = height;
         m_pixels = pixels;

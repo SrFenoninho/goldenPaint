@@ -78,6 +78,9 @@ public:
     const std::string& lastError() const;
 
 private:
+    Rect renderCompositeRegionToCache(const Rect& rect) const;
+    void updateCompositeCache() const;
+
     int m_width;
     int m_height;
     size_t m_maxMemoryBytes{DEFAULT_MAX_MEMORY};

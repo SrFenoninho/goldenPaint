@@ -131,12 +131,30 @@ void testPixelPerfectLCornerAndTips() {
         CHECK(circCount == 12);
     }
 
-    // L-corner generalizado para size = 3 e size = 6 (pontas quadrada e circular, opacidade 100% e 50% Simple Ink)
+    // Filtro Pixel-Perfect restrito a size == 1 (100% e 50% Simple Ink); inativo para size > 1 mantendo Simple Ink uniforme
+    for (float opac : {1.0f, 0.5f}) {
+        golden::Canvas cStair(32, 32, white);
+        golden::Brush bStair(golden::BrushType::PixelPen, {0, 0, 0, 255}, 1, opac);
+        bStair.setPixelPerfect(true);
+        bStair.beginStroke(cStair, {10, 10});
+        bStair.continueStroke(cStair, {11, 10}, 0.01);
+        bStair.continueStroke(cStair, {11, 11}, 0.01);
+        bStair.endStroke(cStair);
+
+        golden::Canvas cDiag(32, 32, white);
+        golden::Brush bDiag(golden::BrushType::PixelPen, {0, 0, 0, 255}, 1, opac);
+        bDiag.setPixelPerfect(true);
+        bDiag.beginStroke(cDiag, {10, 10});
+        bDiag.continueStroke(cDiag, {11, 11}, 0.01);
+        bDiag.endStroke(cDiag);
+
+        CHECK(cStair.rawData() == cDiag.rawData());
+    }
+
     const int thickSizes[] = {3, 6};
     for (int sz : thickSizes) {
         for (bool sqTip : {true, false}) {
             for (float opac : {1.0f, 0.5f}) {
-                // Trajetoria com canto em L: (10,10) -> (11,10) -> (11,11) deve ser identica byte a byte a (10,10) -> (11,11) direto
                 golden::Canvas cStair(32, 32, white);
                 golden::Brush bStair(golden::BrushType::PixelPen, {0, 0, 0, 255}, sz, opac);
                 bStair.setPixelPerfect(true);
@@ -154,10 +172,9 @@ void testPixelPerfectLCornerAndTips() {
                 bDiag.continueStroke(cDiag, {11, 11}, 0.01);
                 bDiag.endStroke(cDiag);
 
-                CHECK(cStair.rawData() == cDiag.rawData());
+                CHECK(cStair.rawData() != cDiag.rawData());
 
                 if (opac < 1.0f) {
-                    // Conta: Opacidade 0.5 => sa = 128/255 => sobre branco (255,255,255,255) resulta exatamente em (127,127,127,255) sem dupla mistura.
                     for (int y = 0; y < 32; ++y) {
                         for (int x = 0; x < 32; ++x) {
                             const golden::Color px = cStair.pixel(x, y);
@@ -654,9 +671,11 @@ void testPixelPerfectShapes() {
                     if (px == fillCol) ++fillR;
                 }
             }
-            // Conta: Caixa 40x30 = 1200 pixeis; interior = (40 - 2*sw) * (30 - 2*sw); contorno = 1200 - interior.
-            const int expectedFill = (40 - 2 * sw) * (30 - 2 * sw);
-            const int expectedStroke = 40 * 30 - expectedFill;
+            const int outPad = sw / 2;
+            const int inPad = sw - outPad;
+            const int expectedOuter = (40 + 2 * outPad) * (30 + 2 * outPad);
+            const int expectedFill = (40 - 2 * inPad) * (30 - 2 * inPad);
+            const int expectedStroke = expectedOuter - expectedFill;
             CHECK(fillR == expectedFill);
             CHECK(covR == expectedStroke);
             CHECK(covR > prevRectCov);

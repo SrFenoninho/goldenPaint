@@ -521,8 +521,10 @@ int main(int argc, char* argv[]) {
                     if (c.pixel(x, y) == golden::Color{0, 0, 0, 255}) ++cnt;
                 }
             }
-            // Conta: Moldura 40x30 de espessura sw = 1200 - (40 - 2*sw)*(30 - 2*sw).
-            CHECK(cnt == (1200 - (40 - 2 * sw) * (30 - 2 * sw)));
+            const int outPad = sw / 2;
+            const int inPad = sw - outPad;
+            const int expectedStroke = (40 + 2 * outPad) * (30 + 2 * outPad) - (40 - 2 * inPad) * (30 - 2 * inPad);
+            CHECK(cnt == expectedStroke);
             CHECK(cnt > prevShapeStroke);
             prevShapeStroke = cnt;
         }
@@ -634,7 +636,11 @@ int main(int argc, char* argv[]) {
             b2.continueStroke(c2, {11, 11}, 0.01);
             b2.endStroke(c2);
 
-            CHECK(c1.rawData() == c2.rawData());
+            if (sz == 1) {
+                CHECK(c1.rawData() == c2.rawData());
+            } else {
+                CHECK(c1.rawData() != c2.rawData());
+            }
         }
 
         auto* overlay = window->findChild<GoldenViewportOverlay*>("viewportOverlay");

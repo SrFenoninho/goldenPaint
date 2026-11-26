@@ -354,17 +354,39 @@ Rect estimateShapeBounds(const ShapeParams& p) {
         }
     }
 
-    const float cx = (minX + maxX) * 0.5f;
-    const float cy = (minY + maxY) * 0.5f;
-    const float halfDiag = 0.5f * std::hypot(maxX - minX, maxY - minY);
-    const float margin = std::max(8.0f, p.strokeWidth * 4.0f + 8.0f);
-    const float ext = (std::abs(p.rotationDeg) > 1e-4f) ? (halfDiag + margin) : margin;
+    const float margin = std::max(8.0f, p.strokeWidth * 5.0f + 8.0f);
 
     if (std::abs(p.rotationDeg) > 1e-4f) {
-        const int x0 = static_cast<int>(std::floor(cx - ext));
-        const int y0 = static_cast<int>(std::floor(cy - ext));
-        const int x1 = static_cast<int>(std::ceil(cx + ext));
-        const int y1 = static_cast<int>(std::ceil(cy + ext));
+        const PointF center = shapeRotationCenter(p);
+        const float rad = PLUTOVG_DEG2RAD(p.rotationDeg);
+        const float cs = std::cos(rad);
+        const float sn = std::sin(rad);
+        const PointF corners[4] = {
+            {minX, minY}, {maxX, minY}, {maxX, maxY}, {minX, maxY}
+        };
+        float rMinX = 0.0f;
+        float rMaxX = 0.0f;
+        float rMinY = 0.0f;
+        float rMaxY = 0.0f;
+        for (int i = 0; i < 4; ++i) {
+            const float dx = corners[i].x - center.x;
+            const float dy = corners[i].y - center.y;
+            const float rx = center.x + dx * cs - dy * sn;
+            const float ry = center.y + dx * sn + dy * cs;
+            if (i == 0) {
+                rMinX = rMaxX = rx;
+                rMinY = rMaxY = ry;
+            } else {
+                rMinX = std::min(rMinX, rx);
+                rMaxX = std::max(rMaxX, rx);
+                rMinY = std::min(rMinY, ry);
+                rMaxY = std::max(rMaxY, ry);
+            }
+        }
+        const int x0 = static_cast<int>(std::floor(rMinX - margin));
+        const int y0 = static_cast<int>(std::floor(rMinY - margin));
+        const int x1 = static_cast<int>(std::ceil(rMaxX + margin));
+        const int y1 = static_cast<int>(std::ceil(rMaxY + margin));
         return {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
     }
 
@@ -509,14 +531,19 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
                 }
             }
             if (canStroke) {
-                const int topEnd = std::min(ry1, ry0 + sw - 1);
-                const int botStart = std::max(ry0, ry1 - sw + 1);
-                const int leftEnd = std::min(rx1, rx0 + sw - 1);
-                const int rightStart = std::max(rx0, rx1 - sw + 1);
-                const int cy0 = std::max(0, ry0);
-                const int cy1 = std::min(surfaceHeight - 1, ry1);
-                const int cx0 = std::max(0, rx0);
-                const int cx1 = std::min(surfaceWidth - 1, rx1);
+                const int outPad = sw / 2;
+                const int sx0 = rx0 - outPad;
+                const int sy0 = ry0 - outPad;
+                const int sx1 = rx1 + outPad;
+                const int sy1 = ry1 + outPad;
+                const int topEnd = std::min(sy1, sy0 + sw - 1);
+                const int botStart = std::max(sy0, sy1 - sw + 1);
+                const int leftEnd = std::min(sx1, sx0 + sw - 1);
+                const int rightStart = std::max(sx0, sx1 - sw + 1);
+                const int cy0 = std::max(0, sy0);
+                const int cy1 = std::min(surfaceHeight - 1, sy1);
+                const int cx0 = std::max(0, sx0);
+                const int cx1 = std::min(surfaceWidth - 1, sx1);
                 for (int y = cy0; y <= cy1; ++y) {
                     if (y <= topEnd || y >= botStart) {
                         for (int x = cx0; x <= cx1; ++x) {

@@ -54,6 +54,8 @@ struct GoldenSurface {
     int maxX{-1000000};
     int maxY{-1000000};
     bool touched{false};
+    int maxDabs{0};
+    int dabCount{0};
 };
 
 int golden_surface_draw_dab(
@@ -69,6 +71,7 @@ int golden_surface_draw_dab(
 {
     auto* s = reinterpret_cast<GoldenSurface*>(self);
     if (!s || !s->canvas) return 0;
+    if (s->maxDabs > 0 && s->dabCount >= s->maxDabs) return 0;
     Canvas& c = *(s->canvas);
 
     if (radius < 0.1f || hardness <= 0.0f || opaque <= 0.0f) {
@@ -209,27 +212,89 @@ int golden_surface_draw_dab(
             modified = true;
         }
     }
+    if (modified) {
+        s->dabCount++;
+    }
     return modified ? 1 : 0;
 }
 
 void golden_surface_get_color(
     MyPaintSurface *self,
     float x, float y,
-    float /*radius*/,
+    float radius,
     float *color_r, float *color_g, float *color_b, float *color_a)
 {
     auto* s = reinterpret_cast<GoldenSurface*>(self);
-    if (!s || !s->canvas) {
+    if (!s || !s->canvas || s->canvas->width() <= 0 || s->canvas->height() <= 0) {
         *color_r = *color_g = *color_b = *color_a = 0.0f;
         return;
     }
-    const int px = std::clamp(static_cast<int>(std::floor(x)), 0, s->canvas->width() - 1);
-    const int py = std::clamp(static_cast<int>(std::floor(y)), 0, s->canvas->height() - 1);
-    const Color c = s->canvas->pixel(px, py);
-    *color_r = static_cast<float>(c.r) / 255.0f;
-    *color_g = static_cast<float>(c.g) / 255.0f;
-    *color_b = static_cast<float>(c.b) / 255.0f;
-    *color_a = static_cast<float>(c.a) / 255.0f;
+
+    const Canvas& c = *(s->canvas);
+    const int w = c.width();
+    const int h = c.height();
+
+    if (radius < 1.0f) {
+        const int px = std::clamp(static_cast<int>(std::floor(x)), 0, w - 1);
+        const int py = std::clamp(static_cast<int>(std::floor(y)), 0, h - 1);
+        const Color col = c.pixel(px, py);
+        *color_r = static_cast<float>(col.r) / 255.0f;
+        *color_g = static_cast<float>(col.g) / 255.0f;
+        *color_b = static_cast<float>(col.b) / 255.0f;
+        *color_a = static_cast<float>(col.a) / 255.0f;
+        return;
+    }
+
+    const float r = std::min(radius, 64.0f);
+    const int x0 = std::max(0, static_cast<int>(std::floor(x - r)));
+    const int y0 = std::max(0, static_cast<int>(std::floor(y - r)));
+    const int x1 = std::min(w - 1, static_cast<int>(std::floor(x + r)));
+    const int y1 = std::min(h - 1, static_cast<int>(std::floor(y + r)));
+
+    if (x0 > x1 || y0 > y1) {
+        *color_r = *color_g = *color_b = *color_a = 0.0f;
+        return;
+    }
+
+    const float invR2 = 1.0f / (r * r);
+    double sumWeight = 0.0;
+    double sumA = 0.0;
+    double sumR = 0.0;
+    double sumG = 0.0;
+    double sumB = 0.0;
+
+    for (int py = y0; py <= y1; ++py) {
+        const float dy = (static_cast<float>(py) + 0.5f) - y;
+        for (int px = x0; px <= x1; ++px) {
+            const float dx = (static_cast<float>(px) + 0.5f) - x;
+            const float rr = (dx * dx + dy * dy) * invR2;
+            if (rr > 1.0f) {
+                continue;
+            }
+            const double weight = 1.0 - static_cast<double>(rr);
+            const Color col = c.pixel(px, py);
+            const double a = static_cast<double>(col.a) / 255.0;
+            sumWeight += weight;
+            sumA += weight * a;
+            sumR += weight * (static_cast<double>(col.r) / 255.0) * a;
+            sumG += weight * (static_cast<double>(col.g) / 255.0) * a;
+            sumB += weight * (static_cast<double>(col.b) / 255.0) * a;
+        }
+    }
+
+    if (sumWeight <= 0.0) {
+        *color_r = *color_g = *color_b = *color_a = 0.0f;
+        return;
+    }
+
+    *color_a = static_cast<float>(std::clamp(sumA / sumWeight, 0.0, 1.0));
+    if (sumA > 1e-6) {
+        *color_r = static_cast<float>(std::clamp(sumR / sumA, 0.0, 1.0));
+        *color_g = static_cast<float>(std::clamp(sumG / sumA, 0.0, 1.0));
+        *color_b = static_cast<float>(std::clamp(sumB / sumA, 0.0, 1.0));
+    } else {
+        *color_r = *color_g = *color_b = 0.0f;
+    }
 }
 
 void golden_surface_begin_atomic(MyPaintSurface *self) {
@@ -240,6 +305,7 @@ void golden_surface_begin_atomic(MyPaintSurface *self) {
         s->maxX = -1000000;
         s->maxY = -1000000;
         s->touched = false;
+        s->dabCount = 0;
     }
 }
 
@@ -279,10 +345,13 @@ float pressureForBrush(BrushType type) {
     return type == BrushType::Watercolor ? 0.6f : 1.0f;
 }
 
-void emitPointDab(MyPaintBrush* b, MyPaintSurface* surface, float x, float y, float radius, float pressure, float xtilt, float ytilt) {
+void emitPointDab(MyPaintBrush* b, GoldenSurface& surface, float x, float y, float radius, float pressure, float xtilt, float ytilt) {
     const float eps = std::clamp(radius * 0.1f, 0.04f, 0.25f);
+    surface.maxDabs = 1;
+    surface.dabCount = 0;
     mypaint_brush_set_state(b, MYPAINT_BRUSH_STATE_PARTIAL_DABS, 0.99f);
-    mypaint_brush_stroke_to(b, surface, x + eps, y, pressure, xtilt, ytilt, 0.02);
+    mypaint_brush_stroke_to(b, &surface.parent, x + eps, y, pressure, xtilt, ytilt, 0.02);
+    surface.maxDabs = 0;
     mypaint_brush_set_state(b, MYPAINT_BRUSH_STATE_X, x);
     mypaint_brush_set_state(b, MYPAINT_BRUSH_STATE_Y, y);
     mypaint_brush_set_state(b, MYPAINT_BRUSH_STATE_ACTUAL_X, x);
@@ -299,12 +368,9 @@ struct MyPaintEngine::Impl {
     float lastTargetX{0.0f};
     float lastTargetY{0.0f};
     float activeRadius{2.0f};
-    float activeOpaque{1.0f};
-    bool strokeMoved{false};
     float eraseTargetX{0.0f};
     float eraseTargetY{0.0f};
     float eraseRadius{2.0f};
-    bool eraseMoved{false};
 
     Impl() {
         mypaint_surface_init(&surface.parent);
@@ -428,16 +494,14 @@ Rect MyPaintEngine::beginStroke(Canvas& canvas, BrushType type, float x, float y
     m_impl->lastTargetX = x;
     m_impl->lastTargetY = y;
     m_impl->activeRadius = radius;
-    m_impl->activeOpaque = effectiveOpaque;
-    m_impl->strokeMoved = false;
 
     mypaint_brush_new_stroke(b);
     mypaint_brush_stroke_to(b, &m_impl->surface.parent, x, y, pressure, xtilt, ytilt, 10.0);
     if (type == BrushType::Marker || type == BrushType::SimpleBrush || type == BrushType::Calligraphy) {
         mypaint_brush_stroke_to(b, &m_impl->surface.parent, x, y, pressure, xtilt, ytilt, 0.0001);
     }
-    if (effectiveOpaque > 0.0f) {
-        emitPointDab(b, &m_impl->surface.parent, x, y, radius, pressure, xtilt, ytilt);
+    if (effectiveOpaque > 0.0f && !m_impl->surface.touched) {
+        emitPointDab(b, m_impl->surface, x, y, radius, pressure, xtilt, ytilt);
     }
 
     MyPaintRectangle roi;
@@ -464,9 +528,6 @@ Rect MyPaintEngine::strokeTo(Canvas& canvas, BrushType type, float x, float y, d
     const float dx = x - prevX;
     const float dy = y - prevY;
     const float dist = std::hypot(dx, dy);
-    if (dist > 0.001f) {
-        m_impl->strokeMoved = true;
-    }
     const int steps = std::max(1, static_cast<int>(std::ceil(dist / std::max(1.0f, m_impl->activeRadius * 0.5f))));
     const double safeDtime = std::max(0.0001, dtime);
     const double stepDtime = std::clamp(std::max(safeDtime / steps, static_cast<double>(dist / steps) * 0.004), 0.0001, 0.09);
@@ -505,9 +566,6 @@ Rect MyPaintEngine::endStroke(Canvas& canvas, BrushType type) {
             break;
         }
         mypaint_brush_stroke_to(b, &m_impl->surface.parent, m_impl->lastTargetX, m_impl->lastTargetY, pressure, xtilt, ytilt, 0.04);
-    }
-    if (m_impl->strokeMoved && m_impl->activeOpaque > 0.0f) {
-        emitPointDab(b, &m_impl->surface.parent, m_impl->lastTargetX, m_impl->lastTargetY, m_impl->activeRadius, pressure, xtilt, ytilt);
     }
 
     MyPaintRectangle roi;
@@ -551,11 +609,12 @@ Rect MyPaintEngine::beginEraseStroke(Canvas& canvas, float x, float y, int size)
     m_impl->eraseTargetX = x;
     m_impl->eraseTargetY = y;
     m_impl->eraseRadius = radius;
-    m_impl->eraseMoved = false;
 
     mypaint_brush_new_stroke(b);
     mypaint_brush_stroke_to(b, &m_impl->surface.parent, x, y, 1.0f, 0.0f, 0.0f, 10.0);
-    emitPointDab(b, &m_impl->surface.parent, x, y, radius, 1.0f, 0.0f, 0.0f);
+    if (!m_impl->surface.touched) {
+        emitPointDab(b, m_impl->surface, x, y, radius, 1.0f, 0.0f, 0.0f);
+    }
 
     MyPaintRectangle roi;
     mypaint_surface_end_atomic(&m_impl->surface.parent, &roi);
@@ -576,9 +635,6 @@ Rect MyPaintEngine::eraseStrokeTo(Canvas& canvas, float x, float y, double dtime
     const float dx = x - prevX;
     const float dy = y - prevY;
     const float dist = std::hypot(dx, dy);
-    if (dist > 0.001f) {
-        m_impl->eraseMoved = true;
-    }
     const int steps = std::max(1, static_cast<int>(std::ceil(dist / std::max(1.0f, m_impl->eraseRadius * 0.5f))));
     const double safeDtime = std::max(0.0001, dtime);
     const double stepDtime = std::clamp(std::max(safeDtime / steps, static_cast<double>(dist / steps) * 0.004), 0.0001, 0.09);
@@ -612,9 +668,6 @@ Rect MyPaintEngine::endEraseStroke(Canvas& canvas) {
             break;
         }
         mypaint_brush_stroke_to(b, &m_impl->surface.parent, m_impl->eraseTargetX, m_impl->eraseTargetY, 1.0f, 0.0f, 0.0f, 0.04);
-    }
-    if (m_impl->eraseMoved) {
-        emitPointDab(b, &m_impl->surface.parent, m_impl->eraseTargetX, m_impl->eraseTargetY, m_impl->eraseRadius, 1.0f, 0.0f, 0.0f);
     }
 
     MyPaintRectangle roi;

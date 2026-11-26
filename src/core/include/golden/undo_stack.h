@@ -53,6 +53,8 @@ class CanvasResizeCommand : public Command {
 public:
     CanvasResizeCommand(int oldWidth, int oldHeight, std::vector<uint8_t> oldPixels,
                         int newWidth, int newHeight, std::vector<uint8_t> newPixels);
+    CanvasResizeCommand(int oldWidth, int oldHeight, std::vector<std::vector<uint8_t>> oldLayers,
+                        int newWidth, int newHeight, std::vector<std::vector<uint8_t>> newLayers);
 
     void undo(Canvas& canvas) override;
     void redo(Canvas& canvas) override;
@@ -63,10 +65,10 @@ public:
 private:
     int m_oldWidth;
     int m_oldHeight;
-    std::vector<uint8_t> m_oldPixels;
+    std::vector<std::vector<uint8_t>> m_oldLayers;
     int m_newWidth;
     int m_newHeight;
-    std::vector<uint8_t> m_newPixels;
+    std::vector<std::vector<uint8_t>> m_newLayers;
 };
 
 class AddLayerCommand : public Command {
