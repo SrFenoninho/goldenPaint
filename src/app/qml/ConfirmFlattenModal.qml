@@ -67,40 +67,25 @@ Rectangle {
                 Layout.topMargin: 8
                 spacing: 12
 
-                Button {
+                FluentButton {
                     id: btnCancelFlatten
                     objectName: "btnCancelFlatten"
                     text: "Cancelar"
-                    implicitHeight: 34
                     leftPadding: 14
                     rightPadding: 14
                     onClicked: {
                         dialogConfirmFlatten.close()
                         window.pendingAction = ""
                     }
-                    background: Rectangle {
-                        radius: 4
-                        color: btnCancelFlatten.down ? "#D5DAE0" : (btnCancelFlatten.hovered ? "#E6EAEF" : "#F3F4F6")
-                        border.color: "#B8BFC8"
-                        border.width: 1
-                    }
-                    contentItem: Text {
-                        text: btnCancelFlatten.text
-                        font: btnCancelFlatten.font
-                        color: "#222222"
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
                 }
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                FluentButton {
                     id: btnConfirmFlatten
                     objectName: "btnConfirmFlatten"
                     text: "Achatar e guardar"
                     highlighted: true
-                    implicitHeight: 34
                     leftPadding: 14
                     rightPadding: 14
                     onClicked: {
@@ -111,19 +96,6 @@ Rectangle {
                                 window.executePendingAction()
                             }
                         }
-                    }
-                    background: Rectangle {
-                        radius: 4
-                        color: btnConfirmFlatten.down ? "#005A9E" : (btnConfirmFlatten.hovered ? "#0067B8" : "#0078D7")
-                        border.color: "#005A9E"
-                        border.width: 1
-                    }
-                    contentItem: Text {
-                        text: btnConfirmFlatten.text
-                        font: btnConfirmFlatten.font
-                        color: "#FFFFFF"
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
                     }
                 }
             }

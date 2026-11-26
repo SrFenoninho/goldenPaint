@@ -3,6 +3,7 @@ import QtQuick.Controls
 
 Slider {
     id: control
+    hoverEnabled: true
     implicitWidth: 160
     implicitHeight: 24
 
@@ -14,13 +15,13 @@ Slider {
         width: control.availableWidth
         height: 4
         radius: 2
-        color: control.enabled ? "#C4C9D0" : "#DCDFE4"
+        color: !control.enabled ? "#DCDFE4" : (control.hovered ? "#B3BAC4" : "#C4C9D0")
 
         Rectangle {
             width: control.visualPosition * parent.width
             height: parent.height
             radius: 2
-            color: control.enabled ? "#0078D7" : "#9AA3AE"
+            color: !control.enabled ? "#9AA3AE" : (control.hovered ? "#005EA8" : "#0067B8")
         }
     }
 
@@ -32,7 +33,8 @@ Slider {
         width: 16
         height: 16
         radius: 8
-        color: control.enabled ? (control.pressed ? "#005A9E" : "#0078D7") : "#A6AEB8"
+        scale: control.enabled && (control.hovered || control.pressed) ? 1.1 : 1.0
+        color: !control.enabled ? "#A6AEB8" : (control.pressed ? "#004E8C" : (control.hovered ? "#005EA8" : "#0067B8"))
         border.color: "#FFFFFF"
         border.width: 2
     }

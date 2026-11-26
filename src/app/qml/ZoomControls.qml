@@ -31,7 +31,7 @@ Rectangle {
         anchors.rightMargin: 6
         anchors.topMargin: 4
         anchors.bottomMargin: 4
-        spacing: 6
+        spacing: 4
 
         Button {
             id: btnZoomOut
@@ -67,7 +67,7 @@ Rectangle {
             id: sliderZoom
             objectName: "sliderZoom"
             Layout.fillWidth: true
-            Layout.preferredWidth: 112
+            Layout.preferredWidth: 88
             Layout.preferredHeight: 28
             implicitHeight: 28
             padding: 0
@@ -102,7 +102,7 @@ Rectangle {
             background: Rectangle {
                 x: sliderZoom.leftPadding
                 y: sliderZoom.topPadding + sliderZoom.availableHeight / 2 - height / 2
-                implicitWidth: 112
+                implicitWidth: 88
                 implicitHeight: 4
                 width: sliderZoom.availableWidth
                 height: 4
@@ -112,7 +112,7 @@ Rectangle {
                 Rectangle {
                     width: sliderZoom.visualPosition * parent.width
                     height: parent.height
-                    color: "#0078D7"
+                    color: "#0067B8"
                     radius: 2
                 }
             }
@@ -125,7 +125,7 @@ Rectangle {
                 width: 14
                 height: 14
                 radius: 7
-                color: "#0078D7"
+                color: "#0067B8"
                 border.color: "#FFFFFF"
                 border.width: 2
             }
@@ -162,17 +162,49 @@ Rectangle {
         }
 
         Button {
+            id: btnZoomFit
+            objectName: "btnZoomFit"
+            text: "\ue1d0"
+            font.family: phosphorFont.name
+            font.pixelSize: 16
+            flat: true
+            padding: 0
+            implicitWidth: 28
+            implicitHeight: 28
+            Layout.preferredWidth: 28
+            Layout.preferredHeight: 28
+            ToolTip.visible: hovered
+            ToolTip.text: "Ajustar à janela (Ctrl+9)"
+            onClicked: canvasItem.fitToWindow(workspace.width, workspace.height)
+
+            background: Rectangle {
+                radius: 4
+                color: btnZoomFit.down ? "#CFD5DC" : (btnZoomFit.hovered ? "#DCE1E7" : "transparent")
+            }
+
+            contentItem: Text {
+                text: btnZoomFit.text
+                font: btnZoomFit.font
+                color: "#222222"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+
+        Button {
             id: btnZoomReset
             objectName: "btnZoomReset"
             text: Math.round(canvasItem.zoom * 100) + " %"
             font.pixelSize: 12
             font.bold: true
             flat: true
-            padding: 0
-            implicitWidth: 64
+            padding: 2
+            implicitWidth: 72
             implicitHeight: 28
-            Layout.preferredWidth: 64
+            Layout.preferredWidth: 72
             Layout.preferredHeight: 28
+            ToolTip.visible: hovered
+            ToolTip.text: "Repor zoom a 100 % (Ctrl+0)"
             onClicked: canvasItem.resetView(workspace.width, workspace.height)
 
             background: Rectangle {
@@ -181,8 +213,13 @@ Rectangle {
             }
 
             contentItem: Text {
+                id: lblZoomPercent
+                objectName: "lblZoomPercent"
                 text: btnZoomReset.text
                 font: btnZoomReset.font
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 9
+                elide: Text.ElideRight
                 color: "#222222"
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter

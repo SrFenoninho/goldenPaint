@@ -8,45 +8,54 @@ ColumnLayout {
     objectName: "stickersPanel"
     visible: window.activeTab === 5 && !canvasItem.hasSelection && !canvasItem.cropActive
     anchors.fill: parent
-    anchors.margins: 12
+    anchors.margins: 16
     spacing: 10
 
     RowLayout {
         Layout.fillWidth: true
         spacing: 4
 
-        Button {
+        FluentButton {
             id: btnStickerCatFigurative
             objectName: "btnStickerCatFigurative"
-            text: "Adesivos"
+            text: "Autocolantes"
             Layout.fillWidth: true
             Layout.preferredHeight: 40
+            leftPadding: 6
+            rightPadding: 6
+            font.pixelSize: 12
             highlighted: canvasItem.stickerCategory === 0
             onClicked: canvasItem.stickerCategory = 0
         }
 
-        Button {
+        FluentButton {
             id: btnStickerCatTextures
             objectName: "btnStickerCatTextures"
             text: "Texturas"
             Layout.fillWidth: true
             Layout.preferredHeight: 40
+            leftPadding: 6
+            rightPadding: 6
+            font.pixelSize: 12
             highlighted: canvasItem.stickerCategory === 1
             onClicked: canvasItem.stickerCategory = 1
         }
 
-        Button {
+        FluentButton {
             id: btnStickerCatCustom
             objectName: "btnStickerCatCustom"
             text: "Próprios"
             Layout.fillWidth: true
             Layout.preferredHeight: 40
+            leftPadding: 6
+            rightPadding: 6
+            font.pixelSize: 12
             highlighted: canvasItem.stickerCategory === 2
             onClicked: canvasItem.stickerCategory = 2
         }
     }
 
-    Button {
+    FluentButton {
         id: btnAddCustomSticker
         objectName: "btnAddCustomSticker"
         visible: canvasItem.stickerCategory === 2
@@ -69,7 +78,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         contentWidth: width
-        contentHeight: stickerGrid.implicitHeight + 8
+        contentHeight: Math.max(height, stickerGrid.implicitHeight + 8)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
@@ -79,10 +88,27 @@ ColumnLayout {
             policy: ScrollBar.AsNeeded
         }
 
+        Text {
+            id: lblEmptyCustomStickers
+            objectName: "lblEmptyCustomStickers"
+            visible: canvasItem.stickerCategory === 2 && canvasItem.stickerCatalog.length === 0
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.topMargin: 24
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+            text: "Nenhum autocolante próprio adicionado.\nUse o botão acima para importar imagens PNG, JPG ou SVG."
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 12
+            color: "#4A525A"
+        }
+
         GridLayout {
             id: stickerGrid
             objectName: "stickerGrid"
-            width: stickerGalleryScroll.width - 12
+            width: Math.max(0, stickerGalleryScroll.width - (stickerGalleryScrollBar.size < 1.0 ? 14 : 0))
             columns: 3
             columnSpacing: 8
             rowSpacing: 8
@@ -94,25 +120,29 @@ ColumnLayout {
                 Button {
                     objectName: "btnStickerItem" + index
                     text: modelData.name
-                    Layout.preferredWidth: 88
-                    Layout.preferredHeight: 82
-                    padding: 4
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    Layout.minimumWidth: 0
+                    Layout.preferredHeight: 96
+                    implicitHeight: 96
+                    padding: 5
+                    hoverEnabled: true
                     ToolTip.visible: hovered
                     ToolTip.text: modelData.name
 
                     background: Rectangle {
                         radius: 4
                         color: parent.hovered ? "#DFE6EE" : "#FFFFFF"
-                        border.color: parent.hovered ? "#0078D7" : "#CCCCCC"
+                        border.color: parent.hovered ? "#0067B8" : "#CCCCCC"
                         border.width: 1
                     }
 
                     contentItem: ColumnLayout {
-                        spacing: 2
+                        spacing: 3
 
                         Image {
-                            Layout.preferredWidth: 64
-                            Layout.preferredHeight: 64
+                            Layout.preferredWidth: 52
+                            Layout.preferredHeight: 52
                             Layout.alignment: Qt.AlignHCenter
                             source: modelData.thumbnailUrl
                             fillMode: Image.PreserveAspectFit
@@ -120,12 +150,17 @@ ColumnLayout {
                         }
 
                         Text {
+                            objectName: "lblStickerItem" + index
                             text: modelData.name
                             font.pixelSize: 10
                             color: "#222222"
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
                             elide: Text.ElideRight
                             Layout.fillWidth: true
+                            Layout.fillHeight: true
                             horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
                         }
                     }
 
@@ -154,7 +189,7 @@ ColumnLayout {
                 text: "Opacidade"
                 font.bold: true
                 font.pixelSize: 13
-                color: "#222222"
+                color: stickerInstanceControls.enabled ? "#222222" : "#596068"
             }
             Item { Layout.fillWidth: true }
             Text {
@@ -162,7 +197,7 @@ ColumnLayout {
                 objectName: "lblStickerOpacity"
                 text: canvasItem.stickerOpacity + " %"
                 font.pixelSize: 12
-                color: "#222222"
+                color: stickerInstanceControls.enabled ? "#222222" : "#596068"
             }
         }
 
@@ -174,6 +209,7 @@ ColumnLayout {
             to: 100
             stepSize: 1
             live: true
+            enabled: canvasItem.stickerBoxActive
 
             function applyValue() {
                 canvasItem.stickerOpacity = Math.round(value)
@@ -199,51 +235,55 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 6
 
-            Button {
+            FluentButton {
                 id: btnStickerRotLeft
                 objectName: "btnStickerRotLeft"
-                text: "\ue096"
+                text: "\ue038"
                 font.family: phosphorFont.name
                 font.pixelSize: 16
                 Layout.fillWidth: true
+                enabled: canvasItem.stickerBoxActive
                 ToolTip.visible: hovered
                 ToolTip.text: "Rodar 90 graus para a esquerda"
                 onClicked: canvasItem.stickerRotation = canvasItem.stickerRotation - 90
             }
 
-            Button {
+            FluentButton {
                 id: btnStickerRotRight
                 objectName: "btnStickerRotRight"
-                text: "\ue094"
+                text: "\ue036"
                 font.family: phosphorFont.name
                 font.pixelSize: 16
                 Layout.fillWidth: true
+                enabled: canvasItem.stickerBoxActive
                 ToolTip.visible: hovered
                 ToolTip.text: "Rodar 90 graus para a direita"
                 onClicked: canvasItem.stickerRotation = canvasItem.stickerRotation + 90
             }
 
-            Button {
+            FluentButton {
                 id: btnStickerFlipH
                 objectName: "btnStickerFlipH"
-                text: "\ueb06"
+                text: "\ued6a"
                 font.family: phosphorFont.name
                 font.pixelSize: 16
                 Layout.fillWidth: true
-                highlighted: canvasItem.stickerFlipH
+                enabled: canvasItem.stickerBoxActive
+                highlighted: canvasItem.stickerBoxActive && canvasItem.stickerFlipH
                 ToolTip.visible: hovered
                 ToolTip.text: "Inverter horizontalmente"
                 onClicked: canvasItem.stickerFlipH = !canvasItem.stickerFlipH
             }
 
-            Button {
+            FluentButton {
                 id: btnStickerFlipV
                 objectName: "btnStickerFlipV"
-                text: "\ueb04"
+                text: "\ued6c"
                 font.family: phosphorFont.name
                 font.pixelSize: 16
                 Layout.fillWidth: true
-                highlighted: canvasItem.stickerFlipV
+                enabled: canvasItem.stickerBoxActive
+                highlighted: canvasItem.stickerBoxActive && canvasItem.stickerFlipV
                 ToolTip.visible: hovered
                 ToolTip.text: "Inverter verticalmente"
                 onClicked: canvasItem.stickerFlipV = !canvasItem.stickerFlipV
@@ -254,36 +294,27 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 8
 
-            Button {
+            FluentButton {
                 id: btnPanelStickerStamp
                 objectName: "btnPanelStickerStamp"
                 text: "Carimbo"
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 36
+                enabled: canvasItem.stickerBoxActive
                 onClicked: canvasItem.stampActiveSticker()
             }
 
-            Button {
+            FluentButton {
                 id: btnPanelStickerCommit
                 objectName: "btnPanelStickerCommit"
                 text: "Confirmar"
                 highlighted: true
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 36
+                enabled: canvasItem.stickerBoxActive
                 onClicked: canvasItem.commitActiveSticker()
-
-                background: Rectangle {
-                    radius: 4
-                    color: !btnPanelStickerCommit.enabled ? "#D8DDE3" : (btnPanelStickerCommit.down ? "#005A9E" : "#0067B8")
-                    border.color: !btnPanelStickerCommit.enabled ? "#BFC6CE" : "#005A9E"
-                    border.width: 1
-                }
-
-                contentItem: Text {
-                    text: btnPanelStickerCommit.text
-                    font: btnPanelStickerCommit.font
-                    color: btnPanelStickerCommit.enabled ? "#FFFFFF" : "#4F565E"
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
             }
         }
     }

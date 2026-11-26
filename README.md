@@ -6,7 +6,7 @@ O âmbito do produto e os marcos concluídos estão documentados em `docs/produt
 
 ## Funcionalidades principais
 
-- **Pilha de camadas 2D e formato OpenRaster (`.ora`)**: criação, remoção, duplicação, reordenação, fusão, opacidade, visibilidade, seis modos de mistura e exportação/importação em `.ora`, PNG e JPEG.
+- **Pilha de camadas 2D e formato OpenRaster (`.ora`)**: criação, remoção, duplicação, reordenação, fusão, opacidade, visibilidade, sete modos de mistura e exportação/importação em `.ora`, PNG, JPEG, BMP, WebP e TIFF.
 - **Pincéis artísticos e procedimentais**: motor `libmypaint` integrado com predefinições `.myb` dedicadas, formas geométricas vetoriais 2D via PlutoVG, texto 2D, autocolantes procedimentais e 16 filtros cromáticos W3C com pré-visualização não destrutiva.
 - **Arte de píxeis determinística (estilo Aseprite)**:
   - Caneta de píxeis com filtro `Pixel-Perfect` em tempo real (remoção automática de cantos em L em traços de 1 px), tinta `Simple Ink` sem dupla sobreposição de alfa no mesmo traço e composição Porter-Duff `src-over`.

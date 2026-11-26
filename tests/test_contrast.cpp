@@ -241,7 +241,7 @@ int main(int argc, char* argv[]) {
 
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     CHECK(window != nullptr);
-    CHECK(window->title() == "Golden Paint");
+    CHECK(window->title() == QStringLiteral("Sem título - Golden Paint"));
     window->show();
     QCoreApplication::processEvents();
 

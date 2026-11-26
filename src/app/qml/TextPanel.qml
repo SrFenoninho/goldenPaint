@@ -3,13 +3,26 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import GoldenPaint
 
-ColumnLayout {
+Flickable {
     id: textPanelLayout
     objectName: "textPanelLayout"
     anchors.fill: parent
-    anchors.margins: 18
-    spacing: 12
     visible: window.activeTab === 3 && !canvasItem.hasSelection && !canvasItem.cropActive
+    contentWidth: width
+    contentHeight: textContent.implicitHeight + 32
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+
+    ScrollBar.vertical: ScrollBar {
+        policy: ScrollBar.AsNeeded
+    }
+
+    ColumnLayout {
+        id: textContent
+        x: 16
+        y: 16
+        width: Math.max(0, textPanelLayout.width - 32)
+        spacing: 12
 
     Text {
         text: "Texto 2D"
@@ -57,14 +70,15 @@ ColumnLayout {
             popup: Popup {
                 y: comboFontFamily.height
                 width: comboFontFamily.width
-                implicitHeight: contentItem.implicitHeight
+                height: Math.min(280, Math.max(40, contentItem.implicitHeight + 2))
+                implicitHeight: Math.min(280, Math.max(40, contentItem.implicitHeight + 2))
                 padding: 1
                 contentItem: ListView {
                     clip: true
                     implicitHeight: contentHeight
                     model: comboFontFamily.popup.visible ? comboFontFamily.delegateModel : null
                     currentIndex: comboFontFamily.highlightedIndex
-                    ScrollIndicator.vertical: ScrollIndicator { }
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
                 }
                 background: Rectangle {
                     color: "#FFFFFF"
@@ -423,6 +437,5 @@ ColumnLayout {
             }
         }
     }
-
-    Item { Layout.fillHeight: true }
+    }
 }

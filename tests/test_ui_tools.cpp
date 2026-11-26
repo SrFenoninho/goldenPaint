@@ -32,7 +32,7 @@ int main(int argc, char* argv[]) {
     CHECK(!engine.rootObjects().isEmpty());
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     CHECK(window != nullptr);
-    CHECK(window->title() == "Golden Paint");
+    CHECK(window->title() == QStringLiteral("Sem título - Golden Paint"));
 
     window->show();
     CHECK(window->isVisible());
@@ -165,7 +165,9 @@ int main(int argc, char* argv[]) {
     CHECK((canvasItem->pixelColor(200, 200) == QColor(255, 255, 255, 255)));
     CHECK((canvasItem->pixelColor(200, 210) == QColor(255, 255, 255, 255)));
 
-    // 6. Conta-gotas: clicar numa cor desenhada passa-a a cor ativa
+    // 6. Conta-gotas: clicar numa cor desenhada passa-a a cor ativa (regressa primeiro a um pincel de cor)
+    canvasItem->setCurrentTool(GoldenCanvasItem::MarkerTool);
+    QTest::qWait(20);
     auto* btnEye = window->findChild<QQuickItem*>("btnToolEyeDropper");
     CHECK(btnEye != nullptr);
     const QPoint btnEyePos = btnEye->mapToScene(QPointF(btnEye->width() / 2, btnEye->height() / 2)).toPoint();

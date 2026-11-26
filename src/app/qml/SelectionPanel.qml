@@ -17,12 +17,13 @@ ColumnLayout {
         color: "#222222"
     }
 
-    Button {
+    FluentButton {
         id: btnCropSelection
         objectName: "btnCropSelection"
         text: "Recortar"
+        highlighted: true
         Layout.fillWidth: true
-        Layout.preferredHeight: 40
+        Layout.preferredHeight: 38
         onClicked: canvasItem.cropToSelection()
     }
 
@@ -32,7 +33,7 @@ ColumnLayout {
         rowSpacing: 8
         Layout.fillWidth: true
 
-        Button {
+        FluentButton {
             id: btnCut
             objectName: "btnCut"
             text: "Cortar"
@@ -40,7 +41,7 @@ ColumnLayout {
             onClicked: canvasItem.cutSelection()
         }
 
-        Button {
+        FluentButton {
             id: btnCopy
             objectName: "btnCopy"
             text: "Copiar"
@@ -48,7 +49,7 @@ ColumnLayout {
             onClicked: canvasItem.copySelection()
         }
 
-        Button {
+        FluentButton {
             id: btnPaste
             objectName: "btnPaste"
             text: "Colar"
@@ -56,7 +57,7 @@ ColumnLayout {
             onClicked: canvasItem.pasteSelection(workspace.width, workspace.height)
         }
 
-        Button {
+        FluentButton {
             id: btnDelete
             objectName: "btnDelete"
             text: "Eliminar"

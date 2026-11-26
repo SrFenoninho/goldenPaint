@@ -3,13 +3,19 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import GoldenPaint
 
-ColumnLayout {
+Flickable {
     id: brushesPanelLayout
     objectName: "brushesPanelLayout"
     anchors.fill: parent
-    anchors.margins: 18
-    spacing: 12
     visible: window.activeTab === 0 && !canvasItem.hasSelection && !canvasItem.cropActive
+    contentWidth: width
+    contentHeight: brushesContent.implicitHeight + 32
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+
+    ScrollBar.vertical: ScrollBar {
+        policy: ScrollBar.AsNeeded
+    }
 
     property alias btnToolMarker: btnMarker
     property alias btnToolCalligraphy: btnCalligraphy
@@ -22,6 +28,13 @@ ColumnLayout {
     property alias btnToolSprayCan: btnSpray
     property alias btnToolFill: btnBucket
     property alias btnToolBrush: btnMarker
+
+    ColumnLayout {
+        id: brushesContent
+        x: 16
+        y: 16
+        width: Math.max(0, brushesPanelLayout.width - 32)
+        spacing: 12
 
     Text {
         text: "Ferramentas de arte"
@@ -292,7 +305,7 @@ ColumnLayout {
             id: btnSpray
             objectName: "btnToolSprayCan"
             width: 48; height: 48; radius: 4
-            property string text: "\uec68"
+            property string text: "\ue7e4"
             property bool isActive: canvasItem.currentTool === GoldenCanvasItem.SprayCanTool
             color: isActive ? "#FFFFFF" : (maSpray.containsMouse ? "#E2E5E8" : "#ECEFF1")
             border.color: isActive ? "#0078D7" : "#CCCCCC"
@@ -455,60 +468,30 @@ ColumnLayout {
                 color: "#222222"
             }
 
-            Button {
+            FluentButton {
                 id: btnTipSquare
                 objectName: "btnTipSquare"
                 text: "Quadrada"
                 Layout.fillWidth: true
-                Layout.preferredHeight: 28
-                implicitHeight: 28
-                padding: 4
+                Layout.preferredHeight: 30
+                implicitHeight: 30
+                font.pixelSize: 12
+                font.bold: canvasItem.pixelSquareTip
                 highlighted: canvasItem.pixelSquareTip
                 onClicked: canvasItem.pixelSquareTip = true
-
-                background: Rectangle {
-                    radius: 4
-                    color: canvasItem.pixelSquareTip ? "#0078D7" : (btnTipSquare.hovered ? "#EAECEF" : "#FFFFFF")
-                    border.color: canvasItem.pixelSquareTip ? "#0078D7" : "#CCCCCC"
-                    border.width: 1
-                }
-
-                contentItem: Text {
-                    text: btnTipSquare.text
-                    font.pixelSize: 12
-                    font.bold: canvasItem.pixelSquareTip
-                    color: canvasItem.pixelSquareTip ? "#FFFFFF" : "#222222"
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
             }
 
-            Button {
+            FluentButton {
                 id: btnTipCircle
                 objectName: "btnTipCircle"
                 text: "Circular"
                 Layout.fillWidth: true
-                Layout.preferredHeight: 28
-                implicitHeight: 28
-                padding: 4
+                Layout.preferredHeight: 30
+                implicitHeight: 30
+                font.pixelSize: 12
+                font.bold: !canvasItem.pixelSquareTip
                 highlighted: !canvasItem.pixelSquareTip
                 onClicked: canvasItem.pixelSquareTip = false
-
-                background: Rectangle {
-                    radius: 4
-                    color: !canvasItem.pixelSquareTip ? "#0078D7" : (btnTipCircle.hovered ? "#EAECEF" : "#FFFFFF")
-                    border.color: !canvasItem.pixelSquareTip ? "#0078D7" : "#CCCCCC"
-                    border.width: 1
-                }
-
-                contentItem: Text {
-                    text: btnTipCircle.text
-                    font.pixelSize: 12
-                    font.bold: !canvasItem.pixelSquareTip
-                    color: !canvasItem.pixelSquareTip ? "#FFFFFF" : "#222222"
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                }
             }
         }
 
@@ -572,19 +555,18 @@ ColumnLayout {
         }
     }
 
-    // Área de cor (oculta na borracha)
     ColumnLayout {
         id: colorSection
         objectName: "colorSection"
         Layout.fillWidth: true
         spacing: 10
+        visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
 
         Text {
             text: "Cor ativa"
             font.bold: true
             font.pixelSize: 14
             color: "#222222"
-            visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
         }
 
         RowLayout {
@@ -598,10 +580,9 @@ ColumnLayout {
                 width: 44
                 height: 44
                 color: canvasItem.activeColor
-                border.color: activeColorMouseArea.containsMouse ? "#0078d7" : "#888888"
+                border.color: activeColorMouseArea.containsMouse ? "#0067B8" : "#888888"
                 border.width: activeColorMouseArea.containsMouse ? 3 : 2
                 radius: 4
-                visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
 
                 MouseArea {
                     id: activeColorMouseArea
@@ -611,11 +592,11 @@ ColumnLayout {
                     cursorShape: Qt.PointingHandCursor
                     ToolTip.visible: containsMouse
                     ToolTip.text: "Alterar cor ativa"
-                    onClicked: window.colorDialog.open(canvasItem.activeColor, false)
+                    onClicked: window.openColorDialogFor("active", canvasItem.activeColor, false)
                 }
             }
 
-            Button {
+            FluentButton {
                 id: btnToolEyeDropper
                 objectName: "btnToolEyeDropper"
                 Layout.preferredWidth: 44
@@ -639,7 +620,6 @@ ColumnLayout {
             color: "#222222"
         }
 
-        // Matriz de 18 amostras quadradas em 3 linhas e 6 colunas (44x44 px, passo regular)
         Grid {
             id: paletteGrid
             objectName: "paletteGrid"
@@ -664,25 +644,26 @@ ColumnLayout {
                     MouseArea {
                         objectName: "paletteMouseArea_" + index
                         anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
                         onClicked: canvasItem.activeColor = modelData
                     }
                 }
             }
 
-            Button {
+            FluentButton {
                 id: btnAddColor
                 objectName: "btnAddColor"
                 width: 44
                 height: 44
+                padding: 0
                 text: "\ue3d4"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
-                ToolTip.text: "Adicionar cor personalizável"
-                onClicked: window.colorDialog.open(canvasItem.activeColor, true)
+                ToolTip.text: "Adicionar cor personalizada"
+                onClicked: window.openColorDialogFor("active", canvasItem.activeColor, true)
             }
         }
     }
-
-    Item { Layout.fillHeight: true }
+    }
 }

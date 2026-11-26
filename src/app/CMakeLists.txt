@@ -50,8 +50,13 @@ if(Qt6Svg_FOUND)
     target_compile_definitions(golden_ui PUBLIC GOLDEN_HAS_QTSVG=1)
 endif()
 
+set(GOLDEN_APP_SOURCES main.cpp)
+if(WIN32)
+    list(APPEND GOLDEN_APP_SOURCES "${CMAKE_SOURCE_DIR}/tools/packaging/windows/golden_paint.rc")
+endif()
+
 add_executable(golden_paint WIN32
-    main.cpp
+    ${GOLDEN_APP_SOURCES}
 )
 
 target_link_libraries(golden_paint PRIVATE golden_ui Qt6::Widgets)

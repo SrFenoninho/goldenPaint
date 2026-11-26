@@ -62,7 +62,7 @@ Rectangle {
                 Layout.topMargin: 8
                 spacing: 12
 
-                Button {
+                FluentButton {
                     id: btnConfirmSave
                     objectName: "btnConfirmSave"
                     text: "Guardar"
@@ -80,7 +80,7 @@ Rectangle {
                     }
                 }
 
-                Button {
+                FluentButton {
                     id: btnConfirmDiscard
                     objectName: "btnConfirmDiscard"
                     text: "Não guardar"
@@ -92,7 +92,7 @@ Rectangle {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                FluentButton {
                     id: btnConfirmCancel
                     objectName: "btnConfirmCancel"
                     text: "Cancelar"

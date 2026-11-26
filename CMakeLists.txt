@@ -26,6 +26,16 @@ if(TARGET golden_paint)
         "${CMAKE_CURRENT_SOURCE_DIR}/THIRD_PARTY"
         DESTINATION share/licenses/golden_paint
     )
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/app/assets/LICENSE"
+        DESTINATION share/licenses/golden_paint RENAME LICENSE.phosphor-icons)
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/libmypaint/COPYING"
+        DESTINATION share/licenses/golden_paint RENAME LICENSE.libmypaint)
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/brushes/LICENSE"
+        DESTINATION share/licenses/golden_paint RENAME LICENSE.mypaint-brushes)
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/plutovg/LICENSE"
+        DESTINATION share/licenses/golden_paint RENAME LICENSE.plutovg)
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/app/assets/stickers/LICENSE"
+        DESTINATION share/licenses/golden_paint RENAME LICENSE.noto-emoji)
 
     if(UNIX AND NOT APPLE)
         install(FILES
@@ -62,7 +72,7 @@ endif()
 
 set(CPACK_PACKAGE_NAME "golden_paint")
 set(CPACK_PACKAGE_VENDOR "golden_paint")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Editor de imagem 2D com camadas e arte de pixeis")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Editor de imagem 2D com camadas e arte de píxeis")
 set(CPACK_PACKAGE_VERSION "1.0.0")
 set(CPACK_PACKAGE_VERSION_MAJOR "1")
 set(CPACK_PACKAGE_VERSION_MINOR "0")
@@ -74,6 +84,10 @@ set(CPACK_NSIS_DISPLAY_NAME "Golden Paint")
 set(CPACK_NSIS_PACKAGE_NAME "Golden Paint")
 set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
 set(CPACK_NSIS_MODIFY_PATH OFF)
+if(WIN32)
+    set(CPACK_NSIS_MUI_ICON "${CMAKE_CURRENT_SOURCE_DIR}/tools/packaging/windows/GoldenPaint.ico")
+    set(CPACK_NSIS_MUI_UNIICON "${CMAKE_CURRENT_SOURCE_DIR}/tools/packaging/windows/GoldenPaint.ico")
+endif()
 set(CPACK_NSIS_CREATE_ICONS_EXTRA
     "CreateShortCut '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\Golden Paint.lnk' '$INSTDIR\\\\bin\\\\golden_paint.exe'")
 set(CPACK_NSIS_DELETE_ICONS_EXTRA

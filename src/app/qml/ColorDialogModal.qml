@@ -399,51 +399,23 @@ Rectangle {
 
                 Item { Layout.fillWidth: true }
 
-                Button {
+                FluentButton {
                     id: btnCancel
                     objectName: "btnCancel"
                     text: "Cancelar"
-                    implicitHeight: 34
                     leftPadding: 16
                     rightPadding: 16
                     onClicked: root.close()
-                    background: Rectangle {
-                        radius: 4
-                        color: btnCancel.down ? "#D5DAE0" : (btnCancel.hovered ? "#E6EAEF" : "#F3F4F6")
-                        border.color: "#B8BFC8"
-                        border.width: 1
-                    }
-                    contentItem: Text {
-                        text: btnCancel.text
-                        font: btnCancel.font
-                        color: "#222222"
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
                 }
 
-                Button {
+                FluentButton {
                     id: btnOK
                     objectName: "btnOK"
                     text: "OK"
                     highlighted: true
-                    implicitHeight: 34
                     leftPadding: 18
                     rightPadding: 18
                     onClicked: root.accept()
-                    background: Rectangle {
-                        radius: 4
-                        color: btnOK.down ? "#005A9E" : (btnOK.hovered ? "#0067B8" : "#0078D7")
-                        border.color: "#005A9E"
-                        border.width: 1
-                    }
-                    contentItem: Text {
-                        text: btnOK.text
-                        font: btnOK.font
-                        color: "#FFFFFF"
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
                 }
             }
         }

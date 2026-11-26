@@ -9,7 +9,9 @@ ApplicationWindow {
     width: 1280
     height: 800
     minimumWidth: 1000
-    title: "Golden Paint"
+    minimumHeight: 600
+    title: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split("/").pop() : "Sem título") +
+           (canvasItem.isModified ? " *" : "") + " - Golden Paint"
     color: "#363941"
 
     palette.window: "#F0F2F3"
@@ -22,12 +24,18 @@ ApplicationWindow {
     palette.highlightedText: "#FFFFFF"
 
     property alias colorDialog: colorDialog
+    property string colorDialogTarget: "active"
     property int activeTab: 0
     property bool menuOpen: false
     property bool historyBarOpen: false
     property bool spacePressed: false
     property bool forceClosing: false
     property string pendingAction: ""
+
+    function openColorDialogFor(target, col, addToPalette) {
+        colorDialogTarget = target || "active"
+        colorDialog.open(col, addToPalette === true)
+    }
 
     onClosing: function(close) {
         if (!window.forceClosing && canvasItem.isModified) {
@@ -744,7 +752,7 @@ ApplicationWindow {
                     TopBarActionButton {
                         id: btnUndo
                         objectName: "btnUndo"
-                        text: "\ue038"
+                        text: "\ue014"
                         ToolTip.visible: hovered
                         ToolTip.text: "Desfazer (Ctrl+Z)"
                         enabled: canvasItem.canUndo
@@ -754,7 +762,7 @@ ApplicationWindow {
                     TopBarActionButton {
                         id: btnRedo
                         objectName: "btnRedo"
-                        text: "\ue036"
+                        text: "\ue016"
                         ToolTip.visible: hovered
                         ToolTip.text: "Refazer (Ctrl+Y)"
                         enabled: canvasItem.canRedo
@@ -764,7 +772,7 @@ ApplicationWindow {
                     TopBarActionButton {
                         id: btnHistory
                         objectName: "btnHistory"
-                        text: "\ue19a"
+                        text: "\ue1a0"
                         ToolTip.visible: hovered
                         ToolTip.text: "Histórico"
                         highlighted: window.historyBarOpen
@@ -804,6 +812,7 @@ ApplicationWindow {
                     to: Math.max(1, canvasItem.historyCount)
                     stepSize: 1
                     live: true
+                    enabled: canvasItem.historyCount > 0
 
                     function applyValue() {
                         canvasItem.goToHistoryIndex(Math.round(value))
@@ -837,6 +846,7 @@ ApplicationWindow {
                     implicitWidth: 32
                     implicitHeight: 32
                     text: "\ue4f6"
+                    ToolTip.visible: hovered
                     ToolTip.text: "Fechar"
                     onClicked: window.historyBarOpen = false
                 }
@@ -870,6 +880,26 @@ ApplicationWindow {
                             canvasItem.resetView(width, height)
                         }
                     }
+                }
+
+                function handleCursor(modeX, modeY) {
+                    if ((modeX === -1 && modeY === -1) || (modeX === 1 && modeY === 1)) return Qt.SizeFDiagCursor
+                    if ((modeX === 1 && modeY === -1) || (modeX === -1 && modeY === 1)) return Qt.SizeBDiagCursor
+                    if (modeX !== 0 && modeY === 0) return Qt.SizeHorCursor
+                    return Qt.SizeVerCursor
+                }
+
+                function rotatedBounds(rect, deg) {
+                    var cx = canvasItem.panX + (rect.x + rect.width * 0.5) * canvasItem.zoom
+                    var cy = canvasItem.panY + (rect.y + rect.height * 0.5) * canvasItem.zoom
+                    var w = rect.width * canvasItem.zoom
+                    var h = rect.height * canvasItem.zoom
+                    var rad = deg * Math.PI / 180.0
+                    var c = Math.abs(Math.cos(rad))
+                    var s = Math.abs(Math.sin(rad))
+                    var bw = w * c + h * s
+                    var bh = w * s + h * c
+                    return Qt.rect(cx - bw * 0.5, cy - bh * 0.5, bw, bh)
                 }
 
                 function resizeRotatedRect(startRect, rotDeg, modeX, modeY, canvasPt, keepRatio, minSize) {
@@ -1439,6 +1469,7 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     anchors.margins: -4
                                     preventStealing: true
+                                    cursorShape: workspace.handleCursor(parent.modeX, parent.modeY)
                                     property rect startRect: Qt.rect(0, 0, 1, 1)
 
                                     onPressed: function(mouse) {
@@ -1596,6 +1627,7 @@ ApplicationWindow {
                                 anchors.fill: parent
                                 anchors.margins: -4
                                 preventStealing: true
+                                cursorShape: workspace.handleCursor(parent.modeX, parent.modeY)
                                 property rect startRect: Qt.rect(0, 0, 1, 1)
 
                                 onPressed: function(mouse) {
@@ -1607,7 +1639,8 @@ ApplicationWindow {
                                     var p = mapToItem(canvasItem, mouse.x, mouse.y)
                                     var r = workspace.resizeRotatedRect(
                                         startRect, canvasItem.shapeRotation,
-                                        parent.modeX, parent.modeY, p, false, 4)
+                                        parent.modeX, parent.modeY, p,
+                                        (mouse.modifiers & Qt.ShiftModifier) !== 0, 4)
                                     canvasItem.setShapeBoxRect(r.x, r.y, r.width, r.height)
                                 }
                             }
@@ -1647,7 +1680,7 @@ ApplicationWindow {
                                 anchors.fill: parent
                                 anchors.margins: -6
                                 preventStealing: true
-                                cursorShape: Qt.CrossCursor
+                                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
                                 onPositionChanged: function(mouse) {
                                     if (!pressed) return
@@ -1662,39 +1695,44 @@ ApplicationWindow {
                                 }
                             }
                         }
+                    }
 
-                        Row {
-                            spacing: 4
-                            anchors.left: parent.right
-                            anchors.leftMargin: 8
-                            anchors.top: parent.top
+                    Row {
+                        id: shapeActionsRow
+                        objectName: "shapeActionsRow"
+                        visible: canvasItem.shapeBoxActive && canvasItem.showCanvas
+                        spacing: 4
+                        readonly property rect bounds: workspace.rotatedBounds(canvasItem.shapeBoxRect, canvasItem.shapeRotation)
+                        x: Math.min(Math.max(8, parent.width - width - 8), Math.max(8, bounds.x + bounds.width + 8))
+                        y: Math.min(Math.max(8, parent.height - height - 8), Math.max(8, bounds.y))
 
-                            Button {
-                                id: btnShapeStamp
-                                objectName: "btnShapeStamp"
-                                text: "\uea48"
-                                font.family: phosphorFont.name
-                                font.pixelSize: 16
-                                width: 32
-                                height: 32
-                                ToolTip.visible: hovered
-                                ToolTip.text: "Carimbo"
-                                onClicked: canvasItem.stampActiveShape()
-                            }
+                        FluentButton {
+                            id: btnShapeStamp
+                            objectName: "btnShapeStamp"
+                            text: "\uea48"
+                            font.family: phosphorFont.name
+                            font.pixelSize: 16
+                            padding: 0
+                            width: 32
+                            height: 32
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Carimbo"
+                            onClicked: canvasItem.stampActiveShape()
+                        }
 
-                            Button {
-                                id: btnShapeCommit
-                                objectName: "btnShapeCommit"
-                                text: "\ue182"
-                                font.family: phosphorFont.name
-                                font.pixelSize: 16
-                                width: 32
-                                height: 32
-                                highlighted: true
-                                ToolTip.visible: hovered
-                                ToolTip.text: "Confirmar"
-                                onClicked: canvasItem.commitActiveShape()
-                            }
+                        FluentButton {
+                            id: btnShapeCommit
+                            objectName: "btnShapeCommit"
+                            text: "\ue182"
+                            font.family: phosphorFont.name
+                            font.pixelSize: 16
+                            padding: 0
+                            width: 32
+                            height: 32
+                            highlighted: true
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Confirmar"
+                            onClicked: canvasItem.commitActiveShape()
                         }
                     }
 
@@ -1875,6 +1913,7 @@ ApplicationWindow {
                                 anchors.fill: parent
                                 anchors.margins: -4
                                 preventStealing: true
+                                cursorShape: workspace.handleCursor(parent.modeX, parent.modeY)
                                 property rect startRect: Qt.rect(0, 0, 1, 1)
 
                                 onPressed: function(mouse) {
@@ -1923,7 +1962,7 @@ ApplicationWindow {
                                 anchors.fill: parent
                                 anchors.margins: -6
                                 preventStealing: true
-                                cursorShape: Qt.CrossCursor
+                                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.PointingHandCursor
 
                                 onPositionChanged: function(mouse) {
                                     if (!pressed) return
@@ -1938,39 +1977,44 @@ ApplicationWindow {
                                 }
                             }
                         }
+                    }
 
-                        Row {
-                            spacing: 4
-                            anchors.left: parent.right
-                            anchors.leftMargin: 8
-                            anchors.top: parent.top
+                    Row {
+                        id: stickerActionsRow
+                        objectName: "stickerActionsRow"
+                        visible: canvasItem.stickerBoxActive && canvasItem.showCanvas
+                        spacing: 4
+                        readonly property rect bounds: workspace.rotatedBounds(canvasItem.stickerBoxRect, canvasItem.stickerRotation)
+                        x: Math.min(Math.max(8, parent.width - width - 8), Math.max(8, bounds.x + bounds.width + 8))
+                        y: Math.min(Math.max(8, parent.height - height - 8), Math.max(8, bounds.y))
 
-                            Button {
-                                id: btnStickerStamp
-                                objectName: "btnStickerStamp"
-                                text: "\uea48"
-                                font.family: phosphorFont.name
-                                font.pixelSize: 16
-                                width: 32
-                                height: 32
-                                ToolTip.visible: hovered
-                                ToolTip.text: "Carimbo"
-                                onClicked: canvasItem.stampActiveSticker()
-                            }
+                        FluentButton {
+                            id: btnStickerStamp
+                            objectName: "btnStickerStamp"
+                            text: "\uea48"
+                            font.family: phosphorFont.name
+                            font.pixelSize: 16
+                            padding: 0
+                            width: 32
+                            height: 32
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Carimbo"
+                            onClicked: canvasItem.stampActiveSticker()
+                        }
 
-                            Button {
-                                id: btnStickerCommit
-                                objectName: "btnStickerCommit"
-                                text: "\ue182"
-                                font.family: phosphorFont.name
-                                font.pixelSize: 16
-                                width: 32
-                                height: 32
-                                highlighted: true
-                                ToolTip.visible: hovered
-                                ToolTip.text: "Confirmar"
-                                onClicked: canvasItem.commitActiveSticker()
-                            }
+                        FluentButton {
+                            id: btnStickerCommit
+                            objectName: "btnStickerCommit"
+                            text: "\ue182"
+                            font.family: phosphorFont.name
+                            font.pixelSize: 16
+                            padding: 0
+                            width: 32
+                            height: 32
+                            highlighted: true
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Confirmar"
+                            onClicked: canvasItem.commitActiveSticker()
                         }
                     }
                 }
@@ -2169,10 +2213,23 @@ ApplicationWindow {
         anchors.fill: parent
         z: 1000
         onColorAccepted: function(chosenColor, addToPalette) {
-            canvasItem.activeColor = chosenColor
+            if (window.colorDialogTarget === "shapeStroke") {
+                canvasItem.shapeStrokeColor = chosenColor
+            } else if (window.colorDialogTarget === "shapeFill") {
+                canvasItem.shapeFillColor = chosenColor
+                if (!canvasItem.shapeHasFill && canvasItem.shapeType >= 4) {
+                    canvasItem.shapeHasFill = true
+                }
+            } else {
+                canvasItem.activeColor = chosenColor
+            }
             if (addToPalette) {
                 canvasItem.addColorToPalette(chosenColor)
             }
+            window.colorDialogTarget = "active"
+        }
+        onCanceled: {
+            window.colorDialogTarget = "active"
         }
     }
 }

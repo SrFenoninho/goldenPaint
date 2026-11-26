@@ -2957,6 +2957,8 @@ void GoldenCanvasItem::newDocument(int width, int height) {
     emit canUndoChanged();
     emit canRedoChanged();
     emitLayerChanges();
+    resetView(m_lastWorkspaceWidth > 0 ? m_lastWorkspaceWidth : 1280.0,
+              m_lastWorkspaceHeight > 0 ? m_lastWorkspaceHeight : 800.0);
 }
 
 static std::shared_ptr<FileDialogProvider> s_fileDialogProvider = nullptr;

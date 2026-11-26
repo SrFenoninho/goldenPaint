@@ -152,7 +152,7 @@ Rectangle {
                 id: btnMenuInsert
                 objectName: "btnMenuInsert"
                 text: "Inserir"
-                iconGlyph: "\ue20c"
+                iconGlyph: "\ue2cc"
                 onClicked: window.triggerInsert()
             }
 

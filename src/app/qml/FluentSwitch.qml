@@ -3,6 +3,7 @@ import QtQuick.Controls
 
 Switch {
     id: control
+    hoverEnabled: true
     spacing: 8
     padding: 0
     topPadding: 2
@@ -16,11 +17,11 @@ Switch {
         y: parent.height / 2 - height / 2
         radius: 10
         color: control.checked
-            ? (control.enabled ? "#0078D7" : "#8FBBE0")
-            : (control.enabled ? "#FFFFFF" : "#EAECEF")
+            ? (control.enabled ? (control.hovered ? "#005EA8" : "#0067B8") : "#8FBBE0")
+            : (control.enabled ? (control.hovered ? "#F0F3F7" : "#FFFFFF") : "#EAECEF")
         border.color: control.checked
-            ? (control.enabled ? "#0078D7" : "#8FBBE0")
-            : (control.enabled ? "#6E7681" : "#B8BFC7")
+            ? (control.enabled ? (control.hovered ? "#005EA8" : "#0067B8") : "#8FBBE0")
+            : (control.enabled ? (control.hovered ? "#4A525A" : "#6E7681") : "#B8BFC7")
         border.width: 1.5
 
         Rectangle {

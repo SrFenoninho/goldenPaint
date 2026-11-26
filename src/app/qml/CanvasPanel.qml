@@ -2,13 +2,19 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-ColumnLayout {
+Flickable {
     id: canvasPanelLayout
     objectName: "canvasPanelLayout"
     anchors.fill: parent
-    anchors.margins: 16
-    spacing: 12
     visible: (window.activeTab === 1 && !canvasItem.hasSelection) || canvasItem.cropActive
+    contentWidth: width
+    contentHeight: canvasContent.implicitHeight + 32
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+
+    ScrollBar.vertical: ScrollBar {
+        policy: ScrollBar.AsNeeded
+    }
 
     property bool isPercent: comboResizeUnits.currentIndex === 1
 
@@ -60,6 +66,13 @@ ColumnLayout {
             }
         }
     }
+
+    ColumnLayout {
+        id: canvasContent
+        x: 16
+        y: 16
+        width: Math.max(0, canvasPanelLayout.width - 32)
+        spacing: 12
 
     ColumnLayout {
         id: cropPanelSection
@@ -134,7 +147,7 @@ ColumnLayout {
             spacing: 8
             Layout.fillWidth: true
 
-            Button {
+            FluentButton {
                 id: btnConfirmCrop
                 objectName: "btnConfirmCrop"
                 text: "Concluir"
@@ -143,7 +156,7 @@ ColumnLayout {
                 onClicked: canvasItem.applyCrop()
             }
 
-            Button {
+            FluentButton {
                 id: btnCancelCrop
                 objectName: "btnCancelCrop"
                 text: "Cancelar"
@@ -352,7 +365,7 @@ ColumnLayout {
             onToggled: canvasItem.resampleNearestNeighbor = checked
         }
 
-        Button {
+        FluentButton {
             id: btnApplyCanvasResize
             objectName: "btnApplyCanvasResize"
             text: "Redimensionar"
@@ -360,7 +373,7 @@ ColumnLayout {
             onClicked: canvasPanelLayout.applyCanvasResize()
         }
 
-        Button {
+        FluentButton {
             id: btnStartCropFromCanvas
             objectName: "btnStartCropFromCanvas"
             text: "Recortar tela"
@@ -380,12 +393,13 @@ ColumnLayout {
             objectName: "groupRotateFlip"
             spacing: 8
 
-            Button {
+            FluentButton {
                 id: btnRotateLeft
                 objectName: "btnRotateLeft"
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
-                text: "\ue096"
+                padding: 0
+                text: "\ue038"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
@@ -393,12 +407,13 @@ ColumnLayout {
                 onClicked: canvasItem.rotateCanvas90(false)
             }
 
-            Button {
+            FluentButton {
                 id: btnRotateRight
                 objectName: "btnRotateRight"
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
-                text: "\ue094"
+                padding: 0
+                text: "\ue036"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
@@ -406,12 +421,13 @@ ColumnLayout {
                 onClicked: canvasItem.rotateCanvas90(true)
             }
 
-            Button {
+            FluentButton {
                 id: btnFlipHorizontal
                 objectName: "btnFlipHorizontal"
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
-                text: "\ueb06"
+                padding: 0
+                text: "\ued6a"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
@@ -419,12 +435,13 @@ ColumnLayout {
                 onClicked: canvasItem.flipCanvas(true)
             }
 
-            Button {
+            FluentButton {
                 id: btnFlipVertical
                 objectName: "btnFlipVertical"
                 Layout.preferredWidth: 40
                 Layout.preferredHeight: 40
-                text: "\ueb04"
+                padding: 0
+                text: "\ued6c"
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
@@ -433,6 +450,5 @@ ColumnLayout {
             }
         }
     }
-
-    Item { Layout.fillHeight: true }
+    }
 }

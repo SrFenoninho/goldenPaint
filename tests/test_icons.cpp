@@ -54,10 +54,10 @@ int main(int argc, char* argv[]) {
         CHECK(text == expectedUnicode);
     };
 
-    // Desfazer (\ue038) e refazer (\ue036)
-    checkButtonIcon("btnUndo", QString::fromUtf8("\xEE\x80\xB8"));
-    checkButtonIcon("btnRedo", QString::fromUtf8("\xEE\x80\xB6"));
-    checkButtonIcon("btnHistory", QString(QChar(0xE19A)));
+    // Desfazer (\ue014), refazer (\ue016) e historico (\ue1a0)
+    checkButtonIcon("btnUndo", QString(QChar(0xE014)));
+    checkButtonIcon("btnRedo", QString(QChar(0xE016)));
+    checkButtonIcon("btnHistory", QString(QChar(0xE1A0)));
 
     // 7 Separadores principais da barra superior (glifos reais Phosphor)
     const auto checkTabIcon = [window](const char* objName, const QString& expectedUnicode) {
@@ -76,10 +76,10 @@ int main(int argc, char* argv[]) {
     checkTabIcon("btnTabLayers", QString(QChar(0xE466)));
 
     // Rotacao e inversao
-    checkButtonIcon("btnRotateLeft", QString(QChar(0xE096)));
-    checkButtonIcon("btnRotateRight", QString(QChar(0xE094)));
-    checkButtonIcon("btnFlipHorizontal", QString::fromUtf8("\xEE\xAC\x86"));
-    checkButtonIcon("btnFlipVertical", QString::fromUtf8("\xEE\xAC\x84"));
+    checkButtonIcon("btnRotateLeft", QString(QChar(0xE038)));
+    checkButtonIcon("btnRotateRight", QString(QChar(0xE036)));
+    checkButtonIcon("btnFlipHorizontal", QString(QChar(0xED6A)));
+    checkButtonIcon("btnFlipVertical", QString(QChar(0xED6C)));
 
     // Camadas
     checkButtonIcon("btnAddLayer", QString(QChar(0xE3D4)));
@@ -92,6 +92,7 @@ int main(int argc, char* argv[]) {
     // Zoom
     checkButtonIcon("btnZoomOut", QString::fromUtf8("\xEE\x8C\x8E"));
     checkButtonIcon("btnZoomIn", QString::fromUtf8("\xEE\x8C\x90"));
+    checkButtonIcon("btnZoomFit", QString(QChar(0xE1D0)));
 
     // Ferramentas
     checkButtonIcon("btnToolSelect", QString::fromUtf8("\xEE\x9A\x9A"));
@@ -108,7 +109,7 @@ int main(int argc, char* argv[]) {
     checkButtonIcon("btnToolGraphitePencil", QString(QChar(0xE3AE)));
     checkButtonIcon("btnToolEraser", QString(QChar(0xE21E)));
     checkButtonIcon("btnToolCrayon", QString(QChar(0xE806)));
-    checkButtonIcon("btnToolSprayCan", QString(QChar(0xEC68)));
+    checkButtonIcon("btnToolSprayCan", QString(QChar(0xE7E4)));
     checkButtonIcon("btnToolFill", QString(QChar(0xE392)));
 
     // Confirmar ausencia de desenhos manuais Canvas nos 10 botoes
@@ -151,7 +152,7 @@ int main(int argc, char* argv[]) {
     checkNavGlyph("btnMenuBack", QString(QChar(0xE058)));
     checkNavGlyph("btnMenuNew", QString(QChar(0xE236)));
     checkNavGlyph("btnMenuOpen", QString(QChar(0xE256)));
-    checkNavGlyph("btnMenuInsert", QString(QChar(0xE20C)));
+    checkNavGlyph("btnMenuInsert", QString(QChar(0xE2CC)));
     checkNavGlyph("btnMenuSave", QString(QChar(0xE248)));
     checkNavGlyph("btnMenuSaveAs", QString(QChar(0xEAF4)));
 

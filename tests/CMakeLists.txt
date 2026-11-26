@@ -253,4 +253,11 @@ target_compile_options(test_phase4b_app_modals PRIVATE -Wall -Wextra)
 add_test(NAME test_phase4b_app_modals COMMAND test_phase4b_app_modals)
 set_tests_properties(test_phase4b_app_modals PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_executable(test_phase5_polish_packaging test_phase5_polish_packaging.cpp)
+target_link_libraries(test_phase5_polish_packaging PRIVATE golden_ui libgolden Qt6::Test Qt6::Widgets)
+target_compile_options(test_phase5_polish_packaging PRIVATE -Wall -Wextra)
+target_compile_definitions(test_phase5_polish_packaging PRIVATE REPO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+add_test(NAME test_phase5_polish_packaging COMMAND test_phase5_polish_packaging)
+set_tests_properties(test_phase5_polish_packaging PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 

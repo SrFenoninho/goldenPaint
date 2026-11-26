@@ -134,7 +134,6 @@ ColumnLayout {
         color: "#D0D3D4"
     }
 
-    // Lista de camadas com rolamento vertical
     ListView {
         id: layersListView
         objectName: "layersListView"
@@ -144,26 +143,31 @@ ColumnLayout {
         spacing: 4
         model: canvasItem.layersList
 
+        ScrollBar.vertical: ScrollBar {
+            id: layersScrollBar
+            objectName: "layersScrollBar"
+            policy: ScrollBar.AsNeeded
+        }
+
         delegate: Rectangle {
             id: layerDelegateItem
             objectName: "layerItem_" + modelData.index
-            width: layersListView.width
+            width: Math.max(0, layersListView.width - (layersScrollBar.size < 1.0 ? 12 : 0))
             height: 60
             radius: 4
             color: modelData.isActive ? "#D8E6F3" : "#FFFFFF"
-            border.color: modelData.isActive ? "#0078D7" : "#E0E0E0"
+            border.color: modelData.isActive ? "#0067B8" : "#E0E0E0"
             border.width: 1
 
             property bool isEditingName: false
 
-            // Barra lateral de destaque da camada ativa
             Rectangle {
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 width: 4
                 radius: 2
-                color: "#0078D7"
+                color: "#0067B8"
                 visible: modelData.isActive
             }
 
@@ -173,12 +177,12 @@ ColumnLayout {
                 anchors.rightMargin: 8
                 spacing: 8
 
-                // Botão de visibilidade (olho)
-                Button {
+                FluentButton {
                     id: btnLayerVisibility
                     objectName: "btnLayerVisibility"
                     Layout.preferredWidth: 32
                     Layout.preferredHeight: 32
+                    padding: 0
                     text: modelData.visible ? "\ue220" : "\ue224"
                     font.family: phosphorFont.name
                     font.pixelSize: 16
@@ -189,20 +193,30 @@ ColumnLayout {
                     }
                 }
 
-                // Miniatura de 48 por 48 com bordadura de 1 px e fundo axadrezado
                 Rectangle {
+                    id: layerThumbRect
+                    objectName: "layerThumb_" + modelData.index
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 48
-                    border.color: "#D0D3D4"
+                    color: "#F4F6F8"
+                    border.color: modelData.isActive ? "#0067B8" : "#B8BFC8"
                     border.width: 1
+                    radius: 2
                     clip: true
 
                     Image {
                         anchors.fill: parent
+                        anchors.margins: 1
                         source: modelData.thumbnailUrl
                         fillMode: Image.PreserveAspectFit
                         opacity: modelData.visible ? 1.0 : 0.4
                         cache: false
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: canvasItem.selectLayer(modelData.index)
                     }
                 }
 
@@ -297,17 +311,17 @@ ColumnLayout {
         color: "#D0D3D4"
     }
 
-    // Barra inferior de ferramentas de camada (50 px)
     RowLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 50
         spacing: 6
 
-        Button {
+        FluentButton {
             id: btnAddLayer
             objectName: "btnAddLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
+            padding: 0
             text: "\ue3d4"
             font.family: phosphorFont.name
             font.pixelSize: 16
@@ -316,37 +330,42 @@ ColumnLayout {
             onClicked: canvasItem.addLayer()
         }
 
-        Button {
+        FluentButton {
             id: btnMoveLayerUp
             objectName: "btnMoveLayerUp"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
+            padding: 0
             text: "\ue13c"
             font.family: phosphorFont.name
             font.pixelSize: 16
+            enabled: canvasItem.activeLayerIndex < canvasItem.layerCount - 1
             ToolTip.visible: hovered
             ToolTip.text: "Subir camada"
             onClicked: canvasItem.moveActiveLayerUp()
         }
 
-        Button {
+        FluentButton {
             id: btnMoveLayerDown
             objectName: "btnMoveLayerDown"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
+            padding: 0
             text: "\ue136"
             font.family: phosphorFont.name
             font.pixelSize: 16
+            enabled: canvasItem.activeLayerIndex > 0
             ToolTip.visible: hovered
             ToolTip.text: "Descer camada"
             onClicked: canvasItem.moveActiveLayerDown()
         }
 
-        Button {
+        FluentButton {
             id: btnDuplicateLayer
             objectName: "btnDuplicateLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
+            padding: 0
             text: "\ue1ca"
             font.family: phosphorFont.name
             font.pixelSize: 16
@@ -355,24 +374,27 @@ ColumnLayout {
             onClicked: canvasItem.duplicateActiveLayer()
         }
 
-        Button {
+        FluentButton {
             id: btnMergeLayerDown
             objectName: "btnMergeLayerDown"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
+            padding: 0
             text: "\ue05c"
             font.family: phosphorFont.name
             font.pixelSize: 16
+            enabled: canvasItem.activeLayerIndex > 0
             ToolTip.visible: hovered
             ToolTip.text: "Fundir com camada abaixo"
             onClicked: canvasItem.mergeActiveDown()
         }
 
-        Button {
+        FluentButton {
             id: btnDeleteLayer
             objectName: "btnDeleteLayer"
             Layout.preferredWidth: 38
             Layout.preferredHeight: 36
+            padding: 0
             text: "\ue4a6"
             font.family: phosphorFont.name
             font.pixelSize: 16
