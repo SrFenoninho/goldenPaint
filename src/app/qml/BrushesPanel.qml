@@ -43,6 +43,44 @@ Flickable {
         color: "#222222"
     }
 
+    component BrushToolTile : Rectangle {
+        id: tile
+        property url iconSource: ""
+        property bool isActive: false
+        property string toolTipText: ""
+        signal activated()
+
+        width: 48
+        height: 48
+        radius: 4
+        color: isActive ? "#FFFFFF" : (tileMa.containsMouse ? "#E2E5E8" : "#ECEFF1")
+        border.color: isActive ? "#0078D7" : "#CCCCCC"
+        border.width: isActive ? 2 : 1
+
+        Image {
+            anchors.centerIn: parent
+            width: 34
+            height: 34
+            source: tile.iconSource
+            sourceSize.width: 68
+            sourceSize.height: 68
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            mipmap: true
+        }
+
+        MouseArea {
+            id: tileMa
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: tile.activated()
+        }
+        ToolTip.visible: tileMa.containsMouse
+        ToolTip.text: tile.toolTipText
+        ToolTip.delay: 400
+    }
+
     // Grelha de dez ferramentas (2 linhas horizontais de 5 colunas cada)
     Grid {
         id: toolsGrid
@@ -52,314 +90,94 @@ Flickable {
         columnSpacing: 6
         Layout.alignment: Qt.AlignHCenter
 
-        // 1. Caneta de marcador
-        Rectangle {
+        BrushToolTile {
             id: btnMarker
             objectName: "btnToolMarker"
-            width: 48; height: 48; radius: 4
-            property string text: "\uec76"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.MarkerTool || canvasItem.currentTool === GoldenCanvasItem.BrushTool
-            color: isActive ? "#FFFFFF" : (maMarker.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maMarker
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.MarkerTool
-            }
-            ToolTip.visible: maMarker.containsMouse
-            ToolTip.text: "Caneta de marcador"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/tinteiro.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.MarkerTool || canvasItem.currentTool === GoldenCanvasItem.BrushTool
+            toolTipText: "Caneta de marcador"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.MarkerTool
         }
 
-        // 2. Caneta de caligrafia
-        Rectangle {
+        BrushToolTile {
             id: btnCalligraphy
             objectName: "btnToolCalligraphy"
-            width: 48; height: 48; radius: 4
-            property string text: "\ue3ac"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.CalligraphyTool
-            color: isActive ? "#FFFFFF" : (maCal.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maCal
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.CalligraphyTool
-            }
-            ToolTip.visible: maCal.containsMouse
-            ToolTip.text: "Caneta de caligrafia"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/aparo.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.CalligraphyTool
+            toolTipText: "Caneta de caligrafia"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.CalligraphyTool
         }
 
-        // 3. Pincel a óleo
-        Rectangle {
+        BrushToolTile {
             id: btnOil
             objectName: "btnToolOilBrush"
-            width: 48; height: 48; radius: 4
-            property string text: "\ue6f0"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.OilBrushTool
-            color: isActive ? "#FFFFFF" : (maOil.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maOil
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.OilBrushTool
-            }
-            ToolTip.visible: maOil.containsMouse
-            ToolTip.text: "Pincel a óleo"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/pincel-chato.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.OilBrushTool
+            toolTipText: "Pincel a óleo"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.OilBrushTool
         }
 
-        // 4. Aguarela
-        Rectangle {
+        BrushToolTile {
             id: btnWater
             objectName: "btnToolWatercolor"
-            width: 48; height: 48; radius: 4
-            property string text: "\ue210"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.WatercolorTool
-            color: isActive ? "#FFFFFF" : (maWater.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maWater
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.WatercolorTool
-            }
-            ToolTip.visible: maWater.containsMouse
-            ToolTip.text: "Aguarela"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/pincel-redondo.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.WatercolorTool
+            toolTipText: "Aguarela"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.WatercolorTool
         }
 
-        // 5. Caneta de píxel
-        Rectangle {
+        BrushToolTile {
             id: btnPixel
             objectName: "btnToolPixelPen"
-            width: 48; height: 48; radius: 4
-            property string text: "\ue3b2"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.PixelPenTool
-            color: isActive ? "#FFFFFF" : (maPixel.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maPixel
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.PixelPenTool
-            }
-            ToolTip.visible: maPixel.containsMouse
-            ToolTip.text: "Caneta de píxel"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/ponta-fina.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.PixelPenTool
+            toolTipText: "Caneta de píxel"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.PixelPenTool
         }
 
-        // 6. Lápis de grafite
-        Rectangle {
+        BrushToolTile {
             id: btnPencil
             objectName: "btnToolGraphitePencil"
-            width: 48; height: 48; radius: 4
-            property string text: "\ue3ae"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.GraphitePencilTool
-            color: isActive ? "#FFFFFF" : (maPencil.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maPencil
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.GraphitePencilTool
-            }
-            ToolTip.visible: maPencil.containsMouse
-            ToolTip.text: "Lápis de grafite"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/lapis.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.GraphitePencilTool
+            toolTipText: "Lápis de grafite"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.GraphitePencilTool
         }
 
-        // 7. Borracha
-        Rectangle {
+        BrushToolTile {
             id: btnErase
             objectName: "btnToolEraser"
-            width: 48; height: 48; radius: 4
-            property string text: "\ue21e"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.EraserTool
-            color: isActive ? "#FFFFFF" : (maErase.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maErase
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.EraserTool
-            }
-            ToolTip.visible: maErase.containsMouse
-            ToolTip.text: "Borracha"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/borracha.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.EraserTool
+            toolTipText: "Borracha"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.EraserTool
         }
 
-        // 8. Giz de cera
-        Rectangle {
+        BrushToolTile {
             id: btnWax
             objectName: "btnToolCrayon"
-            width: 48; height: 48; radius: 4
-            property string text: "\ue806"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.CrayonTool
-            color: isActive ? "#FFFFFF" : (maWax.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maWax
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.CrayonTool
-            }
-            ToolTip.visible: maWax.containsMouse
-            ToolTip.text: "Giz de cera"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/giz-de-cera.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.CrayonTool
+            toolTipText: "Giz de cera"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.CrayonTool
         }
 
-        // 9. Aerógrafo
-        Rectangle {
+        BrushToolTile {
             id: btnSpray
             objectName: "btnToolSprayCan"
-            width: 48; height: 48; radius: 4
-            property string text: "\ue7e4"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.SprayCanTool
-            color: isActive ? "#FFFFFF" : (maSpray.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maSpray
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.SprayCanTool
-            }
-            ToolTip.visible: maSpray.containsMouse
-            ToolTip.text: "Aerógrafo"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/spray.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.SprayCanTool
+            toolTipText: "Aerógrafo"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.SprayCanTool
         }
 
-        // 10. Balde de preenchimento
-        Rectangle {
+        BrushToolTile {
             id: btnBucket
             objectName: "btnToolFill"
-            width: 48; height: 48; radius: 4
-            property string text: "\ue392"
-            property bool isActive: canvasItem.currentTool === GoldenCanvasItem.FloodFillTool
-            color: isActive ? "#FFFFFF" : (maBucket.containsMouse ? "#E2E5E8" : "#ECEFF1")
-            border.color: isActive ? "#0078D7" : "#CCCCCC"
-            border.width: isActive ? 2 : 1
-
-            Text {
-                anchors.centerIn: parent
-                text: parent.text
-                font.family: phosphorFont.name
-                font.pixelSize: 24
-                color: "#222222"
-            }
-
-            MouseArea {
-                id: maBucket
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: canvasItem.currentTool = GoldenCanvasItem.FloodFillTool
-            }
-            ToolTip.visible: maBucket.containsMouse
-            ToolTip.text: "Balde de preenchimento"
-            ToolTip.delay: 400
+            iconSource: "qrc:/assets/icons/coloridos/balde-tinta.svg"
+            isActive: canvasItem.currentTool === GoldenCanvasItem.FloodFillTool
+            toolTipText: "Balde de preenchimento"
+            onActivated: canvasItem.currentTool = GoldenCanvasItem.FloodFillTool
         }
     }
 

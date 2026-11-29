@@ -59,19 +59,40 @@ int main(int argc, char* argv[]) {
     checkButtonIcon("btnRedo", QString(QChar(0xE016)));
     checkButtonIcon("btnHistory", QString(QChar(0xE1A0)));
 
-    // 7 Separadores principais da barra superior (glifos reais Phosphor)
+    // 7 Separadores principais da barra superior (Phosphor + SVG)
     const auto checkTabIcon = [window](const char* objName, const QString& expectedUnicode) {
         auto* item = window->findChild<QObject*>(objName);
         CHECK(item != nullptr);
         const QString glyph = item->property("iconGlyph").toString();
         CHECK(glyph == expectedUnicode);
     };
+    const auto checkSvgIcon = [window](const char* objName, const QString& expectedQrcUrl) {
+        auto* item = window->findChild<QQuickItem*>(objName);
+        CHECK(item != nullptr);
+        const QString src = item->property("iconSource").toUrl().toString();
+        CHECK(src == expectedQrcUrl);
+        QString qrcPath = expectedQrcUrl;
+        qrcPath.replace(QStringLiteral("qrc:/"), QStringLiteral(":/"));
+        QFile svgFile(qrcPath);
+        CHECK(svgFile.exists() && svgFile.size() > 100);
+        bool foundReadyImage = false;
+        const auto imgs = item->findChildren<QQuickItem*>();
+        for (auto* child : imgs) {
+            if (child->inherits("QQuickImage") &&
+                child->property("source").toUrl().toString() == expectedQrcUrl) {
+                CHECK(child->property("status").toInt() == 1);
+                foundReadyImage = true;
+                break;
+            }
+        }
+        CHECK(foundReadyImage);
+    };
 
     checkTabIcon("btnTabBrushes", QString(QChar(0xE6F0)));
-    checkTabIcon("btnTabShapes", QString(QChar(0xEC5E)));
-    checkTabIcon("btnTabStickers", QString(QChar(0xE5AC)));
-    checkTabIcon("btnTabText", QString(QChar(0xE48A)));
-    checkTabIcon("btnTabEffects", QString(QChar(0xE6B6)));
+    checkSvgIcon("btnTabShapes", QStringLiteral("qrc:/assets/icons/brancos/formas-2d.svg"));
+    checkSvgIcon("btnTabStickers", QStringLiteral("qrc:/assets/icons/brancos/autocolagem.svg"));
+    checkSvgIcon("btnTabText", QStringLiteral("qrc:/assets/icons/brancos/texto.svg"));
+    checkSvgIcon("btnTabEffects", QStringLiteral("qrc:/assets/icons/brancos/efeitos.svg"));
     checkTabIcon("btnTabCanvas", QString(QChar(0xE626)));
     checkTabIcon("btnTabLayers", QString(QChar(0xE466)));
 
@@ -100,17 +121,17 @@ int main(int argc, char* argv[]) {
     checkButtonIcon("btnAddColor", QString(QChar(0xE3D4)));
     checkButtonIcon("btnCloseHistory", QString(QChar(0xE4F6)));
 
-    // 10 ferramentas da grelha de BrushesPanel.qml (Phosphor Icons)
-    checkButtonIcon("btnToolMarker", QString(QChar(0xEC76)));
-    checkButtonIcon("btnToolCalligraphy", QString(QChar(0xE3AC)));
-    checkButtonIcon("btnToolOilBrush", QString(QChar(0xE6F0)));
-    checkButtonIcon("btnToolWatercolor", QString(QChar(0xE210)));
-    checkButtonIcon("btnToolPixelPen", QString(QChar(0xE3B2)));
-    checkButtonIcon("btnToolGraphitePencil", QString(QChar(0xE3AE)));
-    checkButtonIcon("btnToolEraser", QString(QChar(0xE21E)));
-    checkButtonIcon("btnToolCrayon", QString(QChar(0xE806)));
-    checkButtonIcon("btnToolSprayCan", QString(QChar(0xE7E4)));
-    checkButtonIcon("btnToolFill", QString(QChar(0xE392)));
+    // 10 ferramentas da grelha de BrushesPanel.qml (icones SVG coloridos)
+    checkSvgIcon("btnToolMarker", QStringLiteral("qrc:/assets/icons/coloridos/tinteiro.svg"));
+    checkSvgIcon("btnToolCalligraphy", QStringLiteral("qrc:/assets/icons/coloridos/aparo.svg"));
+    checkSvgIcon("btnToolOilBrush", QStringLiteral("qrc:/assets/icons/coloridos/pincel-chato.svg"));
+    checkSvgIcon("btnToolWatercolor", QStringLiteral("qrc:/assets/icons/coloridos/pincel-redondo.svg"));
+    checkSvgIcon("btnToolPixelPen", QStringLiteral("qrc:/assets/icons/coloridos/ponta-fina.svg"));
+    checkSvgIcon("btnToolGraphitePencil", QStringLiteral("qrc:/assets/icons/coloridos/lapis.svg"));
+    checkSvgIcon("btnToolEraser", QStringLiteral("qrc:/assets/icons/coloridos/borracha.svg"));
+    checkSvgIcon("btnToolCrayon", QStringLiteral("qrc:/assets/icons/coloridos/giz-de-cera.svg"));
+    checkSvgIcon("btnToolSprayCan", QStringLiteral("qrc:/assets/icons/coloridos/spray.svg"));
+    checkSvgIcon("btnToolFill", QStringLiteral("qrc:/assets/icons/coloridos/balde-tinta.svg"));
 
     // Confirmar ausencia de desenhos manuais Canvas nos 10 botoes
     const char* brushGridNames[] = {

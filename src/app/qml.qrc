@@ -24,6 +24,20 @@
         <file>qml/RecoveryModal.qml</file>
         <file>assets/GoldenPaint.png</file>
         <file>assets/Phosphor.ttf</file>
+        <file>assets/icons/brancos/formas-2d.svg</file>
+        <file>assets/icons/brancos/autocolagem.svg</file>
+        <file>assets/icons/brancos/texto.svg</file>
+        <file>assets/icons/brancos/efeitos.svg</file>
+        <file>assets/icons/coloridos/tinteiro.svg</file>
+        <file>assets/icons/coloridos/aparo.svg</file>
+        <file>assets/icons/coloridos/pincel-chato.svg</file>
+        <file>assets/icons/coloridos/pincel-redondo.svg</file>
+        <file>assets/icons/coloridos/ponta-fina.svg</file>
+        <file>assets/icons/coloridos/lapis.svg</file>
+        <file>assets/icons/coloridos/borracha.svg</file>
+        <file>assets/icons/coloridos/giz-de-cera.svg</file>
+        <file>assets/icons/coloridos/spray.svg</file>
+        <file>assets/icons/coloridos/balde-tinta.svg</file>
         <file>assets/stickers/emoji_u2b50.svg</file>
         <file>assets/stickers/emoji_u2764.svg</file>
         <file>assets/stickers/emoji_u2600.svg</file>

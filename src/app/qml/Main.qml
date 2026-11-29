@@ -588,6 +588,7 @@ ApplicationWindow {
             component TopNavButton : Button {
                 id: navBtn
                 property string iconGlyph: ""
+                property url iconSource: ""
                 implicitWidth: 74
                 implicitHeight: 64
                 padding: 0
@@ -601,7 +602,22 @@ ApplicationWindow {
                         spacing: 3
                         anchors.centerIn: parent
 
+                        Image {
+                            visible: navBtn.iconSource.toString() !== ""
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            source: navBtn.iconSource
+                            width: 24
+                            height: 24
+                            sourceSize.width: 48
+                            sourceSize.height: 48
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            mipmap: true
+                            opacity: navBtn.highlighted ? 1.0 : 0.82
+                        }
+
                         Text {
+                            visible: navBtn.iconSource.toString() === ""
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: navBtn.iconGlyph
                             font.family: phosphorFont.name
@@ -733,7 +749,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabShapes
                         objectName: "btnTabShapes"
-                        iconGlyph: "\uec5e"
+                        iconSource: "qrc:/assets/icons/brancos/formas-2d.svg"
                         text: "Formas 2D"
                         highlighted: window.activeTab === 4
                         onClicked: {
@@ -746,7 +762,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabStickers
                         objectName: "btnTabStickers"
-                        iconGlyph: "\ue5ac"
+                        iconSource: "qrc:/assets/icons/brancos/autocolagem.svg"
                         text: "Autocolantes"
                         highlighted: window.activeTab === 5
                         onClicked: {
@@ -759,7 +775,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabText
                         objectName: "btnTabText"
-                        iconGlyph: "\ue48a"
+                        iconSource: "qrc:/assets/icons/brancos/texto.svg"
                         text: "Texto"
                         highlighted: window.activeTab === 3
                         onClicked: {
@@ -772,7 +788,7 @@ ApplicationWindow {
                     TopNavButton {
                         id: btnTabEffects
                         objectName: "btnTabEffects"
-                        iconGlyph: "\ue6b6"
+                        iconSource: "qrc:/assets/icons/brancos/efeitos.svg"
                         text: "Efeitos"
                         highlighted: window.activeTab === 6
                         onClicked: {

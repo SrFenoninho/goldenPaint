@@ -152,11 +152,15 @@ void testEffectsPanelAndTopBarNavigation() {
         auto* btn = findVisualItem(win->contentItem(), QString::fromUtf8(orderedTabs[i]));
         CHECK(btn != nullptr);
         CHECK(btn->isVisible());
-        const QString glyph = btn->property("iconGlyph").toString();
-        CHECK(glyph.size() == 1);
-        const ushort code = glyph.at(0).unicode();
-        // Conta: glifos Phosphor estao na Private Use Area Unicode [0xE000, 0xF8FF].
-        CHECK(code >= 0xE000 && code <= 0xF8FF);
+        const QString iconSrc = btn->property("iconSource").toUrl().toString();
+        if (!iconSrc.isEmpty()) {
+            CHECK(iconSrc.startsWith(QStringLiteral("qrc:/assets/icons/")));
+        } else {
+            const QString glyph = btn->property("iconGlyph").toString();
+            CHECK(glyph.size() == 1);
+            const ushort code = glyph.at(0).unicode();
+            CHECK(code >= 0xE000 && code <= 0xF8FF);
+        }
 
         const qreal sceneX = btn->mapToScene(QPointF(0, 0)).x();
         CHECK(sceneX > prevX);
