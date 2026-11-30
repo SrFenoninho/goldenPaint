@@ -330,10 +330,29 @@ bool LayerStack::mergeDown(size_t index) {
           if (topHas) {
             compositeOver(px, &topData[off], topLayer.opacity(), topLayer.blendMode());
           }
-          botData[off + 0] = px[0];
-          botData[off + 1] = px[1];
-          botData[off + 2] = px[2];
-          botData[off + 3] = px[3];
+          if (belowData[off + 3] > 0 && belowData[off + 3] < 255) {
+            const float aB = static_cast<float>(belowData[off + 3]) / 255.0f;
+            const float aO = static_cast<float>(px[3]) / 255.0f;
+            const float denom = 1.0f - aB;
+            const float aM = (denom > 1e-6f) ? std::clamp((aO - aB) / denom, 0.0f, 1.0f) : 1.0f;
+            if (aM <= 1e-6f) {
+              botData[off + 0] = botData[off + 1] = botData[off + 2] = botData[off + 3] = 0;
+            } else {
+              const float invAM = 1.0f - aM;
+              for (int c = 0; c < 3; ++c) {
+                const float cO = static_cast<float>(px[c]);
+                const float cB = static_cast<float>(belowData[off + c]);
+                const float cM = (aO * cO - invAM * aB * cB) / aM;
+                botData[off + c] = static_cast<uint8_t>(std::clamp(std::round(cM), 0.0f, 255.0f));
+              }
+              botData[off + 3] = static_cast<uint8_t>(std::clamp(std::round(aM * 255.0f), 0.0f, 255.0f));
+            }
+          } else {
+            botData[off + 0] = px[0];
+            botData[off + 1] = px[1];
+            botData[off + 2] = px[2];
+            botData[off + 3] = px[3];
+          }
         }
         botLayer.setOpacity(1.0f);
         botLayer.setBlendMode(BlendMode::Normal);

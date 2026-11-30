@@ -234,6 +234,8 @@ void testStickersUiAndExternalImages() {
 
     auto* item0 = findVisualItem(win->contentItem(), "btnStickerItem0");
     CHECK(item0 != nullptr);
+    QTRY_VERIFY_WITH_TIMEOUT(item0->isVisible() && item0->width() >= 20.0 && item0->height() >= 20.0 &&
+                             item0->mapToScene(QPointF(0, 0)).x() > 100.0, 2000);
     clickItem(win, item0);
     CHECK(canvas->stickerBoxActive());
 
@@ -274,6 +276,8 @@ void testStickersUiAndExternalImages() {
     CHECK(canvas->stickerCatalog().size() == 6);
     auto* texGridItem = findVisualItem(win->contentItem(), "btnStickerItem4");
     CHECK(texGridItem != nullptr);
+    QTRY_VERIFY_WITH_TIMEOUT(texGridItem->isVisible() && texGridItem->width() >= 20.0 && texGridItem->height() >= 20.0 &&
+                             texGridItem->mapToScene(QPointF(0, 0)).x() > 100.0, 2000);
     clickItem(win, texGridItem);
     CHECK(canvas->stickerBoxActive());
     clickItem(win, btnCommit);

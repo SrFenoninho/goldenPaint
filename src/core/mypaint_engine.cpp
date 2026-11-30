@@ -532,7 +532,10 @@ float pressureForBrush(BrushType type) {
 void configureSimpleRoundBrush(MyPaintBrush* b) {
     mypaint_brush_from_defaults(b);
     mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OPAQUE, 1.0f);
-    mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, 1.0f);
+    mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, 0.0f);
+    mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 2);
+    mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 0, 0.0f, 0.05f);
+    mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 1, 1.0f, 1.0f);
     mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OPAQUE_LINEARIZE, 0.0f);
     mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_HARDNESS, 0.9f);
     mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_DABS_PER_ACTUAL_RADIUS, 2.0f);
@@ -573,6 +576,7 @@ struct MyPaintEngine::Impl {
     float eraseTargetX{0.0f};
     float eraseTargetY{0.0f};
     float eraseRadius{2.0f};
+    float eraseLastPressure{1.0f};
     bool eraseSquareTip{false};
 
     Impl() {
@@ -645,8 +649,30 @@ bool MyPaintEngine::loadPreset(BrushType type, const std::string& mybJson) {
             }
             mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_ELLIPTICAL_DAB_RATIO, 1.8f);
             mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_SLOW_TRACKING, 0.4f);
+        } else if (type == BrushType::Calligraphy) {
+            mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 2);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 0, 0.0f, -0.7f);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 1, 1.0f, 0.0f);
+            mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, 0.0f);
+            mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 2);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 0, 0.0f, 0.2f);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 1, 1.0f, 1.0f);
+        } else if (type == BrushType::Watercolor) {
+            mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 3);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 0, 0.0f, -0.6f);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 1, 0.6f, 0.0f);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 2, 1.0f, 0.0f);
+            mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, 0.0f);
+            mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 3);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 0, 0.0f, 0.15f);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 1, 0.6f, 1.0f);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 2, 1.0f, 1.0f);
         } else if (type == BrushType::OilBrush) {
             mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_SMUDGE, 0.25f);
+            mypaint_brush_set_base_value(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, 0.0f);
+            mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 2);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 0, 0.0f, 0.08f);
+            mypaint_brush_set_mapping_point(b, MYPAINT_BRUSH_SETTING_OPAQUE_MULTIPLY, MYPAINT_BRUSH_INPUT_PRESSURE, 1, 1.0f, 1.0f);
         } else if (type == BrushType::Crayon) {
             for (int inp = 0; inp < MYPAINT_BRUSH_INPUTS_COUNT; ++inp) {
                 mypaint_brush_set_mapping_n(b, MYPAINT_BRUSH_SETTING_OFFSET_BY_RANDOM, static_cast<MyPaintBrushInput>(inp), 0);
@@ -670,6 +696,9 @@ bool MyPaintEngine::loadEraserPreset(const std::string& mybJson) {
             mypaint_brush_set_mapping_n(m_impl->eraserBrush, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, static_cast<MyPaintBrushInput>(inp), 0);
             mypaint_brush_set_mapping_n(m_impl->eraserBrush, MYPAINT_BRUSH_SETTING_OPAQUE, static_cast<MyPaintBrushInput>(inp), 0);
         }
+        mypaint_brush_set_mapping_n(m_impl->eraserBrush, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 2);
+        mypaint_brush_set_mapping_point(m_impl->eraserBrush, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 0, 0.0f, -0.8f);
+        mypaint_brush_set_mapping_point(m_impl->eraserBrush, MYPAINT_BRUSH_SETTING_RADIUS_LOGARITHMIC, MYPAINT_BRUSH_INPUT_PRESSURE, 1, 1.0f, 0.0f);
     }
     return ok;
 }
@@ -825,6 +854,15 @@ Rect MyPaintEngine::endStroke(Canvas& canvas, BrushType type) {
     return {roi.x, roi.y, roi.width, roi.height};
 }
 
+void MyPaintEngine::abortStroke() {
+    m_impl->activeOpacityZero = false;
+    m_impl->lastPressure = 1.0f;
+    m_impl->eraseLastPressure = 1.0f;
+    m_impl->surface.canvas = nullptr;
+    m_impl->surface.squareTip = false;
+    m_impl->surface.clearAccum();
+}
+
 Rect MyPaintEngine::strokeLine(Canvas& canvas, BrushType type, Point from, Point to, int size, float opacity, Color color) {
     const float fx0 = static_cast<float>(from.x) + 0.5f;
     const float fy0 = static_cast<float>(from.y) + 0.5f;
@@ -848,13 +886,14 @@ Rect MyPaintEngine::strokePoint(Canvas& canvas, BrushType type, Point p, int siz
     return dirty;
 }
 
-Rect MyPaintEngine::beginEraseStroke(Canvas& canvas, float x, float y, int size, Color eraseColor, bool squareTip) {
+Rect MyPaintEngine::beginEraseStroke(Canvas& canvas, float x, float y, int size, Color eraseColor, bool squareTip, float pressure) {
     if (!m_impl->eraserBrush) {
         return {0, 0, 0, 0};
     }
     MyPaintBrush* b = m_impl->eraserBrush;
 
     m_impl->eraseSquareTip = squareTip;
+    m_impl->eraseLastPressure = std::clamp(pressure, 0.01f, 1.0f);
     m_impl->surface.squareTip = squareTip;
     m_impl->surface.canvas = &canvas;
     m_impl->surface.beginAccum(canvas);
@@ -883,9 +922,9 @@ Rect MyPaintEngine::beginEraseStroke(Canvas& canvas, float x, float y, int size,
     m_impl->eraseRadius = radius;
 
     mypaint_brush_new_stroke(b);
-    mypaint_brush_stroke_to(b, &m_impl->surface.parent, x, y, 1.0f, 0.0f, 0.0f, 10.0);
+    mypaint_brush_stroke_to(b, &m_impl->surface.parent, x, y, m_impl->eraseLastPressure, 0.0f, 0.0f, 10.0);
     if (!m_impl->surface.touched) {
-        emitPointDab(b, m_impl->surface, x, y, radius, 1.0f, 0.0f, 0.0f);
+        emitPointDab(b, m_impl->surface, x, y, radius, m_impl->eraseLastPressure, 0.0f, 0.0f);
     }
 
     MyPaintRectangle roi;
@@ -894,12 +933,13 @@ Rect MyPaintEngine::beginEraseStroke(Canvas& canvas, float x, float y, int size,
     return {roi.x, roi.y, roi.width, roi.height};
 }
 
-Rect MyPaintEngine::eraseStrokeTo(Canvas& canvas, float x, float y, double dtime) {
+Rect MyPaintEngine::eraseStrokeTo(Canvas& canvas, float x, float y, double dtime, float pressure) {
     if (!m_impl->eraserBrush) {
         return {0, 0, 0, 0};
     }
     MyPaintBrush* b = m_impl->eraserBrush;
 
+    m_impl->eraseLastPressure = std::clamp(pressure, 0.01f, 1.0f);
     m_impl->surface.squareTip = m_impl->eraseSquareTip;
     m_impl->surface.canvas = &canvas;
     mypaint_surface_begin_atomic(&m_impl->surface.parent);
@@ -915,7 +955,7 @@ Rect MyPaintEngine::eraseStrokeTo(Canvas& canvas, float x, float y, double dtime
 
     for (int i = 1; i <= steps; ++i) {
         const float t = static_cast<float>(i) / static_cast<float>(steps);
-        mypaint_brush_stroke_to(b, &m_impl->surface.parent, prevX + t * dx, prevY + t * dy, 1.0f, 0.0f, 0.0f, stepDtime);
+        mypaint_brush_stroke_to(b, &m_impl->surface.parent, prevX + t * dx, prevY + t * dy, m_impl->eraseLastPressure, 0.0f, 0.0f, stepDtime);
     }
 
     m_impl->eraseTargetX = x;
@@ -945,7 +985,7 @@ Rect MyPaintEngine::endEraseStroke(Canvas& canvas) {
         if (std::hypot(m_impl->eraseTargetX - curX, m_impl->eraseTargetY - curY) <= 0.1f) {
             break;
         }
-        mypaint_brush_stroke_to(b, &m_impl->surface.parent, m_impl->eraseTargetX, m_impl->eraseTargetY, 1.0f, 0.0f, 0.0f, 0.04);
+        mypaint_brush_stroke_to(b, &m_impl->surface.parent, m_impl->eraseTargetX, m_impl->eraseTargetY, m_impl->eraseLastPressure, 0.0f, 0.0f, 0.04);
     }
 
     MyPaintRectangle roi;

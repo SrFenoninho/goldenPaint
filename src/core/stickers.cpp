@@ -122,14 +122,14 @@ Rect stampTransformedBuffer(Canvas& dst,
             const double interpA = w00 * a00 + w10 * a10 + w01 * a01 + w11 * a11;
             const double aTop = interpA * clampedOpacity * edgeCoverage;
 
+            if (aTop <= 0.0 || interpA <= 0.0) {
+                continue;
+            }
+
             touchedMinX = std::min(touchedMinX, px);
             touchedMinY = std::min(touchedMinY, py);
             touchedMaxX = std::max(touchedMaxX, px + 1);
             touchedMaxY = std::max(touchedMaxY, py + 1);
-
-            if (aTop <= 0.0 || interpA <= 0.0) {
-                continue;
-            }
 
             const double premR = w00 * srcRgba[i00] * a00 + w10 * srcRgba[i10] * a10 +
                                  w01 * srcRgba[i01] * a01 + w11 * srcRgba[i11] * a11;

@@ -22,16 +22,16 @@ Flickable {
 
     Connections {
         target: canvasItem
-        function onActiveColorChanged() {
+        function onColorSampled(color) {
             if (shapesPanelRoot.waitingShapeEyeDropper) {
                 shapesPanelRoot.waitingShapeEyeDropper = false
                 if (shapesPanelRoot.editingFillColor) {
-                    canvasItem.shapeFillColor = canvasItem.activeColor
+                    canvasItem.shapeFillColor = color
                     if (!canvasItem.shapeHasFill && !canvasItem.shapeIsOpen) {
                         canvasItem.shapeHasFill = true
                     }
                 } else {
-                    canvasItem.shapeStrokeColor = canvasItem.activeColor
+                    canvasItem.shapeStrokeColor = color
                 }
                 if (canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool) {
                     canvasItem.currentTool = GoldenCanvasItem.ShapeTool

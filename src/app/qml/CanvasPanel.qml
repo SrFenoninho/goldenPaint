@@ -276,13 +276,34 @@ Flickable {
                 spacing: 8
                 Layout.fillWidth: true
 
+                function commitCropInputs() {
+                    var w = parseInt(inputCropWidth.text)
+                    var h = parseInt(inputCropHeight.text)
+                    var curW = canvasItem.cropRect.width
+                    var curH = canvasItem.cropRect.height
+                    var wChanged = !isNaN(w) && w > 0 && w !== curW
+                    var hChanged = !isNaN(h) && h > 0 && h !== curH
+                    if (inputCropHeight.activeFocus && hChanged) {
+                        canvasItem.setCropDimensions(wChanged ? w : curW, h, false)
+                    } else if (wChanged) {
+                        canvasItem.setCropDimensions(w, hChanged ? h : curH, true)
+                    } else if (hChanged) {
+                        canvasItem.setCropDimensions(curW, h, false)
+                    }
+                    inputCropWidth.text = canvasItem.cropRect.width.toString()
+                    inputCropHeight.text = canvasItem.cropRect.height.toString()
+                }
+
                 FluentButton {
                     id: btnConfirmCrop
                     objectName: "btnConfirmCrop"
                     text: "Concluir"
                     highlighted: true
                     Layout.fillWidth: true
-                    onClicked: canvasItem.applyCrop()
+                    onClicked: {
+                        parent.commitCropInputs()
+                        canvasItem.applyCrop()
+                    }
                 }
 
                 FluentButton {

@@ -146,7 +146,8 @@ Rect Brush::paintPoint(Canvas& canvas, Point p) const {
     if (m_useMyPaint && m_type != BrushType::PixelPen) {
         return MyPaintEngine::instance().strokePoint(canvas, m_type, p, m_size, m_opacity, m_color);
     }
-    const uint8_t effectiveAlpha = static_cast<uint8_t>(std::clamp(std::round(static_cast<float>(m_color.a) * m_opacity), 0.0f, 255.0f));
+    const uint8_t effectiveAlpha = static_cast<uint8_t>(
+        std::clamp(std::round(static_cast<float>(m_color.a) * m_opacity * m_strokeOpacityScale), 0.0f, 255.0f));
     if (effectiveAlpha == 0) {
         return {0, 0, 0, 0};
     }
@@ -410,8 +411,12 @@ Rect Brush::beginStroke(Canvas& canvas, Point p, float pressure) const {
         m_recentCount = 1;
         m_prevFreshValid = false;
         m_strokeActive = true;
+        return paintPoint(canvas, p);
     }
-    return paintPoint(canvas, p);
+    m_strokeOpacityScale = std::clamp(pressure, 0.01f, 1.0f);
+    const Rect dirty = paintPoint(canvas, p);
+    m_strokeOpacityScale = 1.0f;
+    return dirty;
 }
 
 Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime, float pressure) const {
@@ -430,6 +435,9 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime, float pressure
 
         const uint8_t effectiveAlpha = static_cast<uint8_t>(
             std::clamp(std::round(static_cast<float>(m_color.a) * m_opacity), 0.0f, 255.0f));
+        if (effectiveAlpha == 0) {
+            return {0, 0, 0, 0};
+        }
         const Color srcCol{m_color.r, m_color.g, m_color.b, effectiveAlpha};
         const int half = (m_size <= 1) ? 0 : (m_size / 2);
         const bool usePixelPerfect = m_pixelPerfect && (m_size == 1);
@@ -595,7 +603,33 @@ Rect Brush::continueStroke(Canvas& canvas, Point p, double dtime, float pressure
         return {dirtyMinX, dirtyMinY, dirtyMaxX - dirtyMinX + 1, dirtyMaxY - dirtyMinY + 1};
     }
 
-    return paintLine(canvas, prev, p);
+    if (p == prev) {
+        return {0, 0, 0, 0};
+    }
+    const float dx = static_cast<float>(p.x - prev.x);
+    const float dy = static_cast<float>(p.y - prev.y);
+    const float dist = std::hypot(dx, dy);
+    const float radius = static_cast<float>(m_size) / 2.0f;
+    const float stepDist = (m_type == BrushType::SprayCan) ? std::max(2.0f, radius * 0.4f)
+                         : (m_type == BrushType::Calligraphy) ? std::max(0.5f, radius * 0.2f)
+                         : std::max(0.5f, radius * 0.25f);
+    const int steps = std::max(1, static_cast<int>(std::ceil(dist / stepDist)));
+    m_strokeOpacityScale = std::clamp(pressure, 0.01f, 1.0f);
+    int lastX = prev.x;
+    int lastY = prev.y;
+    for (int i = 1; i <= steps; ++i) {
+        const float t = static_cast<float>(i) / static_cast<float>(steps);
+        const int sx = static_cast<int>(std::round(static_cast<float>(prev.x) + t * dx));
+        const int sy = static_cast<int>(std::round(static_cast<float>(prev.y) + t * dy));
+        if (sx == lastX && sy == lastY) {
+            continue;
+        }
+        lastX = sx;
+        lastY = sy;
+        paintPoint(canvas, {sx, sy});
+    }
+    m_strokeOpacityScale = 1.0f;
+    return computeStrokeBounds(canvas.width(), canvas.height(), prev, p, m_size);
 }
 
 Rect Brush::endStroke(Canvas& canvas) const {
@@ -603,10 +637,22 @@ Rect Brush::endStroke(Canvas& canvas) const {
         return MyPaintEngine::instance().endStroke(canvas, m_type);
     }
     m_strokeActive = false;
+    m_strokeOpacityScale = 1.0f;
     m_strokeVisited.clear();
     m_recentCount = 0;
     m_prevFreshValid = false;
     return {0, 0, 0, 0};
+}
+
+void Brush::abortStroke() const {
+    if (m_useMyPaint && m_type != BrushType::PixelPen) {
+        MyPaintEngine::instance().abortStroke();
+    }
+    m_strokeActive = false;
+    m_strokeOpacityScale = 1.0f;
+    m_strokeVisited.clear();
+    m_recentCount = 0;
+    m_prevFreshValid = false;
 }
 
 } // namespace golden

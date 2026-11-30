@@ -482,85 +482,6 @@ void drawShapeOnPluto(plutovg_canvas_t* pluto, const ShapeParams& params, float 
     plutovg_canvas_restore(pluto);
 }
 
-Rect estimateShapeBounds(const ShapeParams& p) {
-    float minX = std::min(p.x, p.x + p.width);
-    float maxX = std::max(p.x, p.x + p.width);
-    float minY = std::min(p.y, p.y + p.height);
-    float maxY = std::max(p.y, p.y + p.height);
-
-    if (isOpenLineOrCurve(p.type)) {
-        PointF pts[5];
-        const int cnt = resolveLinePoints(p, pts);
-        if (cnt > 0) {
-            minX = maxX = pts[0].x;
-            minY = maxY = pts[0].y;
-            for (int i = 1; i < cnt; ++i) {
-                minX = std::min(minX, pts[i].x);
-                maxX = std::max(maxX, pts[i].x);
-                minY = std::min(minY, pts[i].y);
-                maxY = std::max(maxY, pts[i].y);
-            }
-            if (p.type == ShapeType::FivePointCurve) {
-                for (int seg = 0; seg < 4; ++seg) {
-                    PointF c1, c2;
-                    fivePointSegmentControls(pts, seg, c1, c2);
-                    minX = std::min({minX, c1.x, c2.x});
-                    maxX = std::max({maxX, c1.x, c2.x});
-                    minY = std::min({minY, c1.y, c2.y});
-                    maxY = std::max({maxY, c1.y, c2.y});
-                }
-            }
-        }
-    } else {
-        maxX = std::max(maxX, minX + 1.0f);
-        maxY = std::max(maxY, minY + 1.0f);
-    }
-
-    const float margin = std::max(8.0f, p.strokeWidth * 5.0f + 8.0f);
-
-    if (std::abs(p.rotationDeg) > 1e-4f || p.flipHorizontal || p.flipVertical) {
-        const PointF center = shapeRotationCenter(p);
-        const float rad = PLUTOVG_DEG2RAD(p.rotationDeg);
-        const float cs = std::cos(rad);
-        const float sn = std::sin(rad);
-        const float sx = p.flipHorizontal ? -1.0f : 1.0f;
-        const float sy = p.flipVertical ? -1.0f : 1.0f;
-        const PointF corners[4] = {
-            {minX, minY}, {maxX, minY}, {maxX, maxY}, {minX, maxY}
-        };
-        float rMinX = 0.0f;
-        float rMaxX = 0.0f;
-        float rMinY = 0.0f;
-        float rMaxY = 0.0f;
-        for (int i = 0; i < 4; ++i) {
-            const float dx = (corners[i].x - center.x) * sx;
-            const float dy = (corners[i].y - center.y) * sy;
-            const float rx = center.x + dx * cs - dy * sn;
-            const float ry = center.y + dx * sn + dy * cs;
-            if (i == 0) {
-                rMinX = rMaxX = rx;
-                rMinY = rMaxY = ry;
-            } else {
-                rMinX = std::min(rMinX, rx);
-                rMaxX = std::max(rMaxX, rx);
-                rMinY = std::min(rMinY, ry);
-                rMaxY = std::max(rMaxY, ry);
-            }
-        }
-        const int x0 = static_cast<int>(std::floor(rMinX - margin));
-        const int y0 = static_cast<int>(std::floor(rMinY - margin));
-        const int x1 = static_cast<int>(std::ceil(rMaxX + margin));
-        const int y1 = static_cast<int>(std::ceil(rMaxY + margin));
-        return {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
-    }
-
-    const int x0 = static_cast<int>(std::floor(minX - margin));
-    const int y0 = static_cast<int>(std::floor(minY - margin));
-    const int x1 = static_cast<int>(std::ceil(maxX + margin));
-    const int y1 = static_cast<int>(std::ceil(maxY + margin));
-    return {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
-}
-
 void putPixelRgbaOver(std::vector<uint8_t>& buf, int w, int h, int x, int y, Color src) {
     if (x < 0 || x >= w || y < 0 || y >= h || src.a == 0) {
         return;
@@ -912,6 +833,85 @@ std::vector<uint8_t> renderPixelPerfectShapeRgba(int surfaceWidth, int surfaceHe
 }
 
 } // namespace
+
+Rect estimateShapeBounds(const ShapeParams& p) {
+    float minX = std::min(p.x, p.x + p.width);
+    float maxX = std::max(p.x, p.x + p.width);
+    float minY = std::min(p.y, p.y + p.height);
+    float maxY = std::max(p.y, p.y + p.height);
+
+    if (isOpenLineOrCurve(p.type)) {
+        PointF pts[5];
+        const int cnt = resolveLinePoints(p, pts);
+        if (cnt > 0) {
+            minX = maxX = pts[0].x;
+            minY = maxY = pts[0].y;
+            for (int i = 1; i < cnt; ++i) {
+                minX = std::min(minX, pts[i].x);
+                maxX = std::max(maxX, pts[i].x);
+                minY = std::min(minY, pts[i].y);
+                maxY = std::max(maxY, pts[i].y);
+            }
+            if (p.type == ShapeType::FivePointCurve) {
+                for (int seg = 0; seg < 4; ++seg) {
+                    PointF c1, c2;
+                    fivePointSegmentControls(pts, seg, c1, c2);
+                    minX = std::min({minX, c1.x, c2.x});
+                    maxX = std::max({maxX, c1.x, c2.x});
+                    minY = std::min({minY, c1.y, c2.y});
+                    maxY = std::max({maxY, c1.y, c2.y});
+                }
+            }
+        }
+    } else {
+        maxX = std::max(maxX, minX + 1.0f);
+        maxY = std::max(maxY, minY + 1.0f);
+    }
+
+    const float margin = std::max(8.0f, p.strokeWidth * 5.0f + 8.0f);
+
+    if (std::abs(p.rotationDeg) > 1e-4f || p.flipHorizontal || p.flipVertical) {
+        const PointF center = shapeRotationCenter(p);
+        const float rad = PLUTOVG_DEG2RAD(p.rotationDeg);
+        const float cs = std::cos(rad);
+        const float sn = std::sin(rad);
+        const float sx = p.flipHorizontal ? -1.0f : 1.0f;
+        const float sy = p.flipVertical ? -1.0f : 1.0f;
+        const PointF corners[4] = {
+            {minX, minY}, {maxX, minY}, {maxX, maxY}, {minX, maxY}
+        };
+        float rMinX = 0.0f;
+        float rMaxX = 0.0f;
+        float rMinY = 0.0f;
+        float rMaxY = 0.0f;
+        for (int i = 0; i < 4; ++i) {
+            const float dx = (corners[i].x - center.x) * sx;
+            const float dy = (corners[i].y - center.y) * sy;
+            const float rx = center.x + dx * cs - dy * sn;
+            const float ry = center.y + dx * sn + dy * cs;
+            if (i == 0) {
+                rMinX = rMaxX = rx;
+                rMinY = rMaxY = ry;
+            } else {
+                rMinX = std::min(rMinX, rx);
+                rMaxX = std::max(rMaxX, rx);
+                rMinY = std::min(rMinY, ry);
+                rMaxY = std::max(rMaxY, ry);
+            }
+        }
+        const int x0 = static_cast<int>(std::floor(rMinX - margin));
+        const int y0 = static_cast<int>(std::floor(rMinY - margin));
+        const int x1 = static_cast<int>(std::ceil(rMaxX + margin));
+        const int y1 = static_cast<int>(std::ceil(rMaxY + margin));
+        return {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
+    }
+
+    const int x0 = static_cast<int>(std::floor(minX - margin));
+    const int y0 = static_cast<int>(std::floor(minY - margin));
+    const int x1 = static_cast<int>(std::ceil(maxX + margin));
+    const int y1 = static_cast<int>(std::ceil(maxY + margin));
+    return {x0, y0, std::max(1, x1 - x0), std::max(1, y1 - y0)};
+}
 
 std::vector<uint8_t> renderShapeToRgba(int surfaceWidth, int surfaceHeight, const ShapeParams& params) {
     if (surfaceWidth <= 0 || surfaceHeight <= 0) {

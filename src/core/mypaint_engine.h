@@ -21,13 +21,14 @@ public:
     Rect beginStroke(Canvas& canvas, BrushType type, float x, float y, int size, float opacity, Color color, float pressure = 1.0f);
     Rect strokeTo(Canvas& canvas, BrushType type, float x, float y, double dtime, float pressure = 1.0f);
     Rect endStroke(Canvas& canvas, BrushType type);
+    void abortStroke();
 
     Rect strokeLine(Canvas& canvas, BrushType type, Point from, Point to, int size, float opacity, Color color);
     Rect strokePoint(Canvas& canvas, BrushType type, Point p, int size, float opacity, Color color);
 
     Rect beginEraseStroke(Canvas& canvas, float x, float y, int size,
-                          Color eraseColor = {0, 0, 0, 0}, bool squareTip = false);
-    Rect eraseStrokeTo(Canvas& canvas, float x, float y, double dtime);
+                          Color eraseColor = {0, 0, 0, 0}, bool squareTip = false, float pressure = 1.0f);
+    Rect eraseStrokeTo(Canvas& canvas, float x, float y, double dtime, float pressure = 1.0f);
     Rect endEraseStroke(Canvas& canvas);
 
     Rect eraseLine(Canvas& canvas, Point from, Point to, int size,

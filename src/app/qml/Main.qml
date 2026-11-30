@@ -10,7 +10,7 @@ ApplicationWindow {
     height: 800
     minimumWidth: 1000
     minimumHeight: 600
-    title: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split("/").pop() : "Sem título") +
+    title: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split(/[\\/]/).pop() : "Sem título") +
            (canvasItem.isModified ? " *" : "") + " - Golden Paint"
     color: "#363941"
 
@@ -152,9 +152,10 @@ ApplicationWindow {
     Shortcut {
         sequences: ["Escape"]
         context: Qt.ApplicationShortcut
-        enabled: window.hasOpenModal || window.menuOpen || window.historyBarOpen ||
-                 canvasItem.textBoxActive || canvasItem.cropActive ||
-                 canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasSelection
+        enabled: (window.hasOpenModal || window.menuOpen || window.historyBarOpen ||
+                  canvasItem.textBoxActive || canvasItem.cropActive ||
+                  canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasSelection) &&
+                 (!window.isTextInputFocused || window.hasOpenModal || window.menuOpen || canvasItem.textBoxActive)
         onActivated: {
             if (colorDialog.visible) {
                 colorDialog.close()
@@ -210,25 +211,25 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Ctrl++", "Ctrl+="]
-        enabled: !window.hasOpenModal
+        enabled: !window.hasOpenModal && !window.menuOpen
         onActivated: canvasItem.setZoomAnchored(canvasItem.zoom * 1.25, workspace.width / 2, workspace.height / 2)
     }
 
     Shortcut {
         sequences: ["Ctrl+-"]
-        enabled: !window.hasOpenModal
+        enabled: !window.hasOpenModal && !window.menuOpen
         onActivated: canvasItem.setZoomAnchored(canvasItem.zoom / 1.25, workspace.width / 2, workspace.height / 2)
     }
 
     Shortcut {
         sequences: ["Ctrl+0", "Ctrl+1"]
-        enabled: !window.hasOpenModal
+        enabled: !window.hasOpenModal && !window.menuOpen
         onActivated: canvasItem.resetView(workspace.width, workspace.height)
     }
 
     Shortcut {
         sequences: ["Ctrl+9"]
-        enabled: !window.hasOpenModal
+        enabled: !window.hasOpenModal && !window.menuOpen
         onActivated: canvasItem.fitToWindow(workspace.width, workspace.height)
     }
 
@@ -425,13 +426,19 @@ ApplicationWindow {
         }
     }
 
+    function stripFileExtension(path) {
+        var sepIdx = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"))
+        var dotIdx = path.lastIndexOf(".")
+        return (dotIdx > sepIdx + 1) ? path.substring(0, dotIdx) : path
+    }
+
     function triggerOpen() {
         if (canvasItem.isModified) {
             pendingAction = "open"
             dialogConfirmUnsaved.open()
         } else {
             var file = canvasItem.getOpenFileNameNative("Abrir",
-                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Todos os ficheiros (*)")
+                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif);;Todos os ficheiros (*)")
             if (file && file !== "") {
                 if (canvasItem.openFile(file)) {
                     canvasItem.fitToWindow(workspace.width, workspace.height)
@@ -443,7 +450,7 @@ ApplicationWindow {
 
     function triggerInsert() {
         var file = canvasItem.getOpenFileNameNative("Inserir imagem",
-            "Imagens (*.png *.jpg *.jpeg *.bmp *.webp *.svg);;Todos os ficheiros (*)")
+            "Imagens (*.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif *.svg);;Todos os ficheiros (*)")
         if (file && file !== "") {
             if (canvasItem.insertImageAsSelection(file, workspace.width, workspace.height)) {
                 menuOpen = false
@@ -470,11 +477,10 @@ ApplicationWindow {
     function triggerSaveAs() {
         var defName = canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath : "projeto.ora"
         if (!defName.toLowerCase().endsWith(".ora")) {
-            var dotIdx = defName.lastIndexOf(".")
-            defName = (dotIdx > 0 ? defName.substring(0, dotIdx) : defName) + ".ora"
+            defName = stripFileExtension(defName) + ".ora"
         }
         var file = canvasItem.getSaveFileNameNative("Guardar como projeto", defName,
-            "OpenRaster (*.ora);;Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff)")
+            "OpenRaster (*.ora);;Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif)")
         if (file && file !== "") {
             if (canvasItem.layerCount > 1 && !file.toLowerCase().endsWith(".ora")) {
                 dialogConfirmFlatten.targetPath = file
@@ -492,8 +498,7 @@ ApplicationWindow {
     function triggerSaveAsImage() {
         var baseName = "imagem.png"
         if (canvasItem.currentFilePath !== "") {
-            var dotIdx = canvasItem.currentFilePath.lastIndexOf(".")
-            baseName = (dotIdx > 0 ? canvasItem.currentFilePath.substring(0, dotIdx) : canvasItem.currentFilePath) + ".png"
+            baseName = stripFileExtension(canvasItem.currentFilePath) + ".png"
         }
         var file = canvasItem.getSaveFileNameNative("Guardar como imagem", baseName,
             "Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif)")
@@ -579,7 +584,7 @@ ApplicationWindow {
             menuOpen = false
         } else if (pendingAction === "open") {
             var file = canvasItem.getOpenFileNameNative("Abrir",
-                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Todos os ficheiros (*)")
+                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif);;Todos os ficheiros (*)")
             if (file && file !== "") {
                 if (canvasItem.openFile(file)) {
                     canvasItem.fitToWindow(workspace.width, workspace.height)
@@ -923,6 +928,7 @@ ApplicationWindow {
             id: historyBar
             objectName: "historyBar"
             Layout.fillWidth: true
+            Layout.preferredHeight: 40
             height: 40
             color: "#2B2B2B"
             visible: window.historyBarOpen
@@ -1280,6 +1286,13 @@ ApplicationWindow {
                 onHeightChanged: centerInitialView()
                 Component.onCompleted: centerInitialView()
 
+                onActiveFocusChanged: {
+                    if (!activeFocus) {
+                        window.spacePressed = false
+                        canvasItem.shiftPressed = false
+                    }
+                }
+
                 Keys.onPressed: function(event) {
                     if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
                         window.spacePressed = true
@@ -1341,6 +1354,10 @@ ApplicationWindow {
                         if (isPanning) {
                             isPanning = false
                         }
+                    }
+
+                    onCanceled: {
+                        isPanning = false
                     }
 
                     onWheel: function(wheel) {
@@ -1407,8 +1424,8 @@ ApplicationWindow {
 
                             cursorShape: {
                                 if (window.spacePressed) return isPanning ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                                if (canvasItem.activeLayerHidden) return Qt.ForbiddenCursor
                                 if (canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool) return Qt.CrossCursor
+                                if (canvasItem.activeLayerHidden) return Qt.ForbiddenCursor
                                 return Qt.ArrowCursor
                             }
 
@@ -1474,16 +1491,26 @@ ApplicationWindow {
                             }
 
                             onReleased: function(mouse) {
-                                if (isPanning) {
+                                if (isPanning && (mouse.button === Qt.MiddleButton || mouse.button === Qt.LeftButton)) {
                                     isPanning = false
-                                    return
                                 }
                                 if (mouse.button === Qt.RightButton && isRightErasing) {
                                     isRightErasing = false
                                     canvasItem.endRightErase()
-                                    return
                                 }
                                 if (mouse.button === Qt.LeftButton && isLeftStroking) {
+                                    isLeftStroking = false
+                                    canvasItem.endStroke()
+                                }
+                            }
+
+                            onCanceled: {
+                                isPanning = false
+                                if (isRightErasing) {
+                                    isRightErasing = false
+                                    canvasItem.endRightErase()
+                                }
+                                if (isLeftStroking) {
                                     isLeftStroking = false
                                     canvasItem.endStroke()
                                 }
@@ -1726,7 +1753,7 @@ ApplicationWindow {
                                         var rad = canvasItem.textRotation * Math.PI / 180.0
                                         var localDx = (p.x - dragStartX) * Math.cos(rad) + (p.y - dragStartY) * Math.sin(rad)
                                         var newW = Math.max(24, Math.round(startW + localDx))
-                                        canvasItem.resizeTextBox(newW, canvasItem.textBoxRect.height)
+                                        canvasItem.resizeTextBoxFromRightEdge(newW)
                                     }
                                 }
                             }
@@ -2659,10 +2686,14 @@ ApplicationWindow {
                                     if (nw !== startW || nh !== startH || px !== 0 || py !== 0) {
                                         var resample = window.canvasResampleImage
                                         var ok = canvasItem.resizeOrResampleCanvasWithOffset(nw, nh, resample, -px, -py)
-                                        if (ok && !resample && (px !== 0 || py !== 0)) {
+                                        if (ok && (px !== 0 || py !== 0)) {
                                             canvasItem.panBy(px * canvasItem.zoom, py * canvasItem.zoom)
                                         }
                                     }
+                                }
+
+                                onCanceled: {
+                                    canvasResizeHandlesOverlay.dragging = false
                                 }
                             }
                         }
@@ -2705,7 +2736,7 @@ ApplicationWindow {
                     anchors.bottomMargin: hScrollBar.visible ? 12 : 0
                     readonly property real scaledH: canvasItem.canvasHeight * canvasItem.zoom
                     readonly property real totalH: scaledH + workspace.height
-                    visible: scaledH > workspace.height || Math.abs(canvasItem.panY - (workspace.height - scaledH) * 0.5) > 2
+                    visible: canvasItem.showCanvas && (pressed || scaledH > workspace.height || Math.abs(canvasItem.panY - (workspace.height - scaledH) * 0.5) > 2)
                     size: Math.min(1.0, workspace.height / Math.max(1.0, totalH))
                     onPositionChanged: {
                         if (pressed) {
@@ -2744,7 +2775,7 @@ ApplicationWindow {
                     anchors.bottom: parent.bottom
                     readonly property real scaledW: canvasItem.canvasWidth * canvasItem.zoom
                     readonly property real totalW: scaledW + workspace.width
-                    visible: scaledW > workspace.width || Math.abs(canvasItem.panX - (workspace.width - scaledW) * 0.5) > 2
+                    visible: canvasItem.showCanvas && (pressed || scaledW > workspace.width || Math.abs(canvasItem.panX - (workspace.width - scaledW) * 0.5) > 2)
                     size: Math.min(1.0, workspace.width / Math.max(1.0, totalW))
                     onPositionChanged: {
                         if (pressed) {

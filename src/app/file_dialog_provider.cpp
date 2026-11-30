@@ -107,7 +107,7 @@ QString DefaultFileDialogProvider::getOpenFileName(const QString& title, const Q
     }
     const QString dlgTitle = title.isEmpty() ? QStringLiteral("Abrir ficheiro") : title;
     const QString dlgFilter = filter.isEmpty()
-        ? QStringLiteral("Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif)")
+        ? QStringLiteral("Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif)")
         : filter;
     QFileDialog dialog(QApplication::activeWindow(), dlgTitle, QString(), dlgFilter);
     dialog.setAcceptMode(QFileDialog::AcceptOpen);

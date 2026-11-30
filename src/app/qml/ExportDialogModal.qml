@@ -26,6 +26,7 @@ Rectangle {
     readonly property bool supportsQuality: formatIndex === 1 || formatIndex === 2
     readonly property bool supportsAlpha: formatIndex === 0 || formatIndex === 2 || formatIndex === 4
     readonly property bool effectiveAlpha: supportsAlpha && preserveTransparency
+    readonly property bool formatSupported: formatIndex === 2 ? webpSupported : (formatIndex === 4 ? tiffSupported : true)
 
     function formatBytes(bytes) {
         if (!bytes || bytes <= 0) return "--"
@@ -65,6 +66,7 @@ Rectangle {
     }
 
     function performExport() {
+        if (!formatSupported) return false
         var extList = [".png", ".jpg", ".webp", ".bmp", ".tiff"]
         var filters = [
             "Imagens PNG (*.png)",
@@ -75,7 +77,7 @@ Rectangle {
         ]
         var base = "imagem"
         if (canvasItem.currentFilePath !== "") {
-            var leaf = canvasItem.currentFilePath.split("/").pop()
+            var leaf = canvasItem.currentFilePath.split(/[\\/]/).pop()
             var dotIdx = leaf.lastIndexOf(".")
             base = dotIdx > 0 ? leaf.substring(0, dotIdx) : leaf
         }
@@ -310,6 +312,12 @@ Rectangle {
                                         previewDebounce.restart()
                                     }
                                 }
+                                onEditingFinished: {
+                                    exportDialog.syncingDims = true
+                                    text = exportDialog.exportWidth.toString()
+                                    inputExportHeight.text = exportDialog.exportHeight.toString()
+                                    exportDialog.syncingDims = false
+                                }
                             }
                         }
 
@@ -346,6 +354,12 @@ Rectangle {
                                         previewDebounce.restart()
                                     }
                                 }
+                                onEditingFinished: {
+                                    exportDialog.syncingDims = true
+                                    inputExportWidth.text = exportDialog.exportWidth.toString()
+                                    text = exportDialog.exportHeight.toString()
+                                    exportDialog.syncingDims = false
+                                }
                             }
                         }
                     }
@@ -355,7 +369,24 @@ Rectangle {
                         objectName: "cbExportLockRatio"
                         text: "Manter proporções"
                         checked: exportDialog.lockRatio
-                        onToggled: exportDialog.lockRatio = checked
+                        onToggled: {
+                            exportDialog.lockRatio = checked
+                            if (checked && canvasItem.canvasWidth > 0 && canvasItem.canvasHeight > 0) {
+                                exportDialog.syncingDims = true
+                                var nw = Math.max(1, Math.min(8192, exportDialog.exportWidth))
+                                var nh = Math.max(1, Math.round(nw * canvasItem.canvasHeight / canvasItem.canvasWidth))
+                                if (nh > 8192) {
+                                    nh = 8192
+                                    nw = Math.max(1, Math.min(8192, Math.round(nh * canvasItem.canvasWidth / canvasItem.canvasHeight)))
+                                }
+                                exportDialog.exportWidth = nw
+                                exportDialog.exportHeight = nh
+                                inputExportWidth.text = nw.toString()
+                                inputExportHeight.text = nh.toString()
+                                exportDialog.syncingDims = false
+                                previewDebounce.restart()
+                            }
+                        }
                     }
 
                     FluentSwitch {
@@ -405,6 +436,17 @@ Rectangle {
                 }
             }
 
+            Text {
+                id: lblExportUnsupportedFormat
+                objectName: "lblExportUnsupportedFormat"
+                Layout.fillWidth: true
+                visible: !exportDialog.formatSupported
+                text: "Formato " + comboExportFormat.displayText + " indisponível neste sistema."
+                font.pixelSize: 12
+                color: "#C62828"
+                wrapMode: Text.WordWrap
+            }
+
             RowLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 6
@@ -426,6 +468,7 @@ Rectangle {
                     objectName: "btnConfirmExport"
                     text: "Exportar..."
                     highlighted: true
+                    enabled: exportDialog.formatSupported
                     leftPadding: 16
                     rightPadding: 16
                     onClicked: exportDialog.performExport()

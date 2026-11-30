@@ -72,6 +72,8 @@ struct ShapeParams {
     bool flipVertical{false};
 };
 
+Rect estimateShapeBounds(const ShapeParams& params);
+
 std::vector<uint8_t> renderShapeToRgba(int surfaceWidth, int surfaceHeight, const ShapeParams& params);
 
 Rect stampShape(Canvas& canvas, const ShapeParams& params);

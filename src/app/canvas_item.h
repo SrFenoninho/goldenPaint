@@ -441,6 +441,7 @@ public:
     Q_INVOKABLE bool commitTextBox();
     Q_INVOKABLE void cancelTextBox();
     Q_INVOKABLE void resizeTextBox(int newWidth, int newHeight);
+    Q_INVOKABLE void resizeTextBoxFromRightEdge(int newWidth);
     Q_INVOKABLE void moveTextBox(int x, int y);
 
     int shapeType() const;
@@ -539,6 +540,7 @@ signals:
     void currentToolChanged();
     void toolChanged();
     void activeColorChanged();
+    void colorSampled(const QColor& color);
     void brushSizeChanged();
     void brushOpacityChanged();
     void eraserSizeChanged();
@@ -603,6 +605,8 @@ private:
     golden::Rect floatingDestinationBounds() const;
     void clipActiveStrokeToSelection(const std::vector<uint8_t>& beforePixels, const golden::Rect& dirty);
     bool renderFloatingSelectionCanvas(golden::Canvas& outCanvas) const;
+    bool renderActiveTextBoxRgba(std::vector<uint8_t>& outRgba, int& outW, int& outH) const;
+    golden::Canvas compositeWithActiveOverlays() const;
     qreal activeCropAspectRatio() const;
     void resetBaseBackgroundMask(uint8_t fillVal);
     void syncBaseBackgroundMaskFromLayer0Alpha();
@@ -721,6 +725,7 @@ private:
     QRect m_selectionRect;
     std::vector<uint8_t> m_selectionMask;
     std::vector<golden::Point> m_lassoPolygon;
+    std::vector<QPointF> m_floatingOrigLassoNorm;
     std::vector<golden::Point> m_initialMoveLassoPolygon;
     std::vector<golden::Point> m_lassoPoints;
     bool m_isLassoSelecting{false};

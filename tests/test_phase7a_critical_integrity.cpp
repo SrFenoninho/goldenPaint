@@ -424,16 +424,21 @@ void testB11ToB15ModalsDnDHistoryBannerAndSuffix(QQuickWindow* window, GoldenCan
     canvasItem->newDocument(120, 100);
     canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
     canvasItem->setBrushSize(4);
-    canvasItem->startStroke(20, 20);
-    canvasItem->endStroke();
-    canvasItem->startStroke(40, 20);
-    canvasItem->endStroke();
+    for (int i = 0; i < 6; ++i) {
+        canvasItem->startStroke(15 + i * 15, 20);
+        canvasItem->endStroke();
+    }
     window->setProperty("historyBarOpen", true);
+    auto* historyBar = findVisual(window->contentItem(), QStringLiteral("historyBar"));
     auto* btnPlay = findVisual(window->contentItem(), QStringLiteral("btnHistoryPlay"));
     auto* playbackTimer = window->findChild<QObject*>(QStringLiteral("historyPlaybackTimer"));
-    CHECK(btnPlay != nullptr && playbackTimer != nullptr);
-    QTRY_VERIFY_WITH_TIMEOUT(btnPlay->isVisible() && btnPlay->width() >= 20.0 &&
-                             btnPlay->mapToScene(QPointF(0, 0)).y() >= 60.0, 500);
+    CHECK(historyBar != nullptr && btnPlay != nullptr && playbackTimer != nullptr);
+    QTRY_VERIFY_WITH_TIMEOUT(historyBar->isVisible() && historyBar->height() >= 30.0 &&
+                             btnPlay->isVisible() && btnPlay->isEnabled() &&
+                             btnPlay->width() >= 20.0 && btnPlay->height() >= 20.0 &&
+                             btnPlay->x() > 20.0 &&
+                             btnPlay->mapToScene(QPointF(0, 0)).y() >= 60.0, 2000);
+    QCoreApplication::processEvents();
     clickVisual(window, btnPlay);
     CHECK(playbackTimer->property("running").toBool());
 

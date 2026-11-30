@@ -358,10 +358,24 @@ void applySelectionClip(Canvas& canvas,
             } else {
                 const uint32_t wNew = static_cast<uint32_t>(m);
                 const uint32_t wOld = 255U - wNew;
-                for (int c = 0; c < 4; ++c) {
-                    raw[off + c] = static_cast<uint8_t>(
-                        (static_cast<uint32_t>(raw[off + c]) * wNew +
-                         static_cast<uint32_t>(beforePixels[off + c]) * wOld + 127U) / 255U);
+                const uint32_t aNewW = static_cast<uint32_t>(raw[off + 3]) * wNew;
+                const uint32_t aOldW = static_cast<uint32_t>(beforePixels[off + 3]) * wOld;
+                const uint32_t sumAW = aNewW + aOldW;
+                const uint32_t outA = (sumAW + 127U) / 255U;
+                if (sumAW == 0U || outA == 0U) {
+                    raw[off + 0] = 0;
+                    raw[off + 1] = 0;
+                    raw[off + 2] = 0;
+                    raw[off + 3] = 0;
+                } else {
+                    const uint32_t halfSum = sumAW / 2U;
+                    for (int c = 0; c < 3; ++c) {
+                        raw[off + c] = static_cast<uint8_t>(std::min<uint32_t>(
+                            255U,
+                            (static_cast<uint32_t>(raw[off + c]) * aNewW +
+                             static_cast<uint32_t>(beforePixels[off + c]) * aOldW + halfSum) / sumAW));
+                    }
+                    raw[off + 3] = static_cast<uint8_t>(std::min<uint32_t>(255U, outA));
                 }
             }
         }

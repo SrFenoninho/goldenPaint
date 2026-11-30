@@ -32,6 +32,8 @@ if(TARGET golden_paint)
         DESTINATION share/licenses/golden_paint RENAME LICENSE.libmypaint)
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/brushes/LICENSE"
         DESTINATION share/licenses/golden_paint RENAME LICENSE.mypaint-brushes)
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/brushes/NOTICE"
+        DESTINATION share/licenses/golden_paint RENAME NOTICE.mypaint-brushes)
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/plutovg/LICENSE"
         DESTINATION share/licenses/golden_paint RENAME LICENSE.plutovg)
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/app/assets/stickers/LICENSE"
@@ -89,9 +91,5 @@ if(WIN32)
     set(CPACK_NSIS_MUI_ICON "${CMAKE_CURRENT_SOURCE_DIR}/tools/packaging/windows/GoldenPaint.ico")
     set(CPACK_NSIS_MUI_UNIICON "${CMAKE_CURRENT_SOURCE_DIR}/tools/packaging/windows/GoldenPaint.ico")
 endif()
-set(CPACK_NSIS_CREATE_ICONS_EXTRA
-    "CreateShortCut '$SMPROGRAMS\\\\$STARTMENU_FOLDER\\\\Golden Paint.lnk' '$INSTDIR\\\\bin\\\\golden_paint.exe'")
-set(CPACK_NSIS_DELETE_ICONS_EXTRA
-    "Delete '$SMPROGRAMS\\\\$MUI_TEMP\\\\Golden Paint.lnk'")
 
 include(CPack)

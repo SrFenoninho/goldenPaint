@@ -107,7 +107,7 @@ Rectangle {
                     anchors.leftMargin: 18
                     anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split("/").pop() : "Sem título") + " - Golden Paint"
+                    text: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split(/[\\/]/).pop() : "Sem título") + " - Golden Paint"
                     font.pixelSize: 12
                     color: "#222222"
                     elide: Text.ElideMiddle
@@ -259,14 +259,25 @@ Rectangle {
         anchors.bottom: parent.bottom
         color: "#F6F7F9"
 
-        ColumnLayout {
+        Flickable {
+            id: menuRightScroll
             anchors.fill: parent
-            anchors.leftMargin: 56
-            anchors.topMargin: 48
-            anchors.rightMargin: 48
-            anchors.bottomMargin: 32
-            spacing: 0
+            contentWidth: width
+            contentHeight: menuRightCol.implicitHeight + 80
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
             visible: menuOverlay.activeSection === "saveAs"
+
+            ScrollBar.vertical: ScrollBar {
+                policy: ScrollBar.AsNeeded
+            }
+
+            ColumnLayout {
+                id: menuRightCol
+                x: 56
+                y: 48
+                width: Math.max(0, menuRightScroll.width - 104)
+                spacing: 0
 
             Text {
                 text: "Guardar como cópia"
@@ -468,12 +479,17 @@ Rectangle {
                 }
 
                 Flickable {
+                    id: recentFilesFlickable
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.min(200, recentFilesCol.implicitHeight)
                     contentWidth: width
                     contentHeight: recentFilesCol.implicitHeight
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
+
+                    ScrollBar.vertical: ScrollBar {
+                        policy: ScrollBar.AsNeeded
+                    }
 
                     ColumnLayout {
                         id: recentFilesCol
@@ -483,12 +499,16 @@ Rectangle {
                         Repeater {
                             model: canvasItem.recentFiles
                             delegate: Button {
+                                id: recentFileBtn
                                 objectName: "btnRecentFile_" + index
-                                text: modelData.split("/").pop()
+                                text: modelData.split(/[\\/]/).pop()
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 34
                                 flat: true
-                                padding: 0
+                                leftPadding: 10
+                                rightPadding: 10
+                                topPadding: 0
+                                bottomPadding: 0
                                 hoverEnabled: true
                                 ToolTip.visible: hovered
                                 ToolTip.text: modelData
@@ -502,17 +522,15 @@ Rectangle {
                                 }
 
                                 contentItem: RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 10
-                                    anchors.rightMargin: 10
                                     spacing: 8
 
                                     Text {
-                                        text: modelData.split("/").pop()
+                                        text: modelData.split(/[\\/]/).pop()
                                         font.pixelSize: 12
                                         font.bold: true
                                         color: "#222222"
                                         elide: Text.ElideRight
+                                        Layout.maximumWidth: Math.max(120, Math.round(recentFileBtn.width * 0.45))
                                     }
 
                                     Text {
@@ -528,8 +546,7 @@ Rectangle {
                     }
                 }
             }
-
-            Item { Layout.fillHeight: true }
         }
+    }
     }
 }

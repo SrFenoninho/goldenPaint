@@ -81,6 +81,9 @@ float Layer::opacity() const {
 }
 
 void Layer::setOpacity(float opacity) {
+    if (!std::isfinite(opacity)) {
+        return;
+    }
     m_opacity = std::clamp(opacity, 0.0f, 1.0f);
 }
 

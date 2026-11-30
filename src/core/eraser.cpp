@@ -105,21 +105,21 @@ Rect Eraser::paintLine(Canvas& canvas, Point from, Point to) const {
     return computeStrokeBounds(canvas.width(), canvas.height(), from, to, m_size);
 }
 
-Rect Eraser::beginStroke(Canvas& canvas, Point p) const {
+Rect Eraser::beginStroke(Canvas& canvas, Point p, float pressure) const {
     m_lastStrokePoint = p;
     if (m_useMyPaint) {
         return MyPaintEngine::instance().beginEraseStroke(
             canvas, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f,
-            m_size, m_eraseColor, m_pixelSquareTip);
+            m_size, m_eraseColor, m_pixelSquareTip, pressure);
     }
     return paintPoint(canvas, p);
 }
 
-Rect Eraser::continueStroke(Canvas& canvas, Point p, double dtime) const {
+Rect Eraser::continueStroke(Canvas& canvas, Point p, double dtime, float pressure) const {
     if (m_useMyPaint) {
         m_lastStrokePoint = p;
         return MyPaintEngine::instance().eraseStrokeTo(
-            canvas, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, dtime);
+            canvas, static_cast<float>(p.x) + 0.5f, static_cast<float>(p.y) + 0.5f, dtime, pressure);
     }
     const Point prev = m_lastStrokePoint;
     m_lastStrokePoint = p;

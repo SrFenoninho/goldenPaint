@@ -36,8 +36,8 @@ Rectangle {
     function saveAndClose() {
         var w = parseInt(inputDefaultWidth.text)
         var h = parseInt(inputDefaultHeight.text)
-        if (!isNaN(w) && w >= 16) canvasItem.defaultCanvasWidth = w
-        if (!isNaN(h) && h >= 16) canvasItem.defaultCanvasHeight = h
+        if (!isNaN(w)) canvasItem.defaultCanvasWidth = Math.max(16, Math.min(8192, w))
+        if (!isNaN(h)) canvasItem.defaultCanvasHeight = Math.max(16, Math.min(8192, h))
         canvasItem.defaultCanvasTransparent = switchDefaultTransparent.checked
         canvasItem.showPixelGridSetting = switchShowPixelGrid.checked
         var idx = Math.max(0, Math.min(autoSaveIntervals.length - 1, comboAutoSaveInterval.currentIndex))
@@ -188,8 +188,11 @@ Rectangle {
                     leftPadding: 12
                     rightPadding: 12
                     onClicked: {
-                        canvasItem.resetDefaultSettings()
-                        settingsDialog.open()
+                        inputDefaultWidth.text = "800"
+                        inputDefaultHeight.text = "600"
+                        switchDefaultTransparent.checked = false
+                        switchShowPixelGrid.checked = true
+                        comboAutoSaveInterval.currentIndex = settingsDialog.intervalIndexForSec(60)
                     }
                 }
 

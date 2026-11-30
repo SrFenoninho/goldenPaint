@@ -133,6 +133,12 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
     }
 
     const QString cleanPath = normalizeLocalPath(filePath);
+    if (cleanPath.isEmpty()) {
+        if (errorMessage) {
+            *errorMessage = QStringLiteral("Caminho de destino vazio");
+        }
+        return false;
+    }
     const QFileInfo targetFi(cleanPath);
     if (targetFi.exists() && targetFi.isDir()) {
         if (errorMessage) {
@@ -216,6 +222,9 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
     const auto& xmlRef = bufferPool.back();
     zip_source_t* xmlSrc = zip_source_buffer(zip, xmlRef.constData(), static_cast<zip_uint64_t>(xmlRef.size()), 0);
     if (!xmlSrc || zip_file_add(zip, "stack.xml", xmlSrc, ZIP_FL_OVERWRITE) < 0) {
+        if (xmlSrc) {
+            zip_source_free(xmlSrc);
+        }
         zip_discard(zip);
         QFile::remove(tempPath);
         if (errorMessage) *errorMessage = QStringLiteral("Falha ao adicionar stack.xml");
@@ -244,6 +253,9 @@ bool saveLayerStackToOra(const golden::LayerStack& stack, const QString& filePat
         zip_source_t* pngSrc = zip_source_buffer(zip, bufRef.constData(), static_cast<zip_uint64_t>(bufRef.size()), 0);
         const QString entryPath = QStringLiteral("data/layer%1.png").arg(i);
         if (!pngSrc || zip_file_add(zip, entryPath.toUtf8().constData(), pngSrc, ZIP_FL_OVERWRITE) < 0) {
+            if (pngSrc) {
+                zip_source_free(pngSrc);
+            }
             zip_discard(zip);
             QFile::remove(tempPath);
             if (errorMessage) *errorMessage = QStringLiteral("Falha ao adicionar PNG da camada ao arquivo");
@@ -499,16 +511,20 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
                 const QString opStr = attrs.value(QStringLiteral("opacity")).toString();
                 if (!opStr.isEmpty()) {
                     const double opVal = QLocale::c().toDouble(opStr, &opOk);
-                    if (opOk) {
-                        grp.opacity = std::clamp(grp.opacity * static_cast<float>(opVal), 0.0f, 1.0f);
+                    if (opOk && std::isfinite(opVal)) {
+                        const float localOp = std::clamp(static_cast<float>(opVal), 0.0f, 1.0f);
+                        grp.opacity = std::clamp(grp.opacity * localOp, 0.0f, 1.0f);
                     }
                 }
                 const QString visStr = attrs.value(QStringLiteral("visibility")).toString();
                 if (visStr == QStringLiteral("hidden")) {
                     grp.visible = false;
                 }
-                grp.x += attrs.value(QStringLiteral("x")).toLongLong();
-                grp.y += attrs.value(QStringLiteral("y")).toLongLong();
+                constexpr int64_t kMaxOraCoord = 1000000000LL;
+                const int64_t dx = std::clamp<int64_t>(attrs.value(QStringLiteral("x")).toLongLong(), -kMaxOraCoord, kMaxOraCoord);
+                const int64_t dy = std::clamp<int64_t>(attrs.value(QStringLiteral("y")).toLongLong(), -kMaxOraCoord, kMaxOraCoord);
+                grp.x = std::clamp<int64_t>(grp.x + dx, -kMaxOraCoord, kMaxOraCoord);
+                grp.y = std::clamp<int64_t>(grp.y + dy, -kMaxOraCoord, kMaxOraCoord);
 
                 groupStack.push_back(grp);
             } else if (name == QLatin1String("layer")) {
@@ -523,7 +539,7 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
                 bool opOk = false;
                 const QString opStr = attrs.value(QStringLiteral("opacity")).toString();
                 const double opVal = QLocale::c().toDouble(opStr, &opOk);
-                pl.opacity = opOk ? std::clamp(static_cast<float>(opVal), 0.0f, 1.0f) : 1.0f;
+                pl.opacity = (opOk && std::isfinite(opVal)) ? std::clamp(static_cast<float>(opVal), 0.0f, 1.0f) : 1.0f;
 
                 const QString visStr = attrs.value(QStringLiteral("visibility")).toString();
                 pl.visible = (visStr != QStringLiteral("hidden"));
@@ -531,15 +547,16 @@ bool loadLayerStackFromOra(golden::LayerStack& stack, const QString& filePath, Q
                 const QString compOp = attrs.value(QStringLiteral("composite-op")).toString();
                 pl.mode = svgToBlendMode(compOp);
 
-                pl.x = attrs.value(QStringLiteral("x")).toLongLong();
-                pl.y = attrs.value(QStringLiteral("y")).toLongLong();
+                constexpr int64_t kMaxOraCoord = 1000000000LL;
+                pl.x = std::clamp<int64_t>(attrs.value(QStringLiteral("x")).toLongLong(), -kMaxOraCoord, kMaxOraCoord);
+                pl.y = std::clamp<int64_t>(attrs.value(QStringLiteral("y")).toLongLong(), -kMaxOraCoord, kMaxOraCoord);
 
                 if (!groupStack.empty()) {
                     const auto& grp = groupStack.back();
                     pl.opacity = std::clamp(pl.opacity * grp.opacity, 0.0f, 1.0f);
                     pl.visible = pl.visible && grp.visible;
-                    pl.x += grp.x;
-                    pl.y += grp.y;
+                    pl.x = std::clamp<int64_t>(pl.x + grp.x, -kMaxOraCoord, kMaxOraCoord);
+                    pl.y = std::clamp<int64_t>(pl.y + grp.y, -kMaxOraCoord, kMaxOraCoord);
                 }
 
                 parsedLayers.push_back(std::move(pl));

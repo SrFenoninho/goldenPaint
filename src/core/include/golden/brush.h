@@ -53,12 +53,14 @@ public:
     Rect beginStroke(Canvas& canvas, Point p, float pressure = 1.0f) const;
     Rect continueStroke(Canvas& canvas, Point p, double dtime, float pressure = 1.0f) const;
     Rect endStroke(Canvas& canvas) const;
+    void abortStroke() const;
 
 private:
     BrushType m_type{BrushType::SimpleBrush};
     Color m_color{0, 0, 0, 255};
     int m_size{4};
     float m_opacity{1.0f};
+    mutable float m_strokeOpacityScale{1.0f};
     mutable uint32_t m_rngState{0x12345678};
     mutable Point m_lastStrokePoint{0, 0};
     bool m_useMyPaint{true};
