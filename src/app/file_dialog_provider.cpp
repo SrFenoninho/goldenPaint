@@ -49,6 +49,15 @@ QString fileNameSuffix(const QString& path) {
     return QString();
 }
 
+bool isSupportedSaveExtension(const QString& ext) {
+    static const QStringList kSupported = {
+        QStringLiteral("ora"), QStringLiteral("png"), QStringLiteral("jpg"),
+        QStringLiteral("jpeg"), QStringLiteral("bmp"), QStringLiteral("webp"),
+        QStringLiteral("tiff"), QStringLiteral("tif"), QStringLiteral("pdf")
+    };
+    return kSupported.contains(ext);
+}
+
 } // namespace
 
 QString DefaultFileDialogProvider::applyDefaultSaveSuffix(const QString& filePath, const QString& selectedFilter,
@@ -57,12 +66,22 @@ QString DefaultFileDialogProvider::applyDefaultSaveSuffix(const QString& filePat
     if (trimmed.isEmpty()) {
         return QString();
     }
-    if (!fileNameSuffix(trimmed).isEmpty()) {
-        return trimmed;
-    }
 
     const QString primaryFilter = selectedFilter.section(QStringLiteral(";;"), 0, 0);
     const QStringList filterExts = extractFilterExtensions(primaryFilter);
+    const QString existingExt = fileNameSuffix(trimmed);
+    if (!existingExt.isEmpty() && (filterExts.contains(existingExt) || isSupportedSaveExtension(existingExt))) {
+        return trimmed;
+    }
+
+    QString base = trimmed;
+    while (base.endsWith(QLatin1Char('.'))) {
+        base.chop(1);
+    }
+    if (base.isEmpty()) {
+        return QString();
+    }
+
     const QString defExt = fileNameSuffix(defaultName);
 
     QString chosenExt;
@@ -78,7 +97,7 @@ QString DefaultFileDialogProvider::applyDefaultSaveSuffix(const QString& filePat
         chosenExt = QStringLiteral("ora");
     }
 
-    return trimmed + QLatin1Char('.') + chosenExt;
+    return base + QLatin1Char('.') + chosenExt;
 }
 
 QString DefaultFileDialogProvider::getOpenFileName(const QString& title, const QString& filter) {

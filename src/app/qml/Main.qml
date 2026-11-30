@@ -48,8 +48,20 @@ ApplicationWindow {
             close.accepted = false
             pendingAction = "close"
             dialogConfirmUnsaved.open()
-        } else {
+        } else if (!canvasItem.hasRecoverySession) {
             canvasItem.clearRecoveryOnCleanExit()
+        }
+    }
+
+    onMenuOpenChanged: {
+        if (menuOpen) {
+            historyPlaybackTimer.stop()
+        }
+    }
+
+    onHasOpenModalChanged: {
+        if (hasOpenModal) {
+            historyPlaybackTimer.stop()
         }
     }
 
@@ -96,14 +108,20 @@ ApplicationWindow {
         sequences: ["Ctrl+Z"]
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
-        onActivated: canvasItem.undo()
+        onActivated: {
+            historyPlaybackTimer.stop()
+            canvasItem.undo()
+        }
     }
 
     Shortcut {
         sequences: ["Ctrl+Y", "Ctrl+Shift+Z"]
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
-        onActivated: canvasItem.redo()
+        onActivated: {
+            historyPlaybackTimer.stop()
+            canvasItem.redo()
+        }
     }
 
     Shortcut {
@@ -140,6 +158,8 @@ ApplicationWindow {
         onActivated: {
             if (colorDialog.visible) {
                 colorDialog.close()
+            } else if (recoveryDialog.visible) {
+                return
             } else if (exportDialog.visible) {
                 exportDialog.close()
             } else if (settingsDialog.visible) {
@@ -147,8 +167,10 @@ ApplicationWindow {
             } else if (dialogConfirmFlatten.visible) {
                 dialogConfirmFlatten.close()
                 window.pendingAction = ""
+                window.pendingOpenPath = ""
             } else if (dialogConfirmUnsaved.visible) {
                 window.pendingAction = ""
+                window.pendingOpenPath = ""
                 dialogConfirmUnsaved.close()
             } else if (window.menuOpen) {
                 window.menuOpen = false
@@ -507,17 +529,17 @@ ApplicationWindow {
     }
 
     function isSupportedDropFile(path) {
-        var low = String(path).toLowerCase()
+        var low = canvasItem.urlToLocalPath(String(path || "")).toLowerCase()
         return low.endsWith(".ora") || low.endsWith(".png") || low.endsWith(".jpg") ||
                low.endsWith(".jpeg") || low.endsWith(".bmp") || low.endsWith(".webp") ||
                low.endsWith(".tiff") || low.endsWith(".tif") || low.endsWith(".svg")
     }
 
     function handleDroppedFile(rawPath) {
-        var path = String(rawPath || "").trim()
-        if (path.indexOf("file://") === 0) {
-            path = decodeURIComponent(path.substring(7))
+        if (window.hasOpenModal) {
+            return false
         }
+        var path = canvasItem.urlToLocalPath(String(rawPath || ""))
         if (!isSupportedDropFile(path)) {
             return false
         }
@@ -525,7 +547,11 @@ ApplicationWindow {
         var isOra = path.toLowerCase().endsWith(".ora")
         if (!canvasItem.isModified) {
             if (isSvg) {
-                return canvasItem.insertImageAsSelection(path, workspace.width, workspace.height)
+                var insertedSvg = canvasItem.insertImageAsSelection(path, workspace.width, workspace.height)
+                if (insertedSvg) {
+                    menuOpen = false
+                }
+                return insertedSvg
             }
             if (canvasItem.openFile(path)) {
                 canvasItem.fitToWindow(workspace.width, workspace.height)
@@ -540,7 +566,11 @@ ApplicationWindow {
             dialogConfirmUnsaved.open()
             return true
         }
-        return canvasItem.insertImageAsSelection(path, workspace.width, workspace.height)
+        var inserted = canvasItem.insertImageAsSelection(path, workspace.width, workspace.height)
+        if (inserted) {
+            menuOpen = false
+        }
+        return inserted
     }
 
     function executePendingAction() {
@@ -856,7 +886,10 @@ ApplicationWindow {
                         ToolTip.visible: hovered
                         ToolTip.text: "Desfazer (Ctrl+Z)"
                         enabled: canvasItem.canUndo
-                        onClicked: canvasItem.undo()
+                        onClicked: {
+                            historyPlaybackTimer.stop()
+                            canvasItem.undo()
+                        }
                     }
 
                     TopBarActionButton {
@@ -876,7 +909,10 @@ ApplicationWindow {
                         ToolTip.visible: hovered
                         ToolTip.text: "Refazer (Ctrl+Y)"
                         enabled: canvasItem.canRedo
-                        onClicked: canvasItem.redo()
+                        onClicked: {
+                            historyPlaybackTimer.stop()
+                            canvasItem.redo()
+                        }
                     }
                 }
             }
@@ -1383,6 +1419,7 @@ ApplicationWindow {
 
                             onPressed: function(mouse) {
                                 workspace.forceActiveFocus()
+                                historyPlaybackTimer.stop()
                                 if (mouse.button === Qt.MiddleButton || window.spacePressed) {
                                     isPanning = true
                                     lastPanPos = canvasMouseArea.mapToItem(workspace, mouse.x, mouse.y)
@@ -2202,10 +2239,12 @@ ApplicationWindow {
                         }
 
                         Repeater {
-                            model: canvasItem.shapeControlPoints
+                            model: canvasItem.shapeControlPoints.length
 
                             delegate: Rectangle {
-                                readonly property point screenPos: curveControlOverlay.canvasPointToScreen(modelData)
+                                readonly property point ptData: (index >= 0 && index < canvasItem.shapeControlPoints.length)
+                                    ? canvasItem.shapeControlPoints[index] : Qt.point(0, 0)
+                                readonly property point screenPos: curveControlOverlay.canvasPointToScreen(ptData)
                                 readonly property bool isControlPoint: index > 0 && index < canvasItem.shapeControlPoints.length - 1
                                 objectName: "curvePointHandle_" + index
                                 x: screenPos.x - width * 0.5
@@ -2651,66 +2690,6 @@ ApplicationWindow {
                 // Indicador informativo de camada oculta modular
                 HiddenLayerBanner {}
 
-                Rectangle {
-                    id: bannerError
-                    objectName: "bannerError"
-                    visible: canvasItem.lastError !== ""
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: parent.top
-                    anchors.topMargin: canvasItem.activeLayerHidden ? 52 : 12
-                    color: "#C62828"
-                    radius: 4
-                    height: 36
-                    width: Math.min(parent.width - 32, errorBannerRow.implicitWidth + 24)
-                    z: 15
-
-                    Timer {
-                        id: errorDismissTimer
-                        interval: 6000
-                        repeat: false
-                        onTriggered: canvasItem.clearError()
-                    }
-
-                    Connections {
-                        target: canvasItem
-                        function onLastErrorChanged() {
-                            if (canvasItem.lastError !== "") {
-                                errorDismissTimer.restart()
-                            } else {
-                                errorDismissTimer.stop()
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        id: errorBannerRow
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 8
-                        spacing: 10
-
-                        Text {
-                            id: labelErrorBanner
-                            objectName: "labelErrorBanner"
-                            text: canvasItem.lastError
-                            color: "#FFFFFF"
-                            font.bold: true
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                            Layout.maximumWidth: Math.max(120, workspace.width - 140)
-                        }
-
-                        Button {
-                            id: btnDismissError
-                            objectName: "btnDismissError"
-                            text: "Fechar"
-                            implicitHeight: 24
-                            font.pixelSize: 11
-                            onClicked: canvasItem.clearError()
-                        }
-                    }
-                }
-
                 ScrollBar {
                     id: vScrollBar
                     objectName: "workspaceVScrollBar"
@@ -2872,16 +2851,17 @@ ApplicationWindow {
         id: windowDropArea
         objectName: "windowDropArea"
         anchors.fill: parent
+        enabled: !window.hasOpenModal
         z: 50
         onEntered: function(drag) {
-            if (drag.hasUrls && drag.urls.length > 0 && window.isSupportedDropFile(drag.urls[0].toString())) {
+            if (!window.hasOpenModal && drag.hasUrls && drag.urls.length > 0 && window.isSupportedDropFile(drag.urls[0].toString())) {
                 drag.accept(Qt.CopyAction)
             } else {
                 drag.accepted = false
             }
         }
         onDropped: function(drop) {
-            if (drop.hasUrls && drop.urls.length > 0) {
+            if (!window.hasOpenModal && drop.hasUrls && drop.urls.length > 0) {
                 if (window.handleDroppedFile(drop.urls[0].toString())) {
                     drop.accept(Qt.CopyAction)
                 }
@@ -2941,6 +2921,66 @@ ApplicationWindow {
         }
         onCanceled: {
             window.colorDialogTarget = "active"
+        }
+    }
+
+    Rectangle {
+        id: bannerError
+        objectName: "bannerError"
+        visible: canvasItem.lastError !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: (window.menuOpen || window.hasOpenModal) ? 16 : (topBar.height + contextSubBar.height + (canvasItem.activeLayerHidden ? 52 : 12))
+        color: "#C62828"
+        radius: 4
+        height: 36
+        width: Math.min(parent.width - 32, errorBannerRow.implicitWidth + 24)
+        z: 1100
+
+        Timer {
+            id: errorDismissTimer
+            interval: 6000
+            repeat: false
+            onTriggered: canvasItem.clearError()
+        }
+
+        Connections {
+            target: canvasItem
+            function onLastErrorChanged() {
+                if (canvasItem.lastError !== "") {
+                    errorDismissTimer.restart()
+                } else {
+                    errorDismissTimer.stop()
+                }
+            }
+        }
+
+        RowLayout {
+            id: errorBannerRow
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 8
+            spacing: 10
+
+            Text {
+                id: labelErrorBanner
+                objectName: "labelErrorBanner"
+                text: canvasItem.lastError
+                color: "#FFFFFF"
+                font.bold: true
+                font.pixelSize: 13
+                elide: Text.ElideRight
+                Layout.maximumWidth: Math.max(120, window.width - 140)
+            }
+
+            Button {
+                id: btnDismissError
+                objectName: "btnDismissError"
+                text: "Fechar"
+                implicitHeight: 24
+                font.pixelSize: 11
+                onClicked: canvasItem.clearError()
+            }
         }
     }
 }

@@ -76,6 +76,7 @@ Rectangle {
                     onClicked: {
                         dialogConfirmFlatten.close()
                         window.pendingAction = ""
+                        window.pendingOpenPath = ""
                     }
                 }
 
@@ -95,6 +96,9 @@ Rectangle {
                             if (window.pendingAction !== "") {
                                 window.executePendingAction()
                             }
+                        } else {
+                            window.pendingAction = ""
+                            window.pendingOpenPath = ""
                         }
                     }
                 }

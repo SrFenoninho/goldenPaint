@@ -78,13 +78,22 @@ void setupGoldenPaintApplication(QApplication& app) {
 }
 
 QString extractStartupFilePath(const QStringList& args) {
+    bool endOfOptions = false;
     for (int i = 1; i < args.size(); ++i) {
-        if (args[i] == QStringLiteral("--screenshot")) {
-            ++i;
-            continue;
-        }
-        if (args[i].startsWith(QLatin1Char('-'))) {
-            continue;
+        if (!endOfOptions) {
+            if (args[i] == QStringLiteral("--")) {
+                endOfOptions = true;
+                continue;
+            }
+            if (args[i] == QStringLiteral("--screenshot")) {
+                if (i + 1 < args.size() && !args[i + 1].startsWith(QLatin1Char('-'))) {
+                    ++i;
+                }
+                continue;
+            }
+            if (args[i].startsWith(QLatin1Char('-'))) {
+                continue;
+            }
         }
         if (!args[i].trimmed().isEmpty()) {
             return args[i];

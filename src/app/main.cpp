@@ -4,10 +4,33 @@
 #include <QQuickItem>
 #include <QDir>
 #include <QImage>
+#include <QTemporaryDir>
 #include <iostream>
 
 #include "app_setup.h"
 #include "canvas_item.h"
+
+namespace {
+
+struct SelfTestIsolationGuard {
+    QTemporaryDir tmpDir;
+    explicit SelfTestIsolationGuard(std::shared_ptr<FileDialogProvider> mock) {
+        GoldenCanvasItem::setFileDialogProvider(std::move(mock));
+        if (tmpDir.isValid()) {
+            GoldenCanvasItem::setSettingsFileOverride(tmpDir.filePath(QStringLiteral("selftest.ini")));
+            GoldenCanvasItem::setRecoveryDirOverride(tmpDir.filePath(QStringLiteral("recovery")));
+            GoldenCanvasItem::setCustomStickersDirOverride(tmpDir.filePath(QStringLiteral("stickers")));
+        }
+    }
+    ~SelfTestIsolationGuard() {
+        GoldenCanvasItem::setFileDialogProvider(nullptr);
+        GoldenCanvasItem::setSettingsFileOverride(QString());
+        GoldenCanvasItem::setRecoveryDirOverride(QString());
+        GoldenCanvasItem::setCustomStickersDirOverride(QString());
+    }
+};
+
+} // namespace
 
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
@@ -16,8 +39,7 @@ int main(int argc, char* argv[]) {
     const QStringList args = app.arguments();
 
     if (args.contains(QStringLiteral("--self-test"))) {
-        auto mock = std::make_shared<MockFileDialogProvider>();
-        GoldenCanvasItem::setFileDialogProvider(mock);
+        SelfTestIsolationGuard guard(std::make_shared<MockFileDialogProvider>());
 
         QQmlApplicationEngine engine;
         engine.load(QUrl(QStringLiteral("qrc:/qml/Main.qml")));
@@ -51,7 +73,6 @@ int main(int argc, char* argv[]) {
 
         win->setProperty("menuOpen", false);
         QCoreApplication::processEvents();
-        GoldenCanvasItem::setFileDialogProvider(nullptr);
         return 0;
     }
 
@@ -72,8 +93,9 @@ int main(int argc, char* argv[]) {
     if (window) {
         window->setIcon(app.windowIcon());
         auto* canvasItem = window->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem"));
+        const bool hasStartupArg = !extractStartupFilePath(args).isEmpty();
         const bool openedStartup = openStartupFileFromArgs(args, canvasItem);
-        if (!openedStartup && !doGrab && canvasItem) {
+        if (!hasStartupArg && !openedStartup && !doGrab && canvasItem) {
             canvasItem->checkRecoverySession();
         }
     }
@@ -81,7 +103,11 @@ int main(int argc, char* argv[]) {
     if (doGrab) {
         QString outDir = qEnvironmentVariable("P3D_GOLDEN");
         for (int i = 1; i < args.size(); ++i) {
-            if (args[i] == "--screenshot" && i + 1 < args.size()) {
+            if (args[i] == QStringLiteral("--")) {
+                break;
+            }
+            if (args[i] == QStringLiteral("--screenshot") &&
+                i + 1 < args.size() && !args[i + 1].startsWith(QLatin1Char('-'))) {
                 outDir = args[i + 1];
                 break;
             }

@@ -370,7 +370,9 @@ public:
 
     QStringList recentFiles() const;
     Q_INVOKABLE void addRecentFile(const QString& filePath);
+    Q_INVOKABLE void removeRecentFile(const QString& filePath);
     Q_INVOKABLE void clearRecentFiles();
+    Q_INVOKABLE QString urlToLocalPath(const QString& rawPath) const;
 
     int defaultCanvasWidth() const;
     void setDefaultCanvasWidth(int width);
@@ -607,6 +609,7 @@ private:
     void markUserPaintedLayer0FromDiff(const std::vector<uint8_t>& before, const std::vector<uint8_t>& after);
     void markUserPaintedLayer0Rect(int x, int y, int w, int h, const std::vector<uint8_t>& rgba);
     void markErasedToBackgroundLayer0FromDiff(const std::vector<uint8_t>& before, const std::vector<uint8_t>& after);
+    void markClearedRectToBackgroundLayer0(const golden::Rect& rect, const std::vector<uint8_t>& mask);
     golden::Color activeEraseColor() const;
     void finishInProgressInteractions(bool commitStroke);
     bool isPointInsideSelectionOrHandles(qreal x, qreal y) const;
@@ -804,6 +807,7 @@ private:
     bool m_showPixelGridSetting{true};
     int m_autoSaveIntervalSec{60};
     bool m_hasRecoverySession{false};
+    bool m_recoveryOwned{false};
     QTimer m_autoSaveTimer;
 };
 

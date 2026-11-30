@@ -71,6 +71,7 @@ if(TARGET golden_paint)
 endif()
 
 set(CPACK_PACKAGE_NAME "golden_paint")
+set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}")
 set(CPACK_PACKAGE_VENDOR "golden_paint")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Editor de imagem 2D com camadas e arte de píxeis")
 set(CPACK_PACKAGE_VERSION "1.0.0")

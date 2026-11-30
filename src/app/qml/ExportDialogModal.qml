@@ -292,11 +292,19 @@ Rectangle {
                                     if (exportDialog.syncingDims) return
                                     var w = parseInt(text)
                                     if (!isNaN(w) && w > 0) {
-                                        exportDialog.exportWidth = Math.min(8192, w)
-                                        if (exportDialog.lockRatio && canvasItem.canvasWidth > 0) {
+                                        var nw = Math.min(8192, w)
+                                        exportDialog.exportWidth = nw
+                                        if (exportDialog.lockRatio && canvasItem.canvasWidth > 0 && canvasItem.canvasHeight > 0) {
                                             exportDialog.syncingDims = true
-                                            exportDialog.exportHeight = Math.max(1, Math.round(exportDialog.exportWidth * canvasItem.canvasHeight / canvasItem.canvasWidth))
-                                            inputExportHeight.text = exportDialog.exportHeight.toString()
+                                            var nh = Math.max(1, Math.round(nw * canvasItem.canvasHeight / canvasItem.canvasWidth))
+                                            if (nh > 8192) {
+                                                nh = 8192
+                                                nw = Math.max(1, Math.min(8192, Math.round(nh * canvasItem.canvasWidth / canvasItem.canvasHeight)))
+                                                exportDialog.exportWidth = nw
+                                                inputExportWidth.text = nw.toString()
+                                            }
+                                            exportDialog.exportHeight = nh
+                                            inputExportHeight.text = nh.toString()
                                             exportDialog.syncingDims = false
                                         }
                                         previewDebounce.restart()
@@ -320,11 +328,19 @@ Rectangle {
                                     if (exportDialog.syncingDims) return
                                     var h = parseInt(text)
                                     if (!isNaN(h) && h > 0) {
-                                        exportDialog.exportHeight = Math.min(8192, h)
-                                        if (exportDialog.lockRatio && canvasItem.canvasHeight > 0) {
+                                        var nh = Math.min(8192, h)
+                                        exportDialog.exportHeight = nh
+                                        if (exportDialog.lockRatio && canvasItem.canvasHeight > 0 && canvasItem.canvasWidth > 0) {
                                             exportDialog.syncingDims = true
-                                            exportDialog.exportWidth = Math.max(1, Math.round(exportDialog.exportHeight * canvasItem.canvasWidth / canvasItem.canvasHeight))
-                                            inputExportWidth.text = exportDialog.exportWidth.toString()
+                                            var nw = Math.max(1, Math.round(nh * canvasItem.canvasWidth / canvasItem.canvasHeight))
+                                            if (nw > 8192) {
+                                                nw = 8192
+                                                nh = Math.max(1, Math.min(8192, Math.round(nw * canvasItem.canvasHeight / canvasItem.canvasWidth)))
+                                                exportDialog.exportHeight = nh
+                                                inputExportHeight.text = nh.toString()
+                                            }
+                                            exportDialog.exportWidth = nw
+                                            inputExportWidth.text = nw.toString()
                                             exportDialog.syncingDims = false
                                         }
                                         previewDebounce.restart()

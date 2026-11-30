@@ -1,15 +1,18 @@
 find_package(PkgConfig QUIET)
 
 if(PKG_CONFIG_FOUND)
-    pkg_check_modules(GLIB QUIET glib-2.0 gobject-2.0)
+    pkg_check_modules(GLIB QUIET IMPORTED_TARGET glib-2.0 gobject-2.0)
 endif()
-if(NOT GLIB_FOUND)
+if(TARGET PkgConfig::GLIB)
+    set(GLIB_TARGET PkgConfig::GLIB)
+    set(GLIB_INCLUDE_DIRS "")
+else()
     find_path(GLIB_INCLUDE_DIR glib.h PATH_SUFFIXES glib-2.0 REQUIRED)
     find_path(GLIBCONFIG_INCLUDE_DIR glibconfig.h PATH_SUFFIXES glib-2.0/include lib/glib-2.0/include REQUIRED)
     find_library(GLIB_LIBRARY NAMES glib-2.0 REQUIRED)
     find_library(GOBJECT_LIBRARY NAMES gobject-2.0 REQUIRED)
     set(GLIB_INCLUDE_DIRS ${GLIB_INCLUDE_DIR} ${GLIBCONFIG_INCLUDE_DIR})
-    set(GLIB_LIBRARIES ${GLIB_LIBRARY} ${GOBJECT_LIBRARY})
+    set(GLIB_TARGET ${GLIB_LIBRARY} ${GOBJECT_LIBRARY})
 endif()
 
 find_package(json-c CONFIG QUIET)
@@ -18,8 +21,9 @@ if(TARGET json-c::json-c)
     set(JSON_C_INCLUDE_DIRS "")
 else()
     find_package(PkgConfig REQUIRED)
-    pkg_check_modules(JSON_C REQUIRED json-c)
-    set(JSON_C_TARGET ${JSON_C_LIBRARIES})
+    pkg_check_modules(JSON_C REQUIRED IMPORTED_TARGET json-c)
+    set(JSON_C_TARGET PkgConfig::JSON_C)
+    set(JSON_C_INCLUDE_DIRS "")
 endif()
 
 file(GLOB MYPAINT_SOURCES
@@ -36,7 +40,7 @@ target_include_directories(mypaint PUBLIC
     ${JSON_C_INCLUDE_DIRS}
 )
 target_link_libraries(mypaint PUBLIC
-    ${GLIB_LIBRARIES}
+    ${GLIB_TARGET}
     ${JSON_C_TARGET}
     $<$<NOT:$<BOOL:${WIN32}>>:m>
 )

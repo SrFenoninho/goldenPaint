@@ -33,7 +33,8 @@ FreeformSelection rasterizeLassoMask(const std::vector<Point>& polygon, int canv
 
 std::vector<uint8_t> extractMaskedBlock(const Canvas& canvas, const Rect& rect, const std::vector<uint8_t>& mask);
 
-void clearMaskedBlock(Canvas& canvas, const Rect& rect, const std::vector<uint8_t>& mask);
+void clearMaskedBlock(Canvas& canvas, const Rect& rect, const std::vector<uint8_t>& mask,
+                      Color clearColor = {0, 0, 0, 0});
 
 void moveMaskedBlock(Canvas& canvas, const Rect& srcRect, const std::vector<uint8_t>& mask, int dstX, int dstY);
 

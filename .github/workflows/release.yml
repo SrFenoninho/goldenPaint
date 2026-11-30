@@ -96,8 +96,8 @@ jobs:
         run: |
           $stagePath = (Resolve-Path build/windeploy_stage).Path -replace '\\', '/'
           cmake -B build -DGOLDEN_WINDOWS_DEPLOY_DIR="$stagePath"
-          cpack --config build/CPackConfig.cmake -C Release -G NSIS
-          cpack --config build/CPackConfig.cmake -C Release -G ZIP
+          cpack --config build/CPackConfig.cmake -B build -C Release -G NSIS
+          cpack --config build/CPackConfig.cmake -B build -C Release -G ZIP
 
       - name: Publicar artefactos Windows
         uses: actions/upload-artifact@v4

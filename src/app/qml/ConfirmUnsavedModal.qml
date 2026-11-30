@@ -76,6 +76,7 @@ Rectangle {
                             window.executePendingAction()
                         } else if (!dialogConfirmFlatten.visible) {
                             window.pendingAction = ""
+                            window.pendingOpenPath = ""
                         }
                     }
                 }
@@ -98,6 +99,7 @@ Rectangle {
                     text: "Cancelar"
                     onClicked: {
                         window.pendingAction = ""
+                        window.pendingOpenPath = ""
                         dialogConfirmUnsaved.close()
                     }
                 }

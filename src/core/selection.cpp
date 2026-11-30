@@ -242,13 +242,13 @@ std::vector<uint8_t> extractMaskedBlock(const Canvas& canvas, const Rect& rect, 
     return block;
 }
 
-void clearMaskedBlock(Canvas& canvas, const Rect& rect, const std::vector<uint8_t>& mask) {
+void clearMaskedBlock(Canvas& canvas, const Rect& rect, const std::vector<uint8_t>& mask, Color clearColor) {
     if (rect.width <= 0 || rect.height <= 0) {
         return;
     }
     const size_t totalPixels = static_cast<size_t>(rect.width) * static_cast<size_t>(rect.height);
     if (mask.size() < totalPixels) {
-        clearBlock(canvas, rect, {0, 0, 0, 0});
+        clearBlock(canvas, rect, clearColor);
         return;
     }
 
@@ -266,14 +266,23 @@ void clearMaskedBlock(Canvas& canvas, const Rect& rect, const std::vector<uint8_
                 continue;
             }
             if (m == 255) {
-                canvas.setPixel(x, y, {0, 0, 0, 0});
+                canvas.setPixel(x, y, clearColor);
             } else {
                 const Color c = canvas.pixel(x, y);
-                const uint8_t remA = static_cast<uint8_t>((static_cast<uint32_t>(c.a) * (255 - m) + 127) / 255);
-                if (remA == 0) {
-                    canvas.setPixel(x, y, {0, 0, 0, 0});
+                if (clearColor.a == 0) {
+                    const uint8_t remA = static_cast<uint8_t>((static_cast<uint32_t>(c.a) * (255 - m) + 127) / 255);
+                    if (remA == 0) {
+                        canvas.setPixel(x, y, {0, 0, 0, 0});
+                    } else {
+                        canvas.setPixel(x, y, {c.r, c.g, c.b, remA});
+                    }
                 } else {
-                    canvas.setPixel(x, y, {c.r, c.g, c.b, remA});
+                    const uint32_t invM = 255U - static_cast<uint32_t>(m);
+                    const uint8_t outR = static_cast<uint8_t>((static_cast<uint32_t>(clearColor.r) * m + static_cast<uint32_t>(c.r) * invM + 127U) / 255U);
+                    const uint8_t outG = static_cast<uint8_t>((static_cast<uint32_t>(clearColor.g) * m + static_cast<uint32_t>(c.g) * invM + 127U) / 255U);
+                    const uint8_t outB = static_cast<uint8_t>((static_cast<uint32_t>(clearColor.b) * m + static_cast<uint32_t>(c.b) * invM + 127U) / 255U);
+                    const uint8_t outA = static_cast<uint8_t>((static_cast<uint32_t>(clearColor.a) * m + static_cast<uint32_t>(c.a) * invM + 127U) / 255U);
+                    canvas.setPixel(x, y, {outR, outG, outB, outA});
                 }
             }
         }

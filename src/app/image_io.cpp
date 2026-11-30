@@ -124,10 +124,27 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
 
 namespace {
 
+constexpr int kMaxExportDimension = 16384;
+constexpr uint64_t kMaxExportRgbaBytes = 536870912ULL;
+
+bool isSafeExportSize(int w, int h) {
+    if (w <= 0 || h <= 0 || w > kMaxExportDimension || h > kMaxExportDimension) {
+        return false;
+    }
+    const uint64_t bytes = static_cast<uint64_t>(w) * static_cast<uint64_t>(h) * 4ULL;
+    return bytes <= kMaxExportRgbaBytes && bytes <= 0x7fffffffULL;
+}
+
 QImage flattenOverColor(const golden::Canvas& canvas, golden::Color bg) {
     const int w = canvas.width();
     const int h = canvas.height();
+    if (!isSafeExportSize(w, h)) {
+        return QImage();
+    }
     QImage flatImg(w, h, QImage::Format_RGB888);
+    if (flatImg.isNull()) {
+        return QImage();
+    }
     const auto& raw = canvas.rawData();
 
     for (int y = 0; y < h; ++y) {
@@ -185,14 +202,20 @@ QImage buildExportImage(const golden::Canvas& canvas, const ExportOptions& optio
         return QImage();
     }
 
+    const int targetW = (options.width > 0) ? options.width : canvas.width();
+    const int targetH = (options.height > 0) ? options.height : canvas.height();
+    if (!isSafeExportSize(targetW, targetH)) {
+        return QImage();
+    }
+
     const golden::Canvas* src = &canvas;
     golden::Canvas resampled(1, 1);
-    if (options.width > 0 && options.height > 0 &&
-        (options.width != canvas.width() || options.height != canvas.height())) {
+    if (targetW != canvas.width() || targetH != canvas.height()) {
         resampled = canvas;
-        if (resampled.resample(options.width, options.height, options.nearestNeighbor)) {
-            src = &resampled;
+        if (!resampled.resample(targetW, targetH, options.nearestNeighbor)) {
+            return QImage();
         }
+        src = &resampled;
     }
 
     const bool mustFlatten = !options.preserveTransparency ||
@@ -203,6 +226,9 @@ QImage buildExportImage(const golden::Canvas& canvas, const ExportOptions& optio
     }
 
     QImage rgbaImg(src->width(), src->height(), QImage::Format_RGBA8888);
+    if (rgbaImg.isNull()) {
+        return QImage();
+    }
     const size_t rowBytes = static_cast<size_t>(src->width()) * 4ULL;
     for (int y = 0; y < src->height(); ++y) {
         std::memcpy(rgbaImg.scanLine(y),

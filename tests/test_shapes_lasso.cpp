@@ -320,9 +320,12 @@ void testQmlShapesAndLassoRealEvents() {
     QCoreApplication::processEvents();
     CHECK(canvas->hasSelection());
 
-    // Tecla Delete apaga (55, 55) (55+55=110 < 130, dentro do laco) e preserva (80, 80) (80+80=160 > 130, fora do laco)
+    // Tecla Delete apaga (55, 55) (55+55=110 < 130, dentro do laco) para branco na camada 0 opaca e preserva (80, 80)
     QTest::keyClick(win, Qt::Key_Delete);
     QCoreApplication::processEvents();
+    CHECK(canvas->pixelColor(55, 55) == QColor(255, 255, 255, 255));
+    CHECK(canvas->pixelColor(80, 80) == QColor(236, 28, 36, 255));
+    canvas->setCanvasTransparent(true);
     CHECK(canvas->pixelColor(55, 55).alpha() == 0);
     CHECK(canvas->pixelColor(80, 80) == QColor(236, 28, 36, 255));
 }
