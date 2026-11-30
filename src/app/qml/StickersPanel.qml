@@ -18,7 +18,7 @@ ColumnLayout {
         FluentButton {
             id: btnStickerCatFigurative
             objectName: "btnStickerCatFigurative"
-            text: "Autocolantes"
+            text: i18n.t("stickers.catStickers")
             Layout.fillWidth: true
             Layout.preferredHeight: 40
             leftPadding: 6
@@ -31,7 +31,7 @@ ColumnLayout {
         FluentButton {
             id: btnStickerCatTextures
             objectName: "btnStickerCatTextures"
-            text: "Texturas"
+            text: i18n.t("stickers.catTextures")
             Layout.fillWidth: true
             Layout.preferredHeight: 40
             leftPadding: 6
@@ -44,7 +44,7 @@ ColumnLayout {
         FluentButton {
             id: btnStickerCatCustom
             objectName: "btnStickerCatCustom"
-            text: "Próprios"
+            text: i18n.t("stickers.catCustom")
             Layout.fillWidth: true
             Layout.preferredHeight: 40
             leftPadding: 6
@@ -59,13 +59,13 @@ ColumnLayout {
         id: btnAddCustomSticker
         objectName: "btnAddCustomSticker"
         visible: canvasItem.stickerCategory === 2
-        text: "Adicionar autocolante"
+        text: i18n.t("stickers.addBtn")
         Layout.fillWidth: true
         Layout.preferredHeight: 36
         highlighted: true
         onClicked: {
-            var file = canvasItem.getOpenFileNameNative("Adicionar autocolante",
-                "Imagens (*.svg *.png *.jpg *.jpeg *.bmp *.webp);;Todos os ficheiros (*)")
+            var file = canvasItem.getOpenFileNameNative(i18n.t("stickers.addDialogTitle"),
+                i18n.t("stickers.addDialogFilter"))
             if (file && file !== "") {
                 canvasItem.addCustomSticker(file)
             }
@@ -98,11 +98,11 @@ ColumnLayout {
             anchors.topMargin: 24
             anchors.leftMargin: 8
             anchors.rightMargin: 8
-            text: "Nenhum autocolante próprio adicionado.\nUse o botão acima para importar imagens PNG, JPG ou SVG."
+            text: i18n.t("stickers.emptyCustom")
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: 12
-            color: "#4A525A"
+            color: theme.textSecondary
         }
 
         GridLayout {
@@ -127,16 +127,16 @@ ColumnLayout {
                     Button {
                         objectName: "btnStickerItem" + index
                         anchors.fill: parent
-                        text: modelData.name
+                        text: i18n.stickerName(canvasItem.stickerCategory, modelData.index, modelData.name)
                         padding: 5
                         hoverEnabled: true
                         ToolTip.visible: hovered
-                        ToolTip.text: modelData.name
+                        ToolTip.text: i18n.stickerName(canvasItem.stickerCategory, modelData.index, modelData.name)
 
                         background: Rectangle {
                             radius: 4
-                            color: parent.hovered ? "#DFE6EE" : "#FFFFFF"
-                            border.color: parent.hovered ? "#0067B8" : "#CCCCCC"
+                            color: parent.hovered ? theme.surfaceHover : theme.surfaceBg
+                            border.color: parent.hovered ? theme.accent : theme.border
                             border.width: 1
                         }
 
@@ -154,9 +154,9 @@ ColumnLayout {
 
                             Text {
                                 objectName: "lblStickerItem" + index
-                                text: modelData.name
+                                text: i18n.stickerName(canvasItem.stickerCategory, modelData.index, modelData.name)
                                 font.pixelSize: 10
-                                color: "#222222"
+                                color: theme.textPrimary
                                 wrapMode: Text.WordWrap
                                 maximumLineCount: 2
                                 elide: Text.ElideRight
@@ -184,7 +184,7 @@ ColumnLayout {
                         font.family: phosphorFont.name
                         font.pixelSize: 12
                         ToolTip.visible: hovered
-                        ToolTip.text: "Eliminar autocolante"
+                        ToolTip.text: i18n.t("stickers.deleteTip")
                         onClicked: canvasItem.removeCustomSticker(modelData.index)
                     }
                 }
@@ -195,7 +195,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         height: 1
-        color: "#CCCCCC"
+        color: theme.divider
     }
 
     ColumnLayout {
@@ -208,10 +208,10 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
             Text {
-                text: "Opacidade"
+                text: i18n.t("stickers.opacity")
                 font.bold: true
                 font.pixelSize: 13
-                color: stickerInstanceControls.enabled ? "#222222" : "#596068"
+                color: stickerInstanceControls.enabled ? theme.textPrimary : theme.textDisabled
             }
             Item { Layout.fillWidth: true }
             Text {
@@ -219,7 +219,7 @@ ColumnLayout {
                 objectName: "lblStickerOpacity"
                 text: canvasItem.stickerOpacity + " %"
                 font.pixelSize: 12
-                color: stickerInstanceControls.enabled ? "#222222" : "#596068"
+                color: stickerInstanceControls.enabled ? theme.textPrimary : theme.textDisabled
             }
         }
 
@@ -266,7 +266,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 enabled: canvasItem.stickerBoxActive
                 ToolTip.visible: hovered
-                ToolTip.text: "Rodar 90 graus para a esquerda"
+                ToolTip.text: i18n.t("common.rotateLeftTip")
                 onClicked: canvasItem.stickerRotation = canvasItem.stickerRotation - 90
             }
 
@@ -279,7 +279,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 enabled: canvasItem.stickerBoxActive
                 ToolTip.visible: hovered
-                ToolTip.text: "Rodar 90 graus para a direita"
+                ToolTip.text: i18n.t("common.rotateRightTip")
                 onClicked: canvasItem.stickerRotation = canvasItem.stickerRotation + 90
             }
 
@@ -293,7 +293,7 @@ ColumnLayout {
                 enabled: canvasItem.stickerBoxActive
                 highlighted: canvasItem.stickerBoxActive && canvasItem.stickerFlipH
                 ToolTip.visible: hovered
-                ToolTip.text: "Inverter horizontalmente"
+                ToolTip.text: i18n.t("common.flipHTip")
                 onClicked: canvasItem.stickerFlipH = !canvasItem.stickerFlipH
             }
 
@@ -307,7 +307,7 @@ ColumnLayout {
                 enabled: canvasItem.stickerBoxActive
                 highlighted: canvasItem.stickerBoxActive && canvasItem.stickerFlipV
                 ToolTip.visible: hovered
-                ToolTip.text: "Inverter verticalmente"
+                ToolTip.text: i18n.t("common.flipVTip")
                 onClicked: canvasItem.stickerFlipV = !canvasItem.stickerFlipV
             }
         }
@@ -319,7 +319,7 @@ ColumnLayout {
             FluentButton {
                 id: btnPanelStickerStamp
                 objectName: "btnPanelStickerStamp"
-                text: "Carimbo"
+                text: i18n.t("common.stamp")
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 36
@@ -330,7 +330,7 @@ ColumnLayout {
             FluentButton {
                 id: btnPanelStickerCommit
                 objectName: "btnPanelStickerCommit"
-                text: "Confirmar"
+                text: i18n.t("common.confirm")
                 highlighted: true
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1

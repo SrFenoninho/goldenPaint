@@ -108,7 +108,7 @@ int main(int argc, char* argv[]) {
         auto* comboUnits = window->findChild<QQuickItem*>(QStringLiteral("comboResizeUnits"));
         CHECK(comboUnits != nullptr);
         const QStringList model = comboUnits->property("model").toStringList();
-        CHECK(!model.isEmpty() && model.first() == QStringLiteral("Píxeis"));
+        CHECK(!model.isEmpty() && model.first() == QStringLiteral("Pixels"));
     }
 
     // 2. Sinal historyChanged() nas 9 operacoes

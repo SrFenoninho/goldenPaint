@@ -515,6 +515,8 @@ int main(int argc, char* argv[]) {
 
     auto* canvasItem = window->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem"));
     CHECK(canvasItem != nullptr);
+    canvasItem->setLanguageChosen(true);
+    QCoreApplication::processEvents();
 
     testB1ExportBoundsAndNullGuards(window, canvasItem);
     testB2CurveControlContinuousDrag(window, canvasItem);

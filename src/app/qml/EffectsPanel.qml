@@ -25,10 +25,10 @@ Flickable {
         spacing: 12
 
         Text {
-            text: "Efeitos e filtros de cor"
+            text: i18n.t("effects.title")
             font.bold: true
             font.pixelSize: 15
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         GridLayout {
@@ -45,7 +45,7 @@ Flickable {
 
                 Button {
                     objectName: "btnEffectPreset" + index
-                    text: modelData.name
+                    text: i18n.effectName(modelData.index)
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.minimumWidth: 0
@@ -54,12 +54,12 @@ Flickable {
                     hoverEnabled: true
                     highlighted: canvasItem.effectPreset === modelData.index
                     ToolTip.visible: hovered
-                    ToolTip.text: modelData.name
+                    ToolTip.text: i18n.effectName(modelData.index)
 
                     background: Rectangle {
                         radius: 4
-                        color: canvasItem.effectPreset === modelData.index ? "#DCEBFA" : (parent.hovered ? "#EAECEF" : "#FFFFFF")
-                        border.color: canvasItem.effectPreset === modelData.index ? "#0067B8" : "#CCCCCC"
+                        color: canvasItem.effectPreset === modelData.index ? theme.selectionBg : (parent.hovered ? theme.surfaceHover : theme.surfaceBg)
+                        border.color: canvasItem.effectPreset === modelData.index ? theme.accent : theme.border
                         border.width: canvasItem.effectPreset === modelData.index ? 2 : 1
                     }
 
@@ -76,10 +76,10 @@ Flickable {
                         }
 
                         Text {
-                            text: modelData.name
+                            text: i18n.effectName(modelData.index)
                             font.pixelSize: 10
                             font.bold: canvasItem.effectPreset === modelData.index
-                            color: "#222222"
+                            color: canvasItem.effectPreset === modelData.index ? theme.selectionText : theme.textPrimary
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
@@ -95,7 +95,7 @@ Flickable {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: "#CCCCCC"
+            color: theme.divider
         }
 
         ColumnLayout {
@@ -108,10 +108,10 @@ Flickable {
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: "Intensidade"
+                    text: i18n.t("effects.intensity")
                     font.bold: true
                     font.pixelSize: 13
-                    color: effectIntensitySection.enabled ? "#222222" : "#596068"
+                    color: effectIntensitySection.enabled ? theme.textPrimary : theme.textDisabled
                 }
                 Item { Layout.fillWidth: true }
                 Text {
@@ -119,7 +119,7 @@ Flickable {
                     objectName: "lblEffectIntensity"
                     text: canvasItem.effectIntensity + " %"
                     font.pixelSize: 12
-                    color: effectIntensitySection.enabled ? "#222222" : "#596068"
+                    color: effectIntensitySection.enabled ? theme.textPrimary : theme.textDisabled
                 }
             }
 
@@ -161,7 +161,7 @@ Flickable {
             FluentButton {
                 id: btnResetEffect
                 objectName: "btnResetEffect"
-                text: "Repor"
+                text: i18n.t("common.reset")
                 enabled: canvasItem.effectPreset !== 0
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
@@ -173,7 +173,7 @@ Flickable {
             FluentButton {
                 id: btnApplyEffect
                 objectName: "btnApplyEffect"
-                text: "Aplicar"
+                text: i18n.t("common.apply")
                 highlighted: true
                 enabled: canvasItem.effectPreset !== 0 && canvasItem.effectIntensity > 0 && !canvasItem.activeLayerHidden
                 Layout.fillWidth: true

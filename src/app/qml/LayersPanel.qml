@@ -11,21 +11,20 @@ ColumnLayout {
     visible: window.activeTab === 2 && !window.showSelectionPanel && !canvasItem.cropActive
 
     Text {
-        text: "Camadas"
+        text: i18n.t("layers.title")
         font.bold: true
         font.pixelSize: 15
-        color: "#222222"
+        color: theme.textPrimary
     }
 
-    // Bloco superior de propriedades da camada ativa
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 6
 
         Text {
-            text: "Modo de mistura"
+            text: i18n.t("layers.blendMode")
             font.pixelSize: 12
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         ComboBox {
@@ -33,22 +32,31 @@ ColumnLayout {
             objectName: "layerBlendModeCombo"
             Layout.fillWidth: true
             Layout.preferredHeight: 36
-            model: ["Normal", "Multiplicar", "Ecrã", "Sobrepor", "Escurecer", "Clarear", "Diferença"]
+            model: i18n.blendModesModel
             currentIndex: canvasItem.activeLayerBlendMode
             onActivated: function(index) {
                 canvasItem.activeLayerBlendMode = index
             }
             contentItem: Text {
                 leftPadding: 8
+                rightPadding: 24
                 text: layerBlendModeCombo.displayText
                 font: layerBlendModeCombo.font
-                color: "#222222"
+                color: theme.textPrimary
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
             }
+            indicator: Text {
+                x: layerBlendModeCombo.width - width - 10
+                y: (layerBlendModeCombo.height - height) / 2
+                text: "\ue136"
+                font.family: phosphorFont.name
+                font.pixelSize: 13
+                color: theme.textSecondary
+            }
             background: Rectangle {
-                color: "#FFFFFF"
-                border.color: "#CCCCCC"
+                color: theme.inputBg
+                border.color: theme.border
                 border.width: 1
                 radius: 4
             }
@@ -65,30 +73,30 @@ ColumnLayout {
                     ScrollIndicator.vertical: ScrollIndicator { }
                 }
                 background: Rectangle {
-                    color: "#FFFFFF"
-                    border.color: "#CCCCCC"
+                    color: theme.cardBg
+                    border.color: theme.border
                 }
             }
             delegate: ItemDelegate {
                 width: layerBlendModeCombo.width
                 contentItem: Text {
                     text: modelData
-                    color: highlighted ? "#FFFFFF" : "#222222"
+                    color: highlighted ? theme.accentText : theme.textPrimary
                     font: layerBlendModeCombo.font
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    color: highlighted ? "#0067B8" : "transparent"
+                    color: highlighted ? theme.accent : "transparent"
                 }
                 highlighted: layerBlendModeCombo.highlightedIndex === index
             }
         }
 
         Text {
-            text: "Opacidade: " + canvasItem.activeLayerOpacity + " %"
+            text: i18n.t("layers.opacity") + canvasItem.activeLayerOpacity + " %"
             font.pixelSize: 12
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         FluentSlider {
@@ -131,7 +139,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         height: 1
-        color: "#D0D3D4"
+        color: theme.divider
     }
 
     ListView {
@@ -155,8 +163,8 @@ ColumnLayout {
             width: Math.max(0, layersListView.width - (layersScrollBar.size < 1.0 ? 12 : 0))
             height: 60
             radius: 4
-            color: modelData.isActive ? "#D8E6F3" : "#FFFFFF"
-            border.color: modelData.isActive ? "#0067B8" : "#E0E0E0"
+            color: modelData.isActive ? theme.layerActiveBg : theme.surfaceBg
+            border.color: modelData.isActive ? theme.accent : theme.borderSubtle
             border.width: 1
 
             property bool isEditingName: false
@@ -167,7 +175,7 @@ ColumnLayout {
                 anchors.bottom: parent.bottom
                 width: 4
                 radius: 2
-                color: "#0067B8"
+                color: theme.accent
                 visible: modelData.isActive
             }
 
@@ -187,7 +195,7 @@ ColumnLayout {
                     font.family: phosphorFont.name
                     font.pixelSize: 16
                     ToolTip.visible: hovered
-                    ToolTip.text: modelData.visible ? "Ocultar camada" : "Mostrar camada"
+                    ToolTip.text: modelData.visible ? i18n.t("layers.hideTip") : i18n.t("layers.showTip")
                     onClicked: {
                         canvasItem.toggleLayerVisibility(modelData.index)
                     }
@@ -198,8 +206,8 @@ ColumnLayout {
                     objectName: "layerThumb_" + modelData.index
                     Layout.preferredWidth: 48
                     Layout.preferredHeight: 48
-                    color: "#F4F6F8"
-                    border.color: modelData.isActive ? "#0067B8" : "#B8BFC8"
+                    color: theme.surfaceAltBg
+                    border.color: modelData.isActive ? theme.accent : theme.border
                     border.width: 1
                     radius: 2
                     clip: true
@@ -220,7 +228,6 @@ ColumnLayout {
                     }
                 }
 
-                // Nome da camada com edição em linha por duplo clique
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -230,10 +237,10 @@ ColumnLayout {
                         objectName: "layerNameLabel"
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
-                        text: modelData.name
+                        text: i18n.displayLayerName(modelData.name)
                         font.pixelSize: 13
                         font.bold: modelData.isActive
-                        color: modelData.visible ? "#222222" : "#888888"
+                        color: modelData.visible ? theme.textPrimary : theme.textMuted
                         elide: Text.ElideRight
                         visible: !layerDelegateItem.isEditingName
                     }
@@ -244,6 +251,15 @@ ColumnLayout {
                         anchors.fill: parent
                         anchors.margins: 4
                         verticalAlignment: TextInput.AlignVCenter
+                        color: theme.textPrimary
+                        selectionColor: theme.accent
+                        selectedTextColor: theme.accentText
+                        background: Rectangle {
+                            color: theme.inputBg
+                            border.color: theme.accentBright
+                            border.width: 1
+                            radius: 3
+                        }
                         text: modelData.name
                         visible: layerDelegateItem.isEditingName
                         focus: layerDelegateItem.isEditingName
@@ -308,7 +324,7 @@ ColumnLayout {
     Rectangle {
         Layout.fillWidth: true
         height: 1
-        color: "#D0D3D4"
+        color: theme.divider
     }
 
     RowLayout {
@@ -326,7 +342,7 @@ ColumnLayout {
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered
-            ToolTip.text: "Nova camada"
+            ToolTip.text: i18n.t("layers.addTip")
             onClicked: canvasItem.addLayer()
         }
 
@@ -341,7 +357,7 @@ ColumnLayout {
             font.pixelSize: 16
             enabled: canvasItem.activeLayerIndex < canvasItem.layerCount - 1
             ToolTip.visible: hovered
-            ToolTip.text: "Subir camada"
+            ToolTip.text: i18n.t("layers.upTip")
             onClicked: canvasItem.moveActiveLayerUp()
         }
 
@@ -356,7 +372,7 @@ ColumnLayout {
             font.pixelSize: 16
             enabled: canvasItem.activeLayerIndex > 0
             ToolTip.visible: hovered
-            ToolTip.text: "Descer camada"
+            ToolTip.text: i18n.t("layers.downTip")
             onClicked: canvasItem.moveActiveLayerDown()
         }
 
@@ -370,7 +386,7 @@ ColumnLayout {
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered
-            ToolTip.text: "Duplicar camada"
+            ToolTip.text: i18n.t("layers.dupTip")
             onClicked: canvasItem.duplicateActiveLayer()
         }
 
@@ -385,7 +401,7 @@ ColumnLayout {
             font.pixelSize: 16
             enabled: canvasItem.activeLayerIndex > 0
             ToolTip.visible: hovered
-            ToolTip.text: "Fundir com camada abaixo"
+            ToolTip.text: i18n.t("layers.mergeTip")
             onClicked: canvasItem.mergeActiveDown()
         }
 
@@ -399,7 +415,7 @@ ColumnLayout {
             font.family: phosphorFont.name
             font.pixelSize: 16
             ToolTip.visible: hovered
-            ToolTip.text: "Eliminar camada"
+            ToolTip.text: i18n.t("layers.deleteTip")
             enabled: canvasItem.layerCount > 1
             onClicked: canvasItem.removeActiveLayer()
         }

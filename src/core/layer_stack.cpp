@@ -81,7 +81,7 @@ bool exceedsMemoryLimit(int width, int height, size_t layerCount,
 LayerStack::LayerStack(int width, int height, Color background)
     : m_width(std::max(1, width)), m_height(std::max(1, height)),
       m_compositeCache(m_width, m_height, background) {
-  m_layers.emplace_back(m_width, m_height, "Fundo", background);
+  m_layers.emplace_back(m_width, m_height, "Background", background);
   m_cacheDirty = false;
   m_dirtyRect = {0, 0, 0, 0};
   m_lastCompositePixelCount = static_cast<size_t>(m_width) * m_height;
@@ -145,12 +145,12 @@ bool LayerStack::canAddLayer() const {
 
 bool LayerStack::addLayer(const std::string &name, Color background) {
   if (!canAddLayer()) {
-    m_lastError = "Limite de memória de camadas atingido (1 GiB)";
+    m_lastError = "Layer memory limit reached (1 GiB)";
     return false;
   }
   const size_t insertIndex = static_cast<size_t>(m_activeIndex + 1);
   std::string layerName =
-      name.empty() ? ("Camada " + std::to_string(m_layers.size() + 1)) : name;
+      name.empty() ? ("Layer " + std::to_string(m_layers.size() + 1)) : name;
   m_layers.emplace(m_layers.begin() + insertIndex, m_width, m_height,
                    std::move(layerName), background);
   m_activeIndex = static_cast<int>(insertIndex);
@@ -160,12 +160,12 @@ bool LayerStack::addLayer(const std::string &name, Color background) {
 
 bool LayerStack::insertLayer(size_t index, Layer layer) {
   if (!canAddLayer()) {
-    m_lastError = "Limite de memória de camadas atingido (1 GiB)";
+    m_lastError = "Layer memory limit reached (1 GiB)";
     return false;
   }
   if (layer.canvas().width() != m_width || layer.canvas().height() != m_height ||
       layer.canvas().rawData().size() != bytesPerLayer()) {
-    m_lastError = "Dimensões da camada incompatíveis com a pilha";
+    m_lastError = "Layer dimensions do not match stack";
     return false;
   }
   if (index > m_layers.size()) {
@@ -181,7 +181,7 @@ bool LayerStack::insertLayer(size_t index, Layer layer) {
 
 bool LayerStack::removeLayer(size_t index) {
   if (m_layers.size() <= 1) {
-    m_lastError = "Não é permitido eliminar a única camada restante";
+    m_lastError = "Cannot delete the only remaining layer";
     return false;
   }
   if (index >= m_layers.size()) {
@@ -203,14 +203,14 @@ bool LayerStack::removeActiveLayer() {
 
 bool LayerStack::duplicateLayer(size_t index) {
     if (!canAddLayer()) {
-        m_lastError = "Limite de memória de camadas atingido (1 GiB)";
+        m_lastError = "Layer memory limit reached (1 GiB)";
         return false;
     }
     if (index >= m_layers.size()) {
         return false;
     }
     Layer clone = m_layers[index];
-    clone.setName(m_layers[index].name() + " (cópia)");
+    clone.setName(m_layers[index].name() + " (copy)");
     const size_t insertIndex = index + 1;
     m_layers.insert(m_layers.begin() + insertIndex, std::move(clone));
     m_activeIndex = static_cast<int>(insertIndex);
@@ -397,7 +397,7 @@ bool LayerStack::resize(int newWidth, int newHeight, Color background, int offse
     return false;
   }
   if (exceedsMemoryLimit(newWidth, newHeight, m_layers.size(), m_maxMemoryBytes)) {
-    m_lastError = "Limite de memória de camadas atingido (1 GiB)";
+    m_lastError = "Layer memory limit reached (1 GiB)";
     return false;
   }
   std::vector<Canvas> staged;
@@ -422,11 +422,11 @@ bool LayerStack::resize(int newWidth, int newHeight, Color background, int offse
 bool LayerStack::crop(const Rect &rect) {
   if (rect.width <= 0 || rect.height <= 0 || rect.x < 0 || rect.y < 0 ||
       rect.x > m_width - rect.width || rect.y > m_height - rect.height) {
-    m_lastError = "Retângulo de recorte inválido ou fora dos limites da tela";
+    m_lastError = "Invalid or out-of-bounds crop rectangle";
     return false;
   }
   if (exceedsMemoryLimit(rect.width, rect.height, m_layers.size(), m_maxMemoryBytes)) {
-    m_lastError = "Limite de memória de camadas atingido (1 GiB)";
+    m_lastError = "Layer memory limit reached (1 GiB)";
     return false;
   }
   std::vector<Canvas> staged;
@@ -451,11 +451,11 @@ bool LayerStack::crop(const Rect &rect) {
 
 bool LayerStack::resample(int newWidth, int newHeight, bool nearestNeighbor) {
   if (newWidth <= 0 || newHeight <= 0) {
-    m_lastError = "Dimensões inválidas para reamostragem";
+    m_lastError = "Invalid dimensions for resampling";
     return false;
   }
   if (exceedsMemoryLimit(newWidth, newHeight, m_layers.size(), m_maxMemoryBytes)) {
-    m_lastError = "Limite de memória de camadas atingido (1 GiB)";
+    m_lastError = "Layer memory limit reached (1 GiB)";
     return false;
   }
   std::vector<Canvas> staged;

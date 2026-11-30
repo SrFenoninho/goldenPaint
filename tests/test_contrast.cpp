@@ -241,7 +241,7 @@ int main(int argc, char* argv[]) {
 
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     CHECK(window != nullptr);
-    CHECK(window->title() == QStringLiteral("Sem título - Golden Paint"));
+    CHECK(window->title() == QStringLiteral("Untitled - Golden Paint"));
     window->show();
     QCoreApplication::processEvents();
 
@@ -280,9 +280,9 @@ int main(int argc, char* argv[]) {
         if (textItem->inherits("QQuickText")) {
             const QString txt = textItem->property("text").toString();
             if (txt.contains("Golden Paint")) {
-                if (txt.contains("Sem título") || txt.contains("documento")) foundTitle = true;
+                if (txt.contains("Untitled") || txt.contains("document")) foundTitle = true;
                 if (txt.contains("v1.0.0 (MIT)")) foundFooter = true;
-                if (txt.contains("Guardar como projeto")) foundProject = true;
+                if (txt.contains("Save as a Golden Paint project")) foundProject = true;
             }
         }
     }

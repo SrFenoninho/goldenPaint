@@ -6,7 +6,7 @@ Rectangle {
     id: exportDialog
     objectName: "exportDialog"
     anchors.fill: parent
-    color: "#80000000"
+    color: theme.modalScrim
     visible: false
     z: 220
 
@@ -69,20 +69,20 @@ Rectangle {
         if (!formatSupported) return false
         var extList = [".png", ".jpg", ".webp", ".bmp", ".tiff"]
         var filters = [
-            "Imagens PNG (*.png)",
-            "Imagens JPEG (*.jpg *.jpeg)",
-            "Imagens WebP (*.webp)",
-            "Imagens BMP (*.bmp)",
-            "Imagens TIFF (*.tiff *.tif)"
+            i18n.t("export.filterPng"),
+            i18n.t("export.filterJpeg"),
+            i18n.t("export.filterWebp"),
+            i18n.t("export.filterBmp"),
+            i18n.t("export.filterTiff")
         ]
-        var base = "imagem"
+        var base = i18n.t("export.defaultBase")
         if (canvasItem.currentFilePath !== "") {
             var leaf = canvasItem.currentFilePath.split(/[\\/]/).pop()
             var dotIdx = leaf.lastIndexOf(".")
             base = dotIdx > 0 ? leaf.substring(0, dotIdx) : leaf
         }
         var defName = base + extList[formatIndex]
-        var target = canvasItem.getSaveFileNameNative("Exportar imagem", defName, filters[formatIndex])
+        var target = canvasItem.getSaveFileNameNative(i18n.t("export.dialogTitle"), defName, filters[formatIndex])
         if (target && target !== "") {
             if (canvasItem.exportImage(target, formatIndex, quality, exportWidth, exportHeight, effectiveAlpha, bgColor)) {
                 close()
@@ -114,9 +114,9 @@ Rectangle {
         width: 600
         implicitHeight: Math.max(380, exportMainCol.implicitHeight + 40)
         height: Math.min(parent.height - 40, implicitHeight)
-        color: "#FFFFFF"
+        color: theme.cardBg
         radius: 6
-        border.color: "#CCCCCC"
+        border.color: theme.border
         border.width: 1
 
         ColumnLayout {
@@ -130,10 +130,10 @@ Rectangle {
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: "Exportar imagem"
+                    text: i18n.t("export.title")
                     font.pixelSize: 16
                     font.bold: true
-                    color: "#222222"
+                    color: theme.textPrimary
                 }
                 Item { Layout.fillWidth: true }
                 FluentButton {
@@ -161,8 +161,8 @@ Rectangle {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 190
-                        color: "#E8EAED"
-                        border.color: "#CCCCCC"
+                        color: theme.previewWellBg
+                        border.color: theme.border
                         border.width: 1
                         radius: 4
                         clip: true
@@ -183,7 +183,7 @@ Rectangle {
                         objectName: "lblExportEstimate"
                         text: exportDialog.exportWidth + " × " + exportDialog.exportHeight + " px  (" + exportDialog.formatBytes(exportDialog.estimatedBytes) + ")"
                         font.pixelSize: 12
-                        color: "#333333"
+                        color: theme.textSecondary
                         Layout.alignment: Qt.AlignHCenter
                     }
                 }
@@ -195,7 +195,7 @@ Rectangle {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 4
-                        Text { text: "Formato"; font.pixelSize: 12; color: "#222222" }
+                        Text { text: i18n.t("export.format"); font.pixelSize: 12; color: theme.textPrimary }
                         ComboBox {
                             id: comboExportFormat
                             objectName: "comboExportFormat"
@@ -209,14 +209,23 @@ Rectangle {
                             }
                             contentItem: Text {
                                 leftPadding: 8
+                                rightPadding: 24
                                 text: comboExportFormat.displayText
                                 font: comboExportFormat.font
-                                color: "#222222"
+                                color: theme.textPrimary
                                 verticalAlignment: Text.AlignVCenter
                             }
+                            indicator: Text {
+                                x: comboExportFormat.width - width - 10
+                                y: (comboExportFormat.height - height) / 2
+                                text: "\ue136"
+                                font.family: phosphorFont.name
+                                font.pixelSize: 13
+                                color: theme.textSecondary
+                            }
                             background: Rectangle {
-                                color: "#FFFFFF"
-                                border.color: "#CCCCCC"
+                                color: theme.inputBg
+                                border.color: theme.border
                                 border.width: 1
                                 radius: 4
                             }
@@ -231,17 +240,17 @@ Rectangle {
                                     model: comboExportFormat.popup.visible ? comboExportFormat.delegateModel : null
                                     currentIndex: comboExportFormat.highlightedIndex
                                 }
-                                background: Rectangle { color: "#FFFFFF"; border.color: "#CCCCCC" }
+                                background: Rectangle { color: theme.cardBg; border.color: theme.border }
                             }
                             delegate: ItemDelegate {
                                 width: comboExportFormat.width
                                 contentItem: Text {
                                     text: modelData
-                                    color: highlighted ? "#FFFFFF" : "#222222"
+                                    color: highlighted ? theme.accentText : theme.textPrimary
                                     font: comboExportFormat.font
                                     verticalAlignment: Text.AlignVCenter
                                 }
-                                background: Rectangle { color: highlighted ? "#0067B8" : "transparent" }
+                                background: Rectangle { color: highlighted ? theme.accent : "transparent" }
                                 highlighted: comboExportFormat.highlightedIndex === index
                             }
                         }
@@ -254,9 +263,9 @@ Rectangle {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            Text { text: "Qualidade"; font.pixelSize: 12; color: "#222222" }
+                            Text { text: i18n.t("export.quality"); font.pixelSize: 12; color: theme.textPrimary }
                             Item { Layout.fillWidth: true }
-                            Text { text: exportDialog.quality + " %"; font.pixelSize: 12; color: "#222222" }
+                            Text { text: exportDialog.quality + " %"; font.pixelSize: 12; color: theme.textPrimary }
                         }
 
                         FluentSlider {
@@ -282,13 +291,15 @@ Rectangle {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 4
-                            Text { text: "Largura (px)"; font.pixelSize: 12; color: "#222222" }
+                            Text { text: i18n.t("common.widthPx"); font.pixelSize: 12; color: theme.textPrimary }
                             TextField {
                                 id: inputExportWidth
                                 objectName: "inputExportWidth"
                                 Layout.fillWidth: true
-                                color: "#222222"
-                                background: Rectangle { color: "#FFFFFF"; border.color: "#CCCCCC"; radius: 4 }
+                                color: theme.textPrimary
+                                selectionColor: theme.accent
+                                selectedTextColor: theme.accentText
+                                background: Rectangle { color: theme.inputBg; border.color: inputExportWidth.activeFocus ? theme.accentBright : theme.border; border.width: 1; radius: 4 }
                                 inputMethodHints: Qt.ImhDigitsOnly
                                 onTextEdited: {
                                     if (exportDialog.syncingDims) return
@@ -324,13 +335,15 @@ Rectangle {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 4
-                            Text { text: "Altura (px)"; font.pixelSize: 12; color: "#222222" }
+                            Text { text: i18n.t("common.heightPx"); font.pixelSize: 12; color: theme.textPrimary }
                             TextField {
                                 id: inputExportHeight
                                 objectName: "inputExportHeight"
                                 Layout.fillWidth: true
-                                color: "#222222"
-                                background: Rectangle { color: "#FFFFFF"; border.color: "#CCCCCC"; radius: 4 }
+                                color: theme.textPrimary
+                                selectionColor: theme.accent
+                                selectedTextColor: theme.accentText
+                                background: Rectangle { color: theme.inputBg; border.color: inputExportHeight.activeFocus ? theme.accentBright : theme.border; border.width: 1; radius: 4 }
                                 inputMethodHints: Qt.ImhDigitsOnly
                                 onTextEdited: {
                                     if (exportDialog.syncingDims) return
@@ -367,7 +380,7 @@ Rectangle {
                     FluentCheckBox {
                         id: cbExportLockRatio
                         objectName: "cbExportLockRatio"
-                        text: "Manter proporções"
+                        text: i18n.t("common.lockAspect")
                         checked: exportDialog.lockRatio
                         onToggled: {
                             exportDialog.lockRatio = checked
@@ -392,7 +405,7 @@ Rectangle {
                     FluentSwitch {
                         id: switchExportTransparency
                         objectName: "switchExportTransparency"
-                        text: "Manter transparência"
+                        text: i18n.t("export.keepTransparency")
                         enabled: exportDialog.supportsAlpha
                         checked: exportDialog.effectiveAlpha
                         onToggled: {
@@ -406,7 +419,7 @@ Rectangle {
                         spacing: 8
                         visible: !exportDialog.effectiveAlpha
 
-                        Text { text: "Cor de fundo"; font.pixelSize: 12; color: "#222222" }
+                        Text { text: i18n.t("export.bgColor"); font.pixelSize: 12; color: theme.textPrimary }
                         Rectangle {
                             id: exportBgSwatch
                             objectName: "exportBgSwatch"
@@ -414,7 +427,7 @@ Rectangle {
                             height: 26
                             radius: 3
                             color: exportDialog.bgColor
-                            border.color: "#666666"
+                            border.color: theme.borderStrong
                             border.width: 1
 
                             MouseArea {
@@ -426,7 +439,7 @@ Rectangle {
                         FluentButton {
                             id: btnExportBgColor
                             objectName: "btnExportBgColor"
-                            text: "Escolher cor"
+                            text: i18n.t("common.chooseColor")
                             Layout.fillWidth: true
                             Layout.preferredHeight: 30
                             font.pixelSize: 12
@@ -441,9 +454,9 @@ Rectangle {
                 objectName: "lblExportUnsupportedFormat"
                 Layout.fillWidth: true
                 visible: !exportDialog.formatSupported
-                text: "Formato " + comboExportFormat.displayText + " indisponível neste sistema."
+                text: i18n.t("export.unsupportedPrefix") + comboExportFormat.displayText + i18n.t("export.unsupportedSuffix")
                 font.pixelSize: 12
-                color: "#C62828"
+                color: theme.dangerText
                 wrapMode: Text.WordWrap
             }
 
@@ -457,7 +470,7 @@ Rectangle {
                 FluentButton {
                     id: btnCancelExport
                     objectName: "btnCancelExport"
-                    text: "Cancelar"
+                    text: i18n.t("common.cancel")
                     leftPadding: 16
                     rightPadding: 16
                     onClicked: exportDialog.close()
@@ -466,7 +479,7 @@ Rectangle {
                 FluentButton {
                     id: btnConfirmExport
                     objectName: "btnConfirmExport"
-                    text: "Exportar..."
+                    text: i18n.t("export.exportBtn")
                     highlighted: true
                     enabled: exportDialog.formatSupported
                     leftPadding: 16

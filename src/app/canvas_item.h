@@ -53,6 +53,9 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(int defaultCanvasHeight READ defaultCanvasHeight WRITE setDefaultCanvasHeight NOTIFY settingsChanged)
     Q_PROPERTY(bool defaultCanvasTransparent READ defaultCanvasTransparent WRITE setDefaultCanvasTransparent NOTIFY settingsChanged)
     Q_PROPERTY(bool showPixelGridSetting READ showPixelGridSetting WRITE setShowPixelGridSetting NOTIFY settingsChanged)
+    Q_PROPERTY(bool darkMode READ darkMode WRITE setDarkMode NOTIFY settingsChanged)
+    Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
+    Q_PROPERTY(bool languageChosen READ languageChosen WRITE setLanguageChosen NOTIFY languageChanged)
     Q_PROPERTY(int autoSaveIntervalSec READ autoSaveIntervalSec WRITE setAutoSaveIntervalSec NOTIFY settingsChanged)
     Q_PROPERTY(bool hasRecoverySession READ hasRecoverySession NOTIFY recoveryChanged)
     Q_PROPERTY(qreal panX READ panX WRITE setPanX NOTIFY panXChanged)
@@ -382,6 +385,12 @@ public:
     void setDefaultCanvasTransparent(bool transparent);
     bool showPixelGridSetting() const;
     void setShowPixelGridSetting(bool show);
+    bool darkMode() const;
+    void setDarkMode(bool dark);
+    QString language() const;
+    void setLanguage(const QString& lang);
+    bool languageChosen() const;
+    void setLanguageChosen(bool chosen);
     int autoSaveIntervalSec() const;
     void setAutoSaveIntervalSec(int seconds);
     Q_INVOKABLE void resetDefaultSettings();
@@ -478,6 +487,8 @@ public:
     Q_INVOKABLE bool stampActiveShape();
     Q_INVOKABLE bool commitActiveShape();
     Q_INVOKABLE void cancelActiveShape();
+    Q_INVOKABLE bool copyActiveShape();
+    Q_INVOKABLE bool cutActiveShape();
 
     int stickerCategory() const;
     void setStickerCategory(int category);
@@ -551,6 +562,7 @@ signals:
     void lastPressureChanged();
     void recentFilesChanged();
     void settingsChanged();
+    void languageChanged();
     void recoveryChanged();
     void fillToleranceChanged();
     void fillContiguousChanged();
@@ -640,6 +652,7 @@ private:
     void saveCustomPaletteToSettings() const;
     void saveRecentFilesToSettings() const;
     void restartAutoSaveTimer();
+    QString localizeRuntimeMessage(const QString& message) const;
     QString recoveryFilePath() const;
 
     friend class ToggleCanvasTransparentCommand;
@@ -810,6 +823,9 @@ private:
     int m_defaultCanvasHeight{600};
     bool m_defaultCanvasTransparent{false};
     bool m_showPixelGridSetting{true};
+    bool m_darkMode{false};
+    QString m_language{QStringLiteral("en")};
+    bool m_languageChosen{true};
     int m_autoSaveIntervalSec{60};
     bool m_hasRecoverySession{false};
     bool m_recoveryOwned{false};

@@ -49,7 +49,7 @@ BlendMode blendModeFromString(const std::string& str) {
 
 Layer::Layer(int width, int height, std::string name, Color background)
     : m_canvas(width, height, background),
-      m_name(name.empty() ? "Camada" : std::move(name)) {
+      m_name(name.empty() ? "Layer" : std::move(name)) {
 }
 
 const Canvas& Layer::canvas() const {
@@ -65,7 +65,7 @@ const std::string& Layer::name() const {
 }
 
 void Layer::setName(const std::string& name) {
-    m_name = name.empty() ? "Camada" : name;
+    m_name = name.empty() ? "Layer" : name;
 }
 
 bool Layer::isVisible() const {

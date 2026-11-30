@@ -133,10 +133,10 @@ Flickable {
             visible: canvasItem.cropActive
 
             Text {
-                text: "Recortar tela"
+                text: i18n.t("canvas.cropTitle")
                 font.bold: true
                 font.pixelSize: 15
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             ColumnLayout {
@@ -144,9 +144,9 @@ Flickable {
                 spacing: 4
 
                 Text {
-                    text: "Enquadramento"
+                    text: i18n.t("canvas.framing")
                     font.pixelSize: 12
-                    color: "#222222"
+                    color: theme.textPrimary
                 }
 
                 ComboBox {
@@ -154,22 +154,31 @@ Flickable {
                     objectName: "comboCropPreset"
                     Layout.fillWidth: true
                     Layout.preferredHeight: 36
-                    model: ["Personalizado", "Original", "1:1 (Quadrado)", "4:3", "3:2", "16:9", "9:16", "2:3"]
+                    model: i18n.cropPresetsModel
                     currentIndex: canvasItem.cropAspectPreset
                     onActivated: function(idx) {
                         canvasItem.cropAspectPreset = idx
                     }
                     contentItem: Text {
                         leftPadding: 8
+                        rightPadding: 24
                         text: comboCropPreset.displayText
                         font: comboCropPreset.font
-                        color: "#222222"
+                        color: theme.textPrimary
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                     }
+                    indicator: Text {
+                        x: comboCropPreset.width - width - 10
+                        y: (comboCropPreset.height - height) / 2
+                        text: "\ue136"
+                        font.family: phosphorFont.name
+                        font.pixelSize: 13
+                        color: theme.textSecondary
+                    }
                     background: Rectangle {
-                        color: "#FFFFFF"
-                        border.color: "#CCCCCC"
+                        color: theme.inputBg
+                        border.color: theme.border
                         border.width: 1
                         radius: 4
                     }
@@ -186,21 +195,21 @@ Flickable {
                             ScrollIndicator.vertical: ScrollIndicator { }
                         }
                         background: Rectangle {
-                            color: "#FFFFFF"
-                            border.color: "#CCCCCC"
+                            color: theme.cardBg
+                            border.color: theme.border
                         }
                     }
                     delegate: ItemDelegate {
                         width: comboCropPreset.width
                         contentItem: Text {
                             text: modelData
-                            color: highlighted ? "#FFFFFF" : "#222222"
+                            color: highlighted ? theme.accentText : theme.textPrimary
                             font: comboCropPreset.font
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
                         }
                         background: Rectangle {
-                            color: highlighted ? "#0067B8" : "transparent"
+                            color: highlighted ? theme.accent : "transparent"
                         }
                         highlighted: comboCropPreset.highlightedIndex === index
                     }
@@ -210,7 +219,7 @@ Flickable {
             FluentSwitch {
                 id: switchCropLockAspect
                 objectName: "switchCropLockAspect"
-                text: "Bloquear proporção"
+                text: i18n.t("canvas.lockCropRatio")
                 checked: canvasItem.cropLockAspect
                 onToggled: canvasItem.cropLockAspect = checked
             }
@@ -221,15 +230,18 @@ Flickable {
 
                 ColumnLayout {
                     spacing: 4
-                    Text { text: "Largura (px)"; font.pixelSize: 12; color: "#222222" }
+                    Text { text: i18n.t("common.widthPx"); font.pixelSize: 12; color: theme.textPrimary }
                     TextField {
                         id: inputCropWidth
                         objectName: "inputCropWidth"
                         Layout.preferredWidth: 110
-                        color: "#222222"
+                        color: theme.textPrimary
+                        selectionColor: theme.accent
+                        selectedTextColor: theme.accentText
                         background: Rectangle {
-                            color: "#FFFFFF"
-                            border.color: "#CCCCCC"
+                            color: theme.inputBg
+                            border.color: inputCropWidth.activeFocus ? theme.accentBright : theme.border
+                            border.width: 1
                             radius: 4
                         }
                         text: canvasItem.cropRect.width.toString()
@@ -247,15 +259,18 @@ Flickable {
 
                 ColumnLayout {
                     spacing: 4
-                    Text { text: "Altura (px)"; font.pixelSize: 12; color: "#222222" }
+                    Text { text: i18n.t("common.heightPx"); font.pixelSize: 12; color: theme.textPrimary }
                     TextField {
                         id: inputCropHeight
                         objectName: "inputCropHeight"
                         Layout.preferredWidth: 110
-                        color: "#222222"
+                        color: theme.textPrimary
+                        selectionColor: theme.accent
+                        selectedTextColor: theme.accentText
                         background: Rectangle {
-                            color: "#FFFFFF"
-                            border.color: "#CCCCCC"
+                            color: theme.inputBg
+                            border.color: inputCropHeight.activeFocus ? theme.accentBright : theme.border
+                            border.width: 1
                             radius: 4
                         }
                         text: canvasItem.cropRect.height.toString()
@@ -297,7 +312,7 @@ Flickable {
                 FluentButton {
                     id: btnConfirmCrop
                     objectName: "btnConfirmCrop"
-                    text: "Concluir"
+                    text: i18n.t("common.done")
                     highlighted: true
                     Layout.fillWidth: true
                     onClicked: {
@@ -309,7 +324,7 @@ Flickable {
                 FluentButton {
                     id: btnCancelCrop
                     objectName: "btnCancelCrop"
-                    text: "Cancelar"
+                    text: i18n.t("common.cancel")
                     Layout.fillWidth: true
                     onClicked: canvasItem.cancelCrop()
                 }
@@ -324,16 +339,16 @@ Flickable {
             visible: !canvasItem.cropActive
 
             Text {
-                text: "Propriedades da tela"
+                text: i18n.t("canvas.propsTitle")
                 font.bold: true
                 font.pixelSize: 15
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             FluentSwitch {
                 id: switchShowCanvas
                 objectName: "switchShowCanvas"
-                text: "Mostrar tela"
+                text: i18n.t("canvas.showCanvas")
                 checked: canvasItem.showCanvas
                 onToggled: canvasItem.showCanvas = checked
             }
@@ -341,7 +356,7 @@ Flickable {
             FluentSwitch {
                 id: switchTransparentCanvas
                 objectName: "switchTransparentCanvas"
-                text: "Tela transparente"
+                text: i18n.t("canvas.transparentCanvas")
                 checked: canvasItem.canvasTransparent
                 onToggled: canvasItem.canvasTransparent = checked
             }
@@ -349,14 +364,14 @@ Flickable {
             Rectangle {
                 Layout.fillWidth: true
                 height: 1
-                color: "#E0E0E0"
+                color: theme.divider
             }
 
             Text {
-                text: "Redimensionar tela"
+                text: i18n.t("canvas.resizeTitle")
                 font.bold: true
                 font.pixelSize: 14
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             ComboBox {
@@ -364,7 +379,7 @@ Flickable {
                 objectName: "comboResizeUnits"
                 Layout.fillWidth: true
                 Layout.preferredHeight: 36
-                model: ["Píxeis", "Percentagem"]
+                model: i18n.resizeUnitsModel
                 currentIndex: 0
                 onCurrentIndexChanged: {
                     var prevPercent = (canvasPanelLayout.activeUnitIndex === 1)
@@ -378,15 +393,24 @@ Flickable {
                 }
                 contentItem: Text {
                     leftPadding: 8
+                    rightPadding: 24
                     text: comboResizeUnits.displayText
                     font: comboResizeUnits.font
-                    color: "#222222"
+                    color: theme.textPrimary
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                 }
+                indicator: Text {
+                    x: comboResizeUnits.width - width - 10
+                    y: (comboResizeUnits.height - height) / 2
+                    text: "\ue136"
+                    font.family: phosphorFont.name
+                    font.pixelSize: 13
+                    color: theme.textSecondary
+                }
                 background: Rectangle {
-                    color: "#FFFFFF"
-                    border.color: "#CCCCCC"
+                    color: theme.inputBg
+                    border.color: theme.border
                     border.width: 1
                     radius: 4
                 }
@@ -403,21 +427,21 @@ Flickable {
                         ScrollIndicator.vertical: ScrollIndicator { }
                     }
                     background: Rectangle {
-                        color: "#FFFFFF"
-                        border.color: "#CCCCCC"
+                        color: theme.cardBg
+                        border.color: theme.border
                     }
                 }
                 delegate: ItemDelegate {
                     width: comboResizeUnits.width
                     contentItem: Text {
                         text: modelData
-                        color: highlighted ? "#FFFFFF" : "#222222"
+                        color: highlighted ? theme.accentText : theme.textPrimary
                         font: comboResizeUnits.font
                         elide: Text.ElideRight
                         verticalAlignment: Text.AlignVCenter
                     }
                     background: Rectangle {
-                        color: highlighted ? "#0067B8" : "transparent"
+                        color: highlighted ? theme.accent : "transparent"
                     }
                     highlighted: comboResizeUnits.highlightedIndex === index
                 }
@@ -429,18 +453,21 @@ Flickable {
                 ColumnLayout {
                     spacing: 4
                     Text {
-                        text: canvasPanelLayout.isPercent ? "Largura (%)" : "Largura (px)"
+                        text: canvasPanelLayout.isPercent ? i18n.t("common.widthPct") : i18n.t("common.widthPx")
                         font.pixelSize: 12
-                        color: "#222222"
+                        color: theme.textPrimary
                     }
                     TextField {
                         id: inputCanvasWidth
                         objectName: "inputCanvasWidth"
                         Layout.preferredWidth: 110
-                        color: "#222222"
+                        color: theme.textPrimary
+                        selectionColor: theme.accent
+                        selectedTextColor: theme.accentText
                         background: Rectangle {
-                            color: "#FFFFFF"
-                            border.color: "#CCCCCC"
+                            color: theme.inputBg
+                            border.color: inputCanvasWidth.activeFocus ? theme.accentBright : theme.border
+                            border.width: 1
                             radius: 4
                         }
                         inputMethodHints: canvasPanelLayout.isPercent ? Qt.ImhFormattedNumbersOnly : Qt.ImhDigitsOnly
@@ -484,18 +511,21 @@ Flickable {
                 ColumnLayout {
                     spacing: 4
                     Text {
-                        text: canvasPanelLayout.isPercent ? "Altura (%)" : "Altura (px)"
+                        text: canvasPanelLayout.isPercent ? i18n.t("common.heightPct") : i18n.t("common.heightPx")
                         font.pixelSize: 12
-                        color: "#222222"
+                        color: theme.textPrimary
                     }
                     TextField {
                         id: inputCanvasHeight
                         objectName: "inputCanvasHeight"
                         Layout.preferredWidth: 110
-                        color: "#222222"
+                        color: theme.textPrimary
+                        selectionColor: theme.accent
+                        selectedTextColor: theme.accentText
                         background: Rectangle {
-                            color: "#FFFFFF"
-                            border.color: "#CCCCCC"
+                            color: theme.inputBg
+                            border.color: inputCanvasHeight.activeFocus ? theme.accentBright : theme.border
+                            border.width: 1
                             radius: 4
                         }
                         inputMethodHints: canvasPanelLayout.isPercent ? Qt.ImhFormattedNumbersOnly : Qt.ImhDigitsOnly
@@ -540,7 +570,7 @@ Flickable {
             FluentCheckBox {
                 id: cbLockRatio
                 objectName: "cbLockRatio"
-                text: "Manter proporções"
+                text: i18n.t("common.lockAspect")
                 checked: window.canvasLockRatio
                 onCheckedChanged: {
                     if (window.canvasLockRatio !== checked) {
@@ -557,7 +587,7 @@ Flickable {
             FluentCheckBox {
                 id: cbResampleImage
                 objectName: "cbResampleImage"
-                text: "Ajustar imagem à tela"
+                text: i18n.t("canvas.resampleImage")
                 checked: window.canvasResampleImage
                 onCheckedChanged: {
                     if (window.canvasResampleImage !== checked) {
@@ -569,7 +599,7 @@ Flickable {
             FluentCheckBox {
                 id: cbNearestNeighbor
                 objectName: "cbNearestNeighbor"
-                text: "Vizinho mais próximo (Pixel Art)"
+                text: i18n.t("canvas.nearestNeighbor")
                 visible: cbResampleImage.checked
                 checked: canvasItem.resampleNearestNeighbor
                 onToggled: canvasItem.resampleNearestNeighbor = checked
@@ -583,9 +613,9 @@ Flickable {
                 visible: !cbResampleImage.checked
 
                 Text {
-                    text: "Âncora"
+                    text: i18n.t("canvas.anchor")
                     font.pixelSize: 12
-                    color: "#222222"
+                    color: theme.textPrimary
                 }
 
                 GridLayout {
@@ -597,15 +627,15 @@ Flickable {
 
                     Repeater {
                         model: [
-                            { idx: 0, label: "↖", tip: "Superior esquerdo" },
-                            { idx: 1, label: "↑", tip: "Superior centro" },
-                            { idx: 2, label: "↗", tip: "Superior direito" },
-                            { idx: 3, label: "←", tip: "Centro esquerdo" },
-                            { idx: 4, label: "●", tip: "Centro" },
-                            { idx: 5, label: "→", tip: "Centro direito" },
-                            { idx: 6, label: "↙", tip: "Inferior esquerdo" },
-                            { idx: 7, label: "↓", tip: "Inferior centro" },
-                            { idx: 8, label: "↘", tip: "Inferior direito" }
+                            { idx: 0, label: "↖", tipKey: "canvas.anchorTL" },
+                            { idx: 1, label: "↑", tipKey: "canvas.anchorT" },
+                            { idx: 2, label: "↗", tipKey: "canvas.anchorTR" },
+                            { idx: 3, label: "←", tipKey: "canvas.anchorL" },
+                            { idx: 4, label: "●", tipKey: "canvas.anchorC" },
+                            { idx: 5, label: "→", tipKey: "canvas.anchorR" },
+                            { idx: 6, label: "↙", tipKey: "canvas.anchorBL" },
+                            { idx: 7, label: "↓", tipKey: "canvas.anchorB" },
+                            { idx: 8, label: "↘", tipKey: "canvas.anchorBR" }
                         ]
 
                         delegate: FluentButton {
@@ -617,7 +647,7 @@ Flickable {
                             font.pixelSize: 13
                             highlighted: canvasItem.canvasResizeAnchor === modelData.idx
                             ToolTip.visible: hovered
-                            ToolTip.text: modelData.tip
+                            ToolTip.text: i18n.t(modelData.tipKey)
                             onClicked: canvasItem.canvasResizeAnchor = modelData.idx
                         }
                     }
@@ -627,7 +657,7 @@ Flickable {
             FluentButton {
                 id: btnApplyCanvasResize
                 objectName: "btnApplyCanvasResize"
-                text: "Redimensionar"
+                text: i18n.t("canvas.resizeBtn")
                 Layout.fillWidth: true
                 onClicked: canvasPanelLayout.applyCanvasResize()
             }
@@ -635,16 +665,16 @@ Flickable {
             FluentButton {
                 id: btnStartCropFromCanvas
                 objectName: "btnStartCropFromCanvas"
-                text: "Recortar tela"
+                text: i18n.t("canvas.cropBtn")
                 Layout.fillWidth: true
                 onClicked: canvasItem.beginCrop()
             }
 
             Text {
-                text: "Rodar e inverter"
+                text: i18n.t("canvas.rotateFlipTitle")
                 font.bold: true
                 font.pixelSize: 14
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             RowLayout {
@@ -662,7 +692,7 @@ Flickable {
                     font.family: phosphorFont.name
                     font.pixelSize: 18
                     ToolTip.visible: hovered
-                    ToolTip.text: "Rodar para a esquerda"
+                    ToolTip.text: i18n.t("common.rotateLeftTip")
                     onClicked: canvasItem.rotateCanvas90(false)
                 }
 
@@ -676,7 +706,7 @@ Flickable {
                     font.family: phosphorFont.name
                     font.pixelSize: 18
                     ToolTip.visible: hovered
-                    ToolTip.text: "Rodar para a direita"
+                    ToolTip.text: i18n.t("common.rotateRightTip")
                     onClicked: canvasItem.rotateCanvas90(true)
                 }
 
@@ -690,7 +720,7 @@ Flickable {
                     font.family: phosphorFont.name
                     font.pixelSize: 18
                     ToolTip.visible: hovered
-                    ToolTip.text: "Inverter horizontalmente"
+                    ToolTip.text: i18n.t("common.flipHTip")
                     onClicked: canvasItem.flipCanvas(true)
                 }
 
@@ -704,7 +734,7 @@ Flickable {
                     font.family: phosphorFont.name
                     font.pixelSize: 18
                     ToolTip.visible: hovered
-                    ToolTip.text: "Inverter verticalmente"
+                    ToolTip.text: i18n.t("common.flipVTip")
                     onClicked: canvasItem.flipCanvas(false)
                 }
             }

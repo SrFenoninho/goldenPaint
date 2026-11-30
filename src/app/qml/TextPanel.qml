@@ -25,10 +25,10 @@ Flickable {
         spacing: 12
 
     Text {
-        text: "Texto 2D"
+        text: i18n.t("text.title")
         font.bold: true
         font.pixelSize: 15
-        color: "#222222"
+        color: theme.textPrimary
     }
 
     ColumnLayout {
@@ -36,9 +36,9 @@ Flickable {
         Layout.fillWidth: true
 
         Text {
-            text: "Tipo de letra"
+            text: i18n.t("text.fontFamily")
             font.pixelSize: 12
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         ComboBox {
@@ -55,15 +55,24 @@ Flickable {
             }
             contentItem: Text {
                 leftPadding: 8
+                rightPadding: 24
                 text: comboFontFamily.displayText
                 font: comboFontFamily.font
-                color: "#222222"
+                color: theme.textPrimary
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
             }
+            indicator: Text {
+                x: comboFontFamily.width - width - 10
+                y: (comboFontFamily.height - height) / 2
+                text: "\ue136"
+                font.family: phosphorFont.name
+                font.pixelSize: 13
+                color: theme.textSecondary
+            }
             background: Rectangle {
-                color: "#FFFFFF"
-                border.color: "#CCCCCC"
+                color: theme.inputBg
+                border.color: theme.border
                 border.width: 1
                 radius: 4
             }
@@ -81,22 +90,22 @@ Flickable {
                     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
                 }
                 background: Rectangle {
-                    color: "#FFFFFF"
-                    border.color: "#CCCCCC"
+                    color: theme.cardBg
+                    border.color: theme.border
                 }
             }
             delegate: ItemDelegate {
                 width: comboFontFamily.width
                 contentItem: Text {
                     text: modelData
-                    color: highlighted ? "#FFFFFF" : "#222222"
+                    color: highlighted ? theme.accentText : theme.textPrimary
                     font.family: modelData
                     font.pixelSize: 13
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    color: highlighted ? "#0067B8" : "transparent"
+                    color: highlighted ? theme.accent : "transparent"
                 }
                 highlighted: comboFontFamily.highlightedIndex === index
             }
@@ -110,9 +119,9 @@ Flickable {
         ColumnLayout {
             spacing: 4
             Text {
-                text: "Tamanho (pt)"
+                text: i18n.t("text.fontSize")
                 font.pixelSize: 12
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             ComboBox {
@@ -162,21 +171,30 @@ Flickable {
 
                 contentItem: TextInput {
                     leftPadding: 8
-                    rightPadding: 20
+                    rightPadding: 22
                     text: inputFontSize.editText
                     font: inputFontSize.font
-                    color: "#222222"
-                    selectionColor: "#0067B8"
-                    selectedTextColor: "#FFFFFF"
+                    color: theme.textPrimary
+                    selectionColor: theme.accent
+                    selectedTextColor: theme.accentText
                     verticalAlignment: Text.AlignVCenter
                     inputMethodHints: Qt.ImhDigitsOnly
                     onTextEdited: inputFontSize.editText = text
                     onEditingFinished: inputFontSize.commitSizeText(text)
                 }
 
+                indicator: Text {
+                    x: inputFontSize.width - width - 8
+                    y: (inputFontSize.height - height) / 2
+                    text: "\ue136"
+                    font.family: phosphorFont.name
+                    font.pixelSize: 12
+                    color: theme.textSecondary
+                }
+
                 background: Rectangle {
-                    color: "#FFFFFF"
-                    border.color: "#CCCCCC"
+                    color: theme.inputBg
+                    border.color: theme.border
                     border.width: 1
                     radius: 4
                 }
@@ -194,8 +212,8 @@ Flickable {
                         ScrollIndicator.vertical: ScrollIndicator { }
                     }
                     background: Rectangle {
-                        color: "#FFFFFF"
-                        border.color: "#CCCCCC"
+                        color: theme.cardBg
+                        border.color: theme.border
                     }
                 }
 
@@ -203,12 +221,12 @@ Flickable {
                     width: inputFontSize.width
                     contentItem: Text {
                         text: modelData
-                        color: highlighted ? "#FFFFFF" : "#222222"
+                        color: highlighted ? theme.accentText : theme.textPrimary
                         font: inputFontSize.font
                         verticalAlignment: Text.AlignVCenter
                     }
                     background: Rectangle {
-                        color: highlighted ? "#0067B8" : "transparent"
+                        color: highlighted ? theme.accent : "transparent"
                     }
                     highlighted: inputFontSize.highlightedIndex === index
                 }
@@ -218,9 +236,9 @@ Flickable {
         ColumnLayout {
             spacing: 4
             Text {
-                text: "Estilo"
+                text: i18n.t("text.style")
                 font.pixelSize: 12
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             RowLayout {
@@ -233,8 +251,8 @@ Flickable {
                     width: 36
                     height: 36
                     radius: 4
-                    color: canvasItem.textBold ? "#0078D7" : "#FFFFFF"
-                    border.color: canvasItem.textBold ? "#005A9E" : "#CCCCCC"
+                    color: canvasItem.textBold ? theme.accent : theme.surfaceBg
+                    border.color: canvasItem.textBold ? theme.accentBorder : theme.border
                     border.width: 1
 
                     Text {
@@ -242,7 +260,7 @@ Flickable {
                         text: parent.text
                         font.family: phosphorFont.name
                         font.pixelSize: 18
-                        color: canvasItem.textBold ? "#FFFFFF" : "#222222"
+                        color: canvasItem.textBold ? theme.accentText : theme.textPrimary
                     }
 
                     MouseArea {
@@ -258,8 +276,8 @@ Flickable {
                     width: 36
                     height: 36
                     radius: 4
-                    color: canvasItem.textItalic ? "#0078D7" : "#FFFFFF"
-                    border.color: canvasItem.textItalic ? "#005A9E" : "#CCCCCC"
+                    color: canvasItem.textItalic ? theme.accent : theme.surfaceBg
+                    border.color: canvasItem.textItalic ? theme.accentBorder : theme.border
                     border.width: 1
 
                     Text {
@@ -267,7 +285,7 @@ Flickable {
                         text: parent.text
                         font.family: phosphorFont.name
                         font.pixelSize: 18
-                        color: canvasItem.textItalic ? "#FFFFFF" : "#222222"
+                        color: canvasItem.textItalic ? theme.accentText : theme.textPrimary
                     }
 
                     MouseArea {
@@ -283,8 +301,8 @@ Flickable {
                     width: 36
                     height: 36
                     radius: 4
-                    color: canvasItem.textUnderline ? "#0078D7" : "#FFFFFF"
-                    border.color: canvasItem.textUnderline ? "#005A9E" : "#CCCCCC"
+                    color: canvasItem.textUnderline ? theme.accent : theme.surfaceBg
+                    border.color: canvasItem.textUnderline ? theme.accentBorder : theme.border
                     border.width: 1
 
                     Text {
@@ -292,7 +310,7 @@ Flickable {
                         text: parent.text
                         font.family: phosphorFont.name
                         font.pixelSize: 18
-                        color: canvasItem.textUnderline ? "#FFFFFF" : "#222222"
+                        color: canvasItem.textUnderline ? theme.accentText : theme.textPrimary
                     }
 
                     MouseArea {
@@ -308,8 +326,8 @@ Flickable {
                     width: 36
                     height: 36
                     radius: 4
-                    color: canvasItem.textStrike ? "#0078D7" : "#FFFFFF"
-                    border.color: canvasItem.textStrike ? "#005A9E" : "#CCCCCC"
+                    color: canvasItem.textStrike ? theme.accent : theme.surfaceBg
+                    border.color: canvasItem.textStrike ? theme.accentBorder : theme.border
                     border.width: 1
 
                     Text {
@@ -317,7 +335,7 @@ Flickable {
                         text: parent.text
                         font.family: phosphorFont.name
                         font.pixelSize: 18
-                        color: canvasItem.textStrike ? "#FFFFFF" : "#222222"
+                        color: canvasItem.textStrike ? theme.accentText : theme.textPrimary
                     }
 
                     MouseArea {
@@ -334,9 +352,9 @@ Flickable {
         Layout.fillWidth: true
 
         Text {
-            text: "Alinhamento"
+            text: i18n.t("text.alignment")
             font.pixelSize: 12
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         RowLayout {
@@ -349,8 +367,8 @@ Flickable {
                 width: 36
                 height: 36
                 radius: 4
-                color: canvasItem.textAlignment === 0 ? "#0078D7" : "#FFFFFF"
-                border.color: canvasItem.textAlignment === 0 ? "#005A9E" : "#CCCCCC"
+                color: canvasItem.textAlignment === 0 ? theme.accent : theme.surfaceBg
+                border.color: canvasItem.textAlignment === 0 ? theme.accentBorder : theme.border
                 border.width: 1
 
                 Text {
@@ -358,7 +376,7 @@ Flickable {
                     text: parent.text
                     font.family: phosphorFont.name
                     font.pixelSize: 18
-                    color: canvasItem.textAlignment === 0 ? "#FFFFFF" : "#222222"
+                    color: canvasItem.textAlignment === 0 ? theme.accentText : theme.textPrimary
                 }
 
                 MouseArea {
@@ -374,8 +392,8 @@ Flickable {
                 width: 36
                 height: 36
                 radius: 4
-                color: canvasItem.textAlignment === 1 ? "#0078D7" : "#FFFFFF"
-                border.color: canvasItem.textAlignment === 1 ? "#005A9E" : "#CCCCCC"
+                color: canvasItem.textAlignment === 1 ? theme.accent : theme.surfaceBg
+                border.color: canvasItem.textAlignment === 1 ? theme.accentBorder : theme.border
                 border.width: 1
 
                 Text {
@@ -383,7 +401,7 @@ Flickable {
                     text: parent.text
                     font.family: phosphorFont.name
                     font.pixelSize: 18
-                    color: canvasItem.textAlignment === 1 ? "#FFFFFF" : "#222222"
+                    color: canvasItem.textAlignment === 1 ? theme.accentText : theme.textPrimary
                 }
 
                 MouseArea {
@@ -399,8 +417,8 @@ Flickable {
                 width: 36
                 height: 36
                 radius: 4
-                color: canvasItem.textAlignment === 2 ? "#0078D7" : "#FFFFFF"
-                border.color: canvasItem.textAlignment === 2 ? "#005A9E" : "#CCCCCC"
+                color: canvasItem.textAlignment === 2 ? theme.accent : theme.surfaceBg
+                border.color: canvasItem.textAlignment === 2 ? theme.accentBorder : theme.border
                 border.width: 1
 
                 Text {
@@ -408,7 +426,7 @@ Flickable {
                     text: parent.text
                     font.family: phosphorFont.name
                     font.pixelSize: 18
-                    color: canvasItem.textAlignment === 2 ? "#FFFFFF" : "#222222"
+                    color: canvasItem.textAlignment === 2 ? theme.accentText : theme.textPrimary
                 }
 
                 MouseArea {
@@ -422,7 +440,7 @@ Flickable {
     FluentSwitch {
         id: switchTextBg
         objectName: "switchTextBg"
-        text: "Fundo opaco da caixa"
+        text: i18n.t("text.opaqueBg")
         checked: canvasItem.textOpaqueBackground
         onToggled: canvasItem.textOpaqueBackground = checked
     }
@@ -435,9 +453,9 @@ Flickable {
         visible: canvasItem.textOpaqueBackground
 
         Text {
-            text: "Cor de fundo"
+            text: i18n.t("text.bgColor")
             font.pixelSize: 12
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         Rectangle {
@@ -447,7 +465,7 @@ Flickable {
             height: 28
             radius: 3
             color: canvasItem.textBackgroundColor
-            border.color: "#666666"
+            border.color: theme.borderStrong
             border.width: 1
 
             MouseArea {
@@ -460,7 +478,7 @@ Flickable {
         FluentButton {
             id: btnTextBgColor
             objectName: "btnTextBgColor"
-            text: "Escolher cor"
+            text: i18n.t("common.chooseColor")
             Layout.fillWidth: true
             Layout.preferredHeight: 32
             font.pixelSize: 12
@@ -473,10 +491,10 @@ Flickable {
         spacing: 10
 
         Text {
-            text: "Cor do texto"
+            text: i18n.t("text.textColor")
             font.bold: true
             font.pixelSize: 14
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         RowLayout {
@@ -489,7 +507,7 @@ Flickable {
                 Layout.fillWidth: true
                 height: 38
                 color: canvasItem.activeColor
-                border.color: "#888888"
+                border.color: theme.borderStrong
                 border.width: 1
 
                 MouseArea {
@@ -509,7 +527,7 @@ Flickable {
                 Layout.preferredWidth: 38
                 Layout.preferredHeight: 38
                 ToolTip.visible: hovered
-                ToolTip.text: "Adicionar cor personalizada"
+                ToolTip.text: i18n.t("common.addCustomColorTip")
                 onClicked: window.openColorDialogFor("active", canvasItem.activeColor, true)
             }
 
@@ -520,8 +538,8 @@ Flickable {
                 width: 44
                 height: 38
                 radius: 4
-                color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? "#0067B8" : "#FFFFFF"
-                border.color: "#CCCCCC"
+                color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? theme.accent : theme.surfaceBg
+                border.color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? theme.accentBorder : theme.border
                 border.width: 1
 
                 Text {
@@ -529,11 +547,14 @@ Flickable {
                     text: parent.text
                     font.family: phosphorFont.name
                     font.pixelSize: 18
-                    color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? "#FFFFFF" : "#222222"
+                    color: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool ? theme.accentText : theme.textPrimary
                 }
 
                 MouseArea {
+                    id: textEyeDropperMa
                     anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         if (canvasItem.currentTool !== GoldenCanvasItem.TextTool &&
                             canvasItem.currentTool !== GoldenCanvasItem.EyeDropperTool) {
@@ -542,6 +563,8 @@ Flickable {
                         canvasItem.currentTool = GoldenCanvasItem.EyeDropperTool
                     }
                 }
+                ToolTip.visible: textEyeDropperMa.containsMouse
+                ToolTip.text: i18n.t("common.eyedropperTip")
             }
         }
 
@@ -559,7 +582,7 @@ Flickable {
                     height: 44
                     radius: 0
                     color: modelData
-                    border.color: Qt.colorEqual(canvasItem.activeColor, modelData) ? "#0078d7" : "#999999"
+                    border.color: Qt.colorEqual(canvasItem.activeColor, modelData) ? theme.accentBright : theme.borderStrong
                     border.width: Qt.colorEqual(canvasItem.activeColor, modelData) ? 3 : 1
 
                     MouseArea {

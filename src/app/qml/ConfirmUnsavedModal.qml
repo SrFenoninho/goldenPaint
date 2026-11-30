@@ -6,7 +6,7 @@ Rectangle {
     id: dialogConfirmUnsaved
     objectName: "dialogConfirmUnsaved"
     anchors.fill: parent
-    color: "#80000000"
+    color: theme.modalScrim
     visible: false
     z: 200
 
@@ -29,8 +29,8 @@ Rectangle {
         width: 420
         height: Math.max(180, unsavedContent.implicitHeight + 40)
         anchors.centerIn: parent
-        color: "#F0F2F3"
-        border.color: "#888888"
+        color: theme.cardBg
+        border.color: theme.border
         border.width: 1
         radius: 6
 
@@ -43,16 +43,16 @@ Rectangle {
             spacing: 16
 
             Text {
-                text: "Pretende guardar as alterações?"
+                text: i18n.t("unsaved.title")
                 font.bold: true
                 font.pixelSize: 15
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             Text {
-                text: "Existem alterações por guardar no documento atual."
+                text: i18n.t("unsaved.body")
                 font.pixelSize: 13
-                color: "#222222"
+                color: theme.textSecondary
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
@@ -65,7 +65,7 @@ Rectangle {
                 FluentButton {
                     id: btnConfirmSave
                     objectName: "btnConfirmSave"
-                    text: "Guardar"
+                    text: i18n.t("common.save")
                     highlighted: true
                     onClicked: {
                         dialogConfirmUnsaved.close()
@@ -84,7 +84,7 @@ Rectangle {
                 FluentButton {
                     id: btnConfirmDiscard
                     objectName: "btnConfirmDiscard"
-                    text: "Não guardar"
+                    text: i18n.t("unsaved.dontSave")
                     onClicked: {
                         dialogConfirmUnsaved.close()
                         window.executePendingAction()
@@ -96,7 +96,7 @@ Rectangle {
                 FluentButton {
                     id: btnConfirmCancel
                     objectName: "btnConfirmCancel"
-                    text: "Cancelar"
+                    text: i18n.t("common.cancel")
                     onClicked: {
                         window.pendingAction = ""
                         window.pendingOpenPath = ""

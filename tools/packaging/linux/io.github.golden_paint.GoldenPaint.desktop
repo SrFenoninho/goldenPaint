@@ -2,9 +2,9 @@
 Type=Application
 Version=1.0
 Name=Golden Paint
-GenericName=Editor de Imagem 2D
-GenericName[pt]=Editor de Imagem 2D
-Comment=Editor de imagem 2D com camadas, pincéis artísticos e ferramentas de arte de píxeis
+GenericName=2D Image & Pixel Art Editor
+GenericName[pt]=Editor de Imagem 2D e Pixel Art
+Comment=2D image and pixel art editor with layers, artistic brushes, and vector shapes
 Comment[pt]=Editor de imagem 2D com camadas, pincéis artísticos e ferramentas de arte de píxeis
 Exec=golden_paint %f
 Icon=io.github.golden_paint.GoldenPaint
@@ -13,4 +13,3 @@ Categories=Graphics;2DGraphics;RasterGraphics;
 MimeType=image/openraster;image/png;image/jpeg;image/bmp;image/webp;image/tiff;
 StartupWMClass=golden_paint
 StartupNotify=true
-

@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.golden_paint.GoldenPaint</id>
   <name>Golden Paint</name>
-  <summary>Editor de imagem 2D com camadas e arte de píxeis</summary>
+  <summary>2D image and pixel art editor with layers</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <developer id="io.github.golden_paint">
@@ -12,10 +12,10 @@
   <url type="bugtracker">https://github.com/golden-paint/golden-paint/issues</url>
   <description>
     <p>
-      Golden Paint é um editor nativo de imagem 2D de código aberto para Linux e Windows,
-      com suporte a camadas, modos de mistura, pincéis artísticos libmypaint, formas vetoriais 2D,
-      filtros cromáticos não destrutivos, formato nativo OpenRaster (.ora) e ferramentas
-      determinísticas de arte de píxeis.
+      Golden Paint is an open-source native 2D image and pixel art editor for Linux and Windows,
+      featuring multi-layer editing, blend modes, libmypaint artistic brushes, 2D vector shapes,
+      non-destructive color filters, native OpenRaster (.ora) project support, and deterministic
+      pixel art tools.
     </p>
   </description>
   <launchable type="desktop-id">io.github.golden_paint.GoldenPaint.desktop</launchable>
@@ -32,9 +32,8 @@
   <releases>
     <release version="1.0.0" date="2026-11-05">
       <description>
-        <p>Lançamento estável 1.0.0 com camadas, formato OpenRaster, pincéis artísticos e ferramentas determinísticas de Pixel Art.</p>
+        <p>Stable 1.0.0 release with multi-layer OpenRaster support, artistic brushes, deterministic Pixel Art tools, Dark Mode, Aseprite-style shortcuts, and EN/PT-PT bilingual UI.</p>
       </description>
     </release>
   </releases>
 </component>
-

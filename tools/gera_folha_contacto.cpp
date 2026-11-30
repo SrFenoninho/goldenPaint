@@ -14,7 +14,7 @@ int main(int argc, char* argv[]) {
     const int rowHeight = 120;
     const int colWidth = 300;
     const int numBrushes = 9;
-    const int totalWidth = colWidth * 3; // 3 espessuras: 4, 12, 28
+    const int totalWidth = colWidth * 3;
     const int totalHeight = rowHeight * numBrushes;
 
     golden::Canvas canvas(totalWidth, totalHeight, {255, 255, 255, 255});
@@ -32,7 +32,7 @@ int main(int argc, char* argv[]) {
     };
 
     const int thicknesses[] = {4, 12, 28};
-    const golden::Color strokeColor{30, 80, 200, 255}; // Azul escuro de teste
+    const golden::Color strokeColor{30, 80, 200, 255};
 
     for (int b = 0; b < numBrushes; ++b) {
         const int baseY = b * rowHeight;
@@ -66,13 +66,13 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    const QString outPath = (argc > 1) ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("folha_contacto_pinceis.png");
+    const QString outPath = (argc > 1) ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("brush_contact_sheet.png");
     QImage img(canvas.rawData().data(), canvas.width(), canvas.height(), canvas.width() * 4, QImage::Format_RGBA8888);
     if (!img.save(outPath, "PNG")) {
-        std::cerr << "Erro ao gravar folha de contacto.\n";
+        std::cerr << "Failed to write brush contact sheet.\n";
         return 1;
     }
 
-    std::cout << "Folha de contacto gerada com sucesso em: " << outPath.toStdString() << "\n";
+    std::cout << "Brush contact sheet generated successfully at: " << outPath.toStdString() << "\n";
     return 0;
 }

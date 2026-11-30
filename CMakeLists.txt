@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-option(BUILD_TESTING "Compilar suite de testes automatizados" ON)
+option(BUILD_TESTING "Build automated test suite" ON)
 
 add_subdirectory(src/core)
 
@@ -75,7 +75,7 @@ endif()
 set(CPACK_PACKAGE_NAME "golden_paint")
 set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}")
 set(CPACK_PACKAGE_VENDOR "golden_paint")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Editor de imagem 2D com camadas e arte de píxeis")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Open-source 2D image and pixel art editor with layers")
 set(CPACK_PACKAGE_VERSION "1.0.0")
 set(CPACK_PACKAGE_VERSION_MAJOR "1")
 set(CPACK_PACKAGE_VERSION_MINOR "0")

@@ -604,15 +604,16 @@ QVariantList GoldenCanvasItem::layersList() const {
         map["opacity"] = opPercent;
         map["blendMode"] = static_cast<int>(layer.blendMode());
 
+        const bool isPt = (m_language == QStringLiteral("pt"));
         const char* modeStr = "Normal";
         switch (layer.blendMode()) {
         case golden::BlendMode::Normal: modeStr = "Normal"; break;
-        case golden::BlendMode::Multiply: modeStr = "Multiplicar"; break;
-        case golden::BlendMode::Screen: modeStr = "Ecrã"; break;
-        case golden::BlendMode::Overlay: modeStr = "Sobrepor"; break;
-        case golden::BlendMode::Darken: modeStr = "Escurecer"; break;
-        case golden::BlendMode::Lighten: modeStr = "Clarear"; break;
-        case golden::BlendMode::Difference: modeStr = "Diferença"; break;
+        case golden::BlendMode::Multiply: modeStr = isPt ? "Multiplicar" : "Multiply"; break;
+        case golden::BlendMode::Screen: modeStr = isPt ? "Ecrã" : "Screen"; break;
+        case golden::BlendMode::Overlay: modeStr = isPt ? "Sobrepor" : "Overlay"; break;
+        case golden::BlendMode::Darken: modeStr = isPt ? "Escurecer" : "Darken"; break;
+        case golden::BlendMode::Lighten: modeStr = isPt ? "Clarear" : "Lighten"; break;
+        case golden::BlendMode::Difference: modeStr = isPt ? "Diferença" : "Difference"; break;
         }
         map["blendModeName"] = QString::fromUtf8(modeStr);
         map["isActive"] = (i == m_layerStack.activeIndex());
@@ -667,13 +668,79 @@ void GoldenCanvasItem::clearError() {
     }
 }
 
+QString GoldenCanvasItem::localizeRuntimeMessage(const QString& message) const {
+    if (message.isEmpty() || m_language != QStringLiteral("pt")) {
+        return message;
+    }
+    static const std::pair<const char*, const char*> kExact[] = {
+        {"Layer memory limit reached (1 GiB)", "Limite de memória de camadas atingido (1 GiB)"},
+        {"Layer dimensions do not match stack", "Dimensões da camada incompatíveis com a pilha"},
+        {"Cannot delete the only remaining layer", "Não é permitido eliminar a única camada restante"},
+        {"Invalid or out-of-bounds crop rectangle", "Retângulo de recorte inválido ou fora dos limites da tela"},
+        {"Invalid dimensions for resampling", "Dimensões inválidas para reamostragem"},
+        {"File not found", "Ficheiro inexistente"},
+        {"Empty file", "Ficheiro vazio"},
+        {"Invalid dimensions", "Dimensões inválidas"},
+        {"Invalid or corrupted format", "Formato inválido ou corrompido"},
+        {"Failed to convert image to RGBA", "Falha ao converter a imagem para RGBA"},
+        {"Invalid canvas dimensions", "Dimensões de tela inválidas"},
+        {"Unknown file format", "Formato de ficheiro desconhecido"},
+        {"WebP format unavailable on this system", "Formato WebP indisponível neste sistema"},
+        {"TIFF format unavailable on this system", "Formato TIFF indisponível neste sistema"},
+        {"Failed to prepare image for export", "Falha ao preparar a imagem para exportação"},
+        {"Failed to load the selected image", "Não foi possível carregar a imagem selecionada"},
+        {"Could not open the OpenRaster project", "Não foi possível abrir o projeto OpenRaster"},
+        {"Could not open the image", "Não foi possível abrir a imagem"},
+        {"Empty save path", "Caminho de gravação vazio"},
+        {"Error saving OpenRaster file", "Erro ao guardar o ficheiro OpenRaster"},
+        {"Error saving image", "Erro ao guardar a imagem"},
+        {"Empty export path", "Caminho de exportação vazio"},
+        {"Error exporting image", "Erro ao exportar a imagem"},
+        {"Could not print the document", "Não foi possível imprimir o documento"},
+        {"Empty PDF print path", "Caminho de impressão PDF vazio"},
+        {"Could not export the print PDF", "Não foi possível exportar o PDF de impressão"},
+        {"Could not load custom sticker", "Não foi possível carregar o autocolante próprio"},
+        {"Could not load external image", "Não foi possível carregar a imagem externa"},
+        {"Document size exceeds the 1 GiB memory limit", "O tamanho do documento excede o limite de memória de 1 GiB"},
+        {"Corrupted PNG image", "Imagem PNG corrompida"},
+        {"Invalid dimensions or empty layer stack", "Dimensões inválidas ou pilha sem camadas"},
+        {"Empty destination path", "Caminho de destino vazio"},
+        {"Destination path is a directory", "O caminho de destino é uma pasta"},
+        {"Error creating temporary file for saving", "Erro ao criar ficheiro temporário para gravação"},
+        {"ZIP archive has no entries", "Ficheiro ZIP sem entradas"},
+        {"Missing mimetype entry or not at index 0", "Entrada mimetype ausente ou fora do índice 0"},
+        {"mimetype entry uses a disallowed compression method", "Entrada mimetype comprimida com método não permitido"},
+        {"Invalid mimetype content", "Conteúdo de mimetype inválido"},
+        {"Archive contains unsafe or absolute paths", "O ficheiro contém caminhos inseguros ou absolutos"},
+        {"Archive exceeds safe decompression limit", "O ficheiro excede o limite seguro de descompressão"},
+        {"Missing stack.xml manifest", "Manifesto stack.xml inexistente"},
+        {"Malformed XML syntax in stack.xml", "Sintaxe XML mal formada em stack.xml"},
+        {"Invalid canvas dimensions in stack.xml", "Dimensões de tela inválidas em stack.xml"},
+        {"No layers declared in stack.xml", "Nenhuma camada declarada em stack.xml"},
+        {"Layer count exceeds the maximum limit of 64", "O número de camadas excede o limite máximo de 64"},
+    };
+    for (const auto& kv : kExact) {
+        if (message == QLatin1String(kv.first)) {
+            return QString::fromUtf8(kv.second);
+        }
+    }
+    if (message.startsWith(QStringLiteral("Write error while saving "))) {
+        return QStringLiteral("Erro de escrita ao guardar ") + message.mid(25);
+    }
+    if (message.startsWith(QStringLiteral("Layer file not found in archive: "))) {
+        return QStringLiteral("Ficheiro de camada não encontrado: ") + message.mid(33);
+    }
+    return message;
+}
+
 void GoldenCanvasItem::setLastError(const QString& message) {
-    if (m_lastError != message) {
-        m_lastError = message;
+    const QString localized = localizeRuntimeMessage(message);
+    if (m_lastError != localized) {
+        m_lastError = localized;
         emit lastErrorChanged();
     }
-    if (!message.isEmpty()) {
-        emit errorOccurred(message);
+    if (!localized.isEmpty()) {
+        emit errorOccurred(localized);
     }
 }
 
@@ -708,7 +775,7 @@ bool GoldenCanvasItem::addLayer(const QString& name) {
         commitFloatingSelection();
     }
     const int oldActive = m_layerStack.activeIndex();
-    const std::string sName = name.isEmpty() ? ("Camada " + std::to_string(m_layerStack.layerCount() + 1)) : name.toStdString();
+    const std::string sName = name.isEmpty() ? ("Layer " + std::to_string(m_layerStack.layerCount() + 1)) : name.toStdString();
     if (!m_layerStack.addLayer(sName)) {
         if (!m_layerStack.lastError().empty()) {
             setLastError(QString::fromStdString(m_layerStack.lastError()));
@@ -736,7 +803,7 @@ bool GoldenCanvasItem::removeLayer(int index) {
     }
     if (m_layerStack.layerCount() <= 1 || index < 0 || index >= static_cast<int>(m_layerStack.layerCount())) {
         if (m_layerStack.layerCount() <= 1) {
-            setLastError(QStringLiteral("Não é permitido eliminar a única camada restante"));
+            setLastError(QStringLiteral("Cannot delete the only remaining layer"));
         }
         return false;
     }
@@ -3240,7 +3307,7 @@ bool GoldenCanvasItem::insertImageAsSelection(const QString& filePath, qreal wor
     if (cleanPath.endsWith(QStringLiteral(".svg"), Qt::CaseInsensitive)) {
         golden::Canvas svgCanvas(1, 1);
         if (!loadStickerOrExternalCanvas(cleanPath, svgCanvas)) {
-            setLastError(QStringLiteral("Não foi possível carregar a imagem selecionada"));
+            setLastError(QStringLiteral("Failed to load the selected image"));
             return false;
         }
         return activateFloatingPaste(svgCanvas.width(), svgCanvas.height(),
@@ -3256,12 +3323,12 @@ bool GoldenCanvasItem::insertImageAsSelection(const QString& filePath, qreal wor
         img.load(cleanPath);
     }
     if (img.isNull()) {
-        setLastError(QStringLiteral("Não foi possível carregar a imagem selecionada"));
+        setLastError(QStringLiteral("Failed to load the selected image"));
         return false;
     }
     const QImage conv = img.convertToFormat(QImage::Format_RGBA8888);
     if (conv.isNull()) {
-        setLastError(QStringLiteral("Falha ao converter a imagem para RGBA"));
+        setLastError(QStringLiteral("Failed to convert image to RGBA"));
         return false;
     }
     const int imgW = conv.width();
@@ -3565,7 +3632,7 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
             if (!QFileInfo::exists(cleanPath)) {
                 removeRecentFile(cleanPath);
             }
-            setLastError(err.isEmpty() ? QStringLiteral("Não foi possível abrir o projeto OpenRaster") : err);
+            setLastError(err.isEmpty() ? QStringLiteral("Could not open the OpenRaster project") : err);
             return false;
         }
         m_layerStack = std::move(loadedStack);
@@ -3576,7 +3643,7 @@ bool GoldenCanvasItem::openFile(const QString& filePath) {
             if (!QFileInfo::exists(cleanPath)) {
                 removeRecentFile(cleanPath);
             }
-            setLastError(err.isEmpty() ? QStringLiteral("Não foi possível abrir a imagem") : err);
+            setLastError(err.isEmpty() ? QStringLiteral("Could not open the image") : err);
             return false;
         }
         m_layerStack = golden::LayerStack(loadedCanvas.width(), loadedCanvas.height(), {0, 0, 0, 0});
@@ -3666,7 +3733,7 @@ bool GoldenCanvasItem::saveFile(const QString& filePath) {
     }
     QString target = urlToLocalPath(filePath.isEmpty() ? m_currentFilePath : filePath);
     if (target.isEmpty()) {
-        setLastError(QStringLiteral("Caminho de gravação vazio"));
+        setLastError(QStringLiteral("Empty save path"));
         return false;
     }
 
@@ -3675,7 +3742,7 @@ bool GoldenCanvasItem::saveFile(const QString& filePath) {
 
     if (isOra) {
         if (!golden_app::saveLayerStackToOra(m_layerStack, target, &err)) {
-            setLastError(err.isEmpty() ? QStringLiteral("Erro ao gravar ficheiro OpenRaster") : err);
+            setLastError(err.isEmpty() ? QStringLiteral("Error saving OpenRaster file") : err);
             return false;
         }
         clearError();
@@ -3692,7 +3759,7 @@ bool GoldenCanvasItem::saveFile(const QString& filePath) {
 
     const auto fmt = golden_app::detectFormat(target);
     if (fmt == golden_app::ImageFormat::Unknown || fmt == golden_app::ImageFormat::Ora) {
-        setLastError(QStringLiteral("Formato de ficheiro desconhecido"));
+        setLastError(QStringLiteral("Unknown file format"));
         return false;
     }
     golden_app::ExportOptions saveOpts;
@@ -3703,7 +3770,7 @@ bool GoldenCanvasItem::saveFile(const QString& filePath) {
         fmt != golden_app::ImageFormat::Bmp;
     saveOpts.backgroundColor = {255, 255, 255, 255};
     if (!golden_app::exportCanvasToImage(m_layerStack.composite(), target, saveOpts, &err)) {
-        setLastError(err.isEmpty() ? QStringLiteral("Erro ao gravar imagem") : err);
+        setLastError(err.isEmpty() ? QStringLiteral("Error saving image") : err);
         return false;
     }
 
@@ -3939,7 +4006,7 @@ bool GoldenCanvasItem::exportImage(const QString& filePath, int formatIndex, int
 
     QString target = urlToLocalPath(filePath);
     if (target.isEmpty()) {
-        setLastError(QStringLiteral("Caminho de exportação vazio"));
+        setLastError(QStringLiteral("Empty export path"));
         return false;
     }
 
@@ -3973,7 +4040,7 @@ bool GoldenCanvasItem::exportImage(const QString& filePath, int formatIndex, int
 
     QString err;
     if (!golden_app::exportCanvasToImage(comp, target, opts, &err)) {
-        setLastError(err.isEmpty() ? QStringLiteral("Erro ao exportar imagem") : err);
+        setLastError(err.isEmpty() ? QStringLiteral("Error exporting image") : err);
         return false;
     }
     clearError();
@@ -4022,12 +4089,12 @@ bool GoldenCanvasItem::printCanvas() {
 
     QPrinter printer(QPrinter::HighResolution);
     QPrintDialog dialog(&printer);
-    dialog.setWindowTitle(QStringLiteral("Imprimir"));
+    dialog.setWindowTitle(m_language == QStringLiteral("pt") ? QStringLiteral("Imprimir") : QStringLiteral("Print"));
     if (dialog.exec() != QDialog::Accepted) {
         return false;
     }
     if (!paintCanvasToPrinter(m_layerStack.composite(), printer)) {
-        setLastError(QStringLiteral("Não foi possível imprimir o documento"));
+        setLastError(QStringLiteral("Could not print the document"));
         return false;
     }
     clearError();
@@ -4044,14 +4111,14 @@ bool GoldenCanvasItem::printToPdf(const QString& pdfPath) {
 
     QString cleanPath = urlToLocalPath(pdfPath);
     if (cleanPath.isEmpty()) {
-        setLastError(QStringLiteral("Caminho de impressão PDF vazio"));
+        setLastError(QStringLiteral("Empty PDF print path"));
         return false;
     }
     QPrinter printer(QPrinter::HighResolution);
     printer.setOutputFormat(QPrinter::PdfFormat);
     printer.setOutputFileName(cleanPath);
     if (!paintCanvasToPrinter(m_layerStack.composite(), printer)) {
-        setLastError(QStringLiteral("Não foi possível exportar o PDF de impressão"));
+        setLastError(QStringLiteral("Could not export the print PDF"));
         return false;
     }
     clearError();
@@ -4105,6 +4172,12 @@ void GoldenCanvasItem::loadPersistentSettings() {
     m_defaultCanvasHeight = okH ? std::clamp(rawH, 16, 8192) : 600;
     m_defaultCanvasTransparent = settings->value(QStringLiteral("canvas/defaultTransparent"), false).toBool();
     m_showPixelGridSetting = settings->value(QStringLiteral("view/showPixelGrid"), true).toBool();
+    m_darkMode = settings->value(QStringLiteral("view/darkMode"), false).toBool();
+    const QString storedLang = settings->value(QStringLiteral("app/language"), QStringLiteral("en")).toString().trimmed().toLower();
+    m_language = (storedLang == QStringLiteral("pt") || storedLang == QStringLiteral("pt-pt") || storedLang == QStringLiteral("pt_pt"))
+        ? QStringLiteral("pt")
+        : QStringLiteral("en");
+    m_languageChosen = settings->value(QStringLiteral("app/languageChosen"), false).toBool();
     bool okAuto = false;
     const int rawAuto = settings->value(QStringLiteral("autosave/intervalSec"), 60).toInt(&okAuto);
     m_autoSaveIntervalSec = okAuto ? std::clamp(rawAuto, 0, 3600) : 60;
@@ -4149,6 +4222,9 @@ void GoldenCanvasItem::savePersistentSettings() const {
     settings->setValue(QStringLiteral("canvas/defaultHeight"), m_defaultCanvasHeight);
     settings->setValue(QStringLiteral("canvas/defaultTransparent"), m_defaultCanvasTransparent);
     settings->setValue(QStringLiteral("view/showPixelGrid"), m_showPixelGridSetting);
+    settings->setValue(QStringLiteral("view/darkMode"), m_darkMode);
+    settings->setValue(QStringLiteral("app/language"), m_language);
+    settings->setValue(QStringLiteral("app/languageChosen"), m_languageChosen);
     settings->setValue(QStringLiteral("autosave/intervalSec"), m_autoSaveIntervalSec);
     settings->sync();
 }
@@ -4296,6 +4372,46 @@ void GoldenCanvasItem::setShowPixelGridSetting(bool show) {
     }
 }
 
+bool GoldenCanvasItem::darkMode() const {
+    return m_darkMode;
+}
+
+void GoldenCanvasItem::setDarkMode(bool dark) {
+    if (m_darkMode != dark) {
+        m_darkMode = dark;
+        savePersistentSettings();
+        emit settingsChanged();
+    }
+}
+
+QString GoldenCanvasItem::language() const {
+    return m_language;
+}
+
+void GoldenCanvasItem::setLanguage(const QString& lang) {
+    const QString low = lang.trimmed().toLower();
+    const QString normalized = (low == QStringLiteral("pt") || low == QStringLiteral("pt-pt") || low == QStringLiteral("pt_pt"))
+        ? QStringLiteral("pt")
+        : QStringLiteral("en");
+    if (m_language != normalized) {
+        m_language = normalized;
+        savePersistentSettings();
+        emit languageChanged();
+    }
+}
+
+bool GoldenCanvasItem::languageChosen() const {
+    return m_languageChosen;
+}
+
+void GoldenCanvasItem::setLanguageChosen(bool chosen) {
+    if (m_languageChosen != chosen) {
+        m_languageChosen = chosen;
+        savePersistentSettings();
+        emit languageChanged();
+    }
+}
+
 int GoldenCanvasItem::autoSaveIntervalSec() const {
     return m_autoSaveIntervalSec;
 }
@@ -4315,10 +4431,16 @@ void GoldenCanvasItem::resetDefaultSettings() {
     m_defaultCanvasHeight = 600;
     m_defaultCanvasTransparent = false;
     m_showPixelGridSetting = true;
+    m_darkMode = false;
+    const bool langChanged = (m_language != QStringLiteral("en"));
+    m_language = QStringLiteral("en");
     m_autoSaveIntervalSec = 60;
     savePersistentSettings();
     restartAutoSaveTimer();
     emit settingsChanged();
+    if (langChanged) {
+        emit languageChanged();
+    }
     emit zoomChanged();
     update();
 }
@@ -7011,6 +7133,84 @@ void GoldenCanvasItem::cancelActiveShape() {
     markPixelsDirty();
 }
 
+bool GoldenCanvasItem::copyActiveShape() {
+    if (!m_shapeBoxActive || !m_shapeBoxRect.isValid()) {
+        return false;
+    }
+    golden::ShapeParams sp = currentShapeParams();
+    const golden::Rect bounds = golden::estimateShapeBounds(sp);
+    if (bounds.isEmpty() || bounds.width > 8192 || bounds.height > 8192) {
+        return false;
+    }
+    const float ox = static_cast<float>(bounds.x);
+    const float oy = static_cast<float>(bounds.y);
+    sp.x -= ox;
+    sp.y -= oy;
+    if (sp.useExplicitPoints) {
+        sp.p0.x -= ox; sp.p0.y -= oy;
+        sp.p1.x -= ox; sp.p1.y -= oy;
+        sp.p2.x -= ox; sp.p2.y -= oy;
+        sp.p3.x -= ox; sp.p3.y -= oy;
+        sp.p4.x -= ox; sp.p4.y -= oy;
+    }
+    const auto rgba = golden::renderShapeToRgba(bounds.width, bounds.height, sp);
+    if (rgba.empty()) {
+        return false;
+    }
+    int minX = bounds.width;
+    int minY = bounds.height;
+    int maxX = -1;
+    int maxY = -1;
+    for (int y = 0; y < bounds.height; ++y) {
+        const size_t rowOff = static_cast<size_t>(y) * static_cast<size_t>(bounds.width) * 4ULL;
+        for (int x = 0; x < bounds.width; ++x) {
+            if (rgba[rowOff + static_cast<size_t>(x) * 4ULL + 3ULL] > 0) {
+                minX = std::min(minX, x);
+                minY = std::min(minY, y);
+                maxX = std::max(maxX, x);
+                maxY = std::max(maxY, y);
+            }
+        }
+    }
+    if (maxX < minX || maxY < minY) {
+        return false;
+    }
+    const int cropW = maxX - minX + 1;
+    const int cropH = maxY - minY + 1;
+    std::vector<uint8_t> tight(static_cast<size_t>(cropW) * static_cast<size_t>(cropH) * 4ULL, 0);
+    for (int y = 0; y < cropH; ++y) {
+        const size_t srcOff = (static_cast<size_t>(minY + y) * static_cast<size_t>(bounds.width) + static_cast<size_t>(minX)) * 4ULL;
+        const size_t dstOff = static_cast<size_t>(y) * static_cast<size_t>(cropW) * 4ULL;
+        std::memcpy(tight.data() + dstOff, rgba.data() + srcOff, static_cast<size_t>(cropW) * 4ULL);
+    }
+    m_internalClipboard = std::move(tight);
+    m_clipboardW = cropW;
+    m_clipboardH = cropH;
+    m_clipboardMasked = true;
+    m_lastCutPos = QPoint(-1, -1);
+    if (auto* cb = QGuiApplication::clipboard()) {
+        QImage img(m_internalClipboard.data(), m_clipboardW, m_clipboardH,
+                   m_clipboardW * 4, QImage::Format_RGBA8888);
+        cb->setImage(img.copy());
+    }
+    return true;
+}
+
+bool GoldenCanvasItem::cutActiveShape() {
+    if (!m_shapeBoxActive || !m_shapeBoxRect.isValid()) {
+        return false;
+    }
+    const QRect origBox = m_shapeBoxRect;
+    if (!copyActiveShape()) {
+        return false;
+    }
+    m_lastCutPos = QPoint(
+        std::clamp(origBox.x(), 0, std::max(0, m_layerStack.width() - m_clipboardW)),
+        std::clamp(origBox.y(), 0, std::max(0, m_layerStack.height() - m_clipboardH)));
+    cancelActiveShape();
+    return true;
+}
+
 namespace {
 
 QString makeThumbnailDataUrl(const golden::Canvas& src, bool fullBleed) {
@@ -7143,18 +7343,18 @@ void GoldenCanvasItem::ensureStickerCatalogLoaded() const {
         const char* resPath;
     };
     static constexpr BuiltinSvg kBuiltins[12] = {
-        {"Estrela", ":/assets/stickers/emoji_u2b50.svg"},
-        {"Coração", ":/assets/stickers/emoji_u2764.svg"},
-        {"Sol", ":/assets/stickers/emoji_u2600.svg"},
-        {"Nuvem", ":/assets/stickers/emoji_u2601.svg"},
-        {"Arco-íris", ":/assets/stickers/emoji_u1f308.svg"},
-        {"Flor", ":/assets/stickers/emoji_u1f338.svg"},
-        {"Chama", ":/assets/stickers/emoji_u1f525.svg"},
-        {"Foguetão", ":/assets/stickers/emoji_u1f680.svg"},
-        {"Ideia", ":/assets/stickers/emoji_u1f4a1.svg"},
-        {"Música", ":/assets/stickers/emoji_u1f3b5.svg"},
-        {"Sorriso", ":/assets/stickers/emoji_u1f600.svg"},
-        {"Óculos de sol", ":/assets/stickers/emoji_u1f60e.svg"}
+        {"Star", ":/assets/stickers/emoji_u2b50.svg"},
+        {"Heart", ":/assets/stickers/emoji_u2764.svg"},
+        {"Sun", ":/assets/stickers/emoji_u2600.svg"},
+        {"Cloud", ":/assets/stickers/emoji_u2601.svg"},
+        {"Rainbow", ":/assets/stickers/emoji_u1f308.svg"},
+        {"Flower", ":/assets/stickers/emoji_u1f338.svg"},
+        {"Flame", ":/assets/stickers/emoji_u1f525.svg"},
+        {"Rocket", ":/assets/stickers/emoji_u1f680.svg"},
+        {"Idea", ":/assets/stickers/emoji_u1f4a1.svg"},
+        {"Music", ":/assets/stickers/emoji_u1f3b5.svg"},
+        {"Smile", ":/assets/stickers/emoji_u1f600.svg"},
+        {"Sunglasses", ":/assets/stickers/emoji_u1f60e.svg"}
     };
 
     m_figurativeStickers.reserve(12);
@@ -7174,12 +7374,12 @@ void GoldenCanvasItem::ensureStickerCatalogLoaded() const {
         golden::ProceduralTexture type;
     };
     static constexpr BuiltinTex kTextures[6] = {
-        {"Madeira", golden::ProceduralTexture::Wood},
-        {"Pedra", golden::ProceduralTexture::Stone},
-        {"Tecido", golden::ProceduralTexture::Fabric},
-        {"Papel", golden::ProceduralTexture::Paper},
-        {"Grelha", golden::ProceduralTexture::Grid},
-        {"Pontilhado", golden::ProceduralTexture::Dots}
+        {"Wood", golden::ProceduralTexture::Wood},
+        {"Stone", golden::ProceduralTexture::Stone},
+        {"Fabric", golden::ProceduralTexture::Fabric},
+        {"Paper", golden::ProceduralTexture::Paper},
+        {"Grid", golden::ProceduralTexture::Grid},
+        {"Dots", golden::ProceduralTexture::Dots}
     };
 
     m_textureStickers.reserve(6);
@@ -7204,7 +7404,7 @@ void GoldenCanvasItem::ensureStickerCatalogLoaded() const {
                     StickerEntry entry;
                     entry.name = fi.completeBaseName();
                     if (entry.name.isEmpty()) {
-                        entry.name = QStringLiteral("Personalizado");
+                        entry.name = QStringLiteral("Custom");
                     }
                     entry.filePath = fi.absoluteFilePath();
                     entry.thumbnailUrl = makeThumbnailDataUrl(c, false);
@@ -7249,7 +7449,7 @@ QString sanitizeStickerFileName(const QString& rawName) {
         out.remove(0, 1);
     }
     if (out.isEmpty()) {
-        out = QStringLiteral("autocolante");
+        out = QStringLiteral("sticker");
     }
     return out;
 }
@@ -7452,14 +7652,14 @@ bool GoldenCanvasItem::addCustomSticker(const QString& filePath) {
     ensureStickerCatalogLoaded();
     golden::Canvas loaded(1, 1);
     if (!loadStickerOrExternalCanvas(filePath, loaded)) {
-        setLastError(QStringLiteral("Não foi possível carregar o autocolante personalizado"));
+        setLastError(QStringLiteral("Could not load custom sticker"));
         return false;
     }
     const QString localPath = urlToLocalPath(filePath);
     StickerEntry entry;
     entry.name = QFileInfo(localPath.isEmpty() ? filePath : localPath).completeBaseName();
     if (entry.name.isEmpty()) {
-        entry.name = QStringLiteral("Personalizado");
+        entry.name = QStringLiteral("Custom");
     }
     entry.filePath = saveCustomStickerPng(entry.name, loaded);
     entry.thumbnailUrl = makeThumbnailDataUrl(loaded, false);
@@ -7520,7 +7720,7 @@ bool GoldenCanvasItem::createStickerFromSelection() {
 
     ensureStickerCatalogLoaded();
     StickerEntry entry;
-    entry.name = QStringLiteral("Autocolante %1").arg(m_customStickers.size() + 1);
+    entry.name = QStringLiteral("Sticker %1").arg(m_customStickers.size() + 1);
     entry.filePath = saveCustomStickerPng(entry.name, stickerCanvas);
     entry.thumbnailUrl = makeThumbnailDataUrl(stickerCanvas, false);
     entry.image = stickerCanvas;
@@ -7539,7 +7739,7 @@ bool GoldenCanvasItem::createStickerFromSelection() {
 bool GoldenCanvasItem::insertExternalImage(const QString& filePath) {
     golden::Canvas loaded(1, 1);
     if (!loadStickerOrExternalCanvas(filePath, loaded)) {
-        setLastError(QStringLiteral("Não foi possível carregar a imagem externa"));
+        setLastError(QStringLiteral("Could not load external image"));
         return false;
     }
     return activateStickerCanvas(loaded);

@@ -1,0 +1,75 @@
+import QtQuick
+
+QtObject {
+    id: root
+    objectName: "appTheme"
+    property bool darkMode: false
+
+    readonly property color topBarBg: darkMode ? "#1E2127" : "#2B2B2B"
+    readonly property color topBarHover: darkMode ? "#323741" : "#3E4044"
+    readonly property color historyBarBg: darkMode ? "#181B20" : "#2B2B2B"
+    readonly property color subBarBg: darkMode ? "#252931" : "#F4F5F7"
+    readonly property color subBarHover: darkMode ? "#323844" : "#E6EAEE"
+    readonly property color subBarPressed: darkMode ? "#3C4352" : "#D4DBE3"
+    readonly property color viewportBg: darkMode ? "#171A1F" : "#B5B8B6"
+    readonly property color panelBg: darkMode ? "#23272E" : "#F0F2F3"
+    readonly property color panelAltBg: darkMode ? "#1F2329" : "#EDEFF2"
+    readonly property color menuRightBg: darkMode ? "#1B1E24" : "#F6F7F9"
+    readonly property color statusBarBg: darkMode ? "#1E2228" : "#ECEEF1"
+    readonly property color zoomBarBg: darkMode ? "#2B303A" : "#ECEEEF"
+    readonly property color zoomBarHover: darkMode ? "#383F4C" : "#DCE1E7"
+    readonly property color zoomBarPressed: darkMode ? "#434B5A" : "#CFD5DC"
+
+    readonly property color cardBg: darkMode ? "#2A2E37" : "#FFFFFF"
+    readonly property color surfaceBg: darkMode ? "#2C313B" : "#FFFFFF"
+    readonly property color surfaceAltBg: darkMode ? "#252932" : "#F4F6F8"
+    readonly property color surfaceHover: darkMode ? "#363C48" : "#EAECEF"
+    readonly property color surfaceHoverSoft: darkMode ? "#313742" : "#F0F4F8"
+    readonly property color surfacePressed: darkMode ? "#404756" : "#DCE1E7"
+    readonly property color surfaceDisabled: darkMode ? "#232730" : "#E1E4E8"
+    readonly property color inputBg: darkMode ? "#1C2026" : "#FFFFFF"
+    readonly property color previewWellBg: darkMode ? "#1A1E24" : "#E8EAED"
+
+    readonly property color border: darkMode ? "#444C5A" : "#CCCCCC"
+    readonly property color borderSubtle: darkMode ? "#3B4250" : "#C8CDD3"
+    readonly property color borderHover: darkMode ? "#69758B" : "#8FA3B8"
+    readonly property color borderStrong: darkMode ? "#5D677A" : "#888888"
+    readonly property color divider: darkMode ? "#383F4C" : "#D5D9E0"
+    readonly property color canvasBorder: darkMode ? "#5A6373" : "#888888"
+
+    readonly property color textPrimary: darkMode ? "#F0F3F7" : "#222222"
+    readonly property color textSecondary: darkMode ? "#C0C8D4" : "#4A525A"
+    readonly property color textMuted: darkMode ? "#B3BCC9" : "#555B64"
+    readonly property color textDisabled: darkMode ? "#9099A8" : "#596068"
+    readonly property color headingAccent: darkMode ? "#7AC3FA" : "#1B365D"
+    readonly property color dangerText: darkMode ? "#FF8A80" : "#C62828"
+
+    readonly property color accent: "#0067B8"
+    readonly property color accentBright: darkMode ? "#5EB3F8" : "#0078D7"
+    readonly property color accentHover: darkMode ? "#0F74C4" : "#005EA8"
+    readonly property color accentPressed: darkMode ? "#005396" : "#004E8C"
+    readonly property color accentBorder: darkMode ? "#3399EE" : "#005A9E"
+    readonly property color accentDisabled: darkMode ? "#35536E" : "#8FBBE0"
+    readonly property color accentText: "#FFFFFF"
+    readonly property color selectionBg: darkMode ? "#1B3B5C" : "#DCEBFA"
+    readonly property color selectionText: darkMode ? "#E6F3FF" : "#004C8C"
+    readonly property color layerActiveBg: darkMode ? "#1E3A57" : "#D8E6F3"
+
+    readonly property color sliderTrack: darkMode ? "#464F5E" : "#C4C9D0"
+    readonly property color sliderTrackHover: darkMode ? "#586274" : "#B3BAC4"
+    readonly property color sliderTrackDisabled: darkMode ? "#313742" : "#DCDFE4"
+    readonly property color sliderHandleBorder: darkMode ? "#23272E" : "#FFFFFF"
+    readonly property color checkBorder: darkMode ? "#8893A6" : "#6E7681"
+    readonly property color checkBorderHover: darkMode ? "#B5C0D2" : "#4A525A"
+    readonly property color switchKnobOff: darkMode ? "#C5CDD9" : "#4A525A"
+
+    readonly property color scrollTrack: darkMode ? "#20242B" : "#E0E0E0"
+    readonly property color scrollThumb: darkMode ? "#586170" : "#9E9E9E"
+    readonly property color scrollThumbHover: darkMode ? "#707B8E" : "#757575"
+    readonly property color scrollThumbPressed: darkMode ? "#8995AA" : "#616161"
+    readonly property color modalScrim: darkMode ? "#A0000000" : "#80000000"
+
+    readonly property color tooltipBg: darkMode ? "#2E3440" : "#FFFFFF"
+    readonly property color tooltipBorder: darkMode ? "#4C566A" : "#C8CDD3"
+    readonly property color tooltipText: darkMode ? "#F0F3F7" : "#222222"
+}

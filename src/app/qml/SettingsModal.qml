@@ -6,12 +6,11 @@ Rectangle {
     id: settingsDialog
     objectName: "settingsDialog"
     anchors.fill: parent
-    color: "#80000000"
+    color: theme.modalScrim
     visible: false
     z: 225
 
     readonly property var autoSaveIntervals: [0, 30, 60, 120, 300]
-    readonly property var autoSaveLabels: ["Desativado", "30 segundos", "1 minuto", "2 minutos", "5 minutos"]
 
     function intervalIndexForSec(sec) {
         for (var i = 0; i < autoSaveIntervals.length; ++i) {
@@ -56,12 +55,12 @@ Rectangle {
         id: settingsCard
         objectName: "settingsCard"
         anchors.centerIn: parent
-        width: 460
-        implicitHeight: Math.max(320, settingsCol.implicitHeight + 40)
-        height: implicitHeight
-        color: "#FFFFFF"
+        width: 470
+        implicitHeight: Math.max(410, settingsCol.implicitHeight + 40)
+        height: Math.min(parent.height - 40, implicitHeight)
+        color: theme.cardBg
         radius: 6
-        border.color: "#CCCCCC"
+        border.color: theme.border
         border.width: 1
 
         ColumnLayout {
@@ -70,20 +69,103 @@ Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 20
-            spacing: 14
+            spacing: 12
 
             Text {
-                text: "Definições"
+                text: i18n.t("settings.title")
                 font.pixelSize: 16
                 font.bold: true
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             Text {
-                text: "Dimensões padrão da nova tela"
+                text: i18n.t("settings.quickTitle")
                 font.pixelSize: 13
                 font.bold: true
-                color: "#222222"
+                color: theme.textPrimary
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Text {
+                    text: i18n.t("settings.languageLabel")
+                    font.pixelSize: 12
+                    color: theme.textSecondary
+                    Layout.preferredWidth: 82
+                }
+
+                FluentButton {
+                    id: btnQuickLangEn
+                    objectName: "btnQuickLangEn"
+                    text: "English"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 32
+                    highlighted: canvasItem.language === "en"
+                    onClicked: {
+                        canvasItem.language = "en"
+                        canvasItem.languageChosen = true
+                    }
+                }
+
+                FluentButton {
+                    id: btnQuickLangPt
+                    objectName: "btnQuickLangPt"
+                    text: "Português (PT)"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 32
+                    highlighted: canvasItem.language === "pt"
+                    onClicked: {
+                        canvasItem.language = "pt"
+                        canvasItem.languageChosen = true
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Text {
+                    text: i18n.t("settings.themeLabel")
+                    font.pixelSize: 12
+                    color: theme.textSecondary
+                    Layout.preferredWidth: 82
+                }
+
+                FluentButton {
+                    id: btnQuickThemeLight
+                    objectName: "btnQuickThemeLight"
+                    text: i18n.t("settings.themeLight")
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 32
+                    highlighted: !canvasItem.darkMode
+                    onClicked: canvasItem.darkMode = false
+                }
+
+                FluentButton {
+                    id: btnQuickThemeDark
+                    objectName: "btnQuickThemeDark"
+                    text: i18n.t("settings.themeDark")
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 32
+                    highlighted: canvasItem.darkMode
+                    onClicked: canvasItem.darkMode = true
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 1
+                color: theme.divider
+            }
+
+            Text {
+                text: i18n.t("settings.defaultCanvasTitle")
+                font.pixelSize: 13
+                font.bold: true
+                color: theme.textPrimary
             }
 
             RowLayout {
@@ -93,13 +175,15 @@ Rectangle {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4
-                    Text { text: "Largura (px)"; font.pixelSize: 12; color: "#222222" }
+                    Text { text: i18n.t("common.widthPx"); font.pixelSize: 12; color: theme.textPrimary }
                     TextField {
                         id: inputDefaultWidth
                         objectName: "inputDefaultWidth"
                         Layout.fillWidth: true
-                        color: "#222222"
-                        background: Rectangle { color: "#FFFFFF"; border.color: "#CCCCCC"; radius: 4 }
+                        color: theme.textPrimary
+                        selectionColor: theme.accent
+                        selectedTextColor: theme.accentText
+                        background: Rectangle { color: theme.inputBg; border.color: inputDefaultWidth.activeFocus ? theme.accentBright : theme.border; border.width: 1; radius: 4 }
                         inputMethodHints: Qt.ImhDigitsOnly
                     }
                 }
@@ -107,13 +191,15 @@ Rectangle {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4
-                    Text { text: "Altura (px)"; font.pixelSize: 12; color: "#222222" }
+                    Text { text: i18n.t("common.heightPx"); font.pixelSize: 12; color: theme.textPrimary }
                     TextField {
                         id: inputDefaultHeight
                         objectName: "inputDefaultHeight"
                         Layout.fillWidth: true
-                        color: "#222222"
-                        background: Rectangle { color: "#FFFFFF"; border.color: "#CCCCCC"; radius: 4 }
+                        color: theme.textPrimary
+                        selectionColor: theme.accent
+                        selectedTextColor: theme.accentText
+                        background: Rectangle { color: theme.inputBg; border.color: inputDefaultHeight.activeFocus ? theme.accentBright : theme.border; border.width: 1; radius: 4 }
                         inputMethodHints: Qt.ImhDigitsOnly
                     }
                 }
@@ -122,33 +208,42 @@ Rectangle {
             FluentSwitch {
                 id: switchDefaultTransparent
                 objectName: "switchDefaultTransparent"
-                text: "Nova tela transparente por defeito"
+                text: i18n.t("settings.defaultTransparent")
             }
 
             FluentSwitch {
                 id: switchShowPixelGrid
                 objectName: "switchShowPixelGrid"
-                text: "Mostrar grelha de píxeis (zoom elevado)"
+                text: i18n.t("settings.showPixelGrid")
             }
 
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 4
-                Text { text: "Intervalo de gravação automática (auto-save)"; font.pixelSize: 12; color: "#222222" }
+                Text { text: i18n.t("settings.autoSaveInterval"); font.pixelSize: 12; color: theme.textPrimary }
                 ComboBox {
                     id: comboAutoSaveInterval
                     objectName: "comboAutoSaveInterval"
                     Layout.fillWidth: true
                     Layout.preferredHeight: 34
-                    model: settingsDialog.autoSaveLabels
+                    model: i18n.autoSaveLabelsModel
                     contentItem: Text {
                         leftPadding: 8
+                        rightPadding: 24
                         text: comboAutoSaveInterval.displayText
                         font: comboAutoSaveInterval.font
-                        color: "#222222"
+                        color: theme.textPrimary
                         verticalAlignment: Text.AlignVCenter
                     }
-                    background: Rectangle { color: "#FFFFFF"; border.color: "#CCCCCC"; border.width: 1; radius: 4 }
+                    indicator: Text {
+                        x: comboAutoSaveInterval.width - width - 10
+                        y: (comboAutoSaveInterval.height - height) / 2
+                        text: "\ue136"
+                        font.family: phosphorFont.name
+                        font.pixelSize: 13
+                        color: theme.textSecondary
+                    }
+                    background: Rectangle { color: theme.inputBg; border.color: theme.border; border.width: 1; radius: 4 }
                     popup: Popup {
                         y: comboAutoSaveInterval.height
                         width: comboAutoSaveInterval.width
@@ -160,17 +255,17 @@ Rectangle {
                             model: comboAutoSaveInterval.popup.visible ? comboAutoSaveInterval.delegateModel : null
                             currentIndex: comboAutoSaveInterval.highlightedIndex
                         }
-                        background: Rectangle { color: "#FFFFFF"; border.color: "#CCCCCC" }
+                        background: Rectangle { color: theme.cardBg; border.color: theme.border }
                     }
                     delegate: ItemDelegate {
                         width: comboAutoSaveInterval.width
                         contentItem: Text {
                             text: modelData
-                            color: highlighted ? "#FFFFFF" : "#222222"
+                            color: highlighted ? theme.accentText : theme.textPrimary
                             font: comboAutoSaveInterval.font
                             verticalAlignment: Text.AlignVCenter
                         }
-                        background: Rectangle { color: highlighted ? "#0067B8" : "transparent" }
+                        background: Rectangle { color: highlighted ? theme.accent : "transparent" }
                         highlighted: comboAutoSaveInterval.highlightedIndex === index
                     }
                 }
@@ -184,7 +279,7 @@ Rectangle {
                 FluentButton {
                     id: btnResetSettings
                     objectName: "btnResetSettings"
-                    text: "Repor padrão"
+                    text: i18n.t("settings.resetDefaults")
                     leftPadding: 12
                     rightPadding: 12
                     onClicked: {
@@ -201,7 +296,7 @@ Rectangle {
                 FluentButton {
                     id: btnCancelSettings
                     objectName: "btnCancelSettings"
-                    text: "Cancelar"
+                    text: i18n.t("common.cancel")
                     leftPadding: 14
                     rightPadding: 14
                     onClicked: settingsDialog.close()
@@ -210,7 +305,7 @@ Rectangle {
                 FluentButton {
                     id: btnSaveSettings
                     objectName: "btnSaveSettings"
-                    text: "Guardar"
+                    text: i18n.t("common.save")
                     highlighted: true
                     leftPadding: 14
                     rightPadding: 14

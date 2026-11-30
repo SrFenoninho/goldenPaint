@@ -17,11 +17,11 @@ CheckBox {
         y: parent.height / 2 - height / 2
         radius: 3
         color: control.checked
-            ? (control.enabled ? (control.hovered ? "#005EA8" : "#0067B8") : "#8FBBE0")
-            : (control.enabled ? (control.hovered ? "#F0F3F7" : "#FFFFFF") : "#EAECEF")
+            ? (control.enabled ? (control.hovered ? theme.accentHover : theme.accent) : theme.accentDisabled)
+            : (control.enabled ? (control.hovered ? theme.surfaceHoverSoft : theme.inputBg) : theme.surfaceDisabled)
         border.color: control.checked
-            ? (control.enabled ? (control.hovered ? "#005EA8" : "#0067B8") : "#8FBBE0")
-            : (control.enabled ? (control.hovered ? "#4A525A" : "#6E7681") : "#B8BFC7")
+            ? (control.enabled ? (control.hovered ? theme.accentHover : theme.accent) : theme.accentDisabled)
+            : (control.enabled ? (control.hovered ? theme.checkBorderHover : theme.checkBorder) : theme.borderSubtle)
         border.width: 1.5
 
         Canvas {
@@ -47,7 +47,7 @@ CheckBox {
     contentItem: Text {
         text: control.text
         font: control.font
-        color: control.enabled ? "#222222" : "#6E7681"
+        color: control.enabled ? theme.textPrimary : theme.textDisabled
         verticalAlignment: Text.AlignVCenter
         leftPadding: control.indicator.width + control.spacing
     }

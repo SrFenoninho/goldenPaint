@@ -51,7 +51,7 @@ void testStickersEffectsFontsAndZoom(QQuickWindow* window, GoldenCanvasItem* can
 
     auto* btnCatFig = findVisual(window->contentItem(), QStringLiteral("btnStickerCatFigurative"));
     CHECK(btnCatFig != nullptr);
-    CHECK(btnCatFig->property("text").toString() == QStringLiteral("Autocolantes"));
+    CHECK(btnCatFig->property("text").toString() == QStringLiteral("Stickers"));
 
     auto* btnPanelStickerStamp = findVisual(window->contentItem(), QStringLiteral("btnPanelStickerStamp"));
     auto* btnStickerRotLeft = findVisual(window->contentItem(), QStringLiteral("btnStickerRotLeft"));
@@ -192,14 +192,14 @@ void testLayersBrushesHistoryTitleAndOverlays(QQuickWindow* window, GoldenCanvas
     CHECK(sliderHistory != nullptr && !sliderHistory->isEnabled());
 
     // 5. Titulo dinamico da janela com nome do ficheiro e '*' + newDocument() repoe zoom e pan
-    CHECK(window->title() == QStringLiteral("Sem título - Golden Paint"));
+    CHECK(window->title() == QStringLiteral("Untitled - Golden Paint"));
     canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
     canvasItem->setActiveColor(QColor(200, 20, 20, 255));
     canvasItem->startStroke(20, 20);
     canvasItem->endStroke();
     QCoreApplication::processEvents();
     CHECK(sliderHistory->isEnabled());
-    CHECK(window->title() == QStringLiteral("Sem título * - Golden Paint"));
+    CHECK(window->title() == QStringLiteral("Untitled * - Golden Paint"));
 
     QTemporaryDir tmpDir;
     CHECK(tmpDir.isValid());
@@ -221,7 +221,7 @@ void testLayersBrushesHistoryTitleAndOverlays(QQuickWindow* window, GoldenCanvas
     canvasItem->newDocument(800, 600);
     QCoreApplication::processEvents();
     CHECK(std::abs(canvasItem->zoom() - 1.0) < 0.001);
-    CHECK(window->title() == QStringLiteral("Sem título - Golden Paint"));
+    CHECK(window->title() == QStringLiteral("Untitled - Golden Paint"));
     window->setProperty("historyBarOpen", false);
     QCoreApplication::processEvents();
 

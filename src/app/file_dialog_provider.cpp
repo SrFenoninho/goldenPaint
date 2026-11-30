@@ -105,9 +105,9 @@ QString DefaultFileDialogProvider::getOpenFileName(const QString& title, const Q
         QGuiApplication::platformName() == QStringLiteral("offscreen")) {
         return QString();
     }
-    const QString dlgTitle = title.isEmpty() ? QStringLiteral("Abrir ficheiro") : title;
+    const QString dlgTitle = title.isEmpty() ? QStringLiteral("Open file") : title;
     const QString dlgFilter = filter.isEmpty()
-        ? QStringLiteral("Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif)")
+        ? QStringLiteral("All supported files (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif);;OpenRaster (*.ora);;PNG Images (*.png);;JPEG Images (*.jpg *.jpeg);;BMP Images (*.bmp);;WebP Images (*.webp);;TIFF Images (*.tiff *.tif)")
         : filter;
     QFileDialog dialog(QApplication::activeWindow(), dlgTitle, QString(), dlgFilter);
     dialog.setAcceptMode(QFileDialog::AcceptOpen);
@@ -124,9 +124,9 @@ QString DefaultFileDialogProvider::getSaveFileName(const QString& title, const Q
         QGuiApplication::platformName() == QStringLiteral("offscreen")) {
         return QString();
     }
-    const QString dlgTitle = title.isEmpty() ? QStringLiteral("Guardar ficheiro") : title;
+    const QString dlgTitle = title.isEmpty() ? QStringLiteral("Save file") : title;
     const QString dlgFilter = filter.isEmpty()
-        ? QStringLiteral("OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif)")
+        ? QStringLiteral("OpenRaster (*.ora);;PNG Images (*.png);;JPEG Images (*.jpg *.jpeg);;BMP Images (*.bmp);;WebP Images (*.webp);;TIFF Images (*.tiff *.tif)")
         : filter;
     QFileDialog dialog(QApplication::activeWindow(), dlgTitle, QString(), dlgFilter);
     dialog.setAcceptMode(QFileDialog::AcceptSave);

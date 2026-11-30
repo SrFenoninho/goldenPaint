@@ -12,8 +12,8 @@ Rectangle {
     implicitHeight: 36
     Layout.preferredHeight: 36
     radius: 5
-    color: "#ECEEEF"
-    border.color: "#D0D5DB"
+    color: theme.zoomBarBg
+    border.color: theme.divider
     border.width: 1
 
     MouseArea {
@@ -44,18 +44,18 @@ Rectangle {
             Layout.preferredWidth: 28
             Layout.preferredHeight: 28
             ToolTip.visible: hovered
-            ToolTip.text: "Reduzir zoom"
+            ToolTip.text: i18n.t("zoom.outTip")
             onClicked: canvasItem.setZoomAnchored(canvasItem.zoom / 1.25, workspace.width / 2, workspace.height / 2)
 
             background: Rectangle {
                 radius: 4
-                color: btnZoomOut.down ? "#CFD5DC" : (btnZoomOut.hovered ? "#DCE1E7" : "transparent")
+                color: btnZoomOut.down ? theme.zoomBarPressed : (btnZoomOut.hovered ? theme.zoomBarHover : "transparent")
             }
 
             contentItem: Text {
                 text: btnZoomOut.text
                 font: btnZoomOut.font
-                color: "#222222"
+                color: theme.textPrimary
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -105,12 +105,12 @@ Rectangle {
                 width: sliderZoom.availableWidth
                 height: 4
                 radius: 2
-                color: "#C4C9D0"
+                color: theme.sliderTrack
 
                 Rectangle {
                     width: sliderZoom.visualPosition * parent.width
                     height: parent.height
-                    color: "#0067B8"
+                    color: theme.accent
                     radius: 2
                 }
             }
@@ -123,8 +123,8 @@ Rectangle {
                 width: 14
                 height: 14
                 radius: 7
-                color: "#0067B8"
-                border.color: "#FFFFFF"
+                color: theme.accent
+                border.color: theme.sliderHandleBorder
                 border.width: 2
             }
         }
@@ -142,18 +142,18 @@ Rectangle {
             Layout.preferredWidth: 28
             Layout.preferredHeight: 28
             ToolTip.visible: hovered
-            ToolTip.text: "Aumentar zoom"
+            ToolTip.text: i18n.t("zoom.inTip")
             onClicked: canvasItem.setZoomAnchored(canvasItem.zoom * 1.25, workspace.width / 2, workspace.height / 2)
 
             background: Rectangle {
                 radius: 4
-                color: btnZoomIn.down ? "#CFD5DC" : (btnZoomIn.hovered ? "#DCE1E7" : "transparent")
+                color: btnZoomIn.down ? theme.zoomBarPressed : (btnZoomIn.hovered ? theme.zoomBarHover : "transparent")
             }
 
             contentItem: Text {
                 text: btnZoomIn.text
                 font: btnZoomIn.font
-                color: "#222222"
+                color: theme.textPrimary
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -172,18 +172,18 @@ Rectangle {
             Layout.preferredWidth: 28
             Layout.preferredHeight: 28
             ToolTip.visible: hovered
-            ToolTip.text: "Ajustar à janela (Ctrl+9)"
+            ToolTip.text: i18n.t("zoom.fitTip")
             onClicked: canvasItem.fitToWindow(workspace.width, workspace.height)
 
             background: Rectangle {
                 radius: 4
-                color: btnZoomFit.down ? "#CFD5DC" : (btnZoomFit.hovered ? "#DCE1E7" : "transparent")
+                color: btnZoomFit.down ? theme.zoomBarPressed : (btnZoomFit.hovered ? theme.zoomBarHover : "transparent")
             }
 
             contentItem: Text {
                 text: btnZoomFit.text
                 font: btnZoomFit.font
-                color: "#222222"
+                color: theme.textPrimary
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
@@ -202,12 +202,12 @@ Rectangle {
             Layout.preferredWidth: 72
             Layout.preferredHeight: 28
             ToolTip.visible: hovered
-            ToolTip.text: "Repor zoom a 100 % (Ctrl+0)"
+            ToolTip.text: i18n.t("zoom.resetTip")
             onClicked: canvasItem.resetView(workspace.width, workspace.height)
 
             background: Rectangle {
                 radius: 4
-                color: btnZoomReset.down ? "#CFD5DC" : (btnZoomReset.hovered ? "#DCE1E7" : "transparent")
+                color: btnZoomReset.down ? theme.zoomBarPressed : (btnZoomReset.hovered ? theme.zoomBarHover : "transparent")
             }
 
             contentItem: Text {
@@ -218,7 +218,7 @@ Rectangle {
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 9
                 elide: Text.ElideRight
-                color: "#222222"
+                color: theme.textPrimary
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }

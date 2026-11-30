@@ -1,41 +1,47 @@
-# Componentes e Assets de Terceiros
+# Third-Party Components and Assets
 
 ## Phosphor Icons
-- **Asset**: Phosphor.ttf (fonte TrueType de iconografia)
-- **Autor**: Phosphor Icons (Helena Zhang e Tobias Fried)
-- **Versão**: 2.1.2
-- **Licença**: MIT
-- **Origem**: https://github.com/phosphor-icons/core / https://phosphoricons.com/
-- **Ficheiro de Licença**: src/app/assets/LICENSE
+- **Asset**: `Phosphor.ttf` (TrueType iconography font)
+- **Authors**: Phosphor Icons (Helena Zhang and Tobias Fried)
+- **Version**: 2.1.2
+- **License**: MIT
+- **Source**: https://github.com/phosphor-icons/core / https://phosphoricons.com/
+- **License File**: `src/app/assets/LICENSE`
 
 ## libmypaint
-- **Componente**: libmypaint (motor desacoplado de dinâmica de traço e pincéis)
-- **Autor**: Martin Renold e contribuidores do MyPaint
-- **Versão**: 1.6.1
-- **Licença**: ISC
-- **Origem**: https://github.com/mypaint/libmypaint
-- **Ficheiro de Licença**: src/core/libmypaint/COPYING
+- **Component**: libmypaint (decoupled brush dynamics and stroke engine)
+- **Authors**: Martin Renold and MyPaint contributors
+- **Version**: 1.6.1
+- **License**: ISC
+- **Source**: https://github.com/mypaint/libmypaint
+- **License File**: `src/core/libmypaint/COPYING`
 
 ## mypaint-brushes
-- **Componente**: Predefinições de pincel artísticas (.myb)
-- **Autores**: David Revoy, Ramón Miranda e comunidade MyPaint
-- **Versão**: 2.0.2 / master
-- **Licença**: Creative Commons Zero 1.0 Universal (CC0 1.0)
-- **Origem**: https://github.com/mypaint/mypaint-brushes
-- **Ficheiro de Licença**: src/core/brushes/LICENSE
+- **Component**: Artistic brush presets (`.myb`)
+- **Authors**: David Revoy, Ramón Miranda, and the MyPaint community
+- **Version**: 2.0.2 / master
+- **License**: Creative Commons Zero 1.0 Universal (CC0 1.0)
+- **Source**: https://github.com/mypaint/mypaint-brushes
+- **License File**: `src/core/brushes/LICENSE`
 
 ## PlutoVG
-- **Componente**: PlutoVG (biblioteca C11 de gráficos vetoriais 2D)
-- **Autor**: Samuel Ugochukwu
-- **Versão**: 1.3.3
-- **Licença**: MIT
-- **Origem**: https://github.com/sammycage/plutovg
-- **Ficheiro de Licença**: src/core/plutovg/LICENSE
+- **Component**: PlutoVG (C11 2D vector graphics library)
+- **Author**: Samuel Ugochukwu
+- **Version**: 1.3.3
+- **License**: MIT
+- **Source**: https://github.com/sammycage/plutovg
+- **License File**: `src/core/plutovg/LICENSE`
 
 ## Google Noto Emoji (2D SVG)
-- **Asset**: 12 ícones vetoriais SVG para o catálogo de autocolantes 2D
-- **Autor**: Google LLC e contribuidores do Noto Emoji
-- **Versão**: 2.042
-- **Licença**: Apache License 2.0
-- **Origem**: https://github.com/googlefonts/noto-emoji
-- **Ficheiro de Licença**: src/app/assets/stickers/LICENSE
+- **Asset**: 12 SVG vector icons for the 2D sticker catalog
+- **Authors**: Google LLC and Noto Emoji contributors
+- **Version**: 2.042
+- **License**: Apache License 2.0
+- **Source**: https://github.com/googlefonts/noto-emoji
+- **License File**: `src/app/assets/stickers/LICENSE`
+
+## UI SVG Icons (Brushes and Tabs)
+- **Asset**: 14 SVG vector icons in `src/app/assets/icons/brancos/` and `src/app/assets/icons/coloridos/`
+- **Source**: Original Golden Paint project vector assets (no proprietary assets)
+- **License**: MIT (same license as the main project)
+- **License File**: `LICENSE`

@@ -6,7 +6,7 @@ Rectangle {
     id: recoveryDialog
     objectName: "recoveryDialog"
     anchors.fill: parent
-    color: "#80000000"
+    color: theme.modalScrim
     visible: canvasItem.hasRecoverySession
     z: 230
 
@@ -24,9 +24,9 @@ Rectangle {
         width: 450
         implicitHeight: Math.max(196, recoveryCol.implicitHeight + 44)
         height: implicitHeight
-        color: "#FFFFFF"
+        color: theme.cardBg
         radius: 6
-        border.color: "#CCCCCC"
+        border.color: theme.border
         border.width: 1
 
         ColumnLayout {
@@ -38,18 +38,18 @@ Rectangle {
             spacing: 16
 
             Text {
-                text: "Recuperar sessão anterior"
+                text: i18n.t("recovery.title")
                 font.pixelSize: 16
                 font.bold: true
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: "Foi encontrada uma gravação automática de uma sessão anterior. Pretende restaurar o projeto ou descartá-lo?"
+                text: i18n.t("recovery.body")
                 font.pixelSize: 13
-                color: "#333333"
+                color: theme.textSecondary
             }
 
             RowLayout {
@@ -60,7 +60,7 @@ Rectangle {
                 FluentButton {
                     id: btnDiscardRecovery
                     objectName: "btnDiscardRecovery"
-                    text: "Descartar"
+                    text: i18n.t("recovery.discard")
                     leftPadding: 14
                     rightPadding: 14
                     onClicked: canvasItem.discardRecoverySession()
@@ -71,7 +71,7 @@ Rectangle {
                 FluentButton {
                     id: btnRestoreRecovery
                     objectName: "btnRestoreRecovery"
-                    text: "Restaurar sessão"
+                    text: i18n.t("recovery.restore")
                     highlighted: true
                     leftPadding: 14
                     rightPadding: 14

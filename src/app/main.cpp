@@ -50,6 +50,10 @@ int main(int argc, char* argv[]) {
         if (!win) {
             return 1;
         }
+        auto* canvasItem = win->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem"));
+        if (canvasItem) {
+            canvasItem->setLanguageChosen(true);
+        }
         win->setIcon(app.windowIcon());
         win->show();
         QCoreApplication::processEvents();
@@ -64,7 +68,7 @@ int main(int argc, char* argv[]) {
         for (const char* bName : menuButtons) {
             auto* btn = win->findChild<QQuickItem*>(bName);
             if (!btn) {
-                std::cerr << "Botao do menu nao encontrado no auto-teste: " << bName << "\n";
+                std::cerr << "Menu button not found in self-test: " << bName << "\n";
                 return 1;
             }
             QMetaObject::invokeMethod(btn, "clicked");
@@ -97,6 +101,9 @@ int main(int argc, char* argv[]) {
         const bool openedStartup = openStartupFileFromArgs(args, canvasItem);
         if (!hasStartupArg && !openedStartup && !doGrab && canvasItem) {
             canvasItem->checkRecoverySession();
+        }
+        if (doGrab && canvasItem) {
+            canvasItem->setLanguageChosen(true);
         }
     }
 

@@ -10,18 +10,32 @@ ApplicationWindow {
     height: 800
     minimumWidth: 1000
     minimumHeight: 600
-    title: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split(/[\\/]/).pop() : "Sem título") +
+    title: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split(/[\\/]/).pop() : i18n.t("app.untitled")) +
            (canvasItem.isModified ? " *" : "") + " - Golden Paint"
-    color: "#363941"
+    color: theme.topBarBg
 
-    palette.window: "#F0F2F3"
-    palette.windowText: "#222222"
-    palette.base: "#FFFFFF"
-    palette.text: "#222222"
-    palette.button: "#FFFFFF"
-    palette.buttonText: "#222222"
-    palette.highlight: "#0078D7"
-    palette.highlightedText: "#FFFFFF"
+    Theme {
+        id: theme
+        darkMode: canvasItem.darkMode
+    }
+
+    I18n {
+        id: i18n
+        lang: canvasItem.language
+    }
+
+    palette.window: theme.panelBg
+    palette.windowText: theme.textPrimary
+    palette.base: theme.inputBg
+    palette.text: theme.textPrimary
+    palette.button: theme.surfaceBg
+    palette.buttonText: theme.textPrimary
+    palette.toolTipBase: theme.tooltipBg
+    palette.toolTipText: theme.tooltipText
+    palette.highlight: theme.accent
+    palette.highlightedText: theme.accentText
+
+    readonly property QtObject sharedToolTip: mainRootLayout.sharedToolTip
 
     property alias colorDialog: colorDialog
     property alias exportDialog: exportDialog
@@ -87,7 +101,8 @@ ApplicationWindow {
         colorDialog.visible ||
         exportDialog.visible ||
         settingsDialog.visible ||
-        recoveryDialog.visible
+        recoveryDialog.visible ||
+        languageWelcomeDialog.visible
 
     readonly property bool isEditingText: canvasItem.textBoxActive ||
         window.isTextInputFocused ||
@@ -126,18 +141,33 @@ ApplicationWindow {
 
     Shortcut {
         sequences: ["Ctrl+C"]
+        context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
-        onActivated: canvasItem.copySelection()
+        onActivated: {
+            if (canvasItem.shapeBoxActive) {
+                canvasItem.copyActiveShape()
+            } else {
+                canvasItem.copySelection()
+            }
+        }
     }
 
     Shortcut {
         sequences: ["Ctrl+X"]
+        context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
-        onActivated: canvasItem.cutSelection()
+        onActivated: {
+            if (canvasItem.shapeBoxActive) {
+                canvasItem.cutActiveShape()
+            } else {
+                canvasItem.cutSelection()
+            }
+        }
     }
 
     Shortcut {
         sequences: ["Ctrl+V"]
+        context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
         onActivated: canvasItem.pasteSelection(workspace.width, workspace.height)
     }
@@ -146,7 +176,15 @@ ApplicationWindow {
         sequences: ["Delete", "Backspace"]
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
-        onActivated: canvasItem.deleteSelection()
+        onActivated: {
+            if (canvasItem.shapeBoxActive) {
+                canvasItem.cancelActiveShape()
+            } else if (canvasItem.stickerBoxActive) {
+                canvasItem.cancelActiveSticker()
+            } else {
+                canvasItem.deleteSelection()
+            }
+        }
     }
 
     Shortcut {
@@ -157,7 +195,9 @@ ApplicationWindow {
                   canvasItem.shapeBoxActive || canvasItem.stickerBoxActive || canvasItem.hasSelection) &&
                  (!window.isTextInputFocused || window.hasOpenModal || window.menuOpen || canvasItem.textBoxActive)
         onActivated: {
-            if (colorDialog.visible) {
+            if (languageWelcomeDialog.visible) {
+                return
+            } else if (colorDialog.visible) {
                 colorDialog.close()
             } else if (recoveryDialog.visible) {
                 return
@@ -209,6 +249,26 @@ ApplicationWindow {
         }
     }
 
+    function flipActiveTarget(horizontal) {
+        if (canvasItem.hasSelection) {
+            canvasItem.flipSelection(horizontal)
+        } else if (canvasItem.shapeBoxActive) {
+            if (horizontal) {
+                canvasItem.shapeFlipH = !canvasItem.shapeFlipH
+            } else {
+                canvasItem.shapeFlipV = !canvasItem.shapeFlipV
+            }
+        } else if (canvasItem.stickerBoxActive) {
+            if (horizontal) {
+                canvasItem.stickerFlipH = !canvasItem.stickerFlipH
+            } else {
+                canvasItem.stickerFlipV = !canvasItem.stickerFlipV
+            }
+        } else {
+            canvasItem.flipCanvas(horizontal)
+        }
+    }
+
     Shortcut {
         sequences: ["Ctrl++", "Ctrl+="]
         enabled: !window.hasOpenModal && !window.menuOpen
@@ -222,15 +282,71 @@ ApplicationWindow {
     }
 
     Shortcut {
-        sequences: ["Ctrl+0", "Ctrl+1"]
+        sequences: ["+", "="]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.setZoomAnchored(canvasItem.zoom * 1.25, workspace.width / 2, workspace.height / 2)
+    }
+
+    Shortcut {
+        sequences: ["-"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.setZoomAnchored(canvasItem.zoom / 1.25, workspace.width / 2, workspace.height / 2)
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+0", "Ctrl+9"]
+        enabled: !window.hasOpenModal && !window.menuOpen
+        onActivated: canvasItem.fitToWindow(workspace.width, workspace.height)
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+1"]
         enabled: !window.hasOpenModal && !window.menuOpen
         onActivated: canvasItem.resetView(workspace.width, workspace.height)
     }
 
     Shortcut {
-        sequences: ["Ctrl+9"]
-        enabled: !window.hasOpenModal && !window.menuOpen
-        onActivated: canvasItem.fitToWindow(workspace.width, workspace.height)
+        sequences: ["1"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.setZoomAnchored(1.0, workspace.width / 2, workspace.height / 2)
+    }
+
+    Shortcut {
+        sequences: ["2"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.setZoomAnchored(2.0, workspace.width / 2, workspace.height / 2)
+    }
+
+    Shortcut {
+        sequences: ["3"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.setZoomAnchored(3.0, workspace.width / 2, workspace.height / 2)
+    }
+
+    Shortcut {
+        sequences: ["4"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.setZoomAnchored(4.0, workspace.width / 2, workspace.height / 2)
+    }
+
+    Shortcut {
+        sequences: ["5"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.setZoomAnchored(8.0, workspace.width / 2, workspace.height / 2)
+    }
+
+    Shortcut {
+        sequences: ["6"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.setZoomAnchored(16.0, workspace.width / 2, workspace.height / 2)
     }
 
     Shortcut {
@@ -316,7 +432,7 @@ ApplicationWindow {
         sequences: ["M"]
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
-        onActivated: window.sidePanelCollapsed = !window.sidePanelCollapsed
+        onActivated: canvasItem.currentTool = GoldenCanvasItem.SelectTool
     }
 
     Shortcut {
@@ -324,6 +440,20 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
         onActivated: canvasItem.currentTool = GoldenCanvasItem.LassoTool
+    }
+
+    Shortcut {
+        sequences: ["C"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.currentTool = GoldenCanvasItem.CropTool
+    }
+
+    Shortcut {
+        sequences: ["Tab"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: window.sidePanelCollapsed = !window.sidePanelCollapsed
     }
 
     Shortcut {
@@ -353,6 +483,34 @@ ApplicationWindow {
     }
 
     Shortcut {
+        sequences: ["Shift+H"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: window.flipActiveTarget(true)
+    }
+
+    Shortcut {
+        sequences: ["Shift+V"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: window.flipActiveTarget(false)
+    }
+
+    Shortcut {
+        sequences: ["Shift+N"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.addLayer()
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+'"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: canvasItem.showPixelGridSetting = !canvasItem.showPixelGridSetting
+    }
+
+    Shortcut {
         sequences: ["Ctrl+A"]
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
@@ -367,13 +525,6 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         enabled: !window.isEditingText
         onActivated: canvasItem.clearSelection()
-    }
-
-    Shortcut {
-        sequences: ["V"]
-        context: Qt.ApplicationShortcut
-        enabled: !window.isEditingText
-        onActivated: canvasItem.currentTool = GoldenCanvasItem.SelectTool
     }
 
     Shortcut {
@@ -392,6 +543,7 @@ ApplicationWindow {
         enabled: !window.isEditingText
         onActivated: {
             window.activeTab = 4
+            canvasItem.shapeType = 0
             canvasItem.currentTool = GoldenCanvasItem.ShapeTool
         }
     }
@@ -402,6 +554,18 @@ ApplicationWindow {
         enabled: !window.isEditingText
         onActivated: {
             window.activeTab = 4
+            canvasItem.shapeType = 4
+            canvasItem.currentTool = GoldenCanvasItem.ShapeTool
+        }
+    }
+
+    Shortcut {
+        sequences: ["Shift+U"]
+        context: Qt.ApplicationShortcut
+        enabled: !window.isEditingText
+        onActivated: {
+            window.activeTab = 4
+            canvasItem.shapeType = 6
             canvasItem.currentTool = GoldenCanvasItem.ShapeTool
         }
     }
@@ -437,8 +601,7 @@ ApplicationWindow {
             pendingAction = "open"
             dialogConfirmUnsaved.open()
         } else {
-            var file = canvasItem.getOpenFileNameNative("Abrir",
-                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif);;Todos os ficheiros (*)")
+            var file = canvasItem.getOpenFileNameNative(i18n.t("dialog.openTitle"), i18n.t("dialog.openFilter"))
             if (file && file !== "") {
                 if (canvasItem.openFile(file)) {
                     canvasItem.fitToWindow(workspace.width, workspace.height)
@@ -449,8 +612,7 @@ ApplicationWindow {
     }
 
     function triggerInsert() {
-        var file = canvasItem.getOpenFileNameNative("Inserir imagem",
-            "Imagens (*.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif *.svg);;Todos os ficheiros (*)")
+        var file = canvasItem.getOpenFileNameNative(i18n.t("dialog.insertTitle"), i18n.t("dialog.insertFilter"))
         if (file && file !== "") {
             if (canvasItem.insertImageAsSelection(file, workspace.width, workspace.height)) {
                 menuOpen = false
@@ -475,12 +637,11 @@ ApplicationWindow {
     }
 
     function triggerSaveAs() {
-        var defName = canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath : "projeto.ora"
+        var defName = canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath : i18n.t("dialog.saveProjectDefault")
         if (!defName.toLowerCase().endsWith(".ora")) {
             defName = stripFileExtension(defName) + ".ora"
         }
-        var file = canvasItem.getSaveFileNameNative("Guardar como projeto", defName,
-            "OpenRaster (*.ora);;Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif)")
+        var file = canvasItem.getSaveFileNameNative(i18n.t("dialog.saveProjectTitle"), defName, i18n.t("dialog.saveProjectFilter"))
         if (file && file !== "") {
             if (canvasItem.layerCount > 1 && !file.toLowerCase().endsWith(".ora")) {
                 dialogConfirmFlatten.targetPath = file
@@ -496,12 +657,11 @@ ApplicationWindow {
     }
 
     function triggerSaveAsImage() {
-        var baseName = "imagem.png"
+        var baseName = i18n.t("dialog.saveImageDefault")
         if (canvasItem.currentFilePath !== "") {
             baseName = stripFileExtension(canvasItem.currentFilePath) + ".png"
         }
-        var file = canvasItem.getSaveFileNameNative("Guardar como imagem", baseName,
-            "Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif)")
+        var file = canvasItem.getSaveFileNameNative(i18n.t("dialog.saveImageTitle"), baseName, i18n.t("dialog.saveImageFilter"))
         if (file && file !== "") {
             if (canvasItem.layerCount > 1 && !file.toLowerCase().endsWith(".ora")) {
                 dialogConfirmFlatten.targetPath = file
@@ -583,8 +743,7 @@ ApplicationWindow {
             canvasItem.newDocument()
             menuOpen = false
         } else if (pendingAction === "open") {
-            var file = canvasItem.getOpenFileNameNative("Abrir",
-                "Todos os ficheiros suportados (*.ora *.png *.jpg *.jpeg *.bmp *.webp *.tiff *.tif);;OpenRaster (*.ora);;Imagens PNG (*.png);;Imagens JPEG (*.jpg *.jpeg);;Imagens BMP (*.bmp);;Imagens WebP (*.webp);;Imagens TIFF (*.tiff *.tif);;Todos os ficheiros (*)")
+            var file = canvasItem.getOpenFileNameNative(i18n.t("dialog.openTitle"), i18n.t("dialog.openFilter"))
             if (file && file !== "") {
                 if (canvasItem.openFile(file)) {
                     canvasItem.fitToWindow(workspace.width, workspace.height)
@@ -609,8 +768,72 @@ ApplicationWindow {
     }
 
     ColumnLayout {
+        id: mainRootLayout
         anchors.fill: parent
         spacing: 0
+
+        readonly property QtObject sharedToolTip: ToolTip.toolTip
+
+        Binding {
+            target: mainRootLayout.sharedToolTip
+            property: "leftPadding"
+            value: 10
+            when: mainRootLayout.sharedToolTip !== null
+        }
+        Binding {
+            target: mainRootLayout.sharedToolTip
+            property: "rightPadding"
+            value: 10
+            when: mainRootLayout.sharedToolTip !== null
+        }
+        Binding {
+            target: mainRootLayout.sharedToolTip
+            property: "topPadding"
+            value: 6
+            when: mainRootLayout.sharedToolTip !== null
+        }
+        Binding {
+            target: mainRootLayout.sharedToolTip
+            property: "bottomPadding"
+            value: 6
+            when: mainRootLayout.sharedToolTip !== null
+        }
+        Binding {
+            target: mainRootLayout.sharedToolTip ? mainRootLayout.sharedToolTip.background : null
+            property: "color"
+            value: theme.tooltipBg
+            when: mainRootLayout.sharedToolTip !== null && mainRootLayout.sharedToolTip.background !== null
+        }
+        Binding {
+            target: mainRootLayout.sharedToolTip ? mainRootLayout.sharedToolTip.background : null
+            property: "border.color"
+            value: theme.tooltipBorder
+            when: mainRootLayout.sharedToolTip !== null && mainRootLayout.sharedToolTip.background !== null
+        }
+        Binding {
+            target: mainRootLayout.sharedToolTip ? mainRootLayout.sharedToolTip.background : null
+            property: "border.width"
+            value: 1
+            when: mainRootLayout.sharedToolTip !== null && mainRootLayout.sharedToolTip.background !== null
+        }
+        Binding {
+            target: mainRootLayout.sharedToolTip ? mainRootLayout.sharedToolTip.background : null
+            property: "radius"
+            value: 4
+            when: mainRootLayout.sharedToolTip !== null && mainRootLayout.sharedToolTip.background !== null
+        }
+        Binding {
+            target: mainRootLayout.sharedToolTip ? mainRootLayout.sharedToolTip.contentItem : null
+            property: "color"
+            value: theme.tooltipText
+            when: mainRootLayout.sharedToolTip !== null && mainRootLayout.sharedToolTip.contentItem !== null
+        }
+        Binding {
+            target: mainRootLayout.sharedToolTip ? mainRootLayout.sharedToolTip.contentItem : null
+            property: "font.pixelSize"
+            value: 12
+            when: mainRootLayout.sharedToolTip !== null && mainRootLayout.sharedToolTip.contentItem !== null
+        }
 
         // Barra superior
         Rectangle {
@@ -618,7 +841,7 @@ ApplicationWindow {
             objectName: "topBar"
             Layout.fillWidth: true
             Layout.preferredHeight: 64
-            color: "#2B2B2B"
+            color: theme.topBarBg
 
             component TopNavButton : Button {
                 id: navBtn
@@ -672,14 +895,14 @@ ApplicationWindow {
                 }
 
                 background: Rectangle {
-                    color: navBtn.hovered && !navBtn.highlighted ? "#3E4044" : "transparent"
+                    color: navBtn.hovered && !navBtn.highlighted ? theme.topBarHover : "transparent"
 
                     Rectangle {
                         anchors.bottom: parent.bottom
                         anchors.left: parent.left
                         anchors.right: parent.right
                         height: 3
-                        color: "#0078D7"
+                        color: theme.accentBright
                         visible: navBtn.highlighted
                     }
                 }
@@ -696,12 +919,12 @@ ApplicationWindow {
                     font.family: phosphorFont.name
                     font.pixelSize: 20
                     font.bold: barActBtn.highlighted
-                    color: barActBtn.enabled ? (barActBtn.highlighted ? "#0078D7" : "#FFFFFF") : "#666666"
+                    color: barActBtn.enabled ? (barActBtn.highlighted ? theme.accentBright : "#FFFFFF") : "#666666"
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                 }
                 background: Rectangle {
-                    color: barActBtn.hovered && !barActBtn.highlighted ? "#3E4044" : "transparent"
+                    color: barActBtn.hovered && !barActBtn.highlighted ? theme.topBarHover : "transparent"
                     radius: 4
                 }
             }
@@ -724,7 +947,7 @@ ApplicationWindow {
                     id: btnMenu
                     objectName: "btnMenu"
                     property string iconGlyph: "\ue2f0"
-                    text: "Menu"
+                    text: i18n.t("app.menu")
                     implicitWidth: 88
                     implicitHeight: 40
                     padding: 0
@@ -753,7 +976,7 @@ ApplicationWindow {
 
                     background: Rectangle {
                         radius: 4
-                        color: btnMenu.highlighted ? "#0072CE" : (btnMenu.hovered ? "#3E4044" : "transparent")
+                        color: btnMenu.highlighted ? theme.accent : (btnMenu.hovered ? theme.topBarHover : "transparent")
                     }
                 }
 
@@ -766,7 +989,7 @@ ApplicationWindow {
                         id: btnTabBrushes
                         objectName: "btnTabBrushes"
                         iconGlyph: "\ue6f0"
-                        text: "Pincéis"
+                        text: i18n.t("tab.brushes")
                         highlighted: window.activeTab === 0
                         onClicked: {
                             topBar.prepareTabSwitch(false, false, false)
@@ -785,7 +1008,7 @@ ApplicationWindow {
                         id: btnTabShapes
                         objectName: "btnTabShapes"
                         iconSource: "qrc:/assets/icons/brancos/formas-2d.svg"
-                        text: "Formas 2D"
+                        text: i18n.t("tab.shapes")
                         highlighted: window.activeTab === 4
                         onClicked: {
                             topBar.prepareTabSwitch(false, true, false)
@@ -798,7 +1021,7 @@ ApplicationWindow {
                         id: btnTabStickers
                         objectName: "btnTabStickers"
                         iconSource: "qrc:/assets/icons/brancos/autocolagem.svg"
-                        text: "Autocolantes"
+                        text: i18n.t("tab.stickers")
                         highlighted: window.activeTab === 5
                         onClicked: {
                             topBar.prepareTabSwitch(false, false, true)
@@ -811,7 +1034,7 @@ ApplicationWindow {
                         id: btnTabText
                         objectName: "btnTabText"
                         iconSource: "qrc:/assets/icons/brancos/texto.svg"
-                        text: "Texto"
+                        text: i18n.t("tab.text")
                         highlighted: window.activeTab === 3
                         onClicked: {
                             topBar.prepareTabSwitch(true, false, false)
@@ -824,7 +1047,7 @@ ApplicationWindow {
                         id: btnTabEffects
                         objectName: "btnTabEffects"
                         iconSource: "qrc:/assets/icons/brancos/efeitos.svg"
-                        text: "Efeitos"
+                        text: i18n.t("tab.effects")
                         highlighted: window.activeTab === 6
                         onClicked: {
                             topBar.prepareTabSwitch(false, false, false)
@@ -840,7 +1063,7 @@ ApplicationWindow {
                         id: btnTabCanvas
                         objectName: "btnTabCanvas"
                         iconGlyph: "\ue626"
-                        text: "Tela"
+                        text: i18n.t("tab.canvas")
                         highlighted: window.activeTab === 1
                         onClicked: {
                             topBar.prepareTabSwitch(false, false, false)
@@ -856,7 +1079,7 @@ ApplicationWindow {
                         id: btnTabLayers
                         objectName: "btnTabLayers"
                         iconGlyph: "\ue466"
-                        text: "Camadas"
+                        text: i18n.t("tab.layers")
                         highlighted: window.activeTab === 2
                         onClicked: {
                             topBar.prepareTabSwitch(false, false, false)
@@ -880,7 +1103,7 @@ ApplicationWindow {
                         objectName: "btnPasteTop"
                         text: "\ue196"
                         ToolTip.visible: hovered
-                        ToolTip.text: "Colar (Ctrl+V)"
+                        ToolTip.text: i18n.t("topbar.pasteTip")
                         onClicked: canvasItem.pasteSelection(workspace.width, workspace.height)
                     }
 
@@ -889,7 +1112,7 @@ ApplicationWindow {
                         objectName: "btnUndo"
                         text: "\ue014"
                         ToolTip.visible: hovered
-                        ToolTip.text: "Desfazer (Ctrl+Z)"
+                        ToolTip.text: i18n.t("topbar.undoTip")
                         enabled: canvasItem.canUndo
                         onClicked: {
                             historyPlaybackTimer.stop()
@@ -902,7 +1125,7 @@ ApplicationWindow {
                         objectName: "btnHistory"
                         text: "\ue1a0"
                         ToolTip.visible: hovered
-                        ToolTip.text: "Histórico"
+                        ToolTip.text: i18n.t("topbar.history")
                         highlighted: window.historyBarOpen
                         onClicked: window.historyBarOpen = !window.historyBarOpen
                     }
@@ -912,7 +1135,7 @@ ApplicationWindow {
                         objectName: "btnRedo"
                         text: "\ue016"
                         ToolTip.visible: hovered
-                        ToolTip.text: "Refazer (Ctrl+Y)"
+                        ToolTip.text: i18n.t("topbar.redoTip")
                         enabled: canvasItem.canRedo
                         onClicked: {
                             historyPlaybackTimer.stop()
@@ -923,14 +1146,13 @@ ApplicationWindow {
             }
         }
 
-        // Barra de histórico suspensa
         Rectangle {
             id: historyBar
             objectName: "historyBar"
             Layout.fillWidth: true
             Layout.preferredHeight: 40
             height: 40
-            color: "#2B2B2B"
+            color: theme.historyBarBg
             visible: window.historyBarOpen
 
             onVisibleChanged: {
@@ -960,7 +1182,7 @@ ApplicationWindow {
                 spacing: 12
 
                 Text {
-                    text: "Histórico"
+                    text: i18n.t("topbar.history")
                     font.pixelSize: 12
                     font.bold: true
                     color: "#FFFFFF"
@@ -974,7 +1196,7 @@ ApplicationWindow {
                     text: historyPlaybackTimer.running ? "\ue39e" : "\ue3d0"
                     enabled: canvasItem.historyCount > 0
                     ToolTip.visible: hovered
-                    ToolTip.text: historyPlaybackTimer.running ? "Pausar reprodução" : "Reproduzir histórico"
+                    ToolTip.text: historyPlaybackTimer.running ? i18n.t("topbar.pauseHistory") : i18n.t("topbar.playHistory")
                     onClicked: {
                         if (historyPlaybackTimer.running) {
                             historyPlaybackTimer.stop()
@@ -1031,7 +1253,7 @@ ApplicationWindow {
                     implicitHeight: 32
                     text: "\ue4f6"
                     ToolTip.visible: hovered
-                    ToolTip.text: "Fechar"
+                    ToolTip.text: i18n.t("topbar.close")
                     onClicked: window.historyBarOpen = false
                 }
             }
@@ -1054,7 +1276,7 @@ ApplicationWindow {
                     objectName: "contextSubBar"
                     Layout.fillWidth: true
                     Layout.preferredHeight: 44
-                    color: "#F4F5F7"
+                    color: theme.subBarBg
                     z: 20
 
                     component SubBarToolButton : Button {
@@ -1071,8 +1293,8 @@ ApplicationWindow {
 
                         background: Rectangle {
                             radius: 4
-                            color: subBtn.highlighted ? "#DCEBFA" : (subBtn.down ? "#D4DBE3" : (subBtn.hovered ? "#E6EAEE" : "transparent"))
-                            border.color: subBtn.highlighted ? "#0067B8" : "transparent"
+                            color: subBtn.highlighted ? theme.selectionBg : (subBtn.down ? theme.subBarPressed : (subBtn.hovered ? theme.subBarHover : "transparent"))
+                            border.color: subBtn.highlighted ? theme.accent : "transparent"
                             border.width: subBtn.highlighted ? 1 : 0
                         }
 
@@ -1084,7 +1306,7 @@ ApplicationWindow {
                                 text: subBtn.text
                                 font.family: phosphorFont.name
                                 font.pixelSize: 16
-                                color: subBtn.highlighted ? "#004C8C" : "#222222"
+                                color: subBtn.highlighted ? theme.selectionText : theme.textPrimary
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
@@ -1092,7 +1314,7 @@ ApplicationWindow {
                                 text: subBtn.labelText
                                 font.pixelSize: 11
                                 font.bold: subBtn.highlighted
-                                color: subBtn.highlighted ? "#004C8C" : "#222222"
+                                color: subBtn.highlighted ? theme.selectionText : theme.textPrimary
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                         }
@@ -1108,9 +1330,9 @@ ApplicationWindow {
                             id: btnToolSelect
                             objectName: "btnToolSelect"
                             text: "\ue69a"
-                            labelText: "Selecionar"
+                            labelText: i18n.t("subbar.select")
                             ToolTip.visible: hovered
-                            ToolTip.text: "Selecionar área retangular (V)"
+                            ToolTip.text: i18n.t("subbar.selectTip")
                             highlighted: canvasItem.currentTool === GoldenCanvasItem.SelectTool
                             onClicked: canvasItem.currentTool = GoldenCanvasItem.SelectTool
                         }
@@ -1119,9 +1341,9 @@ ApplicationWindow {
                             id: btnToolLasso
                             objectName: "btnToolLasso"
                             text: "\uedc6"
-                            labelText: "Laço"
+                            labelText: i18n.t("subbar.lasso")
                             ToolTip.visible: hovered
-                            ToolTip.text: "Seleção livre em laço (Q)"
+                            ToolTip.text: i18n.t("subbar.lassoTip")
                             highlighted: canvasItem.currentTool === GoldenCanvasItem.LassoTool
                             onClicked: canvasItem.currentTool = GoldenCanvasItem.LassoTool
                         }
@@ -1130,9 +1352,9 @@ ApplicationWindow {
                             id: btnToolCrop
                             objectName: "btnToolCrop"
                             text: "\ue1d4"
-                            labelText: "Recortar"
+                            labelText: i18n.t("subbar.crop")
                             ToolTip.visible: hovered
-                            ToolTip.text: "Recortar tela"
+                            ToolTip.text: i18n.t("subbar.cropTip")
                             highlighted: canvasItem.currentTool === GoldenCanvasItem.CropTool || canvasItem.cropActive
                             onClicked: canvasItem.currentTool = GoldenCanvasItem.CropTool
                         }
@@ -1156,21 +1378,21 @@ ApplicationWindow {
                             Layout.preferredHeight: 32
                             highlighted: !window.sidePanelCollapsed
                             ToolTip.visible: hovered
-                            ToolTip.text: window.sidePanelCollapsed ? "Mostrar painel lateral (M)" : "Ocultar painel lateral (M)"
+                            ToolTip.text: window.sidePanelCollapsed ? i18n.t("subbar.showPanelTip") : i18n.t("subbar.hidePanelTip")
                             onClicked: window.sidePanelCollapsed = !window.sidePanelCollapsed
 
                             contentItem: Text {
                                 text: btnToggleSidePanel.text
                                 font.family: phosphorFont.name
                                 font.pixelSize: 17
-                                color: btnToggleSidePanel.highlighted ? "#004C8C" : "#222222"
+                                color: btnToggleSidePanel.highlighted ? theme.selectionText : theme.textPrimary
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
                             }
 
                             background: Rectangle {
                                 radius: 4
-                                color: btnToggleSidePanel.hovered ? "#E2E6EC" : "transparent"
+                                color: btnToggleSidePanel.hovered ? theme.subBarHover : "transparent"
                             }
                         }
                     }
@@ -1180,17 +1402,16 @@ ApplicationWindow {
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         height: 1
-                        color: "#D8DCE0"
+                        color: theme.divider
                     }
                 }
 
-                // Área de trabalho central
                 Rectangle {
                     id: workspace
                 objectName: "workspace"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: "#B5B8B6"
+                color: theme.viewportBg
                 clip: true
                 focus: true
 
@@ -1538,7 +1759,7 @@ ApplicationWindow {
                     width: canvasItem.canvasWidth * canvasItem.zoom
                     height: canvasItem.canvasHeight * canvasItem.zoom
                     color: "transparent"
-                    border.color: "#888888"
+                    border.color: theme.canvasBorder
                     border.width: 1
                     z: 4
                 }
@@ -1779,7 +2000,7 @@ ApplicationWindow {
                             width: 32
                             height: 32
                             ToolTip.visible: hovered
-                            ToolTip.text: "Cancelar"
+                            ToolTip.text: i18n.t("common.cancel")
                             onClicked: canvasItem.cancelTextBox()
                         }
 
@@ -1794,7 +2015,7 @@ ApplicationWindow {
                             height: 32
                             highlighted: true
                             ToolTip.visible: hovered
-                            ToolTip.text: "Confirmar"
+                            ToolTip.text: i18n.t("common.confirm")
                             onClicked: canvasItem.commitTextBox()
                         }
                     }
@@ -2147,7 +2368,7 @@ ApplicationWindow {
                             width: 32
                             height: 32
                             ToolTip.visible: hovered
-                            ToolTip.text: "Cancelar"
+                            ToolTip.text: i18n.t("common.cancel")
                             onClicked: canvasItem.cancelActiveShape()
                         }
 
@@ -2161,7 +2382,7 @@ ApplicationWindow {
                             width: 32
                             height: 32
                             ToolTip.visible: hovered
-                            ToolTip.text: "Carimbo"
+                            ToolTip.text: i18n.t("common.stamp")
                             onClicked: canvasItem.stampActiveShape()
                         }
 
@@ -2176,7 +2397,7 @@ ApplicationWindow {
                             height: 32
                             highlighted: true
                             ToolTip.visible: hovered
-                            ToolTip.text: "Confirmar"
+                            ToolTip.text: i18n.t("common.confirm")
                             onClicked: canvasItem.commitActiveShape()
                         }
                     }
@@ -2444,7 +2665,7 @@ ApplicationWindow {
                             width: 32
                             height: 32
                             ToolTip.visible: hovered
-                            ToolTip.text: "Cancelar"
+                            ToolTip.text: i18n.t("common.cancel")
                             onClicked: canvasItem.cancelActiveSticker()
                         }
 
@@ -2458,7 +2679,7 @@ ApplicationWindow {
                             width: 32
                             height: 32
                             ToolTip.visible: hovered
-                            ToolTip.text: "Carimbo"
+                            ToolTip.text: i18n.t("common.stamp")
                             onClicked: canvasItem.stampActiveSticker()
                         }
 
@@ -2473,7 +2694,7 @@ ApplicationWindow {
                             height: 32
                             highlighted: true
                             ToolTip.visible: hovered
-                            ToolTip.text: "Confirmar"
+                            ToolTip.text: i18n.t("common.confirm")
                             onClicked: canvasItem.commitActiveSticker()
                         }
                     }
@@ -2718,7 +2939,6 @@ ApplicationWindow {
                     canvas: canvasItem
                 }
 
-                // Indicador informativo de camada oculta modular
                 HiddenLayerBanner {}
 
                 ScrollBar {
@@ -2751,12 +2971,12 @@ ApplicationWindow {
                         restoreMode: Binding.RestoreBindingOrValue
                     }
                     background: Rectangle {
-                        color: "#E0E0E0"
+                        color: theme.scrollTrack
                     }
                     contentItem: Rectangle {
                         implicitWidth: 12
                         radius: 4
-                        color: vScrollBar.pressed ? "#616161" : (vScrollBar.hovered ? "#757575" : "#9E9E9E")
+                        color: vScrollBar.pressed ? theme.scrollThumbPressed : (vScrollBar.hovered ? theme.scrollThumbHover : theme.scrollThumb)
                     }
                 }
 
@@ -2790,12 +3010,12 @@ ApplicationWindow {
                         restoreMode: Binding.RestoreBindingOrValue
                     }
                     background: Rectangle {
-                        color: "#E0E0E0"
+                        color: theme.scrollTrack
                     }
                     contentItem: Rectangle {
                         implicitHeight: 12
                         radius: 4
-                        color: hScrollBar.pressed ? "#616161" : (hScrollBar.hovered ? "#757575" : "#9E9E9E")
+                        color: hScrollBar.pressed ? theme.scrollThumbPressed : (hScrollBar.hovered ? theme.scrollThumbHover : theme.scrollThumb)
                     }
                 }
             }
@@ -2805,14 +3025,14 @@ ApplicationWindow {
                     objectName: "statusBar"
                     Layout.fillWidth: true
                     Layout.preferredHeight: 24
-                    color: "#ECEEF1"
+                    color: theme.statusBarBg
 
                     Rectangle {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.top: parent.top
                         height: 1
-                        color: "#D1D5DB"
+                        color: theme.divider
                     }
 
                     RowLayout {
@@ -2826,7 +3046,7 @@ ApplicationWindow {
                             objectName: "lblStatusCoords"
                             text: canvasItem.hasHoverPixel ? (canvasItem.hoverX + ", " + canvasItem.hoverY + " px") : "--, -- px"
                             font.pixelSize: 11
-                            color: "#222222"
+                            color: theme.textPrimary
                             Layout.minimumWidth: 96
                         }
 
@@ -2835,7 +3055,7 @@ ApplicationWindow {
                             objectName: "lblStatusDimensions"
                             text: canvasItem.canvasWidth + " × " + canvasItem.canvasHeight + " px"
                             font.pixelSize: 11
-                            color: "#222222"
+                            color: theme.textPrimary
                         }
 
                         Item { Layout.fillWidth: true }
@@ -2843,16 +3063,15 @@ ApplicationWindow {
                         Text {
                             id: lblStatusLayer
                             objectName: "lblStatusLayer"
-                            text: "Camada: " + canvasItem.activeLayerName
+                            text: i18n.t("status.layerPrefix") + i18n.displayLayerName(canvasItem.activeLayerName)
                             font.pixelSize: 11
-                            color: "#222222"
+                            color: theme.textPrimary
                             elide: Text.ElideRight
                         }
                     }
                 }
             }
 
-            // Painel lateral direito (17,2 % da largura total, 329 px medidos)
             Rectangle {
                 id: sidePanel
                 objectName: "sidePanel"
@@ -2861,11 +3080,10 @@ ApplicationWindow {
                 Layout.minimumWidth: 329
                 Layout.maximumWidth: 329
                 Layout.fillHeight: true
-                color: "#F0F2F3"
-                border.color: "#D1D5DB"
+                color: theme.panelBg
+                border.color: theme.divider
                 border.width: 1
 
-                // Painel de pincéis e ferramentas de arte (Tab 0)
                 BrushesPanel {}
                 ShapesPanel {}
                 StickersPanel {}
@@ -2922,6 +3140,10 @@ ApplicationWindow {
 
     RecoveryModal {
         id: recoveryDialog
+    }
+
+    LanguageWelcomeModal {
+        id: languageWelcomeDialog
     }
 
     ColorDialogModal {
@@ -3004,11 +3226,13 @@ ApplicationWindow {
                 Layout.maximumWidth: Math.max(120, window.width - 140)
             }
 
-            Button {
+            FluentButton {
                 id: btnDismissError
                 objectName: "btnDismissError"
-                text: "Fechar"
+                text: i18n.t("common.close")
                 implicitHeight: 24
+                leftPadding: 10
+                rightPadding: 10
                 font.pixelSize: 11
                 onClicked: canvasItem.clearError()
             }

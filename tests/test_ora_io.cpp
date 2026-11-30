@@ -331,23 +331,21 @@ void testSecurityLimitsBeforeAllocation(const QString& dirPath) {
     }
 
     CHECK(!golden_app::loadLayerStackFromOra(loaded, oraUnsafe, &errMsg));
-    CHECK(errMsg.contains("inseguros"));
+    CHECK(errMsg.contains("unsafe"));
 }
 
 void testErrorHandlingGraceful(const QString& dirPath) {
     golden::LayerStack loaded(1, 1);
     QString err;
 
-    // Ficheiro vazio
     const QString emptyPath = dirPath + "/vazio.ora";
     {
         QFile f(emptyPath);
         CHECK(f.open(QIODevice::WriteOnly));
     }
     CHECK(!golden_app::loadLayerStackFromOra(loaded, emptyPath, &err));
-    CHECK(err == QStringLiteral("Ficheiro vazio"));
+    CHECK(err == QStringLiteral("Empty file"));
 
-    // Ficheiro de texto falso
     const QString fakePath = dirPath + "/falso.ora";
     {
         QFile f(fakePath);
@@ -355,7 +353,7 @@ void testErrorHandlingGraceful(const QString& dirPath) {
         f.write("Isto nao e um ficheiro ZIP.");
     }
     CHECK(!golden_app::loadLayerStackFromOra(loaded, fakePath, &err));
-    CHECK(err == QStringLiteral("Formato inválido ou corrompido"));
+    CHECK(err == QStringLiteral("Invalid or corrupted format"));
 
     // Ficheiro ZIP sem mimetype
     const QString noMimePath = dirPath + "/sem_mimetype.ora";
@@ -528,7 +526,7 @@ void testLayerOffsetsAndFallbackMerged(const QString& dirPath) {
     CHECK(loadedFallback.layerCount() == 1);
     CHECK(loadedFallback.width() == 30);
     CHECK(loadedFallback.height() == 25);
-    CHECK(loadedFallback.layer(0).name() == "Composição");
+    CHECK(loadedFallback.layer(0).name() == "Composite");
     CHECK(loadedFallback.layer(0).canvas().pixel(0, 0) == (golden::Color{0, 120, 240, 255}));
 }
 

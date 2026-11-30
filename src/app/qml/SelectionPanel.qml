@@ -24,16 +24,16 @@ Flickable {
         spacing: 12
 
         Text {
-            text: "Seleção"
+            text: i18n.t("selection.title")
             font.bold: true
             font.pixelSize: 15
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         FluentButton {
             id: btnCropSelection
             objectName: "btnCropSelection"
-            text: "Recortar"
+            text: i18n.t("selection.crop")
             highlighted: true
             Layout.fillWidth: true
             Layout.preferredHeight: 36
@@ -43,7 +43,7 @@ Flickable {
         FluentButton {
             id: btnMakeSticker
             objectName: "btnMakeSticker"
-            text: "Criar autocolante"
+            text: i18n.t("selection.makeSticker")
             Layout.fillWidth: true
             Layout.preferredHeight: 36
             onClicked: {
@@ -56,7 +56,7 @@ Flickable {
         FluentButton {
             id: btnConfirmSelection
             objectName: "btnConfirmSelection"
-            text: "Confirmar seleção"
+            text: i18n.t("selection.confirm")
             visible: canvasItem.hasFloatingSelection
             Layout.fillWidth: true
             Layout.preferredHeight: 34
@@ -66,14 +66,14 @@ Flickable {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: "#D8DCE0"
+            color: theme.divider
         }
 
         Text {
-            text: "Rodar e inverter"
+            text: i18n.t("selection.rotateFlipTitle")
             font.bold: true
             font.pixelSize: 13
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         RowLayout {
@@ -90,7 +90,7 @@ Flickable {
                 Layout.preferredHeight: 36
                 padding: 0
                 ToolTip.visible: hovered
-                ToolTip.text: "Rodar seleção 90° para a esquerda"
+                ToolTip.text: i18n.t("selection.rotLeftTip")
                 onClicked: canvasItem.rotateSelection90(false)
             }
 
@@ -104,7 +104,7 @@ Flickable {
                 Layout.preferredHeight: 36
                 padding: 0
                 ToolTip.visible: hovered
-                ToolTip.text: "Rodar seleção 90° para a direita"
+                ToolTip.text: i18n.t("selection.rotRightTip")
                 onClicked: canvasItem.rotateSelection90(true)
             }
 
@@ -119,7 +119,7 @@ Flickable {
                 padding: 0
                 highlighted: canvasItem.selectionFlipH
                 ToolTip.visible: hovered
-                ToolTip.text: "Inverter seleção horizontalmente"
+                ToolTip.text: i18n.t("selection.flipHTip")
                 onClicked: canvasItem.flipSelection(true)
             }
 
@@ -134,7 +134,7 @@ Flickable {
                 padding: 0
                 highlighted: canvasItem.selectionFlipV
                 ToolTip.visible: hovered
-                ToolTip.text: "Inverter seleção verticalmente"
+                ToolTip.text: i18n.t("selection.flipVTip")
                 onClicked: canvasItem.flipSelection(false)
             }
         }
@@ -142,7 +142,7 @@ Flickable {
         Rectangle {
             Layout.fillWidth: true
             height: 1
-            color: "#D8DCE0"
+            color: theme.divider
         }
 
         GridLayout {
@@ -154,7 +154,7 @@ Flickable {
             FluentButton {
                 id: btnCut
                 objectName: "btnCut"
-                text: "Cortar"
+                text: i18n.t("selection.cut")
                 Layout.fillWidth: true
                 onClicked: canvasItem.cutSelection()
             }
@@ -162,7 +162,7 @@ Flickable {
             FluentButton {
                 id: btnCopy
                 objectName: "btnCopy"
-                text: "Copiar"
+                text: i18n.t("selection.copy")
                 Layout.fillWidth: true
                 onClicked: canvasItem.copySelection()
             }
@@ -170,7 +170,7 @@ Flickable {
             FluentButton {
                 id: btnPaste
                 objectName: "btnPaste"
-                text: "Colar"
+                text: i18n.t("selection.paste")
                 Layout.fillWidth: true
                 onClicked: canvasItem.pasteSelection(workspace.width, workspace.height)
             }
@@ -178,7 +178,7 @@ Flickable {
             FluentButton {
                 id: btnDelete
                 objectName: "btnDelete"
-                text: "Eliminar"
+                text: i18n.t("selection.delete")
                 Layout.fillWidth: true
                 onClicked: canvasItem.deleteSelection()
             }

@@ -4,10 +4,10 @@ set -euo pipefail
 output=$(git grep -nIw -E "GPL|LGPL" -- src ':!*.svg' ':!**/LICENSE' ':!**/NOTICE' || true)
 
 if [ -n "$output" ]; then
-    echo "FALHA: Ocorrencias de GPL/LGPL encontradas em src:"
+    echo "FAIL: GPL/LGPL references found in src:"
     echo "$output"
     exit 1
 fi
 
-echo "SUCESSO: Zero ocorrencias de GPL/LGPL em src/."
+echo "PASS: Zero GPL/LGPL references in src/."
 exit 0

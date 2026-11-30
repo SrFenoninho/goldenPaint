@@ -32,7 +32,7 @@ int main(int argc, char* argv[]) {
     CHECK(!engine.rootObjects().isEmpty());
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     CHECK(window != nullptr);
-    CHECK(window->title() == QStringLiteral("Sem título - Golden Paint"));
+    CHECK(window->title() == QStringLiteral("Untitled - Golden Paint"));
 
     window->show();
     CHECK(window->isVisible());
@@ -260,7 +260,7 @@ int main(int argc, char* argv[]) {
         CHECK(canvasItem->activeColor() == QColor(colorVar.toString()));
     }
 
-    // 8. Zoom: limites, atalhos Ctrl++, Ctrl+-, Ctrl+0
+    // 8. Zoom: limites, atalhos Ctrl++, Ctrl+-, Ctrl+0 (ajustar), 1 (100%)
     CHECK(std::abs(canvasItem->zoom() - 1.0) < 0.001);
 
     QTest::keyClick(window, Qt::Key_Plus, Qt::ControlModifier);
@@ -271,6 +271,10 @@ int main(int argc, char* argv[]) {
     QCoreApplication::processEvents();
 
     QTest::keyClick(window, Qt::Key_0, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    CHECK(canvasItem->zoom() > 0.1);
+
+    QTest::keyClick(window, Qt::Key_1);
     QCoreApplication::processEvents();
     CHECK(std::abs(canvasItem->zoom() - 1.0) < 0.001);
 
@@ -839,9 +843,9 @@ int main(int argc, char* argv[]) {
         QCoreApplication::processEvents();
         CHECK(!canvasItem->hasSelection());
 
-        // V
+        // M (selecao retangular estilo Aseprite)
         canvasItem->setCurrentTool(GoldenCanvasItem::PixelPenTool);
-        QTest::keyClick(window, Qt::Key_V);
+        QTest::keyClick(window, Qt::Key_M);
         QCoreApplication::processEvents();
         CHECK(canvasItem->currentTool() == GoldenCanvasItem::SelectTool);
 

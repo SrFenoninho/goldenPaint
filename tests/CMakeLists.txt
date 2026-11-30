@@ -289,3 +289,9 @@ target_link_libraries(test_phase7b_fidelity_ux PRIVATE golden_ui libgolden Qt6::
 target_compile_options(test_phase7b_fidelity_ux PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra>)
 add_test(NAME test_phase7b_fidelity_ux COMMAND test_phase7b_fidelity_ux)
 set_tests_properties(test_phase7b_fidelity_ux PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+add_executable(test_phase8_theme_aseprite_shortcuts test_phase8_theme_aseprite_shortcuts.cpp)
+target_link_libraries(test_phase8_theme_aseprite_shortcuts PRIVATE golden_ui libgolden Qt6::Test Qt6::Widgets)
+target_compile_options(test_phase8_theme_aseprite_shortcuts PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra>)
+add_test(NAME test_phase8_theme_aseprite_shortcuts COMMAND test_phase8_theme_aseprite_shortcuts)
+set_tests_properties(test_phase8_theme_aseprite_shortcuts PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

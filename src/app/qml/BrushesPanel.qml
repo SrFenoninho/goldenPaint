@@ -37,10 +37,10 @@ Flickable {
         spacing: 12
 
     Text {
-        text: "Ferramentas de arte"
+        text: i18n.t("brushes.title")
         font.bold: true
         font.pixelSize: 15
-        color: "#222222"
+        color: theme.textPrimary
     }
 
     component BrushToolTile : Rectangle {
@@ -53,8 +53,9 @@ Flickable {
         width: 48
         height: 48
         radius: 4
-        color: isActive ? "#FFFFFF" : (tileMa.containsMouse ? "#E2E5E8" : "#ECEFF1")
-        border.color: isActive ? "#0078D7" : "#CCCCCC"
+        color: isActive ? (theme.darkMode ? theme.selectionBg : theme.surfaceBg)
+                        : (tileMa.containsMouse ? theme.surfaceHover : theme.surfaceAltBg)
+        border.color: isActive ? theme.accentBright : theme.border
         border.width: isActive ? 2 : 1
 
         Image {
@@ -95,7 +96,7 @@ Flickable {
             objectName: "btnToolMarker"
             iconSource: "qrc:/assets/icons/coloridos/tinteiro.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.MarkerTool || canvasItem.currentTool === GoldenCanvasItem.BrushTool
-            toolTipText: "Caneta de marcador"
+            toolTipText: i18n.t("brushes.marker")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.MarkerTool
         }
 
@@ -104,7 +105,7 @@ Flickable {
             objectName: "btnToolCalligraphy"
             iconSource: "qrc:/assets/icons/coloridos/aparo.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.CalligraphyTool
-            toolTipText: "Caneta de caligrafia"
+            toolTipText: i18n.t("brushes.calligraphy")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.CalligraphyTool
         }
 
@@ -113,7 +114,7 @@ Flickable {
             objectName: "btnToolOilBrush"
             iconSource: "qrc:/assets/icons/coloridos/pincel-chato.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.OilBrushTool
-            toolTipText: "Pincel a óleo"
+            toolTipText: i18n.t("brushes.oil")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.OilBrushTool
         }
 
@@ -122,7 +123,7 @@ Flickable {
             objectName: "btnToolWatercolor"
             iconSource: "qrc:/assets/icons/coloridos/pincel-redondo.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.WatercolorTool
-            toolTipText: "Aguarela"
+            toolTipText: i18n.t("brushes.watercolor")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.WatercolorTool
         }
 
@@ -131,7 +132,7 @@ Flickable {
             objectName: "btnToolPixelPen"
             iconSource: "qrc:/assets/icons/coloridos/ponta-fina.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.PixelPenTool
-            toolTipText: "Caneta de píxel"
+            toolTipText: i18n.t("brushes.pixelPen")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.PixelPenTool
         }
 
@@ -140,7 +141,7 @@ Flickable {
             objectName: "btnToolGraphitePencil"
             iconSource: "qrc:/assets/icons/coloridos/lapis.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.GraphitePencilTool
-            toolTipText: "Lápis de grafite"
+            toolTipText: i18n.t("brushes.pencil")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.GraphitePencilTool
         }
 
@@ -149,7 +150,7 @@ Flickable {
             objectName: "btnToolEraser"
             iconSource: "qrc:/assets/icons/coloridos/borracha.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.EraserTool
-            toolTipText: "Borracha"
+            toolTipText: i18n.t("brushes.eraser")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.EraserTool
         }
 
@@ -158,7 +159,7 @@ Flickable {
             objectName: "btnToolCrayon"
             iconSource: "qrc:/assets/icons/coloridos/giz-de-cera.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.CrayonTool
-            toolTipText: "Giz de cera"
+            toolTipText: i18n.t("brushes.crayon")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.CrayonTool
         }
 
@@ -167,7 +168,7 @@ Flickable {
             objectName: "btnToolSprayCan"
             iconSource: "qrc:/assets/icons/coloridos/spray.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.SprayCanTool
-            toolTipText: "Aerógrafo"
+            toolTipText: i18n.t("brushes.spray")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.SprayCanTool
         }
 
@@ -176,25 +177,23 @@ Flickable {
             objectName: "btnToolFill"
             iconSource: "qrc:/assets/icons/coloridos/balde-tinta.svg"
             isActive: canvasItem.currentTool === GoldenCanvasItem.FloodFillTool
-            toolTipText: "Balde de preenchimento"
+            toolTipText: i18n.t("brushes.fill")
             onActivated: canvasItem.currentTool = GoldenCanvasItem.FloodFillTool
         }
     }
 
-    // Controlos de afinação do traço
     ColumnLayout {
         Layout.fillWidth: true
         spacing: 8
         visible: canvasItem.currentTool !== GoldenCanvasItem.FloodFillTool && canvasItem.currentTool !== GoldenCanvasItem.EyeDropperTool
 
-        // Deslizador de Espessura
         RowLayout {
             Layout.fillWidth: true
             Text {
-                text: "Espessura: " + (canvasItem.currentTool === GoldenCanvasItem.EraserTool ? canvasItem.eraserSize : canvasItem.brushSize) + " px"
+                text: i18n.t("brushes.thickness") + (canvasItem.currentTool === GoldenCanvasItem.EraserTool ? canvasItem.eraserSize : canvasItem.brushSize) + " px"
                 font.pixelSize: 13
                 font.bold: true
-                color: "#222222"
+                color: theme.textPrimary
             }
         }
 
@@ -232,15 +231,14 @@ Flickable {
             }
         }
 
-        // Deslizador de Opacidade (visível em ferramentas de pintura com cor)
         RowLayout {
             Layout.fillWidth: true
             visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
             Text {
-                text: "Opacidade: " + canvasItem.brushOpacity + " %"
+                text: i18n.t("brushes.opacity") + canvasItem.brushOpacity + " %"
                 font.pixelSize: 13
                 font.bold: true
-                color: "#222222"
+                color: theme.textPrimary
             }
         }
 
@@ -280,16 +278,16 @@ Flickable {
             visible: canvasItem.currentTool === GoldenCanvasItem.PixelPenTool || canvasItem.currentTool === GoldenCanvasItem.EraserTool
 
             Text {
-                text: "Ponta:"
+                text: i18n.t("brushes.tip")
                 font.pixelSize: 12
                 font.bold: true
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             FluentButton {
                 id: btnTipSquare
                 objectName: "btnTipSquare"
-                text: "Quadrada"
+                text: i18n.t("brushes.tipSquare")
                 Layout.fillWidth: true
                 Layout.preferredHeight: 30
                 implicitHeight: 30
@@ -302,7 +300,7 @@ Flickable {
             FluentButton {
                 id: btnTipCircle
                 objectName: "btnTipCircle"
-                text: "Circular"
+                text: i18n.t("brushes.tipCircle")
                 Layout.fillWidth: true
                 Layout.preferredHeight: 30
                 implicitHeight: 30
@@ -316,7 +314,7 @@ Flickable {
         FluentCheckBox {
             id: cbPixelPerfect
             objectName: "cbPixelPerfect"
-            text: "Traço Pixel-Perfect"
+            text: i18n.t("brushes.pixelPerfect")
             visible: canvasItem.currentTool === GoldenCanvasItem.PixelPenTool
             checked: canvasItem.pixelPerfectStroke
             onToggled: canvasItem.pixelPerfectStroke = checked
@@ -329,10 +327,10 @@ Flickable {
         visible: canvasItem.currentTool === GoldenCanvasItem.FloodFillTool
 
         Text {
-            text: "Tolerância: " + canvasItem.fillTolerance
+            text: i18n.t("brushes.tolerance") + canvasItem.fillTolerance
             font.pixelSize: 13
             font.bold: true
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         FluentSlider {
@@ -367,7 +365,7 @@ Flickable {
         FluentCheckBox {
             id: cbFillContiguous
             objectName: "cbFillContiguous"
-            text: "Contíguo"
+            text: i18n.t("brushes.contiguous")
             checked: canvasItem.fillContiguous
             onToggled: canvasItem.fillContiguous = checked
         }
@@ -381,10 +379,10 @@ Flickable {
         visible: canvasItem.currentTool !== GoldenCanvasItem.EraserTool
 
         Text {
-            text: "Cor ativa"
+            text: i18n.t("brushes.activeColor")
             font.bold: true
             font.pixelSize: 14
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         RowLayout {
@@ -398,7 +396,7 @@ Flickable {
                 width: 44
                 height: 44
                 color: canvasItem.activeColor
-                border.color: activeColorMouseArea.containsMouse ? "#0067B8" : "#888888"
+                border.color: activeColorMouseArea.containsMouse ? theme.accent : theme.borderStrong
                 border.width: activeColorMouseArea.containsMouse ? 3 : 2
                 radius: 4
 
@@ -409,7 +407,7 @@ Flickable {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     ToolTip.visible: containsMouse
-                    ToolTip.text: "Alterar cor ativa"
+                    ToolTip.text: i18n.t("brushes.changeActiveColorTip")
                     onClicked: window.openColorDialogFor("active", canvasItem.activeColor, false)
                 }
             }
@@ -426,16 +424,16 @@ Flickable {
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
-                ToolTip.text: "Conta-gotas"
+                ToolTip.text: i18n.t("common.eyedropperTip")
                 highlighted: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool
                 onClicked: canvasItem.currentTool = GoldenCanvasItem.EyeDropperTool
             }
         }
 
         Text {
-            text: "Paleta"
+            text: i18n.t("brushes.palette")
             font.pixelSize: 13
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         Grid {
@@ -455,7 +453,7 @@ Flickable {
                     width: 44
                     height: 44
                     color: modelData
-                    border.color: Qt.colorEqual(canvasItem.activeColor, modelData) ? "#0078d7" : "#aaaaaa"
+                    border.color: Qt.colorEqual(canvasItem.activeColor, modelData) ? theme.accentBright : theme.borderStrong
                     border.width: Qt.colorEqual(canvasItem.activeColor, modelData) ? 3 : 1
                     radius: 0
 
@@ -478,7 +476,7 @@ Flickable {
                 font.family: phosphorFont.name
                 font.pixelSize: 18
                 ToolTip.visible: hovered
-                ToolTip.text: "Adicionar cor personalizada"
+                ToolTip.text: i18n.t("common.addCustomColorTip")
                 onClicked: window.openColorDialogFor("active", canvasItem.activeColor, true)
             }
         }

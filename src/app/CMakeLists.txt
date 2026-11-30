@@ -9,8 +9,7 @@ else()
     set(LIBZIP_TARGET PkgConfig::LIBZIP)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Widgets PrintSupport)
-find_package(Qt6 QUIET COMPONENTS Svg)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Quick QuickControls2 Widgets PrintSupport Svg)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -40,16 +39,13 @@ target_link_libraries(golden_ui PUBLIC
     Qt6::Gui
     Qt6::Quick
     Qt6::QuickControls2
+    Qt6::Svg
 )
+target_compile_definitions(golden_ui PUBLIC GOLDEN_HAS_QTSVG=1)
 target_link_libraries(golden_ui PRIVATE
     Qt6::Widgets
     Qt6::PrintSupport
 )
-
-if(Qt6Svg_FOUND)
-    target_link_libraries(golden_ui PUBLIC Qt6::Svg)
-    target_compile_definitions(golden_ui PUBLIC GOLDEN_HAS_QTSVG=1)
-endif()
 
 set(GOLDEN_APP_SOURCES main.cpp)
 if(WIN32)

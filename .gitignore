@@ -1,8 +1,16 @@
 input/
 work/
 analysis/
-tests/golden/
+tests/golden
 build*/
+flatpak-build-dir/
+flatpak-repo/
+.flatpak-builder/
+*.flatpak
+*.autosave
+*.ora.tmp
+*.swp
+.DS_Store
 tools/rea-env.local.sh
 __pycache__/
 *.pyc

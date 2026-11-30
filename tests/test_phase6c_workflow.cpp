@@ -317,7 +317,7 @@ void testProductivityDropPanelStatusHistoryAndTablet(QQuickWindow* window, Golde
     CHECK(canvasItem->selectionRect().width() == 20 && canvasItem->selectionRect().height() == 20);
     canvasItem->cancelFloatingSelection();
 
-    // 2. Recolher / expandir painel lateral com atalho M e botao discreto
+    // 2. Recolher / expandir painel lateral com atalho Tab e botao discreto
     auto* sidePanel = findVisual(window->contentItem(), QStringLiteral("sidePanel"));
     auto* workspace = findVisual(window->contentItem(), QStringLiteral("workspace"));
     auto* btnToggleSidePanel = findVisual(window->contentItem(), QStringLiteral("btnToggleSidePanel"));
@@ -326,12 +326,12 @@ void testProductivityDropPanelStatusHistoryAndTablet(QQuickWindow* window, Golde
     const qreal widthExpanded = workspace->width();
     const qreal panExpanded = canvasItem->panX();
 
-    QTest::keyClick(window, Qt::Key_M);
+    QTest::keyClick(window, Qt::Key_Tab);
     QTRY_VERIFY_WITH_TIMEOUT(!sidePanel->isVisible() && workspace->width() > widthExpanded + 250.0, 500);
     const qreal panCollapsed = canvasItem->panX();
     CHECK(std::abs((panCollapsed - panExpanded) - (workspace->width() - widthExpanded) * 0.5) <= 2.0);
 
-    QTest::keyClick(window, Qt::Key_M);
+    QTest::keyClick(window, Qt::Key_Tab);
     QTRY_VERIFY_WITH_TIMEOUT(sidePanel->isVisible() && std::abs(workspace->width() - widthExpanded) <= 2.0, 500);
     CHECK(std::abs(canvasItem->panX() - panExpanded) <= 2.0);
 
@@ -438,6 +438,8 @@ int main(int argc, char* argv[]) {
 
     auto* canvasItem = window->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem"));
     CHECK(canvasItem != nullptr);
+    canvasItem->setLanguageChosen(true);
+    QCoreApplication::processEvents();
 
     testExportOptionsAndPrintPdf(window, canvasItem);
     testSettingsPersistencePaletteAndRecents(window, canvasItem);

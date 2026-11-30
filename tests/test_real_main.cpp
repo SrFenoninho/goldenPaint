@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
 
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     CHECK(window != nullptr);
-    CHECK(window->title() == QStringLiteral("Sem título - Golden Paint"));
+    CHECK(window->title() == QStringLiteral("Untitled - Golden Paint"));
     CHECK(app.applicationDisplayName() == "Golden Paint");
     CHECK(app.applicationName() == "Golden Paint");
     CHECK(!QGuiApplication::windowIcon().isNull());

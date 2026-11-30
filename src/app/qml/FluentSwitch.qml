@@ -17,11 +17,11 @@ Switch {
         y: parent.height / 2 - height / 2
         radius: 10
         color: control.checked
-            ? (control.enabled ? (control.hovered ? "#005EA8" : "#0067B8") : "#8FBBE0")
-            : (control.enabled ? (control.hovered ? "#F0F3F7" : "#FFFFFF") : "#EAECEF")
+            ? (control.enabled ? (control.hovered ? theme.accentHover : theme.accent) : theme.accentDisabled)
+            : (control.enabled ? (control.hovered ? theme.surfaceHoverSoft : theme.inputBg) : theme.surfaceDisabled)
         border.color: control.checked
-            ? (control.enabled ? (control.hovered ? "#005EA8" : "#0067B8") : "#8FBBE0")
-            : (control.enabled ? (control.hovered ? "#4A525A" : "#6E7681") : "#B8BFC7")
+            ? (control.enabled ? (control.hovered ? theme.accentHover : theme.accent) : theme.accentDisabled)
+            : (control.enabled ? (control.hovered ? theme.checkBorderHover : theme.checkBorder) : theme.borderSubtle)
         border.width: 1.5
 
         Rectangle {
@@ -30,7 +30,7 @@ Switch {
             width: 14
             height: 14
             radius: 7
-            color: control.checked ? "#FFFFFF" : (control.enabled ? "#4A525A" : "#9AA3AE")
+            color: control.checked ? theme.accentText : (control.enabled ? theme.switchKnobOff : theme.textDisabled)
 
             Behavior on x {
                 NumberAnimation { duration: 100 }
@@ -41,7 +41,7 @@ Switch {
     contentItem: Text {
         text: control.text
         font: control.font
-        color: control.enabled ? "#222222" : "#6E7681"
+        color: control.enabled ? theme.textPrimary : theme.textDisabled
         verticalAlignment: Text.AlignVCenter
         leftPadding: control.indicator.width + control.spacing
     }

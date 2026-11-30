@@ -17,7 +17,7 @@ Rectangle {
         id: labelHiddenLayer
         objectName: "labelHiddenLayer"
         anchors.centerIn: parent
-        text: "Camada oculta"
+        text: i18n.t("banner.hiddenLayer")
         color: "#FFFFFF"
         font.bold: true
         font.pixelSize: 13

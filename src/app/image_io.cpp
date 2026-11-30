@@ -46,14 +46,14 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
     const QFileInfo fi(cleanPath);
     if (!fi.exists()) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Ficheiro inexistente");
+            *errorMessage = QStringLiteral("File not found");
         }
         return false;
     }
 
     if (fi.size() == 0) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Ficheiro vazio");
+            *errorMessage = QStringLiteral("Empty file");
         }
         return false;
     }
@@ -72,7 +72,7 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
         if (size.isValid()) {
             if (size.width() <= 0 || size.height() <= 0) {
                 if (errorMessage) {
-                    *errorMessage = QStringLiteral("Dimensões inválidas");
+                    *errorMessage = QStringLiteral("Invalid dimensions");
                 }
                 return false;
             }
@@ -89,7 +89,7 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
 
     if (loaded.isNull()) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Formato inválido ou corrompido");
+            *errorMessage = QStringLiteral("Invalid or corrupted format");
         }
         return false;
     }
@@ -105,7 +105,7 @@ bool loadCanvasFromImage(golden::Canvas& canvas, const QString& filePath, QStrin
     const QImage rgba = loaded.convertToFormat(QImage::Format_RGBA8888);
     if (rgba.isNull()) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Falha ao converter para formato RGBA");
+            *errorMessage = QStringLiteral("Failed to convert image to RGBA");
         }
         return false;
     }
@@ -267,7 +267,7 @@ int64_t estimateExportBytes(const golden::Canvas& canvas, const ExportOptions& o
 bool exportCanvasToImage(const golden::Canvas& canvas, const QString& filePath, const ExportOptions& options, QString* errorMessage) {
     if (canvas.width() <= 0 || canvas.height() <= 0) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Dimensões de tela inválidas");
+            *errorMessage = QStringLiteral("Invalid canvas dimensions");
         }
         return false;
     }
@@ -280,20 +280,20 @@ bool exportCanvasToImage(const golden::Canvas& canvas, const QString& filePath, 
     const char* tag = qtFormatTag(options.format);
     if (!tag) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Formato de ficheiro desconhecido");
+            *errorMessage = QStringLiteral("Unknown file format");
         }
         return false;
     }
 
     if (options.format == ImageFormat::Webp && !QImageWriter::supportedImageFormats().contains("webp")) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Formato WebP indisponível neste sistema");
+            *errorMessage = QStringLiteral("WebP format unavailable on this system");
         }
         return false;
     }
     if (options.format == ImageFormat::Tiff && !QImageWriter::supportedImageFormats().contains("tiff")) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Formato TIFF indisponível neste sistema");
+            *errorMessage = QStringLiteral("TIFF format unavailable on this system");
         }
         return false;
     }
@@ -301,7 +301,7 @@ bool exportCanvasToImage(const golden::Canvas& canvas, const QString& filePath, 
     const QImage img = buildExportImage(canvas, options);
     if (img.isNull()) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Falha ao preparar imagem para exportação");
+            *errorMessage = QStringLiteral("Failed to prepare image for export");
         }
         return false;
     }
@@ -310,7 +310,7 @@ bool exportCanvasToImage(const golden::Canvas& canvas, const QString& filePath, 
         ? std::clamp(options.quality, 1, 100)
         : -1;
     return saveImageAtomic(img, cleanPath, tag, q,
-                           QStringLiteral("Erro de escrita ao gravar %1").arg(QString::fromLatin1(tag)),
+                           QStringLiteral("Write error while saving %1").arg(QString::fromLatin1(tag)),
                            errorMessage);
 }
 
@@ -323,7 +323,7 @@ bool saveCanvasToImage(const golden::Canvas& canvas, const QString& filePath, in
     const ImageFormat fmt = detectFormat(cleanPath);
     if (fmt == ImageFormat::Unknown || fmt == ImageFormat::Ora) {
         if (errorMessage) {
-            *errorMessage = QStringLiteral("Formato de ficheiro desconhecido");
+            *errorMessage = QStringLiteral("Unknown file format");
         }
         return false;
     }

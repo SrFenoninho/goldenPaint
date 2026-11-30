@@ -14,21 +14,21 @@ Button {
         radius: 4
         color: {
             if (!control.enabled) {
-                return "#E1E4E8"
+                return theme.surfaceDisabled
             }
             if (control.highlighted) {
-                if (control.down) return "#004E8C"
-                if (control.hovered) return "#005EA8"
-                return "#0067B8"
+                if (control.down) return theme.accentPressed
+                if (control.hovered) return theme.accentHover
+                return theme.accent
             }
-            if (control.down) return "#DCE1E7"
-            if (control.hovered) return "#EAECEF"
-            return "#FFFFFF"
+            if (control.down) return theme.surfacePressed
+            if (control.hovered) return theme.surfaceHover
+            return theme.surfaceBg
         }
         border.color: {
-            if (!control.enabled) return "#C8CDD3"
-            if (control.highlighted) return "#005A9E"
-            return control.hovered ? "#8FA3B8" : "#C8CDD3"
+            if (!control.enabled) return theme.borderSubtle
+            if (control.highlighted) return theme.accentBorder
+            return control.hovered ? theme.borderHover : theme.borderSubtle
         }
         border.width: 1
     }
@@ -36,7 +36,7 @@ Button {
     contentItem: Text {
         text: control.text
         font: control.font
-        color: !control.enabled ? "#596068" : (control.highlighted ? "#FFFFFF" : "#222222")
+        color: !control.enabled ? theme.textDisabled : (control.highlighted ? theme.accentText : theme.textPrimary)
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

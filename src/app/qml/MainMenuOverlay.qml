@@ -6,7 +6,7 @@ Rectangle {
     id: menuOverlay
     objectName: "menuOverlay"
     anchors.fill: parent
-    color: "#EDEFF2"
+    color: theme.panelAltBg
     visible: window.menuOpen
     z: 100
 
@@ -36,14 +36,14 @@ Rectangle {
         Layout.preferredHeight: 44
 
         background: Rectangle {
-            color: navEntry.activeEntry ? "#E2E6EC" : (navEntry.hovered ? "#DFE3E8" : "transparent")
+            color: navEntry.activeEntry ? theme.surfacePressed : (navEntry.hovered ? theme.surfaceHover : "transparent")
 
             Rectangle {
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 width: 4
-                color: "#0078D7"
+                color: theme.accentBright
                 visible: navEntry.activeEntry
             }
         }
@@ -57,7 +57,7 @@ Rectangle {
                 text: navEntry.iconGlyph
                 font.family: phosphorFont.name
                 font.pixelSize: 18
-                color: "#1F2328"
+                color: theme.textPrimary
                 verticalAlignment: Text.AlignVCenter
             }
 
@@ -65,7 +65,7 @@ Rectangle {
                 text: navEntry.text
                 font.pixelSize: 14
                 font.bold: navEntry.activeEntry
-                color: "#1F2328"
+                color: theme.textPrimary
                 verticalAlignment: Text.AlignVCenter
                 Layout.fillWidth: true
                 elide: Text.ElideRight
@@ -80,7 +80,7 @@ Rectangle {
         objectName: "menuPanel"
         width: Math.max(260, Math.round(parent.width * 0.2083))
         height: parent.height
-        color: "#EDEFF2"
+        color: theme.panelAltBg
         anchors.left: parent.left
         anchors.top: parent.top
 
@@ -89,7 +89,7 @@ Rectangle {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: 1
-            color: "#D5D9E0"
+            color: theme.divider
         }
 
         ColumnLayout {
@@ -107,9 +107,9 @@ Rectangle {
                     anchors.leftMargin: 18
                     anchors.rightMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
-                    text: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split(/[\\/]/).pop() : "Sem título") + " - Golden Paint"
+                    text: (canvasItem.currentFilePath !== "" ? canvasItem.currentFilePath.split(/[\\/]/).pop() : i18n.t("app.untitled")) + " - Golden Paint"
                     font.pixelSize: 12
-                    color: "#222222"
+                    color: theme.textPrimary
                     elide: Text.ElideMiddle
                 }
             }
@@ -117,7 +117,7 @@ Rectangle {
             MenuNavButton {
                 id: btnMenuBack
                 objectName: "btnMenuBack"
-                text: "Anterior"
+                text: i18n.t("menu.back")
                 iconGlyph: "\ue058"
                 onClicked: window.menuOpen = false
             }
@@ -129,13 +129,13 @@ Rectangle {
                 Layout.topMargin: 6
                 Layout.bottomMargin: 6
                 height: 1
-                color: "#D5D9E0"
+                color: theme.divider
             }
 
             MenuNavButton {
                 id: btnMenuNew
                 objectName: "btnMenuNew"
-                text: "Novo"
+                text: i18n.t("menu.new")
                 iconGlyph: "\ue236"
                 onClicked: window.triggerNew()
             }
@@ -143,7 +143,7 @@ Rectangle {
             MenuNavButton {
                 id: btnMenuOpen
                 objectName: "btnMenuOpen"
-                text: "Abrir"
+                text: i18n.t("menu.open")
                 iconGlyph: "\ue256"
                 onClicked: window.triggerOpen()
             }
@@ -151,7 +151,7 @@ Rectangle {
             MenuNavButton {
                 id: btnMenuInsert
                 objectName: "btnMenuInsert"
-                text: "Inserir"
+                text: i18n.t("menu.insert")
                 iconGlyph: "\ue2cc"
                 onClicked: window.triggerInsert()
             }
@@ -159,7 +159,7 @@ Rectangle {
             MenuNavButton {
                 id: btnMenuSave
                 objectName: "btnMenuSave"
-                text: "Guardar"
+                text: i18n.t("menu.save")
                 iconGlyph: "\ue248"
                 onClicked: window.triggerSave()
             }
@@ -167,7 +167,7 @@ Rectangle {
             MenuNavButton {
                 id: btnMenuSaveAs
                 objectName: "btnMenuSaveAs"
-                text: "Guardar como"
+                text: i18n.t("menu.saveAs")
                 iconGlyph: "\ueaf4"
                 activeEntry: menuOverlay.activeSection === "saveAs"
                 onClicked: menuOverlay.activeSection = "saveAs"
@@ -176,7 +176,7 @@ Rectangle {
             MenuNavButton {
                 id: btnMenuExport
                 objectName: "btnMenuExport"
-                text: "Exportar imagem..."
+                text: i18n.t("menu.export")
                 iconGlyph: "\ueaf0"
                 onClicked: {
                     window.menuOpen = false
@@ -187,7 +187,7 @@ Rectangle {
             MenuNavButton {
                 id: btnMenuPrint
                 objectName: "btnMenuPrint"
-                text: "Imprimir"
+                text: i18n.t("menu.print")
                 iconGlyph: "\ue3dc"
                 onClicked: window.triggerPrint()
             }
@@ -199,13 +199,13 @@ Rectangle {
                 Layout.topMargin: 6
                 Layout.bottomMargin: 6
                 height: 1
-                color: "#D5D9E0"
+                color: theme.divider
             }
 
             MenuNavButton {
                 id: btnMenuSettings
                 objectName: "btnMenuSettings"
-                text: "Definições"
+                text: i18n.t("menu.settings")
                 iconGlyph: "\ue272"
                 onClicked: {
                     window.menuOpen = false
@@ -227,7 +227,7 @@ Rectangle {
                     height: 16
                     radius: 8
                     color: "transparent"
-                    border.color: "#2F3640"
+                    border.color: theme.textSecondary
                     border.width: 1.5
 
                     Text {
@@ -235,14 +235,14 @@ Rectangle {
                         text: "i"
                         font.pixelSize: 10
                         font.bold: true
-                        color: "#2F3640"
+                        color: theme.textSecondary
                     }
                 }
 
                 Text {
                     text: "Golden Paint v1.0.0 (MIT)"
                     font.pixelSize: 12
-                    color: "#2F3640"
+                    color: theme.textSecondary
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
@@ -257,7 +257,7 @@ Rectangle {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        color: "#F6F7F9"
+        color: theme.menuRightBg
 
         Flickable {
             id: menuRightScroll
@@ -280,17 +280,17 @@ Rectangle {
                 spacing: 0
 
             Text {
-                text: "Guardar como cópia"
+                text: i18n.t("menu.saveCopyTitle")
                 font.pixelSize: 22
-                color: "#1B365D"
+                color: theme.headingAccent
             }
 
             Item { Layout.preferredHeight: 4 }
 
             Text {
-                text: "Escolher um formato de ficheiro"
+                text: i18n.t("menu.saveCopySub")
                 font.pixelSize: 13
-                color: "#2F3640"
+                color: theme.textSecondary
             }
 
             Item { Layout.preferredHeight: 16 }
@@ -301,7 +301,7 @@ Rectangle {
                 Button {
                     id: btnSaveAsImage
                     objectName: "btnSaveAsImage"
-                    text: "Imagem"
+                    text: i18n.t("menu.imageTile")
                     flat: true
                     padding: 8
                     implicitWidth: 112
@@ -312,8 +312,8 @@ Rectangle {
 
                     background: Rectangle {
                         radius: 4
-                        color: btnSaveAsImage.hovered ? "#F0F4F8" : "#FFFFFF"
-                        border.color: btnSaveAsImage.hovered ? "#0078D7" : "#D5D9E0"
+                        color: btnSaveAsImage.hovered ? theme.surfaceHoverSoft : theme.surfaceBg
+                        border.color: btnSaveAsImage.hovered ? theme.accentBright : theme.borderSubtle
                         border.width: 1
                     }
 
@@ -326,14 +326,14 @@ Rectangle {
                             text: "\ue2ca"
                             font.family: phosphorFont.name
                             font.pixelSize: 34
-                            color: "#1B365D"
+                            color: theme.headingAccent
                             Layout.alignment: Qt.AlignHCenter
                         }
 
                         Text {
                             text: btnSaveAsImage.text
                             font.pixelSize: 13
-                            color: "#222222"
+                            color: theme.textPrimary
                             Layout.alignment: Qt.AlignHCenter
                         }
 
@@ -344,7 +344,7 @@ Rectangle {
                 Button {
                     id: btnSaveAsExport
                     objectName: "btnSaveAsExport"
-                    text: "Exportar..."
+                    text: i18n.t("menu.exportTile")
                     flat: true
                     padding: 8
                     implicitWidth: 112
@@ -358,8 +358,8 @@ Rectangle {
 
                     background: Rectangle {
                         radius: 4
-                        color: btnSaveAsExport.hovered ? "#F0F4F8" : "#FFFFFF"
-                        border.color: btnSaveAsExport.hovered ? "#0078D7" : "#D5D9E0"
+                        color: btnSaveAsExport.hovered ? theme.surfaceHoverSoft : theme.surfaceBg
+                        border.color: btnSaveAsExport.hovered ? theme.accentBright : theme.borderSubtle
                         border.width: 1
                     }
 
@@ -372,14 +372,14 @@ Rectangle {
                             text: "\ueaf0"
                             font.family: phosphorFont.name
                             font.pixelSize: 34
-                            color: "#1B365D"
+                            color: theme.headingAccent
                             Layout.alignment: Qt.AlignHCenter
                         }
 
                         Text {
                             text: btnSaveAsExport.text
                             font.pixelSize: 13
-                            color: "#222222"
+                            color: theme.textPrimary
                             Layout.alignment: Qt.AlignHCenter
                         }
 
@@ -391,17 +391,17 @@ Rectangle {
             Item { Layout.preferredHeight: 28 }
 
             Text {
-                text: "Guardar como projeto do Golden Paint"
+                text: i18n.t("menu.saveProjectTitle")
                 font.pixelSize: 22
-                color: "#1B365D"
+                color: theme.headingAccent
             }
 
             Item { Layout.preferredHeight: 4 }
 
             Text {
-                text: "Poderá editar este projeto com camadas mais tarde"
+                text: i18n.t("menu.saveProjectSub")
                 font.pixelSize: 13
-                color: "#2F3640"
+                color: theme.textSecondary
             }
 
             Item { Layout.preferredHeight: 14 }
@@ -409,7 +409,7 @@ Rectangle {
             Button {
                 id: btnSaveAsProject
                 objectName: "btnSaveAsProject"
-                text: "Projeto (.ora)"
+                text: i18n.t("menu.projectTile")
                 flat: true
                 padding: 8
                 implicitWidth: 112
@@ -420,8 +420,8 @@ Rectangle {
 
                 background: Rectangle {
                     radius: 4
-                    color: btnSaveAsProject.hovered ? "#F0F4F8" : "#FFFFFF"
-                    border.color: btnSaveAsProject.hovered ? "#0078D7" : "#D5D9E0"
+                    color: btnSaveAsProject.hovered ? theme.surfaceHoverSoft : theme.surfaceBg
+                    border.color: btnSaveAsProject.hovered ? theme.accentBright : theme.borderSubtle
                     border.width: 1
                 }
 
@@ -434,14 +434,14 @@ Rectangle {
                         text: "\ue466"
                         font.family: phosphorFont.name
                         font.pixelSize: 34
-                        color: "#1B365D"
+                        color: theme.headingAccent
                         Layout.alignment: Qt.AlignHCenter
                     }
 
                     Text {
                         text: btnSaveAsProject.text
                         font.pixelSize: 12
-                        color: "#222222"
+                        color: theme.textPrimary
                         Layout.alignment: Qt.AlignHCenter
                     }
 
@@ -460,16 +460,16 @@ Rectangle {
                 RowLayout {
                     Layout.fillWidth: true
                     Text {
-                        text: "Ficheiros recentes"
+                        text: i18n.t("menu.recentFiles")
                         font.pixelSize: 16
                         font.bold: true
-                        color: "#1B365D"
+                        color: theme.headingAccent
                     }
                     Item { Layout.fillWidth: true }
                     FluentButton {
                         id: btnClearRecentFiles
                         objectName: "btnClearRecentFiles"
-                        text: "Limpar"
+                        text: i18n.t("common.clear")
                         font.pixelSize: 11
                         implicitHeight: 28
                         leftPadding: 10
@@ -516,8 +516,8 @@ Rectangle {
 
                                 background: Rectangle {
                                     radius: 4
-                                    color: parent.hovered ? "#E6ECF2" : "#FFFFFF"
-                                    border.color: "#D5D9E0"
+                                    color: parent.hovered ? theme.surfaceHover : theme.surfaceBg
+                                    border.color: theme.borderSubtle
                                     border.width: 1
                                 }
 
@@ -528,7 +528,7 @@ Rectangle {
                                         text: modelData.split(/[\\/]/).pop()
                                         font.pixelSize: 12
                                         font.bold: true
-                                        color: "#222222"
+                                        color: theme.textPrimary
                                         elide: Text.ElideRight
                                         Layout.maximumWidth: Math.max(120, Math.round(recentFileBtn.width * 0.45))
                                     }
@@ -536,7 +536,7 @@ Rectangle {
                                     Text {
                                         text: modelData
                                         font.pixelSize: 11
-                                        color: "#555B64"
+                                        color: theme.textMuted
                                         elide: Text.ElideMiddle
                                         Layout.fillWidth: true
                                     }

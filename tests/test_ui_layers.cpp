@@ -441,12 +441,12 @@ int main(int argc, char* argv[]) {
     canvasItem->newDocument(64, 64);
     QCoreApplication::processEvents();
     CHECK(canvasItem->layerCount() == 1);
-    CHECK(canvasItem->activeLayerName() == "Fundo");
+    CHECK(canvasItem->activeLayerName() == "Background");
     canvasItem->duplicateActiveLayer();
     QCoreApplication::processEvents();
     CHECK(canvasItem->layerCount() == 2);
     CHECK(canvasItem->activeLayerIndex() == 1);
-    CHECK(canvasItem->activeLayerName() == "Fundo (cópia)");
+    CHECK(canvasItem->activeLayerName() == "Background (copy)");
 
     // 12.2. Teste matematico estrito dos 5 modos de mistura: Normal, Multiplicar, Ecra, Sobrepor, Diferenca
     // Preenche a camada 0 com cor de base Cb = (100, 150, 200, 255)

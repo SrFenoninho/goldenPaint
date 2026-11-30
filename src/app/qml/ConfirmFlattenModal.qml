@@ -6,7 +6,7 @@ Rectangle {
     id: dialogConfirmFlatten
     objectName: "dialogConfirmFlatten"
     anchors.fill: parent
-    color: "#80000000"
+    color: theme.modalScrim
     visible: false
     z: 210
 
@@ -34,9 +34,9 @@ Rectangle {
         width: 440
         implicitHeight: Math.max(196, flattenContent.implicitHeight + 44)
         height: implicitHeight
-        color: "#FFFFFF"
+        color: theme.cardBg
         radius: 6
-        border.color: "#CCCCCC"
+        border.color: theme.border
         border.width: 1
 
         ColumnLayout {
@@ -48,18 +48,18 @@ Rectangle {
             spacing: 16
 
             Text {
-                text: "Aviso de achatamento"
+                text: i18n.t("flatten.title")
                 font.pixelSize: 16
                 font.bold: true
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
-                text: "Guardar em formato PNG/JPG achata todas as camadas numa imagem simples. O ficheiro de trabalho não será alterado."
+                text: i18n.t("flatten.body")
                 font.pixelSize: 13
-                color: "#444444"
+                color: theme.textSecondary
             }
 
             RowLayout {
@@ -70,7 +70,7 @@ Rectangle {
                 FluentButton {
                     id: btnCancelFlatten
                     objectName: "btnCancelFlatten"
-                    text: "Cancelar"
+                    text: i18n.t("common.cancel")
                     leftPadding: 14
                     rightPadding: 14
                     onClicked: {
@@ -85,7 +85,7 @@ Rectangle {
                 FluentButton {
                     id: btnConfirmFlatten
                     objectName: "btnConfirmFlatten"
-                    text: "Achatar e guardar"
+                    text: i18n.t("flatten.confirm")
                     highlighted: true
                     leftPadding: 14
                     rightPadding: 14

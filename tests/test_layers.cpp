@@ -15,13 +15,13 @@ void testStackInvariantAndEmpty() {
     golden::LayerStack stack(10, 10, {255, 255, 255, 255});
     CHECK(stack.layerCount() == 1);
     CHECK(stack.activeIndex() == 0);
-    CHECK(stack.activeLayer().name() == "Fundo");
+    CHECK(stack.activeLayer().name() == "Background");
 
     CHECK(!stack.removeLayer(0));
     CHECK(stack.layerCount() == 1);
     CHECK(!stack.removeActiveLayer());
     CHECK(stack.layerCount() == 1);
-    CHECK(stack.lastError() == "Não é permitido eliminar a única camada restante");
+    CHECK(stack.lastError() == "Cannot delete the only remaining layer");
 }
 
 void testAddAndDuplicateLayer() {
@@ -35,7 +35,7 @@ void testAddAndDuplicateLayer() {
     CHECK(stack.duplicateLayer(1));
     CHECK(stack.layerCount() == 3);
     CHECK(stack.activeIndex() == 2);
-    CHECK(stack.activeLayer().name() == "Linhas (cópia)");
+    CHECK(stack.activeLayer().name() == "Linhas (copy)");
 }
 
 void testMemoryCeilingAndLimits() {
@@ -59,7 +59,7 @@ void testMemoryCeilingAndLimits() {
 
     CHECK(!stack.addLayer("Excesso"));
     CHECK(stack.layerCount() == 16);
-    CHECK(stack.lastError() == "Limite de memória de camadas atingido (1 GiB)");
+    CHECK(stack.lastError() == "Layer memory limit reached (1 GiB)");
 
     CHECK(!stack.duplicateActiveLayer());
     CHECK(stack.layerCount() == 16);
@@ -104,7 +104,7 @@ void testReorderInvalidIndices() {
     CHECK(!stack.reorderLayer(1, 3));
 
     CHECK(stack.reorderLayer(0, 2));
-    CHECK(stack.layer(2).name() == "Fundo");
+    CHECK(stack.layer(2).name() == "Background");
 }
 
 void testOpacityClamping() {
@@ -229,10 +229,10 @@ void testMergeDownWithOpacity() {
 
 void testEmptyAndLongName() {
     golden::Layer layer(10, 10, "");
-    CHECK(layer.name() == "Camada");
+    CHECK(layer.name() == "Layer");
 
     layer.setName("");
-    CHECK(layer.name() == "Camada");
+    CHECK(layer.name() == "Layer");
 
     const std::string longName(5000, 'x');
     layer.setName(longName);
@@ -321,12 +321,12 @@ void testUndoRedoTwiceForEachOperation() {
         undoStack.push(std::make_unique<golden::ReorderLayerCommand>(0, 2, 2, 2));
 
         undoStack.undo();
-        CHECK(stack.layer(0).name() == "Fundo");
+        CHECK(stack.layer(0).name() == "Background");
         undoStack.undo();
-        CHECK(stack.layer(0).name() == "Fundo");
+        CHECK(stack.layer(0).name() == "Background");
 
         undoStack.redo();
-        CHECK(stack.layer(2).name() == "Fundo");
+        CHECK(stack.layer(2).name() == "Background");
         undoStack.undo();
     }
 
@@ -439,7 +439,7 @@ void testDuplicateCopiesPixelsAndBufferIndependence() {
 
     CHECK(stack.duplicateLayer(1));
     CHECK(stack.layerCount() == 3);
-    CHECK(stack.layer(2).name() == "Original (cópia)");
+    CHECK(stack.layer(2).name() == "Original (copy)");
     CHECK((stack.layer(2).canvas().pixel(3, 4) == golden::Color{12, 34, 56, 255}));
 
     // Alterar o duplicado nao altera o original

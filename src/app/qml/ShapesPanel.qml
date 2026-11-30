@@ -53,10 +53,10 @@ Flickable {
         spacing: 8
 
         Text {
-            text: "Linhas e curvas"
+            text: i18n.t("shapes.linesTitle")
             font.bold: true
             font.pixelSize: 14
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         GridLayout {
@@ -69,11 +69,11 @@ Flickable {
 
             Repeater {
                 model: [
-                    { type: 0, glyph: "\ue6d2", tip: "Linha reta", obj: "btnShapeLine" },
-                    { type: 1, glyph: "\uee64", tip: "Curva de 3 pontos", obj: "btnShapeQuadCurve" },
-                    { type: 2, glyph: "\ueb00", tip: "Curva de 4 pontos", obj: "btnShapeCubicCurve" },
-                    { type: 17, glyph: "\uea9a", tip: "Curva de 5 pontos", obj: "btnShapeFivePointCurve" },
-                    { type: 3, glyph: "\ue092", tip: "Linha com seta", obj: "btnShapeArrowLine" }
+                    { type: 0, glyph: "\ue6d2", tipKey: "shapes.line", obj: "btnShapeLine" },
+                    { type: 1, glyph: "\uee64", tipKey: "shapes.quadCurve", obj: "btnShapeQuadCurve" },
+                    { type: 2, glyph: "\ueb00", tipKey: "shapes.cubicCurve", obj: "btnShapeCubicCurve" },
+                    { type: 17, glyph: "\uea9a", tipKey: "shapes.fivePointCurve", obj: "btnShapeFivePointCurve" },
+                    { type: 3, glyph: "\ue092", tipKey: "shapes.arrowLine", obj: "btnShapeArrowLine" }
                 ]
 
                 delegate: FluentButton {
@@ -86,7 +86,7 @@ Flickable {
                     Layout.preferredHeight: 36
                     highlighted: canvasItem.currentTool === GoldenCanvasItem.ShapeTool && canvasItem.shapeType === modelData.type
                     ToolTip.visible: hovered
-                    ToolTip.text: modelData.tip
+                    ToolTip.text: i18n.t(modelData.tipKey)
                     onClicked: {
                         canvasItem.shapeType = modelData.type
                         canvasItem.currentTool = GoldenCanvasItem.ShapeTool
@@ -96,10 +96,10 @@ Flickable {
         }
 
         Text {
-            text: "Formas bidimensionais"
+            text: i18n.t("shapes.shapesTitle")
             font.bold: true
             font.pixelSize: 14
-            color: "#222222"
+            color: theme.textPrimary
         }
 
         GridLayout {
@@ -112,33 +112,33 @@ Flickable {
 
             Repeater {
                 model: [
-                    { type: 4, glyph: "\ue3f0", tip: "Retângulo", obj: "btnShapeRect", custom: false },
-                    { type: 5, glyph: "", tip: "Retângulo arredondado", obj: "btnShapeRoundRect", custom: true },
-                    { type: 18, glyph: "", tip: "Cápsula", obj: "btnShapeCapsule", custom: true },
-                    { type: 6, glyph: "\ue18a", tip: "Elipse / Círculo", obj: "btnShapeEllipse", custom: false },
-                    { type: 7, glyph: "\ue4b0", tip: "Triângulo", obj: "btnShapeTriangle", custom: false },
-                    { type: 20, glyph: "", tip: "Triângulo retângulo", obj: "btnShapeRightTriangle", custom: true },
-                    { type: 19, glyph: "\ue1ec", tip: "Losango", obj: "btnShapeDiamond", custom: false },
-                    { type: 8, glyph: "\uec7e", tip: "Pentágono", obj: "btnShapePentagon", custom: false },
-                    { type: 9, glyph: "\ue2ae", tip: "Hexágono", obj: "btnShapeHexagon", custom: false },
-                    { type: 22, glyph: "\ue6a4", tip: "Estrela 4 pontas", obj: "btnShapeFourPointStar", custom: false },
-                    { type: 10, glyph: "\ue46a", tip: "Estrela 5 pontas", obj: "btnShapeStar", custom: false },
-                    { type: 23, glyph: "", tip: "Estrela 6 pontas", obj: "btnShapeSixPointStar", custom: true },
-                    { type: 11, glyph: "\ue06c", tip: "Seta direita", obj: "btnShapeArrowRight", custom: false },
-                    { type: 12, glyph: "\ue058", tip: "Seta esquerda", obj: "btnShapeArrowLeft", custom: false },
-                    { type: 13, glyph: "\ue08e", tip: "Seta cima", obj: "btnShapeArrowUp", custom: false },
-                    { type: 14, glyph: "\ue03e", tip: "Seta baixo", obj: "btnShapeArrowDown", custom: false },
-                    { type: 21, glyph: "\ue2de", tip: "Raio", obj: "btnShapeLightning", custom: false },
-                    { type: 15, glyph: "\ue2a8", tip: "Coração", obj: "btnShapeHeart", custom: false },
-                    { type: 16, glyph: "\ue168", tip: "Balão retangular", obj: "btnShapeSpeechBubble", custom: false },
-                    { type: 24, glyph: "", tip: "Balão oval", obj: "btnShapeOvalSpeechBubble", custom: true },
-                    { type: 25, glyph: "", tip: "Balão nuvem", obj: "btnShapeCloudSpeechBubble", custom: true }
+                    { type: 4, glyph: "\ue3f0", tipKey: "shapes.rect", obj: "btnShapeRect", custom: false },
+                    { type: 5, glyph: "", tipKey: "shapes.roundRect", obj: "btnShapeRoundRect", custom: true },
+                    { type: 18, glyph: "", tipKey: "shapes.capsule", obj: "btnShapeCapsule", custom: true },
+                    { type: 6, glyph: "\ue18a", tipKey: "shapes.ellipse", obj: "btnShapeEllipse", custom: false },
+                    { type: 7, glyph: "\ue4b0", tipKey: "shapes.triangle", obj: "btnShapeTriangle", custom: false },
+                    { type: 20, glyph: "", tipKey: "shapes.rightTriangle", obj: "btnShapeRightTriangle", custom: true },
+                    { type: 19, glyph: "\ue1ec", tipKey: "shapes.diamond", obj: "btnShapeDiamond", custom: false },
+                    { type: 8, glyph: "\uec7e", tipKey: "shapes.pentagon", obj: "btnShapePentagon", custom: false },
+                    { type: 9, glyph: "\ue2ae", tipKey: "shapes.hexagon", obj: "btnShapeHexagon", custom: false },
+                    { type: 22, glyph: "\ue6a4", tipKey: "shapes.star4", obj: "btnShapeFourPointStar", custom: false },
+                    { type: 10, glyph: "\ue46a", tipKey: "shapes.star5", obj: "btnShapeStar", custom: false },
+                    { type: 23, glyph: "", tipKey: "shapes.star6", obj: "btnShapeSixPointStar", custom: true },
+                    { type: 11, glyph: "\ue06c", tipKey: "shapes.arrowRight", obj: "btnShapeArrowRight", custom: false },
+                    { type: 12, glyph: "\ue058", tipKey: "shapes.arrowLeft", obj: "btnShapeArrowLeft", custom: false },
+                    { type: 13, glyph: "\ue08e", tipKey: "shapes.arrowUp", obj: "btnShapeArrowUp", custom: false },
+                    { type: 14, glyph: "\ue03e", tipKey: "shapes.arrowDown", obj: "btnShapeArrowDown", custom: false },
+                    { type: 21, glyph: "\ue2de", tipKey: "shapes.lightning", obj: "btnShapeLightning", custom: false },
+                    { type: 15, glyph: "\ue2a8", tipKey: "shapes.heart", obj: "btnShapeHeart", custom: false },
+                    { type: 16, glyph: "\ue168", tipKey: "shapes.speechRect", obj: "btnShapeSpeechBubble", custom: false },
+                    { type: 24, glyph: "", tipKey: "shapes.speechOval", obj: "btnShapeOvalSpeechBubble", custom: true },
+                    { type: 25, glyph: "", tipKey: "shapes.speechCloud", obj: "btnShapeCloudSpeechBubble", custom: true }
                 ]
 
                 delegate: FluentButton {
                     id: shapeBtn
                     objectName: modelData.obj
-                    text: modelData.custom ? modelData.tip : modelData.glyph
+                    text: modelData.custom ? i18n.t(modelData.tipKey) : modelData.glyph
                     font.family: phosphorFont.name
                     font.pixelSize: 18
                     padding: 0
@@ -146,7 +146,7 @@ Flickable {
                     Layout.preferredHeight: 34
                     highlighted: canvasItem.currentTool === GoldenCanvasItem.ShapeTool && canvasItem.shapeType === modelData.type
                     ToolTip.visible: hovered
-                    ToolTip.text: modelData.tip
+                    ToolTip.text: i18n.t(modelData.tipKey)
                     onClicked: {
                         canvasItem.shapeType = modelData.type
                         canvasItem.currentTool = GoldenCanvasItem.ShapeTool
@@ -160,7 +160,7 @@ Flickable {
                             height: modelData.type === 18 ? 11 : 14
                             radius: modelData.type === 18 ? 5.5 : 4
                             color: "transparent"
-                            border.color: shapeBtn.highlighted ? "#FFFFFF" : "#222222"
+                            border.color: shapeBtn.highlighted ? theme.accentText : theme.textPrimary
                             border.width: 1.8
                         }
 
@@ -170,7 +170,7 @@ Flickable {
                             anchors.centerIn: parent
                             width: 20
                             height: 20
-                            property color strokeCol: shapeBtn.highlighted ? "#FFFFFF" : "#222222"
+                            property color strokeCol: shapeBtn.highlighted ? theme.accentText : theme.textPrimary
                             onStrokeColChanged: requestPaint()
                             onVisibleChanged: if (visible) requestPaint()
                             onPaint: {
@@ -243,7 +243,7 @@ Flickable {
                             text: modelData.glyph
                             font.family: phosphorFont.name
                             font.pixelSize: 18
-                            color: shapeBtn.highlighted ? "#FFFFFF" : "#222222"
+                            color: shapeBtn.highlighted ? theme.accentText : theme.textPrimary
                         }
                     }
                 }
@@ -253,7 +253,7 @@ Flickable {
         FluentSwitch {
             id: switchShapeStroke
             objectName: "switchShapeStroke"
-            text: "Contorno sólido"
+            text: i18n.t("shapes.solidStroke")
             checked: canvasItem.shapeHasStroke
             onToggled: canvasItem.shapeHasStroke = checked
         }
@@ -261,14 +261,14 @@ Flickable {
         FluentCheckBox {
             id: cbShapePixelPerfect
             objectName: "cbShapePixelPerfect"
-            text: "Pixel-Perfect (sem suavização)"
+            text: i18n.t("shapes.pixelPerfect")
             checked: canvasItem.shapePixelPerfect
             onToggled: canvasItem.shapePixelPerfect = checked
         }
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "Espessura: " + canvasItem.shapeStrokeWidth + " px"; color: "#222222"; font.pixelSize: 12 }
+            Text { text: i18n.t("shapes.strokeWidth") + canvasItem.shapeStrokeWidth + " px"; color: theme.textPrimary; font.pixelSize: 12 }
             FluentSlider {
                 id: sliderShapeStrokeWidth
                 objectName: "sliderShapeStrokeWidth"
@@ -302,7 +302,7 @@ Flickable {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "Opac. contorno: " + canvasItem.shapeStrokeOpacity + " %"; color: "#222222"; font.pixelSize: 12 }
+            Text { text: i18n.t("shapes.strokeOpacity") + canvasItem.shapeStrokeOpacity + " %"; color: theme.textPrimary; font.pixelSize: 12 }
             FluentSlider {
                 id: sliderShapeStrokeOpacity
                 objectName: "sliderShapeStrokeOpacity"
@@ -337,7 +337,7 @@ Flickable {
         FluentSwitch {
             id: switchShapeFill
             objectName: "switchShapeFill"
-            text: "Preenchimento sólido"
+            text: i18n.t("shapes.solidFill")
             checked: canvasItem.shapeHasFill
             enabled: !canvasItem.shapeIsOpen
             onToggled: canvasItem.shapeHasFill = checked
@@ -345,7 +345,7 @@ Flickable {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "Opac. preench.: " + canvasItem.shapeFillOpacity + " %"; color: "#222222"; font.pixelSize: 12 }
+            Text { text: i18n.t("shapes.fillOpacity") + canvasItem.shapeFillOpacity + " %"; color: theme.textPrimary; font.pixelSize: 12 }
             FluentSlider {
                 id: sliderShapeFillOpacity
                 objectName: "sliderShapeFillOpacity"
@@ -384,7 +384,7 @@ Flickable {
             FluentButton {
                 id: btnTargetStrokeColor
                 objectName: "btnTargetStrokeColor"
-                text: "Contorno"
+                text: i18n.t("shapes.strokeTarget")
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32
                 highlighted: !shapesPanelRoot.editingFillColor
@@ -396,7 +396,7 @@ Flickable {
                 height: 24
                 radius: 3
                 color: canvasItem.shapeStrokeColor
-                border.color: "#555555"
+                border.color: theme.borderStrong
                 border.width: 1
 
                 MouseArea {
@@ -412,7 +412,7 @@ Flickable {
             FluentButton {
                 id: btnTargetFillColor
                 objectName: "btnTargetFillColor"
-                text: "Preencher"
+                text: i18n.t("shapes.fillTarget")
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32
                 highlighted: shapesPanelRoot.editingFillColor
@@ -424,7 +424,7 @@ Flickable {
                 height: 24
                 radius: 3
                 color: canvasItem.shapeFillColor
-                border.color: "#555555"
+                border.color: theme.borderStrong
                 border.width: 1
 
                 MouseArea {
@@ -445,7 +445,7 @@ Flickable {
             FluentButton {
                 id: btnShapeCustomColor
                 objectName: "btnShapeCustomColor"
-                text: "Cor personalizada"
+                text: i18n.t("common.customColor")
                 Layout.fillWidth: true
                 Layout.preferredHeight: 32
                 font.pixelSize: 12
@@ -467,7 +467,7 @@ Flickable {
                 Layout.preferredHeight: 32
                 highlighted: canvasItem.currentTool === GoldenCanvasItem.EyeDropperTool && shapesPanelRoot.waitingShapeEyeDropper
                 ToolTip.visible: hovered
-                ToolTip.text: "Conta-gotas"
+                ToolTip.text: i18n.t("common.eyedropperTip")
                 onClicked: {
                     shapesPanelRoot.waitingShapeEyeDropper = true
                     canvasItem.currentTool = GoldenCanvasItem.EyeDropperTool
@@ -492,7 +492,7 @@ Flickable {
                     height: 26
                     radius: 2
                     color: modelData
-                    border.color: isSelected ? "#0067B8" : "#666666"
+                    border.color: isSelected ? theme.accentBright : theme.borderStrong
                     border.width: isSelected ? 3 : 1
 
                     MouseArea {
@@ -528,7 +528,7 @@ Flickable {
                 enabled: canvasItem.shapeBoxActive
                 highlighted: canvasItem.shapeBoxActive && canvasItem.shapeFlipH
                 ToolTip.visible: hovered
-                ToolTip.text: "Inverter horizontalmente"
+                ToolTip.text: i18n.t("common.flipHTip")
                 onClicked: canvasItem.shapeFlipH = !canvasItem.shapeFlipH
             }
 
@@ -543,7 +543,7 @@ Flickable {
                 enabled: canvasItem.shapeBoxActive
                 highlighted: canvasItem.shapeBoxActive && canvasItem.shapeFlipV
                 ToolTip.visible: hovered
-                ToolTip.text: "Inverter verticalmente"
+                ToolTip.text: i18n.t("common.flipVTip")
                 onClicked: canvasItem.shapeFlipV = !canvasItem.shapeFlipV
             }
         }
@@ -555,7 +555,7 @@ Flickable {
             FluentButton {
                 id: btnPanelShapeStamp
                 objectName: "btnPanelShapeStamp"
-                text: "Carimbo"
+                text: i18n.t("common.stamp")
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 36
@@ -566,7 +566,7 @@ Flickable {
             FluentButton {
                 id: btnPanelShapeCommit
                 objectName: "btnPanelShapeCommit"
-                text: "Confirmar"
+                text: i18n.t("common.confirm")
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 36

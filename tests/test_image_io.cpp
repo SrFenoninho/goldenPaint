@@ -75,16 +75,15 @@ void testErrorHandling(const QString& dirPath) {
     // 1. Inexistente
     QString err;
     CHECK(!golden_app::loadCanvasFromImage(canvas, dirPath + QStringLiteral("/inexistente.png"), &err));
-    CHECK(err == QStringLiteral("Ficheiro inexistente"));
+    CHECK(err == QStringLiteral("File not found"));
 
-    // 2. Vazio
     const QString emptyPath = dirPath + QStringLiteral("/vazio.png");
     {
         QFile f(emptyPath);
         CHECK(f.open(QIODevice::WriteOnly));
     }
     CHECK(!golden_app::loadCanvasFromImage(canvas, emptyPath, &err));
-    CHECK(err == QStringLiteral("Ficheiro vazio"));
+    CHECK(err == QStringLiteral("Empty file"));
 
     // 3. Truncado
     const QString truncPath = dirPath + QStringLiteral("/truncado.png");
@@ -257,7 +256,7 @@ void testInvalidCanvasDimensionsSave(const QString& dirPath) {
     golden::Canvas emptyCanvas(0, 0);
     QString err;
     CHECK(!golden_app::saveCanvasToImage(emptyCanvas, dirPath + "/invalido.png", 90, &err));
-    CHECK(err == QStringLiteral("Dimensões de tela inválidas"));
+    CHECK(err == QStringLiteral("Invalid canvas dimensions"));
 }
 
 

@@ -5,7 +5,7 @@ import QtQuick.Layouts
 Rectangle {
     id: root
     anchors.fill: parent
-    color: "#80000000"
+    color: theme.modalScrim
     visible: false
     z: 1000
 
@@ -120,15 +120,82 @@ Rectangle {
         onWheel: function(wheel) { wheel.accepted = true }
     }
 
+    component ChannelSpinBox : SpinBox {
+        id: spin
+        from: 0
+        to: 255
+        editable: true
+        implicitWidth: 130
+        implicitHeight: 32
+        Layout.fillWidth: true
+        Layout.preferredWidth: 130
+
+        contentItem: TextInput {
+            text: spin.textFromValue(spin.value, spin.locale)
+            font: spin.font
+            color: theme.textPrimary
+            selectionColor: theme.accent
+            selectedTextColor: theme.accentText
+            horizontalAlignment: Qt.AlignHCenter
+            verticalAlignment: Qt.AlignVCenter
+            readOnly: !spin.editable
+            validator: spin.validator
+            inputMethodHints: Qt.ImhFormattedNumbersOnly
+        }
+
+        up.indicator: Rectangle {
+            x: spin.mirrored ? 0 : parent.width - width
+            height: parent.height
+            implicitWidth: 28
+            color: spin.up.pressed ? theme.surfacePressed : (spin.up.hovered ? theme.surfaceHover : theme.surfaceAltBg)
+            border.color: theme.border
+            border.width: 1
+            radius: 3
+
+            Text {
+                text: "+"
+                font.pixelSize: 14
+                font.bold: true
+                color: theme.textPrimary
+                anchors.centerIn: parent
+            }
+        }
+
+        down.indicator: Rectangle {
+            x: spin.mirrored ? parent.width - width : 0
+            height: parent.height
+            implicitWidth: 28
+            color: spin.down.pressed ? theme.surfacePressed : (spin.down.hovered ? theme.surfaceHover : theme.surfaceAltBg)
+            border.color: theme.border
+            border.width: 1
+            radius: 3
+
+            Text {
+                text: "-"
+                font.pixelSize: 14
+                font.bold: true
+                color: theme.textPrimary
+                anchors.centerIn: parent
+            }
+        }
+
+        background: Rectangle {
+            color: theme.inputBg
+            border.color: spin.activeFocus ? theme.accentBright : theme.border
+            border.width: 1
+            radius: 4
+        }
+    }
+
     Rectangle {
         id: dialogBox
         objectName: "colorDialogBox"
         width: 720
         height: 520
         anchors.centerIn: parent
-        color: "#ffffff"
+        color: theme.cardBg
         radius: 6
-        border.color: "#cccccc"
+        border.color: theme.border
         border.width: 1
 
         ColumnLayout {
@@ -137,10 +204,10 @@ Rectangle {
             spacing: 20
 
             Text {
-                text: "Editar cor"
+                text: i18n.t("color.title")
                 font.bold: true
                 font.pixelSize: 18
-                color: "#222222"
+                color: theme.textPrimary
             }
 
             RowLayout {
@@ -274,24 +341,24 @@ Rectangle {
 
                         ColumnLayout {
                             spacing: 4
-                            Text { text: "Atual"; font.pixelSize: 12; color: "#666666" }
+                            Text { text: i18n.t("color.current"); font.pixelSize: 12; color: theme.textSecondary }
                             Rectangle {
                                 Layout.preferredWidth: 100
                                 Layout.preferredHeight: 50
                                 color: root.initialColor
-                                border.color: "#999999"
+                                border.color: theme.borderStrong
                                 border.width: 1
                             }
                         }
 
                         ColumnLayout {
                             spacing: 4
-                            Text { text: "Nova"; font.pixelSize: 12; color: "#666666" }
+                            Text { text: i18n.t("color.new"); font.pixelSize: 12; color: theme.textSecondary }
                             Rectangle {
                                 Layout.preferredWidth: 100
                                 Layout.preferredHeight: 50
                                 color: Qt.rgba(root.rVal / 255.0, root.gVal / 255.0, root.bVal / 255.0, 1.0)
-                                border.color: "#999999"
+                                border.color: theme.borderStrong
                                 border.width: 1
                             }
                         }
@@ -303,16 +370,10 @@ Rectangle {
                         columnSpacing: 12
                         Layout.fillWidth: true
 
-                        Text { text: "Vermelho:"; color: "#222222" }
-                        SpinBox {
+                        Text { text: i18n.t("color.red"); color: theme.textPrimary }
+                        ChannelSpinBox {
                             id: spinR
                             objectName: "spinR"
-                            from: 0
-                            to: 255
-                            editable: true
-                            implicitWidth: 130
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 130
                             value: root.rVal
                             onValueChanged: {
                                 if (root.rVal !== value) {
@@ -322,16 +383,10 @@ Rectangle {
                             }
                         }
 
-                        Text { text: "Verde:"; color: "#222222" }
-                        SpinBox {
+                        Text { text: i18n.t("color.green"); color: theme.textPrimary }
+                        ChannelSpinBox {
                             id: spinG
                             objectName: "spinG"
-                            from: 0
-                            to: 255
-                            editable: true
-                            implicitWidth: 130
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 130
                             value: root.gVal
                             onValueChanged: {
                                 if (root.gVal !== value) {
@@ -341,16 +396,10 @@ Rectangle {
                             }
                         }
 
-                        Text { text: "Azul:"; color: "#222222" }
-                        SpinBox {
+                        Text { text: i18n.t("color.blue"); color: theme.textPrimary }
+                        ChannelSpinBox {
                             id: spinB
                             objectName: "spinB"
-                            from: 0
-                            to: 255
-                            editable: true
-                            implicitWidth: 130
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 130
                             value: root.bVal
                             onValueChanged: {
                                 if (root.bVal !== value) {
@@ -360,17 +409,19 @@ Rectangle {
                             }
                         }
 
-                        Text { text: "Hexadecimal:"; color: "#222222" }
+                        Text { text: i18n.t("color.hex"); color: theme.textPrimary }
                         TextField {
                             id: hexInput
                             objectName: "hexInput"
                             implicitWidth: 130
                             Layout.fillWidth: true
                             Layout.preferredWidth: 130
-                            color: "#222222"
+                            color: theme.textPrimary
+                            selectionColor: theme.accent
+                            selectedTextColor: theme.accentText
                             background: Rectangle {
-                                color: "#FFFFFF"
-                                border.color: "#CCCCCC"
+                                color: theme.inputBg
+                                border.color: hexInput.activeFocus ? theme.accentBright : theme.border
                                 border.width: 1
                                 radius: 4
                             }
@@ -392,7 +443,7 @@ Rectangle {
                 FluentCheckBox {
                     id: cbAddToPalette
                     objectName: "cbAddToPalette"
-                    text: "Adicionar à paleta"
+                    text: i18n.t("color.addToPalette")
                     checked: root.addToPalette
                     onToggled: root.addToPalette = checked
                 }
@@ -402,7 +453,7 @@ Rectangle {
                 FluentButton {
                     id: btnCancel
                     objectName: "btnCancel"
-                    text: "Cancelar"
+                    text: i18n.t("common.cancel")
                     leftPadding: 16
                     rightPadding: 16
                     onClicked: root.close()
@@ -411,7 +462,7 @@ Rectangle {
                 FluentButton {
                     id: btnOK
                     objectName: "btnOK"
-                    text: "OK"
+                    text: i18n.t("common.ok")
                     highlighted: true
                     leftPadding: 18
                     rightPadding: 18

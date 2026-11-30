@@ -161,7 +161,7 @@ int main(int argc, char* argv[]) {
         CHECK(list.size() == 2);
         const QVariantMap topLayer = list.first().toMap();
         CHECK(topLayer.value(QStringLiteral("blendMode")).toInt() == static_cast<int>(golden::BlendMode::Difference));
-        CHECK(topLayer.value(QStringLiteral("blendModeName")).toString() == QStringLiteral("Diferença"));
+        CHECK(topLayer.value(QStringLiteral("blendModeName")).toString() == QStringLiteral("Difference"));
     }
 
     // C5: textStrike funcional em TextPanel.qml e GoldenCanvasItem sem warnings QML

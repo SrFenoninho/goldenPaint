@@ -131,21 +131,21 @@ ColorMatrix4x5 effectMatrix(EffectPreset preset) {
 const char* effectPresetName(EffectPreset preset) {
     switch (preset) {
     case EffectPreset::Normal: return "Normal";
-    case EffectPreset::Warm: return "Quente";
-    case EffectPreset::Cool: return "Frio";
-    case EffectPreset::Sepia: return "Sépia";
-    case EffectPreset::Monochrome: return "Monocromático";
-    case EffectPreset::HighContrast: return "Alto Contraste";
-    case EffectPreset::VividSaturation: return "Saturação Viva";
+    case EffectPreset::Warm: return "Warm";
+    case EffectPreset::Cool: return "Cool";
+    case EffectPreset::Sepia: return "Sepia";
+    case EffectPreset::Monochrome: return "Monochrome";
+    case EffectPreset::HighContrast: return "High Contrast";
+    case EffectPreset::VividSaturation: return "Vivid Saturation";
     case EffectPreset::Pastel: return "Pastel";
     case EffectPreset::Vintage: return "Vintage";
-    case EffectPreset::Mist: return "Névoa";
-    case EffectPreset::Night: return "Noturno";
-    case EffectPreset::Amber: return "Âmbar";
-    case EffectPreset::Emerald: return "Esmeralda";
-    case EffectPreset::Cyan: return "Ciano";
+    case EffectPreset::Mist: return "Mist";
+    case EffectPreset::Night: return "Night";
+    case EffectPreset::Amber: return "Amber";
+    case EffectPreset::Emerald: return "Emerald";
+    case EffectPreset::Cyan: return "Cyan";
     case EffectPreset::Magenta: return "Magenta";
-    case EffectPreset::Invert: return "Inversão";
+    case EffectPreset::Invert: return "Invert";
     }
     return "Normal";
 }

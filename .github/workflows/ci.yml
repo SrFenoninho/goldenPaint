@@ -11,21 +11,21 @@ jobs:
     name: Ubuntu (Linux)
     runs-on: ubuntu-latest
     steps:
-      - name: Obter codigo-fonte
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Instalar dependencias do sistema
+      - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build g++ libzip-dev libglib2.0-dev libjson-c-dev libcups2-dev libqt6svg6-dev qt6-base-dev qt6-declarative-dev qt6-image-formats-plugins qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtqml-workerscript
 
-      - name: Configurar CMake em modo Release
+      - name: Configure CMake (Release)
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
-      - name: Compilar
+      - name: Build
         run: cmake --build build -j2
 
-      - name: Executar testes automatizados
+      - name: Run automated tests
         env:
           QT_QPA_PLATFORM: offscreen
         run: ctest --test-dir build --output-on-failure
@@ -34,30 +34,30 @@ jobs:
     name: Windows
     runs-on: windows-latest
     steps:
-      - name: Obter codigo-fonte
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Instalar Qt 6
+      - name: Install Qt 6
         uses: jurplel/install-qt-action@v3
         with:
           version: '6.5.3'
           arch: 'win64_msvc2019_64'
           modules: 'qtdeclarative qtsvg qtimageformats'
 
-      - name: Instalar dependencias via vcpkg
+      - name: Install dependencies via vcpkg
         run: vcpkg install libzip:x64-windows glib:x64-windows json-c:x64-windows pkgconf:x64-windows
 
-      - name: Configurar CMake em modo Release
+      - name: Configure CMake (Release)
         run: >
           cmake -B build
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
           -DCMAKE_PREFIX_PATH="$env:Qt6_DIR"
 
-      - name: Compilar
+      - name: Build
         run: cmake --build build --config Release
 
-      - name: Executar testes automatizados
+      - name: Run automated tests
         env:
           QT_QPA_PLATFORM: offscreen
         run: ctest --test-dir build -C Release --output-on-failure
