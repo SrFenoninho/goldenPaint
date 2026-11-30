@@ -139,7 +139,6 @@ class GoldenCanvasItem : public QQuickItem {
     Q_PROPERTY(bool shapeUseExplicitPoints READ shapeUseExplicitPoints NOTIFY shapeBoxChanged)
     Q_PROPERTY(QVariantList shapeControlPoints READ shapeControlPoints NOTIFY shapeBoxChanged)
 
-    Q_PROPERTY(int stickerCategory READ stickerCategory WRITE setStickerCategory NOTIFY stickerCatalogChanged)
     Q_PROPERTY(QVariantList stickerCatalog READ stickerCatalog NOTIFY stickerCatalogChanged)
     Q_PROPERTY(bool stickerBoxActive READ stickerBoxActive NOTIFY stickerBoxChanged)
     Q_PROPERTY(QRect stickerBoxRect READ stickerBoxRect NOTIFY stickerBoxChanged)
@@ -484,14 +483,11 @@ public:
     Q_INVOKABLE bool beginShapeBox(int x, int y, int width, int height);
     Q_INVOKABLE void setShapeBoxRect(int x, int y, int width, int height);
     Q_INVOKABLE void setShapeControlPoint(int index, qreal x, qreal y);
-    Q_INVOKABLE bool stampActiveShape();
     Q_INVOKABLE bool commitActiveShape();
     Q_INVOKABLE void cancelActiveShape();
     Q_INVOKABLE bool copyActiveShape();
     Q_INVOKABLE bool cutActiveShape();
 
-    int stickerCategory() const;
-    void setStickerCategory(int category);
     QVariantList stickerCatalog() const;
     bool stickerBoxActive() const;
     QRect stickerBoxRect() const;
@@ -509,7 +505,6 @@ public:
     Q_INVOKABLE bool removeCustomSticker(int index);
     Q_INVOKABLE bool insertExternalImage(const QString& filePath);
     Q_INVOKABLE void setStickerBoxRect(int x, int y, int width, int height);
-    Q_INVOKABLE bool stampActiveSticker();
     Q_INVOKABLE bool commitActiveSticker();
     Q_INVOKABLE void cancelActiveSticker();
 
@@ -798,10 +793,7 @@ private:
     bool m_isCreatingShape{false};
     QPoint m_shapeDragStart;
 
-    int m_stickerCategory{0};
     mutable bool m_stickerCatalogInitialized{false};
-    mutable std::vector<StickerEntry> m_figurativeStickers;
-    mutable std::vector<StickerEntry> m_textureStickers;
     mutable std::vector<StickerEntry> m_customStickers;
     golden::Canvas m_activeStickerCanvas{1, 1};
     bool m_stickerBoxActive{false};

@@ -358,7 +358,6 @@ void testSelectionTransformMaskAndSticker(QQuickWindow* window, GoldenCanvasItem
     CHECK(btnMakeSticker != nullptr && btnMakeSticker->isVisible());
     clickVisual(window, btnMakeSticker);
     CHECK(window->property("activeTab").toInt() == 5);
-    CHECK(canvasItem->stickerCategory() == 2);
     CHECK(canvasItem->stickerCatalog().size() >= 1);
     CHECK(canvasItem->stickerBoxActive());
     canvasItem->setStickerBoxRect(70, 70, 30, 30);

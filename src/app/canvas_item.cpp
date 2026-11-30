@@ -7032,73 +7032,6 @@ void GoldenCanvasItem::setShapeControlPoint(int index, qreal x, qreal y) {
     markPixelsDirty();
 }
 
-bool GoldenCanvasItem::stampActiveShape() {
-    if (!m_shapeBoxActive || isActiveLayerHidden()) {
-        return false;
-    }
-    auto& activeCanvas = m_layerStack.activeLayer().canvas();
-    const golden::ShapeParams sp = currentShapeParams();
-    const auto beforeFull = activeCanvas.rawData();
-    const auto beforeMask = (m_layerStack.activeIndex() == 0) ? m_baseBackgroundMask : std::vector<uint8_t>{};
-    const golden::Rect dirty = golden::stampShape(activeCanvas, sp);
-    if (dirty.isEmpty()) {
-        return false;
-    }
-    const auto afterFull = activeCanvas.rawData();
-    const bool pixelsChanged = (beforeFull != afterFull);
-    if (m_layerStack.activeIndex() == 0) {
-        if (!m_canvasTransparent) {
-            golden::Canvas scratch(dirty.width, dirty.height, {0, 0, 0, 0});
-            golden::ShapeParams shifted = sp;
-            shifted.x -= static_cast<float>(dirty.x);
-            shifted.y -= static_cast<float>(dirty.y);
-            shifted.p0.x -= static_cast<float>(dirty.x);
-            shifted.p0.y -= static_cast<float>(dirty.y);
-            shifted.p1.x -= static_cast<float>(dirty.x);
-            shifted.p1.y -= static_cast<float>(dirty.y);
-            shifted.p2.x -= static_cast<float>(dirty.x);
-            shifted.p2.y -= static_cast<float>(dirty.y);
-            shifted.p3.x -= static_cast<float>(dirty.x);
-            shifted.p3.y -= static_cast<float>(dirty.y);
-            shifted.p4.x -= static_cast<float>(dirty.x);
-            shifted.p4.y -= static_cast<float>(dirty.y);
-            golden::stampShape(scratch, shifted);
-            markUserPaintedLayer0Rect(dirty.x, dirty.y, dirty.width, dirty.height, scratch.rawData());
-        } else if (pixelsChanged) {
-            markUserPaintedLayer0FromDiff(beforeFull, afterFull);
-        }
-    }
-    const bool maskChanged = (m_layerStack.activeIndex() == 0 && beforeMask != m_baseBackgroundMask);
-    if (!pixelsChanged && !maskChanged) {
-        return false;
-    }
-
-    std::unique_ptr<golden::Command> inner;
-    if (pixelsChanged) {
-        inner = std::make_unique<golden::PaintStrokeCommand>(
-            activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
-            static_cast<size_t>(m_layerStack.activeIndex()));
-    }
-    pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
-
-    const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
-    const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
-    m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
-    m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
-    m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
-    invalidateLayerThumbnail(m_layerStack.activeIndex());
-    m_isModified = true;
-
-    emit lastStrokeChanged();
-    emit isModifiedChanged();
-    emit canUndoChanged();
-    emit canRedoChanged();
-    emit historyChanged();
-    emit layersChanged();
-    markPixelsDirty();
-    return true;
-}
-
 bool GoldenCanvasItem::commitActiveShape() {
     if (!m_shapeBoxActive) {
         return false;
@@ -7107,7 +7040,66 @@ bool GoldenCanvasItem::commitActiveShape() {
         emit hiddenLayerActionBlocked();
         return false;
     }
-    const bool stamped = stampActiveShape();
+
+    bool committed = false;
+    auto& activeCanvas = m_layerStack.activeLayer().canvas();
+    const golden::ShapeParams sp = currentShapeParams();
+    const auto beforeFull = activeCanvas.rawData();
+    const auto beforeMask = (m_layerStack.activeIndex() == 0) ? m_baseBackgroundMask : std::vector<uint8_t>{};
+    const golden::Rect dirty = golden::stampShape(activeCanvas, sp);
+    if (!dirty.isEmpty()) {
+        const auto afterFull = activeCanvas.rawData();
+        const bool pixelsChanged = (beforeFull != afterFull);
+        if (m_layerStack.activeIndex() == 0) {
+            if (!m_canvasTransparent) {
+                golden::Canvas scratch(dirty.width, dirty.height, {0, 0, 0, 0});
+                golden::ShapeParams shifted = sp;
+                shifted.x -= static_cast<float>(dirty.x);
+                shifted.y -= static_cast<float>(dirty.y);
+                shifted.p0.x -= static_cast<float>(dirty.x);
+                shifted.p0.y -= static_cast<float>(dirty.y);
+                shifted.p1.x -= static_cast<float>(dirty.x);
+                shifted.p1.y -= static_cast<float>(dirty.y);
+                shifted.p2.x -= static_cast<float>(dirty.x);
+                shifted.p2.y -= static_cast<float>(dirty.y);
+                shifted.p3.x -= static_cast<float>(dirty.x);
+                shifted.p3.y -= static_cast<float>(dirty.y);
+                shifted.p4.x -= static_cast<float>(dirty.x);
+                shifted.p4.y -= static_cast<float>(dirty.y);
+                golden::stampShape(scratch, shifted);
+                markUserPaintedLayer0Rect(dirty.x, dirty.y, dirty.width, dirty.height, scratch.rawData());
+            } else if (pixelsChanged) {
+                markUserPaintedLayer0FromDiff(beforeFull, afterFull);
+            }
+        }
+        const bool maskChanged = (m_layerStack.activeIndex() == 0 && beforeMask != m_baseBackgroundMask);
+        if (pixelsChanged || maskChanged) {
+            std::unique_ptr<golden::Command> inner;
+            if (pixelsChanged) {
+                inner = std::make_unique<golden::PaintStrokeCommand>(
+                    activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
+                    static_cast<size_t>(m_layerStack.activeIndex()));
+            }
+            pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
+
+            const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
+            const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
+            m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
+            m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+            m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+            invalidateLayerThumbnail(m_layerStack.activeIndex());
+            m_isModified = true;
+
+            emit lastStrokeChanged();
+            emit isModifiedChanged();
+            emit canUndoChanged();
+            emit canRedoChanged();
+            emit historyChanged();
+            emit layersChanged();
+            committed = true;
+        }
+    }
+
     m_shapeBoxActive = false;
     m_isCreatingShape = false;
     m_shapeUseExplicitPoints = false;
@@ -7116,7 +7108,7 @@ bool GoldenCanvasItem::commitActiveShape() {
     m_shapeFlipV = false;
     emit shapeBoxChanged();
     markPixelsDirty();
-    return stamped;
+    return committed;
 }
 
 void GoldenCanvasItem::cancelActiveShape() {
@@ -7338,60 +7330,6 @@ void GoldenCanvasItem::ensureStickerCatalogLoaded() const {
     }
     m_stickerCatalogInitialized = true;
 
-    struct BuiltinSvg {
-        const char* name;
-        const char* resPath;
-    };
-    static constexpr BuiltinSvg kBuiltins[12] = {
-        {"Star", ":/assets/stickers/emoji_u2b50.svg"},
-        {"Heart", ":/assets/stickers/emoji_u2764.svg"},
-        {"Sun", ":/assets/stickers/emoji_u2600.svg"},
-        {"Cloud", ":/assets/stickers/emoji_u2601.svg"},
-        {"Rainbow", ":/assets/stickers/emoji_u1f308.svg"},
-        {"Flower", ":/assets/stickers/emoji_u1f338.svg"},
-        {"Flame", ":/assets/stickers/emoji_u1f525.svg"},
-        {"Rocket", ":/assets/stickers/emoji_u1f680.svg"},
-        {"Idea", ":/assets/stickers/emoji_u1f4a1.svg"},
-        {"Music", ":/assets/stickers/emoji_u1f3b5.svg"},
-        {"Smile", ":/assets/stickers/emoji_u1f600.svg"},
-        {"Sunglasses", ":/assets/stickers/emoji_u1f60e.svg"}
-    };
-
-    m_figurativeStickers.reserve(12);
-    for (const auto& item : kBuiltins) {
-        golden::Canvas c(128, 128, {0, 0, 0, 0});
-        if (loadStickerOrExternalCanvas(QString::fromUtf8(item.resPath), c)) {
-            StickerEntry entry;
-            entry.name = QString::fromUtf8(item.name);
-            entry.thumbnailUrl = makeThumbnailDataUrl(c, false);
-            entry.image = std::move(c);
-            m_figurativeStickers.push_back(std::move(entry));
-        }
-    }
-
-    struct BuiltinTex {
-        const char* name;
-        golden::ProceduralTexture type;
-    };
-    static constexpr BuiltinTex kTextures[6] = {
-        {"Wood", golden::ProceduralTexture::Wood},
-        {"Stone", golden::ProceduralTexture::Stone},
-        {"Fabric", golden::ProceduralTexture::Fabric},
-        {"Paper", golden::ProceduralTexture::Paper},
-        {"Grid", golden::ProceduralTexture::Grid},
-        {"Dots", golden::ProceduralTexture::Dots}
-    };
-
-    m_textureStickers.reserve(6);
-    for (const auto& tex : kTextures) {
-        golden::Canvas c = golden::generateProceduralTexture(tex.type, 128, 128);
-        StickerEntry entry;
-        entry.name = QString::fromUtf8(tex.name);
-        entry.thumbnailUrl = makeThumbnailDataUrl(c, true);
-        entry.image = std::move(c);
-        m_textureStickers.push_back(std::move(entry));
-    }
-
     const QString customDirPath = customStickersDir();
     if (!customDirPath.isEmpty()) {
         QDir dir(customDirPath);
@@ -7479,33 +7417,14 @@ QString saveCustomStickerPng(const QString& name, const golden::Canvas& canvas) 
 
 } // namespace
 
-int GoldenCanvasItem::stickerCategory() const {
-    return m_stickerCategory;
-}
-
-void GoldenCanvasItem::setStickerCategory(int category) {
-    const int clamped = std::clamp(category, 0, 2);
-    if (m_stickerCategory != clamped) {
-        m_stickerCategory = clamped;
-        emit stickerCatalogChanged();
-    }
-}
-
 QVariantList GoldenCanvasItem::stickerCatalog() const {
     ensureStickerCatalogLoaded();
-    const std::vector<StickerEntry>* src = &m_figurativeStickers;
-    if (m_stickerCategory == 1) {
-        src = &m_textureStickers;
-    } else if (m_stickerCategory == 2) {
-        src = &m_customStickers;
-    }
-
     QVariantList out;
-    for (size_t i = 0; i < src->size(); ++i) {
+    for (size_t i = 0; i < m_customStickers.size(); ++i) {
         QVariantMap m;
         m[QStringLiteral("index")] = static_cast<int>(i);
-        m[QStringLiteral("name")] = (*src)[i].name;
-        m[QStringLiteral("thumbnailUrl")] = (*src)[i].thumbnailUrl;
+        m[QStringLiteral("name")] = m_customStickers[i].name;
+        m[QStringLiteral("thumbnailUrl")] = m_customStickers[i].thumbnailUrl;
         out.append(m);
     }
     return out;
@@ -7636,16 +7555,10 @@ bool GoldenCanvasItem::activateStickerCanvas(const golden::Canvas& src) {
 
 bool GoldenCanvasItem::selectCatalogSticker(int index) {
     ensureStickerCatalogLoaded();
-    const std::vector<StickerEntry>* src = &m_figurativeStickers;
-    if (m_stickerCategory == 1) {
-        src = &m_textureStickers;
-    } else if (m_stickerCategory == 2) {
-        src = &m_customStickers;
-    }
-    if (index < 0 || index >= static_cast<int>(src->size())) {
+    if (index < 0 || index >= static_cast<int>(m_customStickers.size())) {
         return false;
     }
-    return activateStickerCanvas((*src)[static_cast<size_t>(index)].image);
+    return activateStickerCanvas(m_customStickers[static_cast<size_t>(index)].image);
 }
 
 bool GoldenCanvasItem::addCustomSticker(const QString& filePath) {
@@ -7665,7 +7578,6 @@ bool GoldenCanvasItem::addCustomSticker(const QString& filePath) {
     entry.thumbnailUrl = makeThumbnailDataUrl(loaded, false);
     entry.image = loaded;
     m_customStickers.push_back(std::move(entry));
-    m_stickerCategory = 2;
     emit stickerCatalogChanged();
     return activateStickerCanvas(loaded);
 }
@@ -7725,7 +7637,6 @@ bool GoldenCanvasItem::createStickerFromSelection() {
     entry.thumbnailUrl = makeThumbnailDataUrl(stickerCanvas, false);
     entry.image = stickerCanvas;
     m_customStickers.push_back(std::move(entry));
-    m_stickerCategory = 2;
     emit stickerCatalogChanged();
 
     if (m_hasFloatingSelection) {
@@ -7759,77 +7670,6 @@ void GoldenCanvasItem::setStickerBoxRect(int x, int y, int width, int height) {
     }
 }
 
-bool GoldenCanvasItem::stampActiveSticker() {
-    if (!m_stickerBoxActive || isActiveLayerHidden() || m_stickerOpacity <= 0) {
-        return false;
-    }
-    auto& activeCanvas = m_layerStack.activeLayer().canvas();
-    const auto beforeFull = activeCanvas.rawData();
-    const auto beforeMask = (m_layerStack.activeIndex() == 0) ? m_baseBackgroundMask : std::vector<uint8_t>{};
-    const float dstX = static_cast<float>(m_stickerBoxRect.x());
-    const float dstY = static_cast<float>(m_stickerBoxRect.y());
-    const float dstW = static_cast<float>(std::max(1, m_stickerBoxRect.width()));
-    const float dstH = static_cast<float>(std::max(1, m_stickerBoxRect.height()));
-    const float rot = static_cast<float>(m_stickerRotation);
-    const float op = static_cast<float>(m_stickerOpacity) / 100.0f;
-    const golden::Rect dirty = golden::stampTransformedBuffer(
-        activeCanvas,
-        m_activeStickerCanvas.rawData().data(),
-        m_activeStickerCanvas.width(),
-        m_activeStickerCanvas.height(),
-        dstX, dstY, dstW, dstH, rot, m_stickerFlipH, m_stickerFlipV, op);
-    if (dirty.isEmpty()) {
-        return false;
-    }
-    const auto afterFull = activeCanvas.rawData();
-    const bool pixelsChanged = (beforeFull != afterFull);
-    if (m_layerStack.activeIndex() == 0) {
-        if (!m_canvasTransparent) {
-            golden::Canvas scratch(dirty.width, dirty.height, {0, 0, 0, 0});
-            golden::stampTransformedBuffer(
-                scratch,
-                m_activeStickerCanvas.rawData().data(),
-                m_activeStickerCanvas.width(),
-                m_activeStickerCanvas.height(),
-                dstX - static_cast<float>(dirty.x),
-                dstY - static_cast<float>(dirty.y),
-                dstW, dstH, rot, m_stickerFlipH, m_stickerFlipV, op);
-            markUserPaintedLayer0Rect(dirty.x, dirty.y, dirty.width, dirty.height, scratch.rawData());
-        } else if (pixelsChanged) {
-            markUserPaintedLayer0FromDiff(beforeFull, afterFull);
-        }
-    }
-    const bool maskChanged = (m_layerStack.activeIndex() == 0 && beforeMask != m_baseBackgroundMask);
-    if (!pixelsChanged && !maskChanged) {
-        return false;
-    }
-
-    std::unique_ptr<golden::Command> inner;
-    if (pixelsChanged) {
-        inner = std::make_unique<golden::PaintStrokeCommand>(
-            activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
-            static_cast<size_t>(m_layerStack.activeIndex()));
-    }
-    pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
-
-    const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
-    const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
-    m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
-    m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
-    m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
-    invalidateLayerThumbnail(m_layerStack.activeIndex());
-    m_isModified = true;
-
-    emit lastStrokeChanged();
-    emit isModifiedChanged();
-    emit canUndoChanged();
-    emit canRedoChanged();
-    emit historyChanged();
-    emit layersChanged();
-    markPixelsDirty();
-    return true;
-}
-
 bool GoldenCanvasItem::commitActiveSticker() {
     if (!m_stickerBoxActive) {
         return false;
@@ -7838,7 +7678,72 @@ bool GoldenCanvasItem::commitActiveSticker() {
         emit hiddenLayerActionBlocked();
         return false;
     }
-    const bool stamped = stampActiveSticker();
+
+    bool committed = false;
+    if (m_stickerOpacity > 0) {
+        auto& activeCanvas = m_layerStack.activeLayer().canvas();
+        const auto beforeFull = activeCanvas.rawData();
+        const auto beforeMask = (m_layerStack.activeIndex() == 0) ? m_baseBackgroundMask : std::vector<uint8_t>{};
+        const float dstX = static_cast<float>(m_stickerBoxRect.x());
+        const float dstY = static_cast<float>(m_stickerBoxRect.y());
+        const float dstW = static_cast<float>(std::max(1, m_stickerBoxRect.width()));
+        const float dstH = static_cast<float>(std::max(1, m_stickerBoxRect.height()));
+        const float rot = static_cast<float>(m_stickerRotation);
+        const float op = static_cast<float>(m_stickerOpacity) / 100.0f;
+        const golden::Rect dirty = golden::stampTransformedBuffer(
+            activeCanvas,
+            m_activeStickerCanvas.rawData().data(),
+            m_activeStickerCanvas.width(),
+            m_activeStickerCanvas.height(),
+            dstX, dstY, dstW, dstH, rot, m_stickerFlipH, m_stickerFlipV, op);
+        if (!dirty.isEmpty()) {
+            const auto afterFull = activeCanvas.rawData();
+            const bool pixelsChanged = (beforeFull != afterFull);
+            if (m_layerStack.activeIndex() == 0) {
+                if (!m_canvasTransparent) {
+                    golden::Canvas scratch(dirty.width, dirty.height, {0, 0, 0, 0});
+                    golden::stampTransformedBuffer(
+                        scratch,
+                        m_activeStickerCanvas.rawData().data(),
+                        m_activeStickerCanvas.width(),
+                        m_activeStickerCanvas.height(),
+                        dstX - static_cast<float>(dirty.x),
+                        dstY - static_cast<float>(dirty.y),
+                        dstW, dstH, rot, m_stickerFlipH, m_stickerFlipV, op);
+                    markUserPaintedLayer0Rect(dirty.x, dirty.y, dirty.width, dirty.height, scratch.rawData());
+                } else if (pixelsChanged) {
+                    markUserPaintedLayer0FromDiff(beforeFull, afterFull);
+                }
+            }
+            const bool maskChanged = (m_layerStack.activeIndex() == 0 && beforeMask != m_baseBackgroundMask);
+            if (pixelsChanged || maskChanged) {
+                std::unique_ptr<golden::Command> inner;
+                if (pixelsChanged) {
+                    inner = std::make_unique<golden::PaintStrokeCommand>(
+                        activeCanvas.width(), activeCanvas.height(), beforeFull, afterFull,
+                        static_cast<size_t>(m_layerStack.activeIndex()));
+                }
+                pushWithMaskPatch(std::move(inner), beforeMask, m_baseBackgroundMask);
+
+                const golden::Rect valid = m_layerStack.renderCompositeRegion(dirty);
+                const size_t totalPx = static_cast<size_t>(m_layerStack.width()) * static_cast<size_t>(m_layerStack.height());
+                m_lastStrokeRecomposedFull = (m_layerStack.lastCompositePixelCount() == totalPx);
+                m_lastUpdatedRegion = QRect(valid.x, valid.y, valid.width, valid.height);
+                m_lastCompositePixelCount = static_cast<int>(m_layerStack.lastCompositePixelCount());
+                invalidateLayerThumbnail(m_layerStack.activeIndex());
+                m_isModified = true;
+
+                emit lastStrokeChanged();
+                emit isModifiedChanged();
+                emit canUndoChanged();
+                emit canRedoChanged();
+                emit historyChanged();
+                emit layersChanged();
+                committed = true;
+            }
+        }
+    }
+
     m_stickerBoxActive = false;
     m_stickerRotation = 0.0;
     m_stickerFlipH = false;
@@ -7847,7 +7752,7 @@ bool GoldenCanvasItem::commitActiveSticker() {
     m_activeStickerCanvas = golden::Canvas(1, 1);
     emit stickerBoxChanged();
     markPixelsDirty();
-    return stamped;
+    return committed;
 }
 
 void GoldenCanvasItem::cancelActiveSticker() {

@@ -5,15 +5,6 @@
 
 namespace golden {
 
-enum class ProceduralTexture : int {
-    Wood = 0,
-    Stone = 1,
-    Fabric = 2,
-    Paper = 3,
-    Grid = 4,
-    Dots = 5
-};
-
 struct StickerTransform {
     float dstX = 0.0f;
     float dstY = 0.0f;
@@ -43,7 +34,5 @@ Rect stampTransformedBuffer(Canvas& dst,
                             bool flipHorizontal = false,
                             bool flipVertical = false,
                             float opacity = 1.0f);
-
-Canvas generateProceduralTexture(ProceduralTexture type, int width, int height);
 
 } // namespace golden

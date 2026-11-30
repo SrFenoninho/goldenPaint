@@ -2373,20 +2373,6 @@ ApplicationWindow {
                         }
 
                         FluentButton {
-                            id: btnShapeStamp
-                            objectName: "btnShapeStamp"
-                            text: "\uea48"
-                            font.family: phosphorFont.name
-                            font.pixelSize: 16
-                            padding: 0
-                            width: 32
-                            height: 32
-                            ToolTip.visible: hovered
-                            ToolTip.text: i18n.t("common.stamp")
-                            onClicked: canvasItem.stampActiveShape()
-                        }
-
-                        FluentButton {
                             id: btnShapeCommit
                             objectName: "btnShapeCommit"
                             text: "\ue182"
@@ -2667,20 +2653,6 @@ ApplicationWindow {
                             ToolTip.visible: hovered
                             ToolTip.text: i18n.t("common.cancel")
                             onClicked: canvasItem.cancelActiveSticker()
-                        }
-
-                        FluentButton {
-                            id: btnStickerStamp
-                            objectName: "btnStickerStamp"
-                            text: "\uea48"
-                            font.family: phosphorFont.name
-                            font.pixelSize: 16
-                            padding: 0
-                            width: 32
-                            height: 32
-                            ToolTip.visible: hovered
-                            ToolTip.text: i18n.t("common.stamp")
-                            onClicked: canvasItem.stampActiveSticker()
                         }
 
                         FluentButton {

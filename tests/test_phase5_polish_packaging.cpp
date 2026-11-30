@@ -45,21 +45,31 @@ void clickVisual(QQuickWindow* win, QQuickItem* item) {
 }
 
 void testStickersEffectsFontsAndZoom(QQuickWindow* window, GoldenCanvasItem* canvasItem) {
-    // 1. StickersPanel: PT-PT "Autocolantes", cartoes sem overflow, estado vazio em Proprios, botoes desativados
+    // 1. StickersPanel: custom stickers only, empty hint when empty, buttons disabled when inactive, cards without overflow
     window->setProperty("activeTab", 5);
     QCoreApplication::processEvents();
 
-    auto* btnCatFig = findVisual(window->contentItem(), QStringLiteral("btnStickerCatFigurative"));
-    CHECK(btnCatFig != nullptr);
-    CHECK(btnCatFig->property("text").toString() == QStringLiteral("Stickers"));
-
-    auto* btnPanelStickerStamp = findVisual(window->contentItem(), QStringLiteral("btnPanelStickerStamp"));
+    auto* btnPanelStickerCancel = findVisual(window->contentItem(), QStringLiteral("btnPanelStickerCancel"));
     auto* btnStickerRotLeft = findVisual(window->contentItem(), QStringLiteral("btnStickerRotLeft"));
-    CHECK(btnPanelStickerStamp != nullptr && !btnPanelStickerStamp->isEnabled());
+    auto* lblEmpty = findVisual(window->contentItem(), QStringLiteral("lblEmptyCustomStickers"));
+    CHECK(btnPanelStickerCancel != nullptr && !btnPanelStickerCancel->isEnabled());
     CHECK(btnStickerRotLeft != nullptr && !btnStickerRotLeft->isEnabled());
+    CHECK(lblEmpty != nullptr && lblEmpty->isVisible());
+    CHECK(canvasItem->stickerCatalog().isEmpty());
 
+    QTemporaryDir stickerTmp;
+    CHECK(stickerTmp.isValid());
+    const QString sPath = stickerTmp.filePath(QStringLiteral("star_custom.png"));
+    QImage sImg(32, 32, QImage::Format_RGBA8888);
+    sImg.fill(QColor(240, 180, 20, 255));
+    CHECK(sImg.save(sPath, "PNG"));
+    CHECK(canvasItem->addCustomSticker(sPath));
+    canvasItem->cancelActiveSticker();
+    QCoreApplication::processEvents();
+
+    CHECK(!lblEmpty->isVisible());
     const int catalogCount = canvasItem->stickerCatalog().size();
-    CHECK(catalogCount >= 12);
+    CHECK(catalogCount == 1);
     for (int i = 0; i < catalogCount; ++i) {
         auto* card = findVisual(window->contentItem(), QStringLiteral("btnStickerItem%1").arg(i));
         auto* lbl = findVisual(window->contentItem(), QStringLiteral("lblStickerItem%1").arg(i));
@@ -68,13 +78,6 @@ void testStickersEffectsFontsAndZoom(QQuickWindow* window, GoldenCanvasItem* can
         CHECK(rel.y() >= 0.0);
         CHECK(rel.y() + lbl->height() <= card->height() + 0.5);
     }
-
-    canvasItem->setStickerCategory(2);
-    QCoreApplication::processEvents();
-    auto* lblEmpty = findVisual(window->contentItem(), QStringLiteral("lblEmptyCustomStickers"));
-    CHECK(lblEmpty != nullptr && lblEmpty->isVisible());
-    canvasItem->setStickerCategory(0);
-    QCoreApplication::processEvents();
 
     // 2. EffectsPanel: alinhamento Repor/Aplicar e Intensidade desativada em Normal
     window->setProperty("activeTab", 6);
@@ -162,11 +165,11 @@ void testLayersBrushesHistoryTitleAndOverlays(QQuickWindow* window, GoldenCanvas
     CHECK(!btnDown->isEnabled());
     CHECK(!btnMerge->isEnabled());
 
-    // 2. ShapesPanel: botao Carimbo desativado sem forma ativa + Retangulo arredondado distinto
+    // 2. ShapesPanel: Cancel button disabled when no shape is active
     window->setProperty("activeTab", 4);
     QCoreApplication::processEvents();
-    auto* btnShapeStamp = findVisual(window->contentItem(), QStringLiteral("btnPanelShapeStamp"));
-    CHECK(btnShapeStamp != nullptr && !btnShapeStamp->isEnabled());
+    auto* btnShapeCancel = findVisual(window->contentItem(), QStringLiteral("btnPanelShapeCancel"));
+    CHECK(btnShapeCancel != nullptr && !btnShapeCancel->isEnabled());
 
     // 3. BrushesPanel: Borracha oculta conta-gotas e paleta de cores
     window->setProperty("activeTab", 0);

@@ -32,14 +32,6 @@
 - **Source**: https://github.com/sammycage/plutovg
 - **License File**: `src/core/plutovg/LICENSE`
 
-## Google Noto Emoji (2D SVG)
-- **Asset**: 12 SVG vector icons for the 2D sticker catalog
-- **Authors**: Google LLC and Noto Emoji contributors
-- **Version**: 2.042
-- **License**: Apache License 2.0
-- **Source**: https://github.com/googlefonts/noto-emoji
-- **License File**: `src/app/assets/stickers/LICENSE`
-
 ## UI SVG Icons (Brushes and Tabs)
 - **Asset**: 14 SVG vector icons in `src/app/assets/icons/brancos/` and `src/app/assets/icons/coloridos/`
 - **Source**: Original Golden Paint project vector assets (no proprietary assets)

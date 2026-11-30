@@ -515,7 +515,6 @@ void testPersistentStickersSvgAndRotationAA(QQuickWindow* window, GoldenCanvasIt
 
     // Nova instancia recarrega automaticamente os 2 autocolantes do disco
     GoldenCanvasItem readerItem;
-    readerItem.setStickerCategory(2);
     const QVariantList reloaded = readerItem.stickerCatalog();
     CHECK(reloaded.size() == 2);
     CHECK(readerItem.selectCatalogSticker(0));
@@ -529,15 +528,13 @@ void testPersistentStickersSvgAndRotationAA(QQuickWindow* window, GoldenCanvasIt
 
     // Terceira instancia confirma persistencia da eliminacao
     GoldenCanvasItem verifyItem;
-    verifyItem.setStickerCategory(2);
     CHECK(verifyItem.stickerCatalog().size() == 1);
 
     // 3. UI: botao cancelar (X) no overlay de autocolante e botao eliminar no cartao
     window->setProperty("activeTab", 5);
     canvasItem->newDocument(200, 160);
-    canvasItem->setStickerCategory(0);
     QCoreApplication::processEvents();
-    CHECK(canvasItem->selectCatalogSticker(0));
+    CHECK(canvasItem->addCustomSticker(pngPath));
     QCoreApplication::processEvents();
     auto* btnStickerCancel = findVisual(window->contentItem(), QStringLiteral("btnStickerCancel"));
     CHECK(btnStickerCancel != nullptr && btnStickerCancel->isVisible());

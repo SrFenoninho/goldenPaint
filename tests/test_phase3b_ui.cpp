@@ -1,9 +1,11 @@
 #include <QApplication>
+#include <QImage>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QSignalSpy>
 #include <QStringList>
+#include <QTemporaryDir>
 #include <QTest>
 #include <cmath>
 #include <iostream>
@@ -153,21 +155,25 @@ int main(int argc, char* argv[]) {
         CHECK(spy.count() >= 1);
         spy.clear();
 
-        // 2.7 Carimbar forma
+        // 2.7 Confirmar forma
         canvasItem->setShapeType(static_cast<int>(golden::ShapeType::Rectangle));
         canvasItem->setShapeHasFill(true);
         canvasItem->setShapeFillColor(QColor(200, 40, 40, 255));
         CHECK(canvasItem->beginShapeBox(5, 5, 30, 30));
-        CHECK(canvasItem->stampActiveShape());
+        CHECK(canvasItem->commitActiveShape());
         CHECK(spy.count() >= 1);
-        canvasItem->cancelActiveShape();
         spy.clear();
 
-        // 2.8 Carimbar autocolante
-        CHECK(canvasItem->selectCatalogSticker(0));
-        CHECK(canvasItem->stampActiveSticker());
+        // 2.8 Confirmar autocolante personalizado
+        QTemporaryDir stickerTmp;
+        CHECK(stickerTmp.isValid());
+        const QString sPath = stickerTmp.filePath(QStringLiteral("custom.png"));
+        QImage sImg(16, 16, QImage::Format_RGBA8888);
+        sImg.fill(QColor(40, 120, 240, 255));
+        CHECK(sImg.save(sPath, "PNG"));
+        CHECK(canvasItem->addCustomSticker(sPath));
+        CHECK(canvasItem->commitActiveSticker());
         CHECK(spy.count() >= 1);
-        canvasItem->cancelActiveSticker();
         spy.clear();
 
         // 2.9 Aplicar efeito

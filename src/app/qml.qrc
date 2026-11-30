@@ -13,6 +13,7 @@
         <file>qml/ZoomControls.qml</file>
         <file>qml/BrushesPanel.qml</file>
         <file>qml/ShapesPanel.qml</file>
+        <file>qml/ShapeIcon.qml</file>
         <file>qml/StickersPanel.qml</file>
         <file>qml/TextPanel.qml</file>
         <file>qml/EffectsPanel.qml</file>
@@ -41,17 +42,5 @@
         <file>assets/icons/coloridos/giz-de-cera.svg</file>
         <file>assets/icons/coloridos/spray.svg</file>
         <file>assets/icons/coloridos/balde-tinta.svg</file>
-        <file>assets/stickers/emoji_u2b50.svg</file>
-        <file>assets/stickers/emoji_u2764.svg</file>
-        <file>assets/stickers/emoji_u2600.svg</file>
-        <file>assets/stickers/emoji_u2601.svg</file>
-        <file>assets/stickers/emoji_u1f308.svg</file>
-        <file>assets/stickers/emoji_u1f338.svg</file>
-        <file>assets/stickers/emoji_u1f525.svg</file>
-        <file>assets/stickers/emoji_u1f680.svg</file>
-        <file>assets/stickers/emoji_u1f4a1.svg</file>
-        <file>assets/stickers/emoji_u1f3b5.svg</file>
-        <file>assets/stickers/emoji_u1f600.svg</file>
-        <file>assets/stickers/emoji_u1f60e.svg</file>
     </qresource>
 </RCC>

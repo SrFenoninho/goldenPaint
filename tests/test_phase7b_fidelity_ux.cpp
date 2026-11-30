@@ -692,7 +692,13 @@ void testB21B22B33B34B35B39(QQuickWindow* window, GoldenCanvasItem* canvasItem) 
     GoldenCanvasItem::setSettingsFileOverride(QString());
 
     // Sticker cancel resets flipH/flipV/opacity
-    CHECK(canvasItem->selectCatalogSticker(0));
+    const QString customStPath = tmpIni.filePath(QStringLiteral("custom_st.png"));
+    {
+        QImage sImg(24, 24, QImage::Format_RGBA8888);
+        sImg.fill(QColor(200, 50, 120, 255));
+        CHECK(sImg.save(customStPath, "PNG"));
+    }
+    CHECK(canvasItem->addCustomSticker(customStPath));
     canvasItem->setStickerFlipH(true);
     canvasItem->setStickerFlipV(true);
     canvasItem->setStickerOpacity(45);

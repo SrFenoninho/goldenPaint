@@ -266,22 +266,26 @@ void testQmlShapesAndLassoRealEvents() {
     QCoreApplication::processEvents();
 
     CHECK(canvas->shapeBoxActive());
-    // Antes de estampar ou confirmar, a camada ativa continua branca (255,255,255)
+    // Before confirming, active layer remains white (255,255,255)
     CHECK(canvas->pixelColor(70, 70) == QColor(255, 255, 255, 255));
 
-    // Clicar no botao Carimbo: grava na camada ativa mas mantem shapeBoxActive == true
-    auto* btnShapeStamp = win->findChild<QQuickItem*>(QStringLiteral("btnShapeStamp"));
-    CHECK(btnShapeStamp != nullptr);
-    clickItem(btnShapeStamp);
-    CHECK(canvas->shapeBoxActive());
-    // Paleta swatch_5 = #ec1c24 -> R=236, G=28, B=36
+    // Confirm first ellipse at (40,40)-(100,100)
+    auto* btnShapeCommit = win->findChild<QQuickItem*>(QStringLiteral("btnShapeCommit"));
+    CHECK(btnShapeCommit != nullptr);
+    clickItem(btnShapeCommit);
+    CHECK(!canvas->shapeBoxActive());
+    // Palette swatch_5 = #ec1c24 -> R=236, G=28, B=36
     CHECK(canvas->pixelColor(70, 70) == QColor(236, 28, 36, 255));
 
-    // Mover a caixa ativa por (+110, 0) e clicar Confirmar
+    // Draw a second ellipse, drag its active box by (+110, 0), and confirm
+    QTest::mousePress(win, Qt::LeftButton, Qt::NoModifier, pStart);
+    QTest::mouseMove(win, pEnd);
+    QTest::mouseRelease(win, Qt::LeftButton, Qt::NoModifier, pEnd);
+    QCoreApplication::processEvents();
+    CHECK(canvas->shapeBoxActive());
+
     auto* shapeMoveArea = win->findChild<QQuickItem*>(QStringLiteral("shapeMoveArea"));
-    auto* btnShapeCommit = win->findChild<QQuickItem*>(QStringLiteral("btnShapeCommit"));
     CHECK(shapeMoveArea != nullptr);
-    CHECK(btnShapeCommit != nullptr);
 
     const QPoint m0 = shapeMoveArea->mapToScene(QPointF(shapeMoveArea->width() * 0.5, shapeMoveArea->height() * 0.5)).toPoint();
     const QPoint m1(m0.x() + 110, m0.y());
@@ -292,7 +296,7 @@ void testQmlShapesAndLassoRealEvents() {
 
     clickItem(btnShapeCommit);
     CHECK(!canvas->shapeBoxActive());
-    // Centro da segunda elipse: 70 + 110 = 180 -> (180, 70) preenchido a #ec1c24
+    // Center of second ellipse: 70 + 110 = 180 -> (180, 70) filled with #ec1c24
     CHECK(canvas->pixelColor(180, 70) == QColor(236, 28, 36, 255));
 
     // Ctrl+Z desfaz a segunda elipse mantendo o Carimbo anterior intacto

@@ -118,80 +118,6 @@ void testStampTransformMath() {
     CHECK(board.pixel(11, 3) == green);
 }
 
-void testProceduralTextures() {
-    const golden::ProceduralTexture types[6] = {
-        golden::ProceduralTexture::Wood,
-        golden::ProceduralTexture::Stone,
-        golden::ProceduralTexture::Fabric,
-        golden::ProceduralTexture::Paper,
-        golden::ProceduralTexture::Grid,
-        golden::ProceduralTexture::Dots
-    };
-
-    std::vector<golden::Canvas> generated;
-    for (int i = 0; i < 6; ++i) {
-        golden::Canvas t1 = golden::generateProceduralTexture(types[i], 64, 64);
-        golden::Canvas t2 = golden::generateProceduralTexture(types[i], 64, 64);
-        CHECK(t1.width() == 64);
-        CHECK(t1.height() == 64);
-        CHECK(t1.rawData() == t2.rawData());
-        generated.push_back(std::move(t1));
-    }
-
-    // Conta: 6 texturas procedimentais => C(6,2) = 15 pares distintos.
-    int distinctPairs = 0;
-    for (size_t i = 0; i < generated.size(); ++i) {
-        for (size_t j = i + 1; j < generated.size(); ++j) {
-            if (generated[i].rawData() != generated[j].rawData()) {
-                distinctPairs++;
-            }
-        }
-    }
-    CHECK(distinctPairs == 15);
-
-    // Conta Grid 64x64: stepX = 64 / 4 = 16 => x=0 e x=16 estao sobre linha (74, 128, 196, 255), x=3,y=5 e fundo (245, 248, 252, 255).
-    const golden::Canvas& grid = generated[4];
-    CHECK(grid.pixel(0, 5) == (golden::Color{74, 128, 196, 255}));
-    CHECK(grid.pixel(16, 5) == (golden::Color{74, 128, 196, 255}));
-    CHECK(grid.pixel(3, 5) == (golden::Color{245, 248, 252, 255}));
-}
-
-void testStickerAssetsAndLicense() {
-    QFile lic(QStringLiteral(REPO_SOURCE_DIR) + "/src/app/assets/stickers/LICENSE");
-    CHECK(lic.exists());
-    CHECK(lic.open(QIODevice::ReadOnly));
-    const QString licText = QString::fromUtf8(lic.readAll());
-    CHECK(licText.contains("Apache License"));
-    CHECK(licText.contains("Version 2.0"));
-
-    QFile tp(QStringLiteral(REPO_SOURCE_DIR) + "/THIRD_PARTY");
-    CHECK(tp.exists());
-    CHECK(tp.open(QIODevice::ReadOnly));
-    const QString tpText = QString::fromUtf8(tp.readAll());
-    CHECK(tpText.contains("Noto Emoji"));
-    CHECK(tpText.contains("Apache"));
-
-    const char* svgResources[12] = {
-        ":/assets/stickers/emoji_u2b50.svg",
-        ":/assets/stickers/emoji_u2764.svg",
-        ":/assets/stickers/emoji_u2600.svg",
-        ":/assets/stickers/emoji_u2601.svg",
-        ":/assets/stickers/emoji_u1f308.svg",
-        ":/assets/stickers/emoji_u1f338.svg",
-        ":/assets/stickers/emoji_u1f525.svg",
-        ":/assets/stickers/emoji_u1f680.svg",
-        ":/assets/stickers/emoji_u1f4a1.svg",
-        ":/assets/stickers/emoji_u1f3b5.svg",
-        ":/assets/stickers/emoji_u1f600.svg",
-        ":/assets/stickers/emoji_u1f60e.svg"
-    };
-    for (const char* res : svgResources) {
-        QFile f(QString::fromUtf8(res));
-        CHECK(f.exists());
-        CHECK(f.size() > 100);
-    }
-}
-
 void testStickersUiAndExternalImages() {
     QTemporaryDir customDir;
     CHECK(customDir.isValid());
@@ -209,7 +135,7 @@ void testStickersUiAndExternalImages() {
 
     auto* canvas = win->findChild<GoldenCanvasItem*>("canvasItem");
     CHECK(canvas != nullptr);
-    canvas->newDocument(240, 180);
+    canvas->newDocument(200, 160);
     QCoreApplication::processEvents();
 
     auto* btnTabStickers = findVisualItem(win->contentItem(), "btnTabStickers");
@@ -219,85 +145,38 @@ void testStickersUiAndExternalImages() {
     CHECK(canvas->currentTool() == GoldenCanvasItem::StickerTool);
 
     auto* stickersPanel = findVisualItem(win->contentItem(), "stickersPanel");
-    auto* catFig = findVisualItem(win->contentItem(), "btnStickerCatFigurative");
-    auto* catTex = findVisualItem(win->contentItem(), "btnStickerCatTextures");
-    auto* catCus = findVisualItem(win->contentItem(), "btnStickerCatCustom");
     auto* galleryScroll = findVisualItem(win->contentItem(), "stickerGalleryScroll");
+    auto* btnAddCustom = findVisualItem(win->contentItem(), "btnAddCustomSticker");
+    auto* btnMakeSticker = findVisualItem(win->contentItem(), "btnCreateStickerFromSelection");
+    auto* lblEmpty = findVisualItem(win->contentItem(), "lblEmptyCustomStickers");
     CHECK(stickersPanel != nullptr && stickersPanel->isVisible());
-    CHECK(catFig != nullptr && std::abs(catFig->height() - 40.0) <= 2.0);
-    CHECK(catTex != nullptr && std::abs(catTex->height() - 40.0) <= 2.0);
-    CHECK(catCus != nullptr && std::abs(catCus->height() - 40.0) <= 2.0);
     CHECK(galleryScroll != nullptr && galleryScroll->isVisible());
+    CHECK(btnAddCustom != nullptr && btnAddCustom->isVisible());
+    CHECK(btnMakeSticker != nullptr && btnMakeSticker->isVisible() && !btnMakeSticker->isEnabled());
+    CHECK(lblEmpty != nullptr && lblEmpty->isVisible());
+    CHECK(canvas->stickerCatalog().isEmpty());
 
-    // Conta: categoria 0 contem os 12 autocolantes figurativos SVG.
-    CHECK(canvas->stickerCatalog().size() == 12);
+    // Predefined category tabs and Stamp buttons must not exist
+    CHECK(findVisualItem(win->contentItem(), "btnStickerCatFigurative") == nullptr);
+    CHECK(findVisualItem(win->contentItem(), "btnStickerCatTextures") == nullptr);
+    CHECK(findVisualItem(win->contentItem(), "btnStickerCatCustom") == nullptr);
+    CHECK(findVisualItem(win->contentItem(), "btnPanelStickerStamp") == nullptr);
+    CHECK(findVisualItem(win->contentItem(), "btnStickerStamp") == nullptr);
 
-    auto* item0 = findVisualItem(win->contentItem(), "btnStickerItem0");
-    CHECK(item0 != nullptr);
-    QTRY_VERIFY_WITH_TIMEOUT(item0->isVisible() && item0->width() >= 20.0 && item0->height() >= 20.0 &&
-                             item0->mapToScene(QPointF(0, 0)).x() > 100.0, 2000);
-    clickItem(win, item0);
-    CHECK(canvas->stickerBoxActive());
-
-    auto* overlay = findVisualItem(win->contentItem(), "stickerBoxOverlay");
-    CHECK(overlay != nullptr && overlay->isVisible());
-    // Conta: tela 240x180, autocolante 128x128 => maxW = 180, maxH = 135 => 128x128 centrado em ((240-128)/2, (180-128)/2) = (56, 26).
-    CHECK(canvas->stickerBoxRect() == QRect(56, 26, 128, 128));
-
-    // Carimbo mantem a caixa ativa e grava no historico
-    auto* btnStamp = findVisualItem(win->contentItem(), "btnPanelStickerStamp");
-    auto* btnCommit = findVisualItem(win->contentItem(), "btnPanelStickerCommit");
-    CHECK(btnStamp != nullptr && btnCommit != nullptr);
-    clickItem(win, btnStamp);
-    CHECK(canvas->stickerBoxActive());
-    CHECK(canvas->canUndo());
-
-    canvas->setStickerBoxRect(10, 10, 64, 64);
-    canvas->setStickerOpacity(50);
-    QCoreApplication::processEvents();
-    clickItem(win, btnCommit);
-    CHECK(!canvas->stickerBoxActive());
-
-    // Undo / Redo reais por teclado
-    QTest::keyClick(win, Qt::Key_Z, Qt::ControlModifier);
-    QCoreApplication::processEvents();
-    QTest::keyClick(win, Qt::Key_Z, Qt::ControlModifier);
-    QCoreApplication::processEvents();
-    // Conta: apos anular as duas estampagens sobre tela nova branca, o centro (120, 90) volta a branco puro (255, 255, 255).
-    CHECK(canvas->pixelColor(120, 90) == QColor(255, 255, 255, 255));
-
-    QTest::keyClick(win, Qt::Key_Y, Qt::ControlModifier);
-    QCoreApplication::processEvents();
-    CHECK(canvas->pixelColor(120, 90) != QColor(255, 255, 255, 255));
-
-    // Categoria 1: 6 texturas procedimentais
-    clickItem(win, catTex);
-    CHECK(canvas->stickerCategory() == 1);
-    CHECK(canvas->stickerCatalog().size() == 6);
-    auto* texGridItem = findVisualItem(win->contentItem(), "btnStickerItem4");
-    CHECK(texGridItem != nullptr);
-    QTRY_VERIFY_WITH_TIMEOUT(texGridItem->isVisible() && texGridItem->width() >= 20.0 && texGridItem->height() >= 20.0 &&
-                             texGridItem->mapToScene(QPointF(0, 0)).x() > 100.0, 2000);
-    clickItem(win, texGridItem);
-    CHECK(canvas->stickerBoxActive());
-    clickItem(win, btnCommit);
-    CHECK(!canvas->stickerBoxActive());
-
-    // Categoria 2 ("Adicionar autocolante") + Menu -> "Inserir" com PNG, JPG e SVG externos em QTemporaryDir
     QTemporaryDir tmpDir;
     CHECK(tmpDir.isValid());
 
-    const QString pngPath = tmpDir.filePath("bloco_azul.png");
+    const QString pngPath = tmpDir.filePath("blue_block.png");
     QImage pngImg(32, 32, QImage::Format_RGBA8888);
     pngImg.fill(QColor(20, 100, 220, 255));
     CHECK(pngImg.save(pngPath, "PNG"));
 
-    const QString jpgPath = tmpDir.filePath("bloco_verde.jpg");
+    const QString jpgPath = tmpDir.filePath("green_block.jpg");
     QImage jpgImg(32, 32, QImage::Format_RGB888);
     jpgImg.fill(QColor(0, 200, 0));
     CHECK(jpgImg.save(jpgPath, "JPG", 100));
 
-    const QString svgPath = tmpDir.filePath("circulo_vermelho.svg");
+    const QString svgPath = tmpDir.filePath("red_square.svg");
     {
         QFile svgFile(svgPath);
         CHECK(svgFile.open(QIODevice::WriteOnly));
@@ -306,36 +185,47 @@ void testStickersUiAndExternalImages() {
         svgFile.close();
     }
 
-    canvas->newDocument(200, 160);
-    QCoreApplication::processEvents();
-
-    // 1) Adicionar autocolante personalizado SVG pela 3.a categoria via provider nativo
     auto mockProvider = std::make_shared<MockFileDialogProvider>();
     mockProvider->nextOpenFile = svgPath;
     GoldenCanvasItem::setFileDialogProvider(mockProvider);
 
-    clickItem(win, btnTabStickers);
-    clickItem(win, catCus);
-    CHECK(canvas->stickerCategory() == 2);
-    auto* btnAddCustom = findVisualItem(win->contentItem(), "btnAddCustomSticker");
-    CHECK(btnAddCustom != nullptr && btnAddCustom->isVisible());
     clickItem(win, btnAddCustom);
-
     CHECK(canvas->stickerCatalog().size() == 1);
+    CHECK(!lblEmpty->isVisible());
     CHECK(canvas->stickerBoxActive());
-    // Conta: SVG 40x40 centrado em 200x160 => ((200-40)/2, (160-40)/2) = (80, 60).
     CHECK(canvas->stickerBoxRect() == QRect(80, 60, 40, 40));
+
+    auto* btnCancel = findVisualItem(win->contentItem(), "btnPanelStickerCancel");
+    auto* btnCommit = findVisualItem(win->contentItem(), "btnPanelStickerCommit");
+    CHECK(btnCancel != nullptr && btnCommit != nullptr);
     canvas->setStickerOpacity(50);
     clickItem(win, btnCommit);
-    // Conta: vermelho (255, 0, 0) a 50 % sobre branco (255, 255, 255) => (255, round(127.5)=128, 128).
+    CHECK(!canvas->stickerBoxActive());
+
     const QColor cSvg = canvas->pixelColor(100, 80);
     CHECK(cSvg.red() == 255);
     CHECK(std::abs(cSvg.green() - 128) <= 1);
     CHECK(std::abs(cSvg.blue() - 128) <= 1);
 
-    // 2) Menu principal -> "Inserir" com PNG externo via provider nativo
-    mockProvider->nextOpenFile = pngPath;
+    // Re-select custom sticker from the grid, cancel it, then undo/redo previous commit
+    auto* item0 = findVisualItem(win->contentItem(), "btnStickerItem0");
+    CHECK(item0 != nullptr);
+    QTRY_VERIFY_WITH_TIMEOUT(item0->isVisible() && item0->width() >= 20.0 && item0->height() >= 20.0 &&
+                             item0->mapToScene(QPointF(0, 0)).x() > 100.0, 2000);
+    clickItem(win, item0);
+    CHECK(canvas->stickerBoxActive());
+    clickItem(win, btnCancel);
+    CHECK(!canvas->stickerBoxActive());
 
+    QTest::keyClick(win, Qt::Key_Z, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    CHECK(canvas->pixelColor(100, 80) == QColor(255, 255, 255, 255));
+    QTest::keyClick(win, Qt::Key_Y, Qt::ControlModifier);
+    QCoreApplication::processEvents();
+    CHECK(canvas->pixelColor(100, 80) != QColor(255, 255, 255, 255));
+
+    // Menu -> Insert external PNG
+    mockProvider->nextOpenFile = pngPath;
     auto* btnMenu = findVisualItem(win->contentItem(), "btnMenu");
     CHECK(btnMenu != nullptr);
     clickItem(win, btnMenu);
@@ -349,7 +239,7 @@ void testStickersUiAndExternalImages() {
     CHECK(canvas->pixelColor(sr.center().x(), sr.center().y()) == QColor(20, 100, 220, 255));
     GoldenCanvasItem::setFileDialogProvider(nullptr);
 
-    // 3) Inserir JPG externo e testar Undo
+    // External JPG insert + commit + Undo
     CHECK(canvas->insertExternalImage(jpgPath));
     CHECK(canvas->stickerBoxActive());
     canvas->setStickerBoxRect(10, 10, 32, 32);
@@ -370,10 +260,8 @@ int main(int argc, char* argv[]) {
     QGuiApplication app(argc, argv);
 
     testStampTransformMath();
-    testProceduralTextures();
-    testStickerAssetsAndLicense();
     testStickersUiAndExternalImages();
 
-    std::cout << "test_stickers: todos os testes aprovados\n";
+    std::cout << "test_stickers: all tests passed\n";
     return 0;
 }

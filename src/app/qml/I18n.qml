@@ -49,7 +49,6 @@ QtObject {
         "common.close": "Close",
         "common.reset": "Reset",
         "common.apply": "Apply",
-        "common.stamp": "Stamp",
         "common.clear": "Clear",
         "common.chooseColor": "Choose color",
         "common.customColor": "Custom color",
@@ -174,13 +173,11 @@ QtObject {
         "shapes.strokeTarget": "Outline",
         "shapes.fillTarget": "Fill",
 
-        "stickers.catStickers": "Stickers",
-        "stickers.catTextures": "Textures",
-        "stickers.catCustom": "Custom",
+        "stickers.title": "Custom stickers",
         "stickers.addBtn": "Add sticker",
         "stickers.addDialogTitle": "Add sticker",
         "stickers.addDialogFilter": "Images (*.svg *.png *.jpg *.jpeg *.bmp *.webp);;All files (*)",
-        "stickers.emptyCustom": "No custom stickers added yet.\nUse the button above to import PNG, JPG, or SVG images.",
+        "stickers.emptyCustom": "No custom stickers added yet.\nImport PNG, JPG, or SVG images or create one from a selection.",
         "stickers.deleteTip": "Delete sticker",
         "stickers.opacity": "Opacity",
 
@@ -326,7 +323,6 @@ QtObject {
         "common.close": "Fechar",
         "common.reset": "Repor",
         "common.apply": "Aplicar",
-        "common.stamp": "Carimbo",
         "common.clear": "Limpar",
         "common.chooseColor": "Escolher cor",
         "common.customColor": "Cor personalizada",
@@ -451,13 +447,11 @@ QtObject {
         "shapes.strokeTarget": "Contorno",
         "shapes.fillTarget": "Preencher",
 
-        "stickers.catStickers": "Autocolantes",
-        "stickers.catTextures": "Texturas",
-        "stickers.catCustom": "Próprios",
+        "stickers.title": "Autocolantes próprios",
         "stickers.addBtn": "Adicionar autocolante",
         "stickers.addDialogTitle": "Adicionar autocolante",
         "stickers.addDialogFilter": "Imagens (*.svg *.png *.jpg *.jpeg *.bmp *.webp);;Todos os ficheiros (*)",
-        "stickers.emptyCustom": "Nenhum autocolante próprio adicionado.\nUtilize o botão acima para importar imagens PNG, JPG ou SVG.",
+        "stickers.emptyCustom": "Nenhum autocolante próprio adicionado.\nImporte imagens PNG, JPG ou SVG ou crie um a partir de uma seleção.",
         "stickers.deleteTip": "Eliminar autocolante",
         "stickers.opacity": "Opacidade",
 
@@ -570,18 +564,6 @@ QtObject {
         "Esmeralda", "Ciano", "Magenta", "Inversão"
     ]
 
-    readonly property var stickerNamesEn: [
-        "Star", "Heart", "Sun", "Cloud", "Rainbow", "Flower",
-        "Flame", "Rocket", "Idea", "Music", "Smile", "Sunglasses"
-    ]
-    readonly property var stickerNamesPt: [
-        "Estrela", "Coração", "Sol", "Nuvem", "Arco-íris", "Flor",
-        "Chama", "Foguetão", "Ideia", "Música", "Sorriso", "Óculos de sol"
-    ]
-
-    readonly property var textureNamesEn: ["Wood", "Stone", "Fabric", "Paper", "Grid", "Dots"]
-    readonly property var textureNamesPt: ["Madeira", "Pedra", "Tecido", "Papel", "Grelha", "Pontilhado"]
-
     readonly property var blendModesModel: lang === "pt"
         ? ["Normal", "Multiplicar", "Ecrã", "Sobrepor", "Escurecer", "Clarear", "Diferença"]
         : ["Normal", "Multiply", "Screen", "Overlay", "Darken", "Lighten", "Difference"]
@@ -610,14 +592,7 @@ QtObject {
         return (index >= 0 && index < arr.length) ? arr[index] : arr[0]
     }
 
-    function stickerName(category, index, fallbackName) {
-        if (category === 0) {
-            var s = (root.lang === "pt") ? root.stickerNamesPt : root.stickerNamesEn
-            if (index >= 0 && index < s.length) return s[index]
-        } else if (category === 1) {
-            var tx = (root.lang === "pt") ? root.textureNamesPt : root.textureNamesEn
-            if (index >= 0 && index < tx.length) return tx[index]
-        }
+    function stickerName(fallbackName) {
         if (root.lang === "pt") {
             if (fallbackName === "Custom") return "Personalizado"
             if (fallbackName && fallbackName.indexOf("Sticker ") === 0) {

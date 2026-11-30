@@ -11,64 +11,43 @@ ColumnLayout {
     anchors.margins: 16
     spacing: 10
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 4
-
-        FluentButton {
-            id: btnStickerCatFigurative
-            objectName: "btnStickerCatFigurative"
-            text: i18n.t("stickers.catStickers")
-            Layout.fillWidth: true
-            Layout.preferredHeight: 40
-            leftPadding: 6
-            rightPadding: 6
-            font.pixelSize: 12
-            highlighted: canvasItem.stickerCategory === 0
-            onClicked: canvasItem.stickerCategory = 0
-        }
-
-        FluentButton {
-            id: btnStickerCatTextures
-            objectName: "btnStickerCatTextures"
-            text: i18n.t("stickers.catTextures")
-            Layout.fillWidth: true
-            Layout.preferredHeight: 40
-            leftPadding: 6
-            rightPadding: 6
-            font.pixelSize: 12
-            highlighted: canvasItem.stickerCategory === 1
-            onClicked: canvasItem.stickerCategory = 1
-        }
-
-        FluentButton {
-            id: btnStickerCatCustom
-            objectName: "btnStickerCatCustom"
-            text: i18n.t("stickers.catCustom")
-            Layout.fillWidth: true
-            Layout.preferredHeight: 40
-            leftPadding: 6
-            rightPadding: 6
-            font.pixelSize: 12
-            highlighted: canvasItem.stickerCategory === 2
-            onClicked: canvasItem.stickerCategory = 2
-        }
+    Text {
+        text: i18n.t("stickers.title")
+        font.bold: true
+        font.pixelSize: 14
+        color: theme.textPrimary
     }
 
-    FluentButton {
-        id: btnAddCustomSticker
-        objectName: "btnAddCustomSticker"
-        visible: canvasItem.stickerCategory === 2
-        text: i18n.t("stickers.addBtn")
+    RowLayout {
         Layout.fillWidth: true
-        Layout.preferredHeight: 36
-        highlighted: true
-        onClicked: {
-            var file = canvasItem.getOpenFileNameNative(i18n.t("stickers.addDialogTitle"),
-                i18n.t("stickers.addDialogFilter"))
-            if (file && file !== "") {
-                canvasItem.addCustomSticker(file)
+        spacing: 6
+
+        FluentButton {
+            id: btnAddCustomSticker
+            objectName: "btnAddCustomSticker"
+            text: i18n.t("stickers.addBtn")
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 36
+            highlighted: true
+            onClicked: {
+                var file = canvasItem.getOpenFileNameNative(i18n.t("stickers.addDialogTitle"),
+                    i18n.t("stickers.addDialogFilter"))
+                if (file && file !== "") {
+                    canvasItem.addCustomSticker(file)
+                }
             }
+        }
+
+        FluentButton {
+            id: btnCreateStickerFromSelection
+            objectName: "btnCreateStickerFromSelection"
+            text: i18n.t("selection.makeSticker")
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 36
+            enabled: canvasItem.hasSelection
+            onClicked: canvasItem.createStickerFromSelection()
         }
     }
 
@@ -91,7 +70,7 @@ ColumnLayout {
         Text {
             id: lblEmptyCustomStickers
             objectName: "lblEmptyCustomStickers"
-            visible: canvasItem.stickerCategory === 2 && canvasItem.stickerCatalog.length === 0
+            visible: canvasItem.stickerCatalog.length === 0
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
@@ -127,11 +106,11 @@ ColumnLayout {
                     Button {
                         objectName: "btnStickerItem" + index
                         anchors.fill: parent
-                        text: i18n.stickerName(canvasItem.stickerCategory, modelData.index, modelData.name)
+                        text: i18n.stickerName(modelData.name)
                         padding: 5
                         hoverEnabled: true
                         ToolTip.visible: hovered
-                        ToolTip.text: i18n.stickerName(canvasItem.stickerCategory, modelData.index, modelData.name)
+                        ToolTip.text: i18n.stickerName(modelData.name)
 
                         background: Rectangle {
                             radius: 4
@@ -154,7 +133,7 @@ ColumnLayout {
 
                             Text {
                                 objectName: "lblStickerItem" + index
-                                text: i18n.stickerName(canvasItem.stickerCategory, modelData.index, modelData.name)
+                                text: i18n.stickerName(modelData.name)
                                 font.pixelSize: 10
                                 color: theme.textPrimary
                                 wrapMode: Text.WordWrap
@@ -172,7 +151,6 @@ ColumnLayout {
 
                     FluentButton {
                         objectName: "btnDeleteCustomSticker_" + index
-                        visible: canvasItem.stickerCategory === 2
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.margins: 3
@@ -317,14 +295,14 @@ ColumnLayout {
             spacing: 8
 
             FluentButton {
-                id: btnPanelStickerStamp
-                objectName: "btnPanelStickerStamp"
-                text: i18n.t("common.stamp")
+                id: btnPanelStickerCancel
+                objectName: "btnPanelStickerCancel"
+                text: i18n.t("common.cancel")
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 36
                 enabled: canvasItem.stickerBoxActive
-                onClicked: canvasItem.stampActiveSticker()
+                onClicked: canvasItem.cancelActiveSticker()
             }
 
             FluentButton {

@@ -205,7 +205,13 @@ void testSaveFlowsAndFormats(QQuickWindow* window, GoldenCanvasItem* canvasItem)
     }
 
     canvasItem->newDocument(100, 100);
-    CHECK(canvasItem->selectCatalogSticker(0));
+    const QString customStickerSrc = tmpDir.path() + QStringLiteral("/custom_src.png");
+    {
+        QImage sImg(24, 24, QImage::Format_RGBA8888);
+        sImg.fill(QColor(220, 40, 80, 255));
+        CHECK(sImg.save(customStickerSrc, "PNG"));
+    }
+    CHECK(canvasItem->addCustomSticker(customStickerSrc));
     CHECK(canvasItem->stickerBoxActive());
     const QString stickerPng = tmpDir.path() + QStringLiteral("/save_commits_sticker.png");
     CHECK(canvasItem->saveFile(stickerPng));

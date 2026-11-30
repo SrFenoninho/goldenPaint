@@ -36,8 +36,6 @@ if(TARGET golden_paint)
         DESTINATION share/licenses/golden_paint RENAME NOTICE.mypaint-brushes)
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/core/plutovg/LICENSE"
         DESTINATION share/licenses/golden_paint RENAME LICENSE.plutovg)
-    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/src/app/assets/stickers/LICENSE"
-        DESTINATION share/licenses/golden_paint RENAME LICENSE.noto-emoji)
 
     if(UNIX AND NOT APPLE)
         install(FILES

@@ -791,18 +791,46 @@ void testActiveShapeAndStickerKeyboardActions(QQuickWindow* window, GoldenCanvas
     }
     CHECK(bluePixels > 500);
 
-    // 5. Active sticker responds to Delete and Backspace
-    CHECK(canvasItem->selectCatalogSticker(0));
+    // 5. Active custom sticker responds to Delete and Backspace
+    QTemporaryDir stickerTmp;
+    CHECK(stickerTmp.isValid());
+    const QString st1 = stickerTmp.filePath(QStringLiteral("s1.png"));
+    const QString st2 = stickerTmp.filePath(QStringLiteral("s2.png"));
+    {
+        QImage i1(24, 24, QImage::Format_RGBA8888);
+        i1.fill(QColor(220, 120, 20, 255));
+        CHECK(i1.save(st1, "PNG"));
+        QImage i2(24, 24, QImage::Format_RGBA8888);
+        i2.fill(QColor(30, 180, 90, 255));
+        CHECK(i2.save(st2, "PNG"));
+    }
+    CHECK(canvasItem->addCustomSticker(st1));
     CHECK(canvasItem->stickerBoxActive());
     QTest::keyClick(window, Qt::Key_Delete);
     QCoreApplication::processEvents();
     CHECK(!canvasItem->stickerBoxActive());
 
-    CHECK(canvasItem->selectCatalogSticker(1));
+    CHECK(canvasItem->addCustomSticker(st2));
     CHECK(canvasItem->stickerBoxActive());
     QTest::keyClick(window, Qt::Key_Backspace);
     QCoreApplication::processEvents();
     CHECK(!canvasItem->stickerBoxActive());
+
+    // 6. All 26 2D shape buttons render exact vector ShapeIcon and Stamp/predefined sticker controls are removed
+    window->setProperty("activeTab", 4);
+    QCoreApplication::processEvents();
+    for (int st = 0; st <= 25; ++st) {
+        auto* icon = findVisual(window->contentItem(), QStringLiteral("shapeIcon_%1").arg(st));
+        CHECK(icon != nullptr);
+        CHECK(icon->property("shapeType").toInt() == st);
+    }
+    CHECK(findVisual(window->contentItem(), QStringLiteral("btnShapeStamp")) == nullptr);
+    CHECK(findVisual(window->contentItem(), QStringLiteral("btnPanelShapeStamp")) == nullptr);
+    CHECK(findVisual(window->contentItem(), QStringLiteral("btnStickerStamp")) == nullptr);
+    CHECK(findVisual(window->contentItem(), QStringLiteral("btnPanelStickerStamp")) == nullptr);
+    CHECK(findVisual(window->contentItem(), QStringLiteral("btnStickerCatFigurative")) == nullptr);
+    CHECK(findVisual(window->contentItem(), QStringLiteral("btnStickerCatTextures")) == nullptr);
+    CHECK(findVisual(window->contentItem(), QStringLiteral("btnStickerCatCustom")) == nullptr);
 }
 
 } // namespace

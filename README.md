@@ -21,8 +21,8 @@ It combines an approachable Fluent-inspired interface (Light & Dark themes) with
   - Lines, 3/4/5-point Bézier curves, arrows, polygons, stars, hearts, lightning, and speech bubbles rasterized via `PlutoVG` (MIT), with outline/fill opacity, Pixel-Perfect toggle, rotation, flip, live drag handles, `Delete`/`Backspace` cancel, and `Ctrl+C` / `Ctrl+X` / `Ctrl+V` shape clipboard support.
 - **Selection, Lasso & Crop**
   - Rectangular selection, freehand lasso, floating layer transforms (move, rotate 90°, flip H/V), cut/copy/paste via system clipboard, crop to selection or aspect ratio presets, and canvas resize/resample with Nearest-Neighbor (Pixel Art) or smooth interpolation.
-- **Stickers, 2D Text & Non-Destructive Filters**
-  - Built-in SVG sticker & procedural texture catalog plus custom PNG/JPG/SVG imports; rich 2D text boxes with system font picker, style, alignment, and rotation; 16 live color filter presets with adjustable intensity.
+- **Custom Stickers, 2D Text & Non-Destructive Filters**
+  - Custom user sticker library supporting PNG, JPG, and SVG imports or direct creation from any active selection, with persistent storage, deletion, opacity, rotation, and flip controls; rich 2D text boxes with system font picker, style, alignment, and rotation; 16 live color filter presets with adjustable intensity.
 - **OpenRaster (`.ora`) & Export**
   - Native atomic `.ora` project save/load (compatible with Krita, MyPaint, GIMP) with security hardening against path traversal and decompression bombs.
   - Export to **PNG**, **JPEG**, **WebP**, **BMP**, and **TIFF** with quality, transparency/background flattening, and proportion-locked dimension controls, plus printing & PDF export.
@@ -135,4 +135,4 @@ cmake --build build --config Release
 ## License
 
 Golden Paint is licensed under the **[MIT License](LICENSE)**.  
-Third-party libraries and open-licensed assets (Phosphor Icons, `libmypaint`, `mypaint-brushes`, `PlutoVG`, Google Noto Emoji) are listed with their respective licenses in [`THIRD_PARTY`](THIRD_PARTY).
+Third-party libraries and open-licensed assets (Phosphor Icons, `libmypaint`, `mypaint-brushes`, `PlutoVG`) are listed with their respective licenses in [`THIRD_PARTY`](THIRD_PARTY).

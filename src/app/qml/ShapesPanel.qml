@@ -69,18 +69,16 @@ Flickable {
 
             Repeater {
                 model: [
-                    { type: 0, glyph: "\ue6d2", tipKey: "shapes.line", obj: "btnShapeLine" },
-                    { type: 1, glyph: "\uee64", tipKey: "shapes.quadCurve", obj: "btnShapeQuadCurve" },
-                    { type: 2, glyph: "\ueb00", tipKey: "shapes.cubicCurve", obj: "btnShapeCubicCurve" },
-                    { type: 17, glyph: "\uea9a", tipKey: "shapes.fivePointCurve", obj: "btnShapeFivePointCurve" },
-                    { type: 3, glyph: "\ue092", tipKey: "shapes.arrowLine", obj: "btnShapeArrowLine" }
+                    { type: 0, tipKey: "shapes.line", obj: "btnShapeLine" },
+                    { type: 1, tipKey: "shapes.quadCurve", obj: "btnShapeQuadCurve" },
+                    { type: 2, tipKey: "shapes.cubicCurve", obj: "btnShapeCubicCurve" },
+                    { type: 17, tipKey: "shapes.fivePointCurve", obj: "btnShapeFivePointCurve" },
+                    { type: 3, tipKey: "shapes.arrowLine", obj: "btnShapeArrowLine" }
                 ]
 
                 delegate: FluentButton {
+                    id: lineBtn
                     objectName: modelData.obj
-                    text: modelData.glyph
-                    font.family: phosphorFont.name
-                    font.pixelSize: 18
                     padding: 0
                     Layout.fillWidth: true
                     Layout.preferredHeight: 36
@@ -90,6 +88,15 @@ Flickable {
                     onClicked: {
                         canvasItem.shapeType = modelData.type
                         canvasItem.currentTool = GoldenCanvasItem.ShapeTool
+                    }
+
+                    contentItem: Item {
+                        ShapeIcon {
+                            objectName: "shapeIcon_" + modelData.type
+                            anchors.centerIn: parent
+                            shapeType: modelData.type
+                            strokeColor: lineBtn.highlighted ? theme.accentText : theme.textPrimary
+                        }
                     }
                 }
             }
@@ -112,35 +119,32 @@ Flickable {
 
             Repeater {
                 model: [
-                    { type: 4, glyph: "\ue3f0", tipKey: "shapes.rect", obj: "btnShapeRect", custom: false },
-                    { type: 5, glyph: "", tipKey: "shapes.roundRect", obj: "btnShapeRoundRect", custom: true },
-                    { type: 18, glyph: "", tipKey: "shapes.capsule", obj: "btnShapeCapsule", custom: true },
-                    { type: 6, glyph: "\ue18a", tipKey: "shapes.ellipse", obj: "btnShapeEllipse", custom: false },
-                    { type: 7, glyph: "\ue4b0", tipKey: "shapes.triangle", obj: "btnShapeTriangle", custom: false },
-                    { type: 20, glyph: "", tipKey: "shapes.rightTriangle", obj: "btnShapeRightTriangle", custom: true },
-                    { type: 19, glyph: "\ue1ec", tipKey: "shapes.diamond", obj: "btnShapeDiamond", custom: false },
-                    { type: 8, glyph: "\uec7e", tipKey: "shapes.pentagon", obj: "btnShapePentagon", custom: false },
-                    { type: 9, glyph: "\ue2ae", tipKey: "shapes.hexagon", obj: "btnShapeHexagon", custom: false },
-                    { type: 22, glyph: "\ue6a4", tipKey: "shapes.star4", obj: "btnShapeFourPointStar", custom: false },
-                    { type: 10, glyph: "\ue46a", tipKey: "shapes.star5", obj: "btnShapeStar", custom: false },
-                    { type: 23, glyph: "", tipKey: "shapes.star6", obj: "btnShapeSixPointStar", custom: true },
-                    { type: 11, glyph: "\ue06c", tipKey: "shapes.arrowRight", obj: "btnShapeArrowRight", custom: false },
-                    { type: 12, glyph: "\ue058", tipKey: "shapes.arrowLeft", obj: "btnShapeArrowLeft", custom: false },
-                    { type: 13, glyph: "\ue08e", tipKey: "shapes.arrowUp", obj: "btnShapeArrowUp", custom: false },
-                    { type: 14, glyph: "\ue03e", tipKey: "shapes.arrowDown", obj: "btnShapeArrowDown", custom: false },
-                    { type: 21, glyph: "\ue2de", tipKey: "shapes.lightning", obj: "btnShapeLightning", custom: false },
-                    { type: 15, glyph: "\ue2a8", tipKey: "shapes.heart", obj: "btnShapeHeart", custom: false },
-                    { type: 16, glyph: "\ue168", tipKey: "shapes.speechRect", obj: "btnShapeSpeechBubble", custom: false },
-                    { type: 24, glyph: "", tipKey: "shapes.speechOval", obj: "btnShapeOvalSpeechBubble", custom: true },
-                    { type: 25, glyph: "", tipKey: "shapes.speechCloud", obj: "btnShapeCloudSpeechBubble", custom: true }
+                    { type: 4, tipKey: "shapes.rect", obj: "btnShapeRect" },
+                    { type: 5, tipKey: "shapes.roundRect", obj: "btnShapeRoundRect" },
+                    { type: 18, tipKey: "shapes.capsule", obj: "btnShapeCapsule" },
+                    { type: 6, tipKey: "shapes.ellipse", obj: "btnShapeEllipse" },
+                    { type: 7, tipKey: "shapes.triangle", obj: "btnShapeTriangle" },
+                    { type: 20, tipKey: "shapes.rightTriangle", obj: "btnShapeRightTriangle" },
+                    { type: 19, tipKey: "shapes.diamond", obj: "btnShapeDiamond" },
+                    { type: 8, tipKey: "shapes.pentagon", obj: "btnShapePentagon" },
+                    { type: 9, tipKey: "shapes.hexagon", obj: "btnShapeHexagon" },
+                    { type: 22, tipKey: "shapes.star4", obj: "btnShapeFourPointStar" },
+                    { type: 10, tipKey: "shapes.star5", obj: "btnShapeStar" },
+                    { type: 23, tipKey: "shapes.star6", obj: "btnShapeSixPointStar" },
+                    { type: 11, tipKey: "shapes.arrowRight", obj: "btnShapeArrowRight" },
+                    { type: 12, tipKey: "shapes.arrowLeft", obj: "btnShapeArrowLeft" },
+                    { type: 13, tipKey: "shapes.arrowUp", obj: "btnShapeArrowUp" },
+                    { type: 14, tipKey: "shapes.arrowDown", obj: "btnShapeArrowDown" },
+                    { type: 21, tipKey: "shapes.lightning", obj: "btnShapeLightning" },
+                    { type: 15, tipKey: "shapes.heart", obj: "btnShapeHeart" },
+                    { type: 16, tipKey: "shapes.speechRect", obj: "btnShapeSpeechBubble" },
+                    { type: 24, tipKey: "shapes.speechOval", obj: "btnShapeOvalSpeechBubble" },
+                    { type: 25, tipKey: "shapes.speechCloud", obj: "btnShapeCloudSpeechBubble" }
                 ]
 
                 delegate: FluentButton {
                     id: shapeBtn
                     objectName: modelData.obj
-                    text: modelData.custom ? i18n.t(modelData.tipKey) : modelData.glyph
-                    font.family: phosphorFont.name
-                    font.pixelSize: 18
                     padding: 0
                     Layout.fillWidth: true
                     Layout.preferredHeight: 34
@@ -153,97 +157,11 @@ Flickable {
                     }
 
                     contentItem: Item {
-                        Rectangle {
-                            visible: modelData.type === 5 || modelData.type === 18
+                        ShapeIcon {
+                            objectName: "shapeIcon_" + modelData.type
                             anchors.centerIn: parent
-                            width: 18
-                            height: modelData.type === 18 ? 11 : 14
-                            radius: modelData.type === 18 ? 5.5 : 4
-                            color: "transparent"
-                            border.color: shapeBtn.highlighted ? theme.accentText : theme.textPrimary
-                            border.width: 1.8
-                        }
-
-                        Canvas {
-                            id: customShapeIcon
-                            visible: modelData.type === 20 || modelData.type === 23 || modelData.type === 24 || modelData.type === 25
-                            anchors.centerIn: parent
-                            width: 20
-                            height: 20
-                            property color strokeCol: shapeBtn.highlighted ? theme.accentText : theme.textPrimary
-                            onStrokeColChanged: requestPaint()
-                            onVisibleChanged: if (visible) requestPaint()
-                            onPaint: {
-                                var ctx = getContext("2d")
-                                ctx.clearRect(0, 0, width, height)
-                                ctx.strokeStyle = strokeCol
-                                ctx.lineWidth = 1.6
-                                ctx.lineJoin = "round"
-                                ctx.lineCap = "round"
-                                ctx.beginPath()
-                                if (modelData.type === 20) {
-                                    ctx.moveTo(4, 3)
-                                    ctx.lineTo(17, 16)
-                                    ctx.lineTo(4, 16)
-                                    ctx.closePath()
-                                } else if (modelData.type === 23) {
-                                    var cx = 10, cy = 10
-                                    for (var i = 0; i < 12; ++i) {
-                                        var ang = -Math.PI * 0.5 + i * Math.PI / 6.0
-                                        var r = (i % 2 === 0) ? 8.0 : 4.0
-                                        var px = cx + r * Math.cos(ang)
-                                        var py = cy + r * Math.sin(ang)
-                                        if (i === 0) ctx.moveTo(px, py)
-                                        else ctx.lineTo(px, py)
-                                    }
-                                    ctx.closePath()
-                                } else if (modelData.type === 24) {
-                                    var ocx = 10, ocy = 8.5, orx = 7.5, ory = 5.5
-                                    var a0 = 102 * Math.PI / 180.0
-                                    var a1 = -232 * Math.PI / 180.0
-                                    for (var k = 0; k <= 24; ++k) {
-                                        var t = k / 24.0
-                                        var a = a0 + (a1 - a0) * t
-                                        var ox = ocx + orx * Math.cos(a)
-                                        var oy = ocy + ory * Math.sin(a)
-                                        if (k === 0) ctx.moveTo(ox, oy)
-                                        else ctx.lineTo(ox, oy)
-                                    }
-                                    ctx.lineTo(4.5, 17.5)
-                                    ctx.closePath()
-                                } else if (modelData.type === 25) {
-                                    var ccx = 10, ccy = 8, crx = 7.2, cry = 5.0
-                                    var lobes = 8
-                                    var st = Math.PI * 2.0 / lobes
-                                    ctx.moveTo(ccx + crx * 0.76, ccy)
-                                    for (var lb = 0; lb < lobes; ++lb) {
-                                        var la0 = lb * st
-                                        var la1 = (lb + 1) * st
-                                        ctx.bezierCurveTo(
-                                            ccx + crx * 1.1 * Math.cos(la0 + 0.25 * st),
-                                            ccy + cry * 1.1 * Math.sin(la0 + 0.25 * st),
-                                            ccx + crx * 1.1 * Math.cos(la0 + 0.75 * st),
-                                            ccy + cry * 1.1 * Math.sin(la0 + 0.75 * st),
-                                            ccx + crx * 0.76 * Math.cos(la1),
-                                            ccy + cry * 0.72 * Math.sin(la1))
-                                    }
-                                    ctx.closePath()
-                                    ctx.moveTo(7.4, 15.6)
-                                    ctx.arc(6.0, 15.6, 1.4, 0, Math.PI * 2)
-                                    ctx.moveTo(4.6, 18.0)
-                                    ctx.arc(3.8, 18.0, 0.8, 0, Math.PI * 2)
-                                }
-                                ctx.stroke()
-                            }
-                        }
-
-                        Text {
-                            visible: !modelData.custom
-                            anchors.centerIn: parent
-                            text: modelData.glyph
-                            font.family: phosphorFont.name
-                            font.pixelSize: 18
-                            color: shapeBtn.highlighted ? theme.accentText : theme.textPrimary
+                            shapeType: modelData.type
+                            strokeColor: shapeBtn.highlighted ? theme.accentText : theme.textPrimary
                         }
                     }
                 }
@@ -553,14 +471,14 @@ Flickable {
             spacing: 8
 
             FluentButton {
-                id: btnPanelShapeStamp
-                objectName: "btnPanelShapeStamp"
-                text: i18n.t("common.stamp")
+                id: btnPanelShapeCancel
+                objectName: "btnPanelShapeCancel"
+                text: i18n.t("common.cancel")
                 Layout.fillWidth: true
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 36
                 enabled: canvasItem.shapeBoxActive
-                onClicked: canvasItem.stampActiveShape()
+                onClicked: canvasItem.cancelActiveShape()
             }
 
             FluentButton {

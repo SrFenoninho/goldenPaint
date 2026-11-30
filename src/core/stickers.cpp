@@ -8,18 +8,9 @@ namespace golden {
 namespace {
 
 constexpr double kPi = 3.14159265358979323846;
-constexpr double kTwoPi = 6.28318530717958647692;
 
 uint8_t clampByte(double v) {
     return static_cast<uint8_t>(std::clamp(std::lround(v), 0L, 255L));
-}
-
-uint32_t hash2dPeriodic(int x, int y, int periodX, int periodY, uint32_t seed) {
-    const int px = ((x % periodX) + periodX) % periodX;
-    const int py = ((y % periodY) + periodY) % periodY;
-    uint32_t h = seed ^ (static_cast<uint32_t>(px) * 374761393U) ^ (static_cast<uint32_t>(py) * 668265263U);
-    h = (h ^ (h >> 13U)) * 1274126177U;
-    return h ^ (h >> 16U);
 }
 
 } // namespace
@@ -193,90 +184,6 @@ Rect stampTransformedBuffer(Canvas& dst,
     t.flipVertical = flipVertical;
     t.opacity = opacity;
     return stampTransformedBuffer(dst, srcRgba, srcWidth, srcHeight, t);
-}
-
-Canvas generateProceduralTexture(ProceduralTexture type, int width, int height) {
-    const int w = std::max(1, width);
-    const int h = std::max(1, height);
-    Canvas tex(w, h, {255, 255, 255, 255});
-
-    for (int y = 0; y < h; ++y) {
-        const double ny = static_cast<double>(y) / static_cast<double>(h);
-        for (int x = 0; x < w; ++x) {
-            const double nx = static_cast<double>(x) / static_cast<double>(w);
-            Color c{255, 255, 255, 255};
-
-            switch (type) {
-            case ProceduralTexture::Wood: {
-                const double warp = 0.14 * std::sin(kTwoPi * nx) + 0.05 * std::sin(2.0 * kTwoPi * nx + kTwoPi * ny);
-                const double rings = 0.5 + 0.5 * std::sin(kTwoPi * (6.0 * ny + warp));
-                const double fine = 0.5 + 0.5 * std::sin(kTwoPi * (24.0 * ny + 2.0 * nx));
-                const double v = 0.82 * rings + 0.18 * fine;
-                c.r = clampByte(138.0 + 62.0 * v);
-                c.g = clampByte(88.0 + 48.0 * v);
-                c.b = clampByte(46.0 + 28.0 * v);
-                break;
-            }
-            case ProceduralTexture::Stone: {
-                const double low = 0.5 + 0.25 * std::sin(kTwoPi * 3.0 * nx + 0.7) + 0.25 * std::cos(kTwoPi * 3.0 * ny - 0.4);
-                const double mid = 0.5 + 0.25 * std::sin(kTwoPi * (7.0 * nx + 5.0 * ny)) + 0.25 * std::cos(kTwoPi * (6.0 * nx - 8.0 * ny));
-                const double grain = static_cast<double>(hash2dPeriodic(x, y, w, h, 0x9E3779B9U) & 0xFFU) / 255.0;
-                const double v = 0.45 * low + 0.35 * mid + 0.20 * grain;
-                const uint8_t base = clampByte(112.0 + 78.0 * v);
-                c = {base, clampByte(static_cast<double>(base) + 3.0), clampByte(static_cast<double>(base) + 6.0), 255};
-                break;
-            }
-            case ProceduralTexture::Fabric: {
-                const int cellX = std::max(2, w / 8);
-                const int cellY = std::max(2, h / 8);
-                const double wx = 0.5 + 0.5 * std::cos(kTwoPi * static_cast<double>(x % cellX) / static_cast<double>(cellX));
-                const double wy = 0.5 + 0.5 * std::cos(kTwoPi * static_cast<double>(y % cellY) / static_cast<double>(cellY));
-                const bool over = (((x / (cellX / 2)) + (y / (cellY / 2))) & 1) == 0;
-                const double shade = over ? (0.65 + 0.35 * wx) : (0.55 + 0.35 * wy);
-                c.r = clampByte(72.0 + 95.0 * shade);
-                c.g = clampByte(96.0 + 105.0 * shade);
-                c.b = clampByte(126.0 + 110.0 * shade);
-                break;
-            }
-            case ProceduralTexture::Paper: {
-                const double fiberH = 0.5 + 0.5 * std::sin(kTwoPi * (11.0 * ny + 0.2 * std::sin(kTwoPi * 2.0 * nx)));
-                const double fiberV = 0.5 + 0.5 * std::cos(kTwoPi * (9.0 * nx + 0.2 * std::cos(kTwoPi * 2.0 * ny)));
-                const double speck = static_cast<double>(hash2dPeriodic(x, y, w, h, 0x517CC1B7U) & 0xFFU) / 255.0;
-                const double delta = 8.0 * (fiberH - 0.5) + 6.0 * (fiberV - 0.5) + 10.0 * (speck - 0.5);
-                c.r = clampByte(244.0 + delta);
-                c.g = clampByte(239.0 + delta);
-                c.b = clampByte(226.0 + delta);
-                break;
-            }
-            case ProceduralTexture::Grid: {
-                const int stepX = std::max(2, w / 4);
-                const int stepY = std::max(2, h / 4);
-                const bool onLine = ((x % stepX) == 0) || ((y % stepY) == 0);
-                if (onLine) {
-                    c = {74, 128, 196, 255};
-                } else {
-                    c = {245, 248, 252, 255};
-                }
-                break;
-            }
-            case ProceduralTexture::Dots: {
-                const int cells = 4;
-                const double fx = std::fmod(nx * cells, 1.0) - 0.5;
-                const double fy = std::fmod(ny * cells, 1.0) - 0.5;
-                const double dist = std::sqrt(fx * fx + fy * fy);
-                const double t = std::clamp((0.24 - dist) * 14.0, 0.0, 1.0);
-                c.r = clampByte(248.0 * (1.0 - t) + 230.0 * t);
-                c.g = clampByte(246.0 * (1.0 - t) + 92.0 * t);
-                c.b = clampByte(242.0 * (1.0 - t) + 76.0 * t);
-                break;
-            }
-            }
-
-            tex.setPixel(x, y, c);
-        }
-    }
-
-    return tex;
 }
 
 } // namespace golden

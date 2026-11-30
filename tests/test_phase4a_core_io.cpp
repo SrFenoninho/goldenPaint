@@ -411,8 +411,7 @@ void testWhiteOnWhiteAndBackgroundMaskSync() {
         item.setShapeFillColor(QColor(255, 255, 255, 255));
         item.setShapeHasStroke(false);
         CHECK(item.beginShapeBox(15, 15, 20, 20));
-        CHECK(item.stampActiveShape());
-        item.cancelActiveShape();
+        CHECK(item.commitActiveShape());
 
         item.setCanvasTransparent(true);
         const auto& c0 = item.layerStack().layer(0).canvas();
