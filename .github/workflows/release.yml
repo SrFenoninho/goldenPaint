@@ -200,7 +200,7 @@ jobs:
           cmake -B build
           -DCMAKE_BUILD_TYPE=Release
           -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
-          -DCMAKE_PREFIX_PATH="$env:Qt6_DIR"
+          -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
 
       - name: Build
         run: cmake --build build --config Release
@@ -216,7 +216,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path build/windeploy_stage | Out-Null
           Copy-Item build/src/app/Release/goldenPaint.exe build/windeploy_stage/
           Copy-Item build/src/app/Release/*.dll build/windeploy_stage/ -ErrorAction SilentlyContinue
-          & "$env:Qt6_DIR/bin/windeployqt.exe" --release --no-translations --qmldir src/app/qml build/windeploy_stage/goldenPaint.exe
+          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations --qmldir src/app/qml build/windeploy_stage/goldenPaint.exe
           if (-not (Test-Path build/windeploy_stage/Qt6PrintSupport.dll)) { throw "Missing Qt6PrintSupport.dll in Windows deployment" }
           if (-not (Test-Path build/windeploy_stage/printsupport/windowsprintersupport.dll)) { throw "Missing printsupport/windowsprintersupport.dll in Windows deployment" }
 

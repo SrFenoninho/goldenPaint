@@ -9,6 +9,7 @@
 #include <QStringList>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QUrl>
 #include <iostream>
 
 #include "app_setup.h"
@@ -312,7 +313,7 @@ int main(int argc, char* argv[]) {
         canvasItem->newDocument(64, 48);
         CHECK(canvasItem->addLayer(QStringLiteral("Topo")));
         const QString oraPath = tmpDir.path() + QStringLiteral("/via_file_url.ora");
-        CHECK(canvasItem->saveFile(QStringLiteral("file://") + oraPath));
+        CHECK(canvasItem->saveFile(QUrl::fromLocalFile(oraPath).toString()));
         CHECK(QFile::exists(oraPath));
         CHECK(canvasItem->currentFilePath() == oraPath);
 

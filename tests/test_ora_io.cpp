@@ -4,6 +4,7 @@
 #include <QImage>
 #include <QLocale>
 #include <QTemporaryDir>
+#include <QUrl>
 #if defined(__unix__) || defined(__APPLE__)
 #include <unistd.h>
 #endif
@@ -636,7 +637,7 @@ void testNestedStackGroupsAndFileUrlNormalization(const QString& baseDir) {
 
     golden::LayerStack loaded(1, 1);
     QString err;
-    CHECK(golden_app::loadLayerStackFromOra(loaded, QStringLiteral("file://") + oraPath, &err));
+    CHECK(golden_app::loadLayerStackFromOra(loaded, QUrl::fromLocalFile(oraPath).toString(), &err));
     CHECK(loaded.width() == 40);
     CHECK(loaded.height() == 30);
     CHECK(loaded.layerCount() == 3);
@@ -659,7 +660,7 @@ void testNestedStackGroupsAndFileUrlNormalization(const QString& baseDir) {
     CHECK(nestedCanvas.pixel(13, 17) == (golden::Color{0, 0, 0, 0}));
 
     const QString urlSaveTarget = QDir(baseDir).filePath(QStringLiteral("salvo_via_url.ora"));
-    CHECK(golden_app::saveLayerStackToOra(loaded, QStringLiteral("file://") + urlSaveTarget, &err));
+    CHECK(golden_app::saveLayerStackToOra(loaded, QUrl::fromLocalFile(urlSaveTarget).toString(), &err));
     CHECK(QFile::exists(urlSaveTarget));
 }
 
