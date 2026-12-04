@@ -6,6 +6,11 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(MSVC)
+    add_compile_options(/utf-8)
+    add_compile_definitions(NOMINMAX _USE_MATH_DEFINES)
+endif()
+
 option(BUILD_TESTING "Build automated test suite" ON)
 
 add_subdirectory(src/core)

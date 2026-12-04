@@ -58,7 +58,7 @@ add_executable(goldenPaint WIN32
 
 target_link_libraries(goldenPaint PRIVATE golden_ui Qt6::Widgets)
 
-option(GOLDEN_BUILD_DEV_TOOLS "Compilar ferramentas auxiliares de desenvolvimento" OFF)
+option(GOLDEN_BUILD_DEV_TOOLS "Build auxiliary developer tools" OFF)
 if(GOLDEN_BUILD_DEV_TOOLS)
     add_executable(gera_folha_contacto
         ${CMAKE_SOURCE_DIR}/tools/gera_folha_contacto.cpp

@@ -184,12 +184,13 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install Qt 6 (qtdeclarative, qtsvg, qtimageformats)
-        uses: jurplel/install-qt-action@v3
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
         with:
-          version: '6.5.3'
-          arch: 'win64_msvc2019_64'
-          modules: 'qtdeclarative qtsvg qtimageformats'
+          version: '6.8.3'
+          arch: 'win64_msvc2022_64'
+          modules: 'qtimageformats'
+          cache: true
 
       - name: Install dependencies via vcpkg (libzip, glib, json-c, pkgconf)
         run: vcpkg install libzip:x64-windows glib:x64-windows json-c:x64-windows pkgconf:x64-windows
