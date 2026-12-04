@@ -264,7 +264,6 @@ QtObject {
         "welcome.title": "Welcome to Golden Paint",
         "welcome.subtitle": "Choose your preferred interface language. You can change it anytime in Settings.",
         "welcome.enSub": "Default",
-        "welcome.ptSub": "Português Europeu",
         "welcome.continue": "Continue",
 
         "dialog.openTitle": "Open",
@@ -538,7 +537,6 @@ QtObject {
         "welcome.title": "Bem-vindo ao Golden Paint",
         "welcome.subtitle": "Escolha o idioma da interface. Pode alterá-lo a qualquer momento nas Definições.",
         "welcome.enSub": "Predefinido",
-        "welcome.ptSub": "Português (Portugal)",
         "welcome.continue": "Continuar",
 
         "dialog.openTitle": "Abrir",

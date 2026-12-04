@@ -13,7 +13,7 @@ struct SprayTables {
     int32_t sinTable[10000];
     uint16_t sqrtTable[10000];
 
-    SprayTables() {
+    SprayTables() noexcept {
         for (int i = 0; i < 10000; ++i) {
             const double angle = (static_cast<double>(i) / 10000.0) * 6.2831853;
             cosTable[i] = static_cast<int32_t>(std::round(std::cos(angle) * 32768.0));

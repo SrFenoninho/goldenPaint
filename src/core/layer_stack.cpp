@@ -148,7 +148,8 @@ bool LayerStack::addLayer(const std::string &name, Color background) {
     m_lastError = "Layer memory limit reached (1 GiB)";
     return false;
   }
-  const size_t insertIndex = static_cast<size_t>(m_activeIndex + 1);
+  const size_t insertIndex =
+      (m_activeIndex >= 0) ? (static_cast<size_t>(m_activeIndex) + 1) : 0;
   std::string layerName =
       name.empty() ? ("Layer " + std::to_string(m_layers.size() + 1)) : name;
   m_layers.emplace(m_layers.begin() + insertIndex, m_width, m_height,

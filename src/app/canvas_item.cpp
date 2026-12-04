@@ -605,7 +605,7 @@ QVariantList GoldenCanvasItem::layersList() const {
         map["blendMode"] = static_cast<int>(layer.blendMode());
 
         const bool isPt = (m_language == QStringLiteral("pt"));
-        const char* modeStr = "Normal";
+        const char* modeStr = nullptr;
         switch (layer.blendMode()) {
         case golden::BlendMode::Normal: modeStr = "Normal"; break;
         case golden::BlendMode::Multiply: modeStr = isPt ? "Multiplicar" : "Multiply"; break;
@@ -854,7 +854,7 @@ bool GoldenCanvasItem::duplicateLayer(int index) {
         }
         return false;
     }
-    const size_t newIdx = static_cast<size_t>(index + 1);
+    const size_t newIdx = static_cast<size_t>(index) + 1;
     if (m_layerThumbCache.size() + 1 == m_layerStack.layerCount() &&
         static_cast<size_t>(index) < m_layerThumbCache.size()) {
         const LayerThumbCacheEntry copy = m_layerThumbCache[static_cast<size_t>(index)];
@@ -887,12 +887,13 @@ bool GoldenCanvasItem::moveLayerUp(int index) {
     if (!m_layerStack.moveLayerUp(static_cast<size_t>(index))) {
         return false;
     }
-    if (static_cast<size_t>(index + 1) < m_layerThumbCache.size()) {
-        std::swap(m_layerThumbCache[static_cast<size_t>(index)], m_layerThumbCache[static_cast<size_t>(index + 1)]);
+    const size_t idxU = static_cast<size_t>(index);
+    if (idxU + 1 < m_layerThumbCache.size()) {
+        std::swap(m_layerThumbCache[idxU], m_layerThumbCache[idxU + 1]);
     }
     const int newActive = m_layerStack.activeIndex();
     auto cmd = std::make_unique<golden::ReorderLayerCommand>(
-        static_cast<size_t>(index), static_cast<size_t>(index + 1), oldActive, newActive);
+        idxU, idxU + 1, oldActive, newActive);
     if (index == 0) {
         syncBaseBackgroundMaskFromLayer0Alpha();
         pushWithMaskSnapshot(std::move(cmd), beforeMask, m_baseBackgroundMask);
@@ -4397,6 +4398,7 @@ void GoldenCanvasItem::setLanguage(const QString& lang) {
         m_language = normalized;
         savePersistentSettings();
         emit languageChanged();
+        emit layersChanged();
     }
 }
 
@@ -6188,8 +6190,8 @@ void GoldenCanvasItem::setCropAspectPreset(int preset) {
         const int cw = std::max(1, m_layerStack.width());
         const int ch = std::max(1, m_layerStack.height());
         const qreal ratio = activeCropAspectRatio();
-        int w = cw;
-        int h = ch;
+        int w = 0;
+        int h = 0;
         if (static_cast<qreal>(cw) / static_cast<qreal>(ch) >= ratio) {
             h = ch;
             w = std::clamp(static_cast<int>(std::lround(static_cast<qreal>(h) * ratio)), 1, cw);

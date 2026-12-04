@@ -47,7 +47,7 @@ int main(int argc, char* argv[]) {
         CHECK(QFile::exists(syntheticOra));
     }
 
-    // 3. golden_paint carrega o ficheiro sintetico e valida propriedades
+    // 3. goldenPaint carrega o ficheiro sintetico e valida propriedades
     golden::LayerStack loaded(1, 1);
     QString err;
     CHECK(golden_app::loadLayerStackFromOra(loaded, syntheticOra, &err));
@@ -72,7 +72,7 @@ int main(int argc, char* argv[]) {
     CHECK(loaded.layer(0).blendMode() == golden::BlendMode::Normal);
     CHECK(loaded.layer(0).isVisible());
 
-    // 4. golden_paint grava um ficheiro .ora e ora_check.py valida-o de forma independente
+    // 4. goldenPaint grava um ficheiro .ora e ora_check.py valida-o de forma independente
     const QString appOra = dirPath + "/app_gerado.ora";
     golden::LayerStack appStack(60, 45, {255, 255, 255, 255});
     appStack.renameLayer(0, "Fundo Branco");
