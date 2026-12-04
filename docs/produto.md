@@ -7,7 +7,7 @@ All source code, icons, fonts, stickers, and UI copy are original or permissivel
 ## Architecture
 
 - **Core (`libgolden`, namespace `golden`)**: Pure C++20 raster, layer stack, blend modes, undo/redo, selection, flood fill, color filters, `libmypaint` brush engine, and `PlutoVG` 2D vector shape rasterizer, completely decoupled from Qt.
-- **Desktop App (`golden_paint`)**: Qt 6 / QML Fluent-inspired UI with reactive Light & Dark themes, EN / PT-PT bilingual interface, OpenRaster (`.ora`) atomic project I/O, PNG/JPEG/WebP/BMP/TIFF export, crash auto-save recovery, and Aseprite-aligned keyboard shortcuts.
+- **Desktop App (`goldenPaint`)**: Qt 6 / QML Fluent-inspired UI with reactive Light & Dark themes, EN / PT-PT bilingual interface, OpenRaster (`.ora`) atomic project I/O, PNG/JPEG/WebP/BMP/TIFF export, crash auto-save recovery, and Aseprite-aligned keyboard shortcuts.
 - **2D & Pixel Art Focus**: 3D workflows, proprietary `.paint` files, online services, and telemetry are explicitly out of scope.
 
 ## Public Repository Scope

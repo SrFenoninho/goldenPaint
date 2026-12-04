@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.golden_paint.GoldenPaint</id>
+  <id>io.github.goldenPaint.GoldenPaint</id>
   <name>Golden Paint</name>
   <summary>2D image and pixel art editor with layers</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <developer id="io.github.golden_paint">
-    <name>golden_paint contributors</name>
+  <developer id="io.github.goldenpaint">
+    <name>goldenPaint contributors</name>
   </developer>
-  <url type="homepage">https://github.com/golden-paint/golden-paint</url>
-  <url type="bugtracker">https://github.com/golden-paint/golden-paint/issues</url>
+  <url type="homepage">https://github.com/goldenPaint/goldenPaint</url>
+  <url type="bugtracker">https://github.com/goldenPaint/goldenPaint/issues</url>
   <description>
     <p>
       Golden Paint is an open-source native 2D image and pixel art editor for Linux and Windows,
@@ -18,9 +18,9 @@
       pixel art tools.
     </p>
   </description>
-  <launchable type="desktop-id">io.github.golden_paint.GoldenPaint.desktop</launchable>
+  <launchable type="desktop-id">io.github.goldenPaint.GoldenPaint.desktop</launchable>
   <provides>
-    <binary>golden_paint</binary>
+    <binary>goldenPaint</binary>
     <mediatype>image/openraster</mediatype>
     <mediatype>image/png</mediatype>
     <mediatype>image/jpeg</mediatype>

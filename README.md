@@ -95,7 +95,7 @@ sudo apt-get install -y \
 
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j$(nproc)
-./build/src/app/golden_paint
+./build/src/app/goldenPaint
 ```
 
 ### Linux (Arch / Fedora)
@@ -106,15 +106,15 @@ Ensure **CMake >= 3.20**, **Ninja**, **GCC/Clang (C++20)**, **Qt 6** (`Base`, `D
 
 ```bash
 QT_QPA_PLATFORM=offscreen ctest --test-dir build -j$(nproc) --output-on-failure
-QT_QPA_PLATFORM=offscreen ./build/src/app/golden_paint --self-test
+QT_QPA_PLATFORM=offscreen ./build/src/app/goldenPaint --self-test
 ```
 
 ### Flatpak (Linux)
 
 ```bash
 flatpak-builder --user --force-clean --install flatpak-build-dir \
-  tools/packaging/flatpak/io.github.golden_paint.GoldenPaint.yml
-flatpak run io.github.golden_paint.GoldenPaint
+  tools/packaging/flatpak/io.github.goldenPaint.GoldenPaint.yml
+flatpak run io.github.goldenPaint.GoldenPaint
 ```
 
 ### Windows (MSVC + Qt 6 + vcpkg)
@@ -127,7 +127,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release `
   -DCMAKE_PREFIX_PATH="$env:Qt6_DIR"
 
 cmake --build build --config Release
-.\build\src\app\Release\golden_paint.exe
+.\build\src\app\Release\goldenPaint.exe
 ```
 
 ---

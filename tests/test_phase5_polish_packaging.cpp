@@ -266,19 +266,19 @@ void testPackagingArtifacts() {
     const uint16_t count = static_cast<uint8_t>(icoBytes[4]) | (static_cast<uint8_t>(icoBytes[5]) << 8);
     CHECK(reserved == 0 && type == 1 && count == 6);
 
-    QFile rcFile(root + QStringLiteral("/tools/packaging/windows/golden_paint.rc"));
+    QFile rcFile(root + QStringLiteral("/tools/packaging/windows/goldenPaint.rc"));
     CHECK(rcFile.open(QIODevice::ReadOnly));
     CHECK(QString::fromUtf8(rcFile.readAll()).contains(QStringLiteral("GoldenPaint.ico")));
 
-    QFile desktopFile(root + QStringLiteral("/tools/packaging/linux/io.github.golden_paint.GoldenPaint.desktop"));
+    QFile desktopFile(root + QStringLiteral("/tools/packaging/linux/io.github.goldenPaint.GoldenPaint.desktop"));
     CHECK(desktopFile.open(QIODevice::ReadOnly));
     const QString desktopText = QString::fromUtf8(desktopFile.readAll());
-    CHECK(desktopText.contains(QStringLiteral("StartupWMClass=golden_paint")));
+    CHECK(desktopText.contains(QStringLiteral("StartupWMClass=goldenPaint")));
     CHECK(desktopText.contains(QStringLiteral("image/bmp")));
     CHECK(desktopText.contains(QStringLiteral("image/webp")));
     CHECK(desktopText.contains(QStringLiteral("image/tiff")));
 
-    QFile metaFile(root + QStringLiteral("/tools/packaging/linux/io.github.golden_paint.GoldenPaint.metainfo.xml"));
+    QFile metaFile(root + QStringLiteral("/tools/packaging/linux/io.github.goldenPaint.GoldenPaint.metainfo.xml"));
     CHECK(metaFile.open(QIODevice::ReadOnly));
     const QString metaText = QString::fromUtf8(metaFile.readAll());
     CHECK(metaText.contains(QStringLiteral("<url type=\"homepage\">")));

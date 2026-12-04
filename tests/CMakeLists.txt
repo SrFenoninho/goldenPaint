@@ -170,9 +170,9 @@ if(TARGET golden_ui)
     add_test(NAME test_pixel_alignment_scale_200 COMMAND test_pixel_alignment)
     set_tests_properties(test_pixel_alignment_scale_200 PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;GOLDEN_EPHEMERAL_SETTINGS=1;QT_SCALE_FACTOR=2.0")
 
-    if(TARGET golden_paint)
-        add_test(NAME test_golden_paint_self_test COMMAND golden_paint --self-test)
-        set_tests_properties(test_golden_paint_self_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;GOLDEN_EPHEMERAL_SETTINGS=1")
+    if(TARGET goldenPaint)
+        add_test(NAME test_goldenPaint_self_test COMMAND goldenPaint --self-test)
+        set_tests_properties(test_goldenPaint_self_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;GOLDEN_EPHEMERAL_SETTINGS=1")
     endif()
 
     add_executable(test_real_main test_real_main.cpp)

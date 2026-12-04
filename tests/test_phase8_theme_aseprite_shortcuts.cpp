@@ -445,11 +445,11 @@ void testBilingualAuditAndPtPtPurity(QQuickWindow* window, GoldenCanvasItem* can
 
     // 3. Runtime C++ error message localization (EN vs PT-PT)
     canvasItem->setLanguage(QStringLiteral("en"));
-    CHECK(!canvasItem->openFile(QStringLiteral("/nonexistent/golden_paint_missing_file.png")));
+    CHECK(!canvasItem->openFile(QStringLiteral("/nonexistent/goldenPaint_missing_file.png")));
     CHECK(canvasItem->lastError() == QStringLiteral("File not found"));
 
     canvasItem->setLanguage(QStringLiteral("pt"));
-    CHECK(!canvasItem->openFile(QStringLiteral("/nonexistent/golden_paint_missing_file.png")));
+    CHECK(!canvasItem->openFile(QStringLiteral("/nonexistent/goldenPaint_missing_file.png")));
     CHECK(canvasItem->lastError() == QStringLiteral("Ficheiro inexistente"));
 
     canvasItem->setLanguage(QStringLiteral("en"));

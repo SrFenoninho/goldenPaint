@@ -205,10 +205,10 @@ void testB3AndB8RecoveryOwnershipAndFloatingSnapshot() {
     }
 
     // 4. B8: Parsing de argumentos CLI com --screenshot e separador --
-    CHECK(extractStartupFilePath({QStringLiteral("golden_paint"), QStringLiteral("--screenshot"),
+    CHECK(extractStartupFilePath({QStringLiteral("goldenPaint"), QStringLiteral("--screenshot"),
                                   QStringLiteral("--foo"), QStringLiteral("--"), QStringLiteral("-arte.png")}) ==
           QStringLiteral("-arte.png"));
-    CHECK(extractStartupFilePath({QStringLiteral("golden_paint"), QStringLiteral("--screenshot"),
+    CHECK(extractStartupFilePath({QStringLiteral("goldenPaint"), QStringLiteral("--screenshot"),
                                   QStringLiteral("/tmp/out")}).isEmpty());
 
     // 5. B8: Restaurar recupera os pixeis flutuantes movidos para (50, 30)

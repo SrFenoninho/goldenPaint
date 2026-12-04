@@ -956,21 +956,21 @@ void testM4PackagingArtifacts() {
     const QString thirdParty = readUtf8(QStringLiteral("THIRD_PARTY"));
     CHECK(!thirdParty.trimmed().isEmpty());
 
-    const QString svgIcon = readUtf8(QStringLiteral("tools/packaging/linux/io.github.golden_paint.GoldenPaint.svg"));
+    const QString svgIcon = readUtf8(QStringLiteral("tools/packaging/linux/io.github.goldenPaint.GoldenPaint.svg"));
     CHECK(svgIcon.contains(QStringLiteral("<svg")));
 
-    const QString desktopEntry = readUtf8(QStringLiteral("tools/packaging/linux/io.github.golden_paint.GoldenPaint.desktop"));
+    const QString desktopEntry = readUtf8(QStringLiteral("tools/packaging/linux/io.github.goldenPaint.GoldenPaint.desktop"));
     CHECK(desktopEntry.contains(QStringLiteral("[Desktop Entry]")));
-    CHECK(desktopEntry.contains(QStringLiteral("Exec=golden_paint")));
+    CHECK(desktopEntry.contains(QStringLiteral("Exec=goldenPaint")));
     CHECK(desktopEntry.contains(QStringLiteral("Categories=Graphics;2DGraphics;RasterGraphics;")));
 
-    const QString metainfo = readUtf8(QStringLiteral("tools/packaging/linux/io.github.golden_paint.GoldenPaint.metainfo.xml"));
+    const QString metainfo = readUtf8(QStringLiteral("tools/packaging/linux/io.github.goldenPaint.GoldenPaint.metainfo.xml"));
     CHECK(metainfo.contains(QStringLiteral("<project_license>MIT</project_license>")));
     CHECK(metainfo.contains(QStringLiteral("version=\"1.0.0\"")));
 
-    const QString flatpakManifest = readUtf8(QStringLiteral("tools/packaging/flatpak/io.github.golden_paint.GoldenPaint.yml"));
+    const QString flatpakManifest = readUtf8(QStringLiteral("tools/packaging/flatpak/io.github.goldenPaint.GoldenPaint.yml"));
     CHECK(flatpakManifest.contains(QStringLiteral("org.kde.Platform")));
-    CHECK(flatpakManifest.contains(QStringLiteral("golden_paint")));
+    CHECK(flatpakManifest.contains(QStringLiteral("goldenPaint")));
 
     const QString releaseWorkflow = readUtf8(QStringLiteral(".github/workflows/release.yml"));
     CHECK(releaseWorkflow.contains(QStringLiteral("flatpak")));

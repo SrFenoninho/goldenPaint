@@ -13,8 +13,8 @@ void setupGoldenPaintApplication(QApplication& app) {
 
     app.setApplicationName("Golden Paint");
     app.setApplicationDisplayName("Golden Paint");
-    app.setOrganizationName("golden_paint");
-    app.setDesktopFileName(QStringLiteral("io.github.golden_paint.GoldenPaint"));
+    app.setOrganizationName("goldenPaint");
+    app.setDesktopFileName(QStringLiteral("io.github.goldenPaint.GoldenPaint"));
 
     QImage baseImg(QStringLiteral(":/assets/GoldenPaint.png"));
     if (!baseImg.isNull()) {

@@ -420,10 +420,10 @@ int main(int argc, char* argv[]) {
         const QString root = QStringLiteral(REPO_SOURCE_DIR);
         CHECK(QFile::exists(root + QStringLiteral("/LICENSE")));
         CHECK(QFile::exists(root + QStringLiteral("/THIRD_PARTY")));
-        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/linux/io.github.golden_paint.GoldenPaint.svg")));
-        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/linux/io.github.golden_paint.GoldenPaint.desktop")));
-        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/linux/io.github.golden_paint.GoldenPaint.metainfo.xml")));
-        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/flatpak/io.github.golden_paint.GoldenPaint.yml")));
+        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/linux/io.github.goldenPaint.GoldenPaint.svg")));
+        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/linux/io.github.goldenPaint.GoldenPaint.desktop")));
+        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/linux/io.github.goldenPaint.GoldenPaint.metainfo.xml")));
+        CHECK(QFile::exists(root + QStringLiteral("/tools/packaging/flatpak/io.github.goldenPaint.GoldenPaint.yml")));
         CHECK(QFile::exists(root + QStringLiteral("/.github/workflows/release.yml")));
     }
 

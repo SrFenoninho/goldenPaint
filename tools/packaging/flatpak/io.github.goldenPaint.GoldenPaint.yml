@@ -1,8 +1,8 @@
-app-id: io.github.golden_paint.GoldenPaint
+app-id: io.github.goldenPaint.GoldenPaint
 runtime: org.kde.Platform
 runtime-version: '6.7'
 sdk: org.kde.Sdk
-command: golden_paint
+command: goldenPaint
 
 finish-args:
   - --share=ipc
@@ -38,7 +38,7 @@ modules:
         url: https://s3.amazonaws.com/json-c_releases/releases/json-c-0.17.tar.gz
         sha256: 7550914d58fb63b2c3546f3ccfbe11f1c094147bd31a69dcd23714d7956159e6
 
-  - name: golden_paint
+  - name: goldenPaint
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release

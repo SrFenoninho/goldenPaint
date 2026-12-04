@@ -49,14 +49,14 @@ target_link_libraries(golden_ui PRIVATE
 
 set(GOLDEN_APP_SOURCES main.cpp)
 if(WIN32)
-    list(APPEND GOLDEN_APP_SOURCES "${CMAKE_SOURCE_DIR}/tools/packaging/windows/golden_paint.rc")
+    list(APPEND GOLDEN_APP_SOURCES "${CMAKE_SOURCE_DIR}/tools/packaging/windows/goldenPaint.rc")
 endif()
 
-add_executable(golden_paint WIN32
+add_executable(goldenPaint WIN32
     ${GOLDEN_APP_SOURCES}
 )
 
-target_link_libraries(golden_paint PRIVATE golden_ui Qt6::Widgets)
+target_link_libraries(goldenPaint PRIVATE golden_ui Qt6::Widgets)
 
 option(GOLDEN_BUILD_DEV_TOOLS "Compilar ferramentas auxiliares de desenvolvimento" OFF)
 if(GOLDEN_BUILD_DEV_TOOLS)

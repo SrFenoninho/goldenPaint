@@ -62,8 +62,8 @@ def main(root_arg):
     allowed_exceptions = {
         "src/app/assets/Phosphor.ttf",
         "src/app/assets/GoldenPaint.png",
-        "tools/packaging/linux/io.github.golden_paint.GoldenPaint.png",
-        *(f"tools/packaging/linux/icons/{s}x{s}/io.github.golden_paint.GoldenPaint.png"
+        "tools/packaging/linux/io.github.goldenPaint.GoldenPaint.png",
+        *(f"tools/packaging/linux/icons/{s}x{s}/io.github.goldenPaint.GoldenPaint.png"
           for s in (16, 24, 32, 48, 64, 128, 256)),
         "docs/screenshots/light_en.png",
         "docs/screenshots/dark_en.png",

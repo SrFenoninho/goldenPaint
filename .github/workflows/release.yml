@@ -24,8 +24,8 @@ jobs:
 
       - name: Validate Desktop and AppStream metadata
         run: |
-          desktop-file-validate tools/packaging/linux/io.github.golden_paint.GoldenPaint.desktop
-          appstreamcli validate --no-net tools/packaging/linux/io.github.golden_paint.GoldenPaint.metainfo.xml
+          desktop-file-validate tools/packaging/linux/io.github.goldenPaint.GoldenPaint.desktop
+          appstreamcli validate --no-net tools/packaging/linux/io.github.goldenPaint.GoldenPaint.metainfo.xml
 
       - name: Configure Flathub and KDE 6.7 SDK
         run: |
@@ -34,20 +34,20 @@ jobs:
 
       - name: Build Flatpak bundle
         run: |
-          flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build-dir tools/packaging/flatpak/io.github.golden_paint.GoldenPaint.yml
-          flatpak build-bundle flatpak-repo golden_paint-x86_64.flatpak io.github.golden_paint.GoldenPaint
+          flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build-dir tools/packaging/flatpak/io.github.goldenPaint.GoldenPaint.yml
+          flatpak build-bundle flatpak-repo goldenPaint-x86_64.flatpak io.github.goldenPaint.GoldenPaint
 
       - name: Upload Flatpak artifact
         uses: actions/upload-artifact@v4
         with:
-          name: golden_paint-linux-flatpak-x86_64
-          path: golden_paint-x86_64.flatpak
+          name: goldenPaint-linux-flatpak-x86_64
+          path: goldenPaint-x86_64.flatpak
 
       - name: Attach Flatpak to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: golden_paint-x86_64.flatpak
+          files: goldenPaint-x86_64.flatpak
 
   windows-installer:
     name: Windows Installer (NSIS + ZIP)
@@ -85,9 +85,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build/windeploy_stage | Out-Null
-          Copy-Item build/src/app/Release/golden_paint.exe build/windeploy_stage/
+          Copy-Item build/src/app/Release/goldenPaint.exe build/windeploy_stage/
           Copy-Item build/src/app/Release/*.dll build/windeploy_stage/ -ErrorAction SilentlyContinue
-          & "$env:Qt6_DIR/bin/windeployqt.exe" --release --no-translations --qmldir src/app/qml build/windeploy_stage/golden_paint.exe
+          & "$env:Qt6_DIR/bin/windeployqt.exe" --release --no-translations --qmldir src/app/qml build/windeploy_stage/goldenPaint.exe
           if (-not (Test-Path build/windeploy_stage/Qt6PrintSupport.dll)) { throw "Missing Qt6PrintSupport.dll in Windows deployment" }
           if (-not (Test-Path build/windeploy_stage/printsupport/windowsprintersupport.dll)) { throw "Missing printsupport/windowsprintersupport.dll in Windows deployment" }
 
@@ -102,15 +102,15 @@ jobs:
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: golden_paint-windows-x64
+          name: goldenPaint-windows-x64
           path: |
-            build/golden_paint-*.exe
-            build/golden_paint-*.zip
+            build/goldenPaint-*.exe
+            build/goldenPaint-*.zip
 
       - name: Attach Windows packages to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            build/golden_paint-*.exe
-            build/golden_paint-*.zip
+            build/goldenPaint-*.exe
+            build/goldenPaint-*.zip

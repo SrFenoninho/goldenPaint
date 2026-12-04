@@ -216,7 +216,7 @@ int main(int argc, char* argv[]) {
         CHECK(golden_app::saveLayerStackToOra(srcStack, oraPath));
 
         const QStringList argsWithFlag = {
-            QStringLiteral("golden_paint"),
+            QStringLiteral("goldenPaint"),
             QStringLiteral("--screenshot"),
             tmpDir.path(),
             oraPath

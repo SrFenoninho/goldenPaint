@@ -548,7 +548,7 @@ void testColorDialogCanvasPanelToolsAndCli(QQuickWindow* window, GoldenCanvasIte
     auto* cliCanvas = cliWin->findChild<GoldenCanvasItem*>(QStringLiteral("canvasItem"));
     CHECK(cliCanvas != nullptr);
 
-    const QStringList cliArgs{QStringLiteral("golden_paint"), bigPng};
+    const QStringList cliArgs{QStringLiteral("goldenPaint"), bigPng};
     CHECK(openStartupFileFromArgs(cliArgs, cliCanvas));
     cliWin->show();
     CHECK(QTest::qWaitForWindowExposed(cliWin));
