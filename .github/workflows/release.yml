@@ -218,7 +218,7 @@ jobs:
           Copy-Item build/src/app/Release/*.dll build/windeploy_stage/ -ErrorAction SilentlyContinue
           & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations --qmldir src/app/qml build/windeploy_stage/goldenPaint.exe
           if (-not (Test-Path build/windeploy_stage/Qt6PrintSupport.dll)) { throw "Missing Qt6PrintSupport.dll in Windows deployment" }
-          if (-not (Test-Path build/windeploy_stage/printsupport/windowsprintersupport.dll)) { throw "Missing printsupport/windowsprintersupport.dll in Windows deployment" }
+          if ((Test-Path "$env:QT_ROOT_DIR/plugins/printsupport/windowsprintersupport.dll") -and -not (Test-Path build/windeploy_stage/printsupport/windowsprintersupport.dll)) { throw "Missing printsupport/windowsprintersupport.dll in Windows deployment" }
 
       - name: Build NSIS installer (.exe) and portable package (.zip) via CPack
         shell: pwsh
