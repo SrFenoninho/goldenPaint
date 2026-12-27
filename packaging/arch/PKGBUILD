@@ -1,0 +1,28 @@
+pkgname=goldenpaint
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Open-source 2D image and pixel art editor with Paint 3D UI and layers"
+arch=('x86_64')
+url="https://github.com/SrFenoninho/goldenPaint"
+license=('GPL-3.0-or-later')
+depends=(
+    'qt6-base'
+    'qt6-svg'
+    'qt6-imageformats'
+    'libzip'
+    'hicolor-icon-theme'
+)
+makedepends=('cmake' 'ninja' 'pkgconf')
+
+build() {
+    local _srcdir="${GOLDENPAINT_SRC_DIR:-$startdir/../..}"
+    cmake -S "$_srcdir" -B "$srcdir/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DBUILD_TESTING=OFF
+    cmake --build "$srcdir/build" -j"$(nproc)"
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+}

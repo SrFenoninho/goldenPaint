@@ -1,7 +1,8 @@
-name: Release
+name: Release & Cross-Platform Builds
 
 on:
   push:
+    branches: [ master, main ]
     tags:
       - 'v*'
   workflow_dispatch:
@@ -24,8 +25,8 @@ jobs:
 
       - name: Validate Desktop and AppStream metadata
         run: |
-          desktop-file-validate tools/packaging/linux/io.github.goldenPaint.GoldenPaint.desktop
-          appstreamcli validate --no-net tools/packaging/linux/io.github.goldenPaint.GoldenPaint.metainfo.xml
+          desktop-file-validate packaging/linux/io.github.goldenPaint.GoldenPaint.desktop
+          appstreamcli validate --no-net packaging/linux/io.github.goldenPaint.GoldenPaint.metainfo.xml
 
       - name: Configure Flathub and KDE 6.7 SDK
         run: |
@@ -34,20 +35,20 @@ jobs:
 
       - name: Build Flatpak bundle
         run: |
-          flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build-dir tools/packaging/flatpak/io.github.goldenPaint.GoldenPaint.yml
-          flatpak build-bundle flatpak-repo goldenPaint-x86_64.flatpak io.github.goldenPaint.GoldenPaint
+          flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build-dir packaging/flatpak/io.github.goldenPaint.GoldenPaint.yml
+          flatpak build-bundle flatpak-repo goldenPaint-2.0.0-x86_64.flatpak io.github.goldenPaint.GoldenPaint
 
       - name: Upload Flatpak artifact
         uses: actions/upload-artifact@v4
         with:
           name: goldenPaint-linux-flatpak-x86_64
-          path: goldenPaint-x86_64.flatpak
+          path: goldenPaint-2.0.0-x86_64.flatpak
 
       - name: Attach Flatpak to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: goldenPaint-x86_64.flatpak
+          files: goldenPaint-2.0.0-x86_64.flatpak
 
   linux-deb:
     name: Linux Debian/Ubuntu (.deb)
@@ -59,7 +60,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ pkg-config libzip-dev libglib2.0-dev libjson-c-dev libcups2-dev libqt6svg6-dev qt6-base-dev qt6-declarative-dev qt6-image-formats-plugins qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtqml-workerscript
+          sudo apt-get install -y cmake ninja-build g++ pkg-config libzip-dev libcups2-dev libqt6svg6-dev qt6-base-dev qt6-image-formats-plugins
 
       - name: Configure and build (Release)
         run: |
@@ -88,6 +89,42 @@ jobs:
         with:
           files: build/goldenpaint_*.deb
 
+  linux-rpm:
+    name: Linux Fedora/RPM (.rpm)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    container:
+      image: fedora:latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          dnf install -y gcc-c++ cmake ninja-build pkgconf-pkg-config rpm-build libzip-devel cups-devel qt6-qtbase-devel qt6-qtsvg-devel qt6-qtimageformats
+
+      - name: Configure and build (Release)
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF
+          cmake --build build -j2
+
+      - name: Build .rpm package via CPack
+        run: |
+          cpack --config build/CPackConfig.cmake -B build -G RPM
+          ls -lh build/goldenpaint-*.rpm
+
+      - name: Upload .rpm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: goldenPaint-linux-rpm-x86_64
+          path: build/goldenpaint-*.rpm
+
+      - name: Attach .rpm to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/goldenpaint-*.rpm
+
   linux-appimage:
     name: Linux AppImage (x86_64)
     runs-on: ubuntu-latest
@@ -98,7 +135,8 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build g++ pkg-config wget file libfuse2 libzip-dev libglib2.0-dev libjson-c-dev libcups2-dev libqt6svg6-dev qt6-base-dev qt6-declarative-dev qt6-image-formats-plugins qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-templates qml6-module-qtqml-workerscript
+          sudo apt-get install -y cmake ninja-build g++ pkg-config wget file libzip-dev libcups2-dev libqt6svg6-dev qt6-base-dev qt6-image-formats-plugins
+          sudo apt-get install -y libfuse2t64 || sudo apt-get install -y libfuse2 || true
 
       - name: Build and install into AppDir
         run: |
@@ -109,9 +147,8 @@ jobs:
       - name: Build AppImage with linuxdeploy
         env:
           QMAKE: /usr/lib/qt6/bin/qmake
-          QML_SOURCES_PATHS: src/app/qml
           EXTRA_QT_PLUGINS: imageformats;iconengines;svg;printsupport;wayland-decoration-client;wayland-graphics-integration-client;wayland-shell-integration
-          LINUXDEPLOY_OUTPUT_VERSION: 1.0.0
+          LINUXDEPLOY_OUTPUT_VERSION: 2.0.0
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
           mkdir -p /tmp/linuxdeploy-tools
@@ -125,19 +162,19 @@ jobs:
             --plugin qt \
             --output appimage
           APPIMG=$(ls -1 *.AppImage | head -n 1)
-          mv "$APPIMG" goldenPaint-1.0.0-x86_64.AppImage
+          mv "$APPIMG" goldenPaint-2.0.0-x86_64.AppImage
 
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@v4
         with:
           name: goldenPaint-linux-appimage-x86_64
-          path: goldenPaint-1.0.0-x86_64.AppImage
+          path: goldenPaint-2.0.0-x86_64.AppImage
 
       - name: Attach AppImage to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: goldenPaint-1.0.0-x86_64.AppImage
+          files: goldenPaint-2.0.0-x86_64.AppImage
 
   linux-arch:
     name: Arch Linux (.pkg.tar.zst)
@@ -150,13 +187,13 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          pacman -Syu --noconfirm base-devel cmake ninja pkgconf qt6-base qt6-declarative qt6-svg qt6-imageformats libzip glib2 json-c hicolor-icon-theme
+          pacman -Syu --noconfirm base-devel cmake ninja pkgconf qt6-base qt6-svg qt6-imageformats libzip hicolor-icon-theme
 
       - name: Build Arch package via makepkg
         run: |
           useradd -m builder
           mkdir -p /tmp/archpkg
-          cp tools/packaging/arch/PKGBUILD /tmp/archpkg/PKGBUILD
+          cp packaging/arch/PKGBUILD /tmp/archpkg/PKGBUILD
           chown -R builder:builder /tmp/archpkg
           su - builder -c "cd /tmp/archpkg && GOLDENPAINT_SRC_DIR='$PWD' makepkg -f --noconfirm"
           cp /tmp/archpkg/goldenpaint-*.pkg.tar.zst .
@@ -167,7 +204,7 @@ jobs:
           name: goldenPaint-arch-x86_64
           path: |
             goldenpaint-*.pkg.tar.zst
-            tools/packaging/arch/PKGBUILD
+            packaging/arch/PKGBUILD
 
       - name: Attach Arch package to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -175,10 +212,10 @@ jobs:
         with:
           files: |
             goldenpaint-*.pkg.tar.zst
-            tools/packaging/arch/PKGBUILD
+            packaging/arch/PKGBUILD
 
   windows-installer:
-    name: Windows Installer (NSIS + ZIP)
+    name: Windows Installer (Setup.exe + ZIP)
     runs-on: windows-latest
     steps:
       - name: Checkout source
@@ -192,8 +229,8 @@ jobs:
           modules: 'qtimageformats'
           cache: true
 
-      - name: Install dependencies via vcpkg (libzip, glib, json-c, pkgconf)
-        run: vcpkg install libzip:x64-windows glib:x64-windows json-c:x64-windows pkgconf:x64-windows
+      - name: Install dependencies via vcpkg (libzip)
+        run: vcpkg install libzip:x64-windows
 
       - name: Configure CMake (Release)
         run: >
@@ -214,13 +251,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build/windeploy_stage | Out-Null
-          Copy-Item build/src/app/Release/goldenPaint.exe build/windeploy_stage/
-          Copy-Item build/src/app/Release/*.dll build/windeploy_stage/ -ErrorAction SilentlyContinue
-          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations --qmldir src/app/qml build/windeploy_stage/goldenPaint.exe
+          Copy-Item build/Release/goldenPaint.exe build/windeploy_stage/
+          Copy-Item build/Release/*.dll build/windeploy_stage/ -ErrorAction SilentlyContinue
+          & "$env:QT_ROOT_DIR/bin/windeployqt.exe" --release --no-translations build/windeploy_stage/goldenPaint.exe
           if (-not (Test-Path build/windeploy_stage/Qt6PrintSupport.dll)) { throw "Missing Qt6PrintSupport.dll in Windows deployment" }
           if ((Test-Path "$env:QT_ROOT_DIR/plugins/printsupport/windowsprintersupport.dll") -and -not (Test-Path build/windeploy_stage/printsupport/windowsprintersupport.dll)) { throw "Missing printsupport/windowsprintersupport.dll in Windows deployment" }
 
-      - name: Build NSIS installer (.exe) and portable package (.zip) via CPack
+      - name: Build NSIS Setup (.exe) and portable package (.zip) via CPack
         shell: pwsh
         run: |
           $stagePath = (Resolve-Path build/windeploy_stage).Path -replace '\\', '/'

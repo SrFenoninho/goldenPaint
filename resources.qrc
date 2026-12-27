@@ -1,0 +1,20 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="GoldenPaint.png">assets/GoldenPaint.png</file>
+    <file alias="icons/brancos/autocolagem.svg">assets/icons/brancos/autocolagem.svg</file>
+    <file alias="icons/brancos/check.svg">assets/icons/brancos/check.svg</file>
+    <file alias="icons/brancos/efeitos.svg">assets/icons/brancos/efeitos.svg</file>
+    <file alias="icons/brancos/formas-2d.svg">assets/icons/brancos/formas-2d.svg</file>
+    <file alias="icons/brancos/texto.svg">assets/icons/brancos/texto.svg</file>
+    <file alias="icons/coloridos/aparo.svg">assets/icons/coloridos/aparo.svg</file>
+    <file alias="icons/coloridos/balde-tinta.svg">assets/icons/coloridos/balde-tinta.svg</file>
+    <file alias="icons/coloridos/borracha.svg">assets/icons/coloridos/borracha.svg</file>
+    <file alias="icons/coloridos/giz-de-cera.svg">assets/icons/coloridos/giz-de-cera.svg</file>
+    <file alias="icons/coloridos/lapis.svg">assets/icons/coloridos/lapis.svg</file>
+    <file alias="icons/coloridos/pincel-chato.svg">assets/icons/coloridos/pincel-chato.svg</file>
+    <file alias="icons/coloridos/pincel-redondo.svg">assets/icons/coloridos/pincel-redondo.svg</file>
+    <file alias="icons/coloridos/ponta-fina.svg">assets/icons/coloridos/ponta-fina.svg</file>
+    <file alias="icons/coloridos/spray.svg">assets/icons/coloridos/spray.svg</file>
+    <file alias="icons/coloridos/tinteiro.svg">assets/icons/coloridos/tinteiro.svg</file>
+  </qresource>
+</RCC>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.goldenPaint.GoldenPaint</id>
+  <name>Golden Paint</name>
+  <summary>2D image and pixel art editor with layers</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.goldenpaint">
+    <name>goldenPaint contributors</name>
+  </developer>
+  <url type="homepage">https://github.com/SrFenoninho/goldenPaint</url>
+  <url type="bugtracker">https://github.com/SrFenoninho/goldenPaint/issues</url>
+  <description>
+    <p>
+      Golden Paint is an open-source native 2D image and pixel art editor for Linux and Windows,
+      recreating the classic Paint 3D interface with multi-layer editing, 14 blend modes,
+      artistic brushes, 2D vector shapes, stickers and textures, 18 color filters with light wheel,
+      Gaussian blur and sharpen, native OpenRaster (.ora) project support, and pixel-exact tools.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.goldenPaint.GoldenPaint.desktop</launchable>
+  <provides>
+    <binary>goldenPaint</binary>
+    <mediatype>image/openraster</mediatype>
+    <mediatype>image/png</mediatype>
+    <mediatype>image/jpeg</mediatype>
+    <mediatype>image/bmp</mediatype>
+    <mediatype>image/webp</mediatype>
+    <mediatype>image/tiff</mediatype>
+  </provides>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="2.0.0" date="2026-12-27">
+      <description>
+        <p>Complete 2.0.0 rewrite on a unified Qt 6 + C++20 layered core with authentic Windows 10 Paint 3D UI, multi-layer compositing, 10 artistic brushes, Aseprite-precision pixel pen, dynamic zoom to 1 pixel, 1:1 transparency grid, movable WYSIWYG 2D text, and EN/PT bilingual support.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-11-05">
+      <description>
+        <p>Initial stable 1.0.0 release with multi-layer OpenRaster support, artistic brushes, and EN/PT-PT bilingual UI.</p>
+      </description>
+    </release>
+  </releases>
+</component>
